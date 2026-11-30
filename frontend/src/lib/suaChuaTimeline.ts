@@ -3,6 +3,7 @@
 // Goi theo yeu cau khi mo ca, khong luu D1. Nhan tieng Viet do suachua tinh san (khong chep state machine).
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
+import { tr } from "../i18n/tr";
 
 export interface SuaChuaPhieuGui {
   id: string;
@@ -161,3 +162,24 @@ export function useSuaChuaTimeline(caseId: string | null | undefined) {
 }
 
 export const SUACHUA_APP_URL = "https://suachua.dichvu3t.workers.dev";
+
+// ---------- Don gui BH "DH-" da tra LK cho KTV chua (2026-11-30, giai trinh thieu LK) ----------
+// BAN SAO cua backend lib/suaChuaTimeline.ts donBhNhanHang (backend chan khi luu) - doi 1 ben phai doi ben kia.
+export interface DonBhNhanHang {
+  boi: "ktv" | "he_thong";
+  luc: string | null;
+  nguoi: string | null;
+}
+export function donBhNhanHang(d: SuaChuaDon): DonBhNhanHang | null {
+  const dv = d.don_vi ?? [];
+  if (!dv.length || !dv.every((u) => u.phieu_tra?.trang_thai === "ktv_da_nhan")) return null;
+  const traIds = new Set(dv.map((u) => u.phieu_tra!.id));
+  const log = (d.timeline ?? [])
+    .filter((l) => l.doi_tuong === "phieu_tra" && traIds.has(l.ma))
+    .sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")))[0];
+  const heThong = log?.nguoi === "Hệ thống";
+  return { boi: heThong ? "he_thong" : "ktv", luc: log?.at ?? null, nguoi: heThong ? null : (log?.nguoi ?? null) };
+}
+export function donBhNhanHangLabel(n: DonBhNhanHang): string {
+  return n.boi === "he_thong" ? tr("Hệ thống tự xác nhận KTV đã nhận") : tr("KTV đã nhận linh kiện trả");
+}

@@ -39,13 +39,13 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
 ## 4. Ca tồn & giải trình
 
 - Ca tồn = chưa có thời gian hoàn thành. Giám sát giải trình định kỳ; mỗi lần 1 dòng log, không ghi đè, lưu vĩnh viễn.
-- **Giải trình thiếu linh kiện bắt buộc chọn đơn DDH- (v1.677)**: lý do thuộc nhóm thiếu LK → ngoài mã LK thiếu + ngày yêu cầu có hàng, GS phải
-  CHỌN mã đơn `DDH-…` của LK thiếu từ danh sách đơn của ca (API `case-timeline` app Đặt linh kiện: đơn ghi mã ca + mã DDH- đã ghi ở các giải trình
-  trước; bỏ đơn trả hàng). Đơn **đã nhận hàng** (phiếu xuất kho ở KTV đã nhận / Hàng trừ kho / Kho đã kết thúc) hiện xám, không chọn được, ghi rõ
-  ai xác nhận: **KTV đã nhận hàng** (KTV bấm) · **Hệ thống tự xác nhận đã nhận** (quá 10 ngày KTV không bấm — nhật ký phiếu ghi "Hệ thống tự xác
-  nhận…") · **Kho đã kết thúc / trừ kho**. Server kiểm lại khi lưu (sai dạng / không thuộc ca / đã nhận → từ chối kèm lý do). App linh kiện không trả
-  lời được → cho nhập tay, chỉ kiểm đúng dạng `DDH-xxxxxx`. Lưu vào cột cũ `ma_xuat_hang_lien_quan`. Import CSV giải trình cũ / ETX / log tự động
-  không áp luật này.
+- **Giải trình thiếu linh kiện bắt buộc mã đơn của LK thiếu (v1.677, mở rộng v1.680)**: lý do thuộc nhóm thiếu LK → ngoài mã LK thiếu + ngày yêu cầu
+  có hàng, GS phải có mã đơn, 2 nguồn: **`DDH-…`** (đơn app Đặt linh kiện) hoặc **`DH-…`** (đơn gửi bảo hành, app Bảo hành đổi trả — LK thiếu vì chờ
+  phòng BH trả LK cho KTV). Danh sách gộp đơn của ca ở cả 2 app (đơn đúng mã LK thiếu lên đầu, bỏ đơn trả hàng); đơn không có trong danh sách (KTV đặt /
+  gửi chung với ca khác) → **nhập tay**. Đơn **đã nhận hàng** → chặn, ghi rõ ai xác nhận: DDH- = **KTV đã nhận hàng** / **Hệ thống tự xác nhận đã nhận**
+  (quá 10 ngày) / **Kho đã kết thúc / trừ kho**; DH- = mọi đơn vị có phiếu trả "KTV đã nhận" → **KTV đã nhận linh kiện trả** / **Hệ thống tự xác nhận KTV
+  đã nhận** (quá 14 ngày, người thao tác "Hệ thống"). Server kiểm khi lưu: sai dạng / mã không tồn tại trên app tương ứng / đã nhận → từ chối kèm lý do;
+  app ngoài không trả lời được → chỉ kiểm đúng dạng. Lưu vào cột cũ `ma_xuat_hang_lien_quan`. Import CSV giải trình cũ / ETX / log tự động không áp luật này.
 - **Tổng cần giải trình** (`needGiaiTrinh.ts NEED_TONG`, 7 nhánh nối HOẶC, 1 ca đếm 1 lần): lỡ kế hoạch · tái giải trình (≥3 ngày từ lần GT
   gần nhất) · khách ĐMX chưa GT ≥3 ngày · chưa GT ≥ mốc của nước (VN 5) · Điều hòa chưa GT ≥1 ngày · VIP/S.VIP chưa GT ≥24h thực ·
   **Lọc tổng chưa GT ≥1 ngày** (thêm 20/11/2026, v1.649). Tuổi = 0h hôm nay − giờ CSKH tiếp nhận, làm tròn xuống. B2B ≥1 ngày và NSKX ≥2 ngày

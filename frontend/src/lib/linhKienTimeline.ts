@@ -205,6 +205,8 @@ export function linhKienSlThucXuat(o: {
 // BAN SAO cua backend lib/linhKienTimeline.ts donLkNhanHang (backend chan khi luu) - doi 1 ben phai doi ben kia.
 const PXK_DA_NHAN = new Set(["ktv_da_nhan", "hang_tru_kho", "kho_da_ket_thuc"]);
 export const MA_DDH_DUNG = /^DDH-\d{3,}$/;
+// 2026-11-30: chap nhan ca ma don gui BH "DH-xxxxxx" (app Bao hanh doi tra) - BAN SAO backend MA_DON_LK_DUNG.
+export const MA_DON_LK_DUNG = /^(DDH|DH)-\d{3,}$/;
 
 export interface DonNhanHang {
   boi: "ktv" | "he_thong" | "kho";

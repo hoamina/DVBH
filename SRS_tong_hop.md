@@ -511,6 +511,9 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - **Quy tắc**: bắt buộc chọn 1 đơn trong danh sách đơn đặt linh kiện của ca (kéo API app Đặt linh kiện, bỏ đơn trả hàng); đơn đúng mã LK thiếu
   xếp lên đầu. Đơn đã nhận hàng → không chọn được, hiện rõ "KTV đã nhận hàng" / "Hệ thống tự xác nhận đã nhận" / "Kho đã kết thúc / trừ kho"
   + người + giờ. Ca chưa có đơn nào → không lưu được (phải đặt đơn trước). Server kiểm lại khi lưu. App linh kiện lỗi → cho nhập tay đúng dạng DDH-xxxxxx.
+- **v1.680 (30/11/2026)** — nguyên văn: "phát sinh thêm trường hợp thiếu linh kiện do đơn bảo hành gửi trả ktv chưa có linh kiện để tra" · chốt: "Có cả 2 nguồn,
+  + cho phép nhập thủ công nếu không có trong ds" · ca chưa có đơn ở cả 2 app: "Cho nhập tay mã DH-/DDH-". → danh sách gộp DDH- (Đặt LK) + DH- (gửi bảo hành)
+  của ca, luôn có ô nhập tay; server kiểm mã tồn tại trên app tương ứng + chưa nhận hàng (thay cho luật "phải thuộc ca" của v1.677).
 
 ## 21. Chi tiết ca v2 — "8 bước quy trình" (chốt 2026-11-27, v1.673)
 

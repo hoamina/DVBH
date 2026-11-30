@@ -6743,3 +6743,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: `lib/linhKienTimeline.ts` thêm `suKienCuaTicket` / `ticketKetThuc` dùng chung; ticket kết thúc → nhãn "Đã kết thúc" (tab Mua hàng, tab Thiếu hàng,
   chip trong lịch sử giải trình), luồng ticket dừng ở mốc "Kết thúc", bước 4 tính xong tại lúc kết thúc.
 - Kiểm thử: typecheck + build + i18n. Chưa xem trên ca thật bằng trình duyệt.
+
+## 2026-11-30 (1) — v1.680: Giải trình thiếu LK — thêm đơn gửi bảo hành DH- + nhập tay mã đơn
+
+- Yêu cầu (nguyên văn): "phát sinh thêm trường hợp thiếu linh kiện do đơn bảo hành gửi trả ktv chưa có linh kiện để tra. ví dụ như đơn này. hãy check giúp tôi vấn đề xem"
+  (ca SC2611240242, LK 2008010460 Bơm 24-S Radian).
+- Kiểm tra (chỉ SELECT): ca không có đơn DDH- trên app Đặt LK, không có đơn DH- mang mã ca trên app Bảo hành đổi trả, không có đơn BH Odoo → ô chọn chặn lưu;
+  GS đã đổi sang lý do "Chờ xử lý đổi trả linh kiện từ phòng PBH" (13:35). Cùng mã LK có ≥ 8 đơn DH- của ca khác đang "Chờ xác nhận số lượng".
+- Chủ hệ thống chốt: "Có cả 2 nguồn, + cho phép nhập thủ công nếu không có trong ds"; ca chưa có đơn ở cả 2 app: "Cho nhập tay mã DH-/DDH-".
+- Đã làm: app Bảo hành đổi trả v1.178 (đã deploy) — `case-timeline` nhận `ma_don=DH-…`. DVBH: danh sách gộp DDH- + DH- của ca (nhãn Đặt LK / Gửi bảo hành),
+  ô nhập tay luôn có; server kiểm mã tồn tại trên app tương ứng + chưa nhận hàng (DH-: mọi đơn vị có phiếu trả KTV đã nhận; phân biệt KTV / Hệ thống tự xác nhận).
+- Kiểm thử: typecheck 2 repo + build + i18n; local: mã sai dạng bị từ chối kèm thông báo, `dh-009204` qua bước kiểm (API ngoài chưa cấu hình ở local → chỉ kiểm dạng);
+  form hiện cảnh báo tải lỗi + ô nhập tay + ghi chú "kiểm khi lưu". Chưa thử với dữ liệu thật trên production.

@@ -62,7 +62,8 @@ const TIMEOUT_MS = 8000;
 
 const MA_DDH = /DDH-\d{3,}/gi;
 
-export async function fetchLinhKienTimeline(env: Env, caseId: string): Promise<LinhKienTimelineResult> {
+/** themMaDon (2026-11-30): ma DDH- lay KEM ngoai ma ghi trong giai trinh (GS nhap tay khi giai trinh thieu LK). */
+export async function fetchLinhKienTimeline(env: Env, caseId: string, themMaDon: string[] = []): Promise<LinhKienTimelineResult> {
   if (!env.LINHKIEN_APP_URL || !env.LINHKIEN_APP_API_KEY) {
     return { configured: false, ok: false, error: "NOT_CONFIGURED", orders: [] };
   }
@@ -74,7 +75,7 @@ export async function fetchLinhKienTimeline(env: Env, caseId: string): Promise<L
   )
     .bind(caseId)
     .all<{ m: string }>();
-  const maDon = [...new Set(gt.flatMap((r) => (r.m.match(MA_DDH) ?? []).map((x) => x.toUpperCase())))].slice(0, 20);
+  const maDon = [...new Set([...themMaDon, ...gt.flatMap((r) => (r.m.match(MA_DDH) ?? []).map((x) => x.toUpperCase()))])].slice(0, 20);
   const url =
     `${env.LINHKIEN_APP_URL}/api/partner/v1/case-timeline?id=${encodeURIComponent(caseId)}` +
     (maDon.length ? `&ma_don=${encodeURIComponent(maDon.join(","))}` : "");
@@ -103,6 +104,8 @@ export async function fetchLinhKienTimeline(env: Env, caseId: string): Promise<L
 // = he thong tu dong; con lai = KTV bam. BAN SAO o frontend lib/linhKienTimeline.ts donLkNhanHang - doi 1 ben phai doi ben kia.
 export const PXK_DA_NHAN = new Set(["ktv_da_nhan", "hang_tru_kho", "kho_da_ket_thuc"]);
 export const MA_DDH_DUNG = /^DDH-\d{3,}$/;
+// 2026-11-30: chap nhan ca ma don gui BH "DH-xxxxxx" (app Bao hanh doi tra - LK thieu do cho tra BH cho KTV).
+export const MA_DON_LK_DUNG = /^(DDH|DH)-\d{3,}$/;
 
 export interface DonNhanHang {
   boi: "ktv" | "he_thong" | "kho";

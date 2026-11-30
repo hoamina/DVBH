@@ -46,8 +46,8 @@ import { hasModule } from "../lib/moduleAccess";
 import { CASE_TRANH_CHAP_STATUS_EXPR, LATEST_TIEN_TRINH_ID_OF_CASE, TRANH_CHAP_TRANG_THAI_DONG, canWriteTranhChap } from "../lib/tranhChapTienTrinh";
 import { dongBoDonLkGanNhat } from "../lib/donLkGanNhat";
 import { mienCaKey, damBaoPoHangVe } from "../lib/poHangVeMien";
-import { fetchLinhKienTimeline, donLkNhanHang, MA_DDH_DUNG } from "../lib/linhKienTimeline";
-import { fetchSuaChuaTimeline } from "../lib/suaChuaTimeline";
+import { fetchLinhKienTimeline, donLkNhanHang, MA_DON_LK_DUNG } from "../lib/linhKienTimeline";
+import { fetchSuaChuaTimeline, donBhNhanHang } from "../lib/suaChuaTimeline";
 import { fetchMailTimeline, postDoiTraAction, type DoiTraAction } from "../lib/mailTimeline";
 import { getTonKtvMonth } from "../lib/tonKtvSnapshot";
 import { gopDongTheoKtv, ktvLocClause, layBangTenKtv, tenKtvChuan } from "../lib/ktvTen";
@@ -1754,22 +1754,38 @@ cases.post("/:id/giai-trinh", requireRole("Giam sat", "TBP DVBH", "Admin"), asyn
     if (!body.linh_kien_thieu) return c.json({ error: "MISSING_LINH_KIEN_THIEU" }, 400);
     if (!body.ngay_yeu_cau_co_hang) return c.json({ error: "MISSING_NGAY_YEU_CAU_CO_HANG" }, 400);
     if (!body.ma_xuat_hang_lien_quan) return c.json({ error: "MISSING_MA_XUAT_HANG" }, 400);
-    // 2026-11-28 (chu he thong): bat buoc ma DDH- cua don thieu, CHON tu danh sach don cua ca (API case-timeline cua
-    // linh-kien-app); don da nhan hang (KTV / he thong tu xac nhan / kho ket thuc) -> chan. linh-kien-app khong tra loi
-    // duoc -> chi kiem dung dang DDH-xxxxxx (khong chan cong viec GS vi loi he ngoai).
-    const maDdh = body.ma_xuat_hang_lien_quan.trim().toUpperCase();
-    if (!MA_DDH_DUNG.test(maDdh)) return c.json({ error: "INVALID_MA_DDH", message: "Mã đơn đặt hàng phải có dạng DDH-xxxxxx." }, 400);
-    body.ma_xuat_hang_lien_quan = maDdh;
-    const tl = await fetchLinhKienTimeline(c.env, id);
-    if (tl.ok) {
-      const don = tl.orders.find((o) => o.order_id.toUpperCase() === maDdh);
-      if (!don || don.loai_don === "tra_hang") {
-        return c.json({ error: "DDH_KHONG_THUOC_CA", message: `Đơn ${maDdh} không nằm trong danh sách đơn đặt linh kiện của ca này.` }, 400);
+    // 2026-11-28 (chu he thong): bat buoc ma don cua LK thieu. Mo rong 2026-11-30: chon tu danh sach don cua ca HOAC nhap tay
+    // ma khac (don KTV dat / gui chung voi ca khac) - 2 nguon: DDH- (app Dat linh kien) va DH- (don gui BH, app Bao hanh doi tra,
+    // LK thieu do cho phong BH tra cho KTV). Server kiem ma CO TON TAI tren app tuong ung (case-timeline + ma_don) va CHUA nhan hang
+    // (KTV / he thong tu xac nhan / kho ket thuc) -> chan. App ngoai khong tra loi duoc -> chi kiem dung dang (khong chan GS vi loi he ngoai).
+    const maDon = body.ma_xuat_hang_lien_quan.trim().toUpperCase();
+    if (!MA_DON_LK_DUNG.test(maDon)) {
+      return c.json({ error: "INVALID_MA_DDH", message: "Mã đơn phải có dạng DDH-xxxxxx (đơn Đặt linh kiện) hoặc DH-xxxxxx (đơn gửi bảo hành)." }, 400);
+    }
+    body.ma_xuat_hang_lien_quan = maDon;
+    const ngay = (luc: string | null) => (luc ? " " + luc.slice(0, 10) : "");
+    if (maDon.startsWith("DDH-")) {
+      const tl = await fetchLinhKienTimeline(c.env, id, [maDon]);
+      if (tl.ok) {
+        const don = tl.orders.find((o) => o.order_id.toUpperCase() === maDon);
+        if (!don) return c.json({ error: "DON_KHONG_TON_TAI", message: `Không tìm thấy đơn ${maDon} trên app Đặt linh kiện.` }, 400);
+        if (don.loai_don === "tra_hang") return c.json({ error: "DON_TRA_HANG", message: `Đơn ${maDon} là đơn trả hàng, không phải đơn đặt linh kiện.` }, 400);
+        const nhan = donLkNhanHang(don);
+        if (nhan) {
+          const ai = nhan.boi === "he_thong" ? "Hệ thống tự xác nhận đã nhận" : nhan.boi === "kho" ? "Kho đã kết thúc / trừ kho" : "KTV đã nhận hàng";
+          return c.json({ error: "DDH_DA_NHAN_HANG", message: `Đơn ${maDon} đã nhận hàng (${ai}${ngay(nhan.luc)}) — chọn đơn còn thiếu khác.` }, 400);
+        }
       }
-      const nhan = donLkNhanHang(don);
-      if (nhan) {
-        const ai = nhan.boi === "he_thong" ? "Hệ thống tự xác nhận đã nhận" : nhan.boi === "kho" ? "Kho đã kết thúc / trừ kho" : "KTV đã nhận hàng";
-        return c.json({ error: "DDH_DA_NHAN_HANG", message: `Đơn ${maDdh} đã nhận hàng (${ai}${nhan.luc ? " " + nhan.luc.slice(0, 10) : ""}) — chọn đơn còn thiếu khác.` }, 400);
+    } else {
+      const sc = await fetchSuaChuaTimeline(c.env, id, [maDon]);
+      if (sc.ok) {
+        const don = (sc.don as { id: string }[]).find((d) => String(d.id).toUpperCase() === maDon);
+        if (!don) return c.json({ error: "DON_KHONG_TON_TAI", message: `Không tìm thấy đơn ${maDon} trên app Bảo hành đổi trả.` }, 400);
+        const nhan = donBhNhanHang(don);
+        if (nhan) {
+          const ai = nhan.boi === "he_thong" ? "Hệ thống tự xác nhận KTV đã nhận" : "KTV đã nhận linh kiện trả";
+          return c.json({ error: "DDH_DA_NHAN_HANG", message: `Đơn ${maDon} đã trả linh kiện cho KTV (${ai}${ngay(nhan.luc)}) — chọn đơn còn thiếu khác.` }, 400);
+        }
       }
     }
   }

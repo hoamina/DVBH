@@ -23,11 +23,15 @@ export interface SuaChuaTimelineResult {
 
 const TIMEOUT_MS = 8000;
 
-export async function fetchSuaChuaTimeline(env: Env, caseId: string): Promise<SuaChuaTimelineResult> {
+/** maDon (2026-11-30): ma don gui BH "DH-xxxxxx" can lay KEM (don KTV gui chung voi ca khac) - CHI dung khi kiem ma giai trinh thieu LK,
+ *  KHONG truyen cho tab Bao hanh / buoc 7-8 cua chi tiet ca (don ca khac lam sai tien do tra xac). */
+export async function fetchSuaChuaTimeline(env: Env, caseId: string, maDon: string[] = []): Promise<SuaChuaTimelineResult> {
   if (!env.SUACHUA_APP_URL || !env.SUACHUA_APP_API_KEY) {
     return { configured: false, ok: false, error: "NOT_CONFIGURED", don: [] };
   }
-  const url = `${env.SUACHUA_APP_URL}/api/partner/v1/case-timeline?id=${encodeURIComponent(caseId)}`;
+  const url =
+    `${env.SUACHUA_APP_URL}/api/partner/v1/case-timeline?id=${encodeURIComponent(caseId)}` +
+    (maDon.length ? `&ma_don=${encodeURIComponent(maDon.slice(0, 20).join(","))}` : "");
   const init: RequestInit = { headers: { "X-API-Key": env.SUACHUA_APP_API_KEY }, signal: AbortSignal.timeout(TIMEOUT_MS) };
   try {
     // Service Binding tren production (fetch() thang workers.dev cung tai khoan bi loi 1042); local dev
@@ -44,4 +48,24 @@ export async function fetchSuaChuaTimeline(env: Env, caseId: string): Promise<Su
     console.error(`[suaChuaTimeline] case=${caseId} loi:`, err);
     return { configured: true, ok: false, error: String(err).slice(0, 200), don: [] };
   }
+}
+
+// ---------- Don gui BH "DH-" da tra LK cho KTV chua (2026-11-30, giai trinh thieu LK) ----------
+// Da nhan = don co don vi va MOI don vi co phieu tra o 'ktv_da_nhan'. Nguoi xac nhan lay o log cuoi cua phieu tra: "Hệ thống"
+// (cron tuDongNhanHang.ts ben suachua, qua 14 ngay KTV khong bam) = he thong tu dong; con lai = KTV. BAN SAO o frontend
+// lib/suaChuaTimeline.ts donBhNhanHang - doi 1 ben phai doi ben kia.
+interface DonBhToiThieu {
+  id: string;
+  don_vi?: { phieu_tra?: { id: string; trang_thai: string } | null }[];
+  timeline?: { at: string | null; doi_tuong: string; ma: string; nguoi: string | null }[];
+}
+export function donBhNhanHang(d: DonBhToiThieu): { boi: "ktv" | "he_thong"; luc: string | null; nguoi: string | null } | null {
+  const dv = d.don_vi ?? [];
+  if (!dv.length || !dv.every((u) => u.phieu_tra?.trang_thai === "ktv_da_nhan")) return null;
+  const traIds = new Set(dv.map((u) => u.phieu_tra!.id));
+  const log = (d.timeline ?? [])
+    .filter((l) => l.doi_tuong === "phieu_tra" && traIds.has(l.ma))
+    .sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")))[0];
+  const heThong = log?.nguoi === "Hệ thống";
+  return { boi: heThong ? "he_thong" : "ktv", luc: log?.at ?? null, nguoi: heThong ? null : log?.nguoi ?? null };
 }

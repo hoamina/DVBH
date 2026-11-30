@@ -234,6 +234,11 @@ reproduce this bug since it doesn't send that header. Don't remove this setting.
     `pxk_ktv_da_nhan` có note bắt đầu "Hệ thống tự xác nhận" (cron `nhanThieu.ts` linh-kien-app) = `he_thong`, còn lại `ktv`; trừ kho / kho kết thúc
     = `kho`. Bản sao FE ở `frontend/src/lib/linhKienTimeline.ts` — đổi 1 bên phải đổi bên kia. FE form ở `CaseDetail.tsx` (modal giải trình) dùng
     `useLinhKienTimeline` sẵn có (không gọi thêm API).
+  - **v1.680 (2026-11-30)**: also accepts `DH-…` (suachua warranty shipment). `MA_DON_LK_DUNG = /^(DDH|DH)-\d{3,}$/`. DDH → `fetchLinhKienTimeline(env, id, [ma])`
+    (extra `ma_don`), DH → `fetchSuaChuaTimeline(env, id, [ma])` (suachua v1.178 `&ma_don=`; NOT passed by `/:id/sua-chua-timeline` so foreign orders never
+    reach the Bảo hành tab / steps 7–8). Not found → `DON_KHONG_TON_TAI` (no longer "must belong to case" — manual entry allowed). `donBhNhanHang(don)` in
+    `lib/suaChuaTimeline.ts` (BE + FE copy): every `don_vi[].phieu_tra.trang_thai === "ktv_da_nhan"`; last phieu_tra log `nguoi === "Hệ thống"` → he_thong.
+    FE picker merges `lkOrders` + `scDonList` (badge Đặt LK / Gửi bảo hành) + always-visible manual input.
   - `lib/donLkGanNhat.ts` (2026-11-12, migration 0164 `don_lk_gan_nhat`, v1.577) — Quản lý tồn > Danh sách chi tiết cột "ID đặt hàng
     gần nhất" + trạng thái / ngày đặt / duyệt / xuất hàng cho ca đang tồn có "Mã linh kiện thiếu" ở giải trình gần nhất. Kéo từ linh-kien-app
     `POST /api/partner/v1/don-gan-nhat-theo-ca` (bên đó chọn 1 đơn/ca: bỏ trả hàng/từ chối/huỷ, ưu tiên đúng mã LK thiếu kể cả mã thay thế,

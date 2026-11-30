@@ -39,7 +39,7 @@ import {
 } from "../components/OdooBoSungParts";
 import { LuongMailPanel, useMailTimeline, NHAT_KY_LABEL } from "../components/LuongMailPanel";
 import { SuaChuaPanel, MOC_CHUNG } from "../components/SuaChuaPanel";
-import { useSuaChuaTimeline } from "../lib/suaChuaTimeline";
+import { useSuaChuaTimeline, donBhNhanHang, donBhNhanHangLabel } from "../lib/suaChuaTimeline";
 import { MoAppLink, LINHKIEN_URL } from "../components/MoAppLink";
 import { LadaIds, type CaseLadaRow } from "../components/LadaPanel";
 import { CaLapEvalModal } from "../components/CaLapEvalModal";
@@ -61,7 +61,7 @@ import { matchQcThucTe, matchPoDatHang, parseSheetDateTime } from "../lib/purcha
 import { parseRawRow } from "../lib/purchaseWarrantySync";
 import { NskxPanel, NSKX_DOI_TAC } from "../components/NskxPanel";
 import { DtHdBhPanel } from "../components/DtHdBhPanel";
-import { donLkNhanHang, donLkNhanHangLabel, MA_DDH_DUNG } from "../lib/linhKienTimeline";
+import { donLkNhanHang, donLkNhanHangLabel, MA_DON_LK_DUNG } from "../lib/linhKienTimeline";
 import { useLinhKienTimeline, linhKienEventLabel, linhKienSourceLabel, linhKienLoaiDonLabel, linhKienTrangThaiLabel, linhKienActorDisplay, linhKienIsoToVnLocal, linhKienSlThucXuat, linhKienEventLaLogPhu } from "../lib/linhKienTimeline";
 import { shortKhuVuc } from "../lib/khuVucShortLabel";
 import { usePersonDirectory, formatPersonDisplay } from "../lib/personDisplay";
@@ -1117,7 +1117,7 @@ export function CaseDetail({
       ngay_du_kien: "",
       ngay_yeu_cau_co_hang: "",
       // 2026-11-28: o nay gio la ma DDH- CHON tu danh sach don cua ca -> chi giu lai ma DDH- cua lan truoc (neu co).
-      ma_xuat_hang: (last?.ma_xuat_hang_lien_quan ?? "").toUpperCase().match(/DDH-\d{3,}/)?.[0] ?? "",
+      ma_xuat_hang: (last?.ma_xuat_hang_lien_quan ?? "").toUpperCase().match(/\b(?:DDH|DH)-\d{3,}/)?.[0] ?? "",
     });
     setGiaiTrinhModalOpen(true);
   }
@@ -3263,15 +3263,43 @@ export function CaseDetail({
 
       {giaiTrinhModalOpen && (() => {
         const thieuLinhKien = lyDoChon?.thuoc_thieu_linh_kien === 1;
-        // 2026-11-28: ma DDH- bat buoc, CHON tu danh sach don cua ca (API app Dat linh kien); don da nhan hang -> khong chon duoc.
-        // API loi -> cho go tay dung dang DDH-xxxxxx (backend cung chi kiem dang trong truong hop nay).
+        // 2026-11-28: ma don bat buoc. 2026-11-30: danh sach gop 2 nguon - DDH- (app Dat linh kien) + DH- (don gui BH, app Bao hanh doi tra)
+        // cua ca; don da nhan hang -> khong chon duoc; ngoai danh sach -> nhap tay dung dang, server kiem ma ton tai tren app khi luu.
         const lkTaiDuoc = !!lkTimeline?.ok;
-        const donDdh = lkOrders
-          .filter((o) => o.loai_don !== "tra_hang")
-          .map((o) => ({ o, nhan: donLkNhanHang(o), dungMa: !!form.linh_kien_thieu && o.ma_lk === form.linh_kien_thieu }))
-          .sort((a, b) => Number(!!a.nhan) - Number(!!b.nhan) || Number(b.dungMa) - Number(a.dungMa) || b.o.ngay_tao.localeCompare(a.o.ngay_tao));
-        const ddhChon = donDdh.find((d) => d.o.order_id.toUpperCase() === form.ma_xuat_hang.toUpperCase());
-        const ddhHopLe = lkTaiDuoc ? !!ddhChon && !ddhChon.nhan : MA_DDH_DUNG.test(form.ma_xuat_hang.trim().toUpperCase());
+        const scTaiDuoc = !!scTimeline?.ok;
+        const maNhap = form.ma_xuat_hang.trim().toUpperCase();
+        const donChon = [
+          ...lkOrders
+            .filter((o) => o.loai_don !== "tra_hang")
+            .map((o) => {
+              const n = donLkNhanHang(o);
+              return {
+                ma: o.order_id.toUpperCase(),
+                nguon: "lk" as const,
+                maLk: o.ma_lk,
+                tenLk: o.ten_lk,
+                trangThai: linhKienTrangThaiLabel(o.trang_thai_hien_tai, o.trang_thai_pxk),
+                ngay: linhKienIsoToVnLocal(o.ngay_tao),
+                nhan: n ? { nhan: donLkNhanHangLabel(n), nguoi: n.nguoi, luc: n.luc ? linhKienIsoToVnLocal(n.luc) : null } : null,
+              };
+            }),
+          ...scDonList.map((d) => {
+            const n = donBhNhanHang(d);
+            return {
+              ma: String(d.id).toUpperCase(),
+              nguon: "bh" as const,
+              maLk: d.ma_lk,
+              tenLk: d.ten_lk,
+              trangThai: d.trang_thai_cha_label ?? d.giai_doan_label ?? d.trang_thai_cha,
+              ngay: d.tao_luc,
+              nhan: n ? { nhan: donBhNhanHangLabel(n), nguoi: n.nguoi, luc: n.luc } : null,
+            };
+          }),
+        ]
+          .map((d) => ({ ...d, dungMa: !!form.linh_kien_thieu && d.maLk === form.linh_kien_thieu }))
+          .sort((a, b) => Number(!!a.nhan) - Number(!!b.nhan) || Number(b.dungMa) - Number(a.dungMa) || String(b.ngay ?? "").localeCompare(String(a.ngay ?? "")));
+        const donDangChon = donChon.find((d) => d.ma === maNhap);
+        const ddhHopLe = MA_DON_LK_DUNG.test(maNhap) && !donDangChon?.nhan;
         const missingRequired =
           !lyDoChon ||
           !form.noi_dung.trim() ||
@@ -3305,7 +3333,7 @@ export function CaseDetail({
             {thieuLinhKien && (
               <>
                 <div className="text-xs text-[var(--amber-600)] bg-[var(--amber-100)]/50 rounded-lg px-3 py-2">
-                  {tr("Lý do liên quan thiếu linh kiện — bắt buộc nhập đầy đủ linh kiện thiếu, ngày yêu cầu có hàng và chọn mã đơn đặt hàng (DDH-) của linh kiện thiếu.")}</div>
+                  {tr("Lý do liên quan thiếu linh kiện — bắt buộc nhập đầy đủ linh kiện thiếu, ngày yêu cầu có hàng và mã đơn của linh kiện thiếu (DDH- đặt LK hoặc DH- gửi bảo hành).")}</div>
                 <div>
                   <label className="text-xs font-semibold text-[var(--ink-400)]">
                     {tr("Linh kiện thiếu")} <span className="text-[var(--coral-500)]">*</span>
@@ -3330,37 +3358,36 @@ export function CaseDetail({
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-[var(--ink-400)]">
-                    {tr("Mã đơn đặt hàng (DDH-) của linh kiện thiếu")} <span className="text-[var(--coral-500)]">*</span>
+                    {tr("Mã đơn của linh kiện thiếu (DDH- đặt LK / DH- gửi bảo hành)")} <span className="text-[var(--coral-500)]">*</span>
                   </label>
-                  {lkLoading ? (
-                    <div className="mt-1 text-xs text-[var(--ink-400)]">{tr("Đang tải danh sách đơn đặt linh kiện của ca…")}</div>
-                  ) : !lkTaiDuoc ? (
-                    <>
-                      <div className="mt-1 text-xs text-[var(--amber-600)] bg-[var(--amber-100)]/50 rounded-lg px-3 py-2">
-                        {tr("Không tải được danh sách đơn từ app Đặt linh kiện — nhập tay mã DDH- của đơn thiếu.")}</div>
-                      <input
-                        value={form.ma_xuat_hang}
-                        onChange={(e) => setForm({ ...form, ma_xuat_hang: e.target.value })}
-                        placeholder="DDH-000123"
-                        className="focus-ring w-full mt-1 border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm"
-                      />
-                    </>
-                  ) : donDdh.length === 0 ? (
-                    <div className="mt-1 text-xs text-[var(--coral-500)] bg-[var(--coral-100)]/50 rounded-lg px-3 py-2">
-                      {tr("Ca này chưa có đơn đặt linh kiện (DDH-) nào trên app Đặt linh kiện — cần đặt đơn trước khi báo thiếu linh kiện.")}</div>
-                  ) : (
+                  {(lkLoading || scLoading) && <div className="mt-1 text-xs text-[var(--ink-400)]">{tr("Đang tải danh sách đơn của ca…")}</div>}
+                  {!lkLoading && !scLoading && (!lkTaiDuoc || !scTaiDuoc) && (
+                    <div className="mt-1 text-xs text-[var(--amber-600)] bg-[var(--amber-100)]/50 rounded-lg px-3 py-2">
+                      {!lkTaiDuoc && !scTaiDuoc
+                        ? tr("Không tải được danh sách đơn từ app Đặt linh kiện và app Bảo hành đổi trả — nhập tay mã đơn.")
+                        : !lkTaiDuoc
+                          ? tr("Không tải được đơn từ app Đặt linh kiện — đơn DDH- nhập tay.")
+                          : tr("Không tải được đơn từ app Bảo hành đổi trả — đơn DH- nhập tay.")}
+                    </div>
+                  )}
+                  {!lkLoading && !scLoading && donChon.length === 0 && (lkTaiDuoc || scTaiDuoc) && (
+                    <div className="mt-1 text-xs text-[var(--ink-500)] bg-[var(--surface-100)] rounded-lg px-3 py-2">
+                      {tr("Ca này chưa có đơn đặt linh kiện (DDH-) hay đơn gửi bảo hành (DH-) nào mang mã ca — nhập tay mã đơn nếu KTV đặt / gửi chung với ca khác.")}
+                    </div>
+                  )}
+                  {donChon.length > 0 && (
                     <div className="mt-1 space-y-1.5 max-h-60 overflow-y-auto">
-                      {donDdh.map(({ o, nhan, dungMa }) => {
-                        const chon = ddhChon?.o === o;
+                      {donChon.map((d) => {
+                        const chon = d.ma === maNhap;
                         return (
                           <button
-                            key={o.order_id}
+                            key={d.ma}
                             type="button"
-                            disabled={!!nhan}
-                            onClick={() => setForm({ ...form, ma_xuat_hang: o.order_id })}
-                            title={nhan ? tr("Đơn đã nhận hàng — không chọn được") : undefined}
+                            disabled={!!d.nhan}
+                            onClick={() => setForm({ ...form, ma_xuat_hang: d.ma })}
+                            title={d.nhan ? tr("Đơn đã nhận hàng — không chọn được") : undefined}
                             className={`w-full text-left rounded-xl px-3 py-2 text-xs border transition ${
-                              nhan
+                              d.nhan
                                 ? "bg-[#f5f5f7] border-transparent text-[var(--ink-400)] cursor-not-allowed"
                                 : chon
                                   ? "bg-[#0071e3]/10 border-[#0071e3]"
@@ -3368,18 +3395,21 @@ export function CaseDetail({
                             }`}
                           >
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-semibold">{chon ? "✓ " : ""}{o.order_id}</span>
-                              <span>{o.ma_lk}{o.ten_lk ? ` · ${o.ten_lk}` : ""}</span>
-                              {dungMa && !nhan && <span className="text-[#34c759] font-medium">{tr("đúng mã LK thiếu")}</span>}
-                              <span className="ml-auto">{linhKienTrangThaiLabel(o.trang_thai_hien_tai, o.trang_thai_pxk)}</span>
+                              <span className="font-semibold">{chon ? "✓ " : ""}{d.ma}</span>
+                              <span className={`rounded-full px-1.5 text-[10.5px] font-semibold ${d.nguon === "bh" ? "bg-[var(--violet-100)] text-[var(--violet-700)]" : "bg-[var(--ocean-100)] text-[var(--ocean-600)]"}`}>
+                                {d.nguon === "bh" ? tr("Gửi bảo hành") : tr("Đặt LK")}
+                              </span>
+                              <span>{d.maLk ?? ""}{d.tenLk ? ` · ${d.tenLk}` : ""}</span>
+                              {d.dungMa && !d.nhan && <span className="text-[#34c759] font-medium">{tr("đúng mã LK thiếu")}</span>}
+                              <span className="ml-auto">{d.trangThai}</span>
                             </div>
                             <div className="mt-0.5 text-[11px] text-[var(--ink-400)]">
-                              {tr("Đặt")} {fmtDateTime(linhKienIsoToVnLocal(o.ngay_tao))}
-                              {nhan && (
+                              {tr("Tạo")} {d.ngay ? fmtDateTime(d.ngay) : "—"}
+                              {d.nhan && (
                                 <span className="text-[var(--coral-500)] font-medium">
-                                  {" · "}{donLkNhanHangLabel(nhan)}
-                                  {nhan.nguoi ? ` (${nhan.nguoi})` : ""}
-                                  {nhan.luc ? ` ${fmtDateTime(linhKienIsoToVnLocal(nhan.luc))}` : ""}
+                                  {" · "}{d.nhan.nhan}
+                                  {d.nhan.nguoi ? ` (${d.nhan.nguoi})` : ""}
+                                  {d.nhan.luc ? ` ${fmtDateTime(d.nhan.luc)}` : ""}
                                 </span>
                               )}
                             </div>
@@ -3388,9 +3418,20 @@ export function CaseDetail({
                       })}
                     </div>
                   )}
-                  {lkTaiDuoc && form.ma_xuat_hang && !ddhHopLe && (
-                    <div className="mt-1 text-[11px] text-[var(--coral-500)]">
-                      {tr("Mã {0} lần trước không còn chọn được (đã nhận hàng hoặc không thuộc ca) — chọn lại đơn.", form.ma_xuat_hang)}</div>
+                  <input
+                    value={form.ma_xuat_hang}
+                    onChange={(e) => setForm({ ...form, ma_xuat_hang: e.target.value })}
+                    placeholder={tr("Hoặc nhập tay mã đơn: DDH-000123 / DH-009204")}
+                    className="focus-ring w-full mt-1.5 border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm"
+                  />
+                  {maNhap && !MA_DON_LK_DUNG.test(maNhap) && (
+                    <div className="mt-1 text-[11px] text-[var(--coral-500)]">{tr("Mã đơn phải có dạng DDH-xxxxxx hoặc DH-xxxxxx.")}</div>
+                  )}
+                  {donDangChon?.nhan && (
+                    <div className="mt-1 text-[11px] text-[var(--coral-500)]">{tr("Đơn {0} đã nhận hàng — chọn đơn còn thiếu khác.", maNhap)}</div>
+                  )}
+                  {maNhap && MA_DON_LK_DUNG.test(maNhap) && !donDangChon && (
+                    <div className="mt-1 text-[11px] text-[var(--ink-500)]">{tr("Mã không có trong danh sách của ca — hệ thống kiểm mã trên app khi lưu.")}</div>
                   )}
                 </div>
               </>
