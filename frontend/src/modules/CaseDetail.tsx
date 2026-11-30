@@ -61,7 +61,7 @@ import { matchQcThucTe, matchPoDatHang, parseSheetDateTime } from "../lib/purcha
 import { parseRawRow } from "../lib/purchaseWarrantySync";
 import { NskxPanel, NSKX_DOI_TAC } from "../components/NskxPanel";
 import { DtHdBhPanel } from "../components/DtHdBhPanel";
-import { donLkNhanHang, donLkNhanHangLabel, MA_DON_LK_DUNG } from "../lib/linhKienTimeline";
+import { donLkNhanHang, donLkNhanHangLabel, MA_DON_LK_DUNG, useDonLkGoiY } from "../lib/linhKienTimeline";
 import { useLinhKienTimeline, linhKienEventLabel, linhKienSourceLabel, linhKienLoaiDonLabel, linhKienTrangThaiLabel, linhKienActorDisplay, linhKienIsoToVnLocal, linhKienSlThucXuat, linhKienEventLaLogPhu } from "../lib/linhKienTimeline";
 import { shortKhuVuc } from "../lib/khuVucShortLabel";
 import { usePersonDirectory, formatPersonDisplay } from "../lib/personDisplay";
@@ -1307,6 +1307,11 @@ export function CaseDetail({
   const { data: scTimeline, isLoading: scLoading } = useSuaChuaTimeline(c?.id);
   const scDonList = useMemo(() => (scTimeline?.ok ? scTimeline.don : []), [scTimeline]);
   const lkOrders = useMemo(() => lkTimeline?.orders ?? [], [lkTimeline]);
+  // O goi y ma don giai trinh thieu LK (v1.681): them don chua xong cung ma LK cua chinh KTV xu ly ca - chi tai khi form dang mo + da chon LK.
+  const { data: donGoiY, isLoading: goiYLoading } = useDonLkGoiY(
+    c?.id,
+    giaiTrinhModalOpen && lyDoChon?.thuoc_thieu_linh_kien === 1 ? form.linh_kien_thieu : "",
+  );
   // Ma dat hang CUA CA (2026-11-20) -> nguon: don LK cua ca (app linh kien), "Mã xuất hàng liên quan" trong giai trinh, ID Lada.
   // Tab PO dua PO co "ID đặt hàng" trung 1 ma nay len dau (lyDoPoLienQuan).
   const maDatHangCuaCa = useMemo(() => {
@@ -3265,11 +3270,15 @@ export function CaseDetail({
         const thieuLinhKien = lyDoChon?.thuoc_thieu_linh_kien === 1;
         // 2026-11-28: ma don bat buoc. 2026-11-30: danh sach gop 2 nguon - DDH- (app Dat linh kien) + DH- (don gui BH, app Bao hanh doi tra)
         // cua ca; don da nhan hang -> khong chon duoc; ngoai danh sach -> nhap tay dung dang, server kiem ma ton tai tren app khi luu.
-        const lkTaiDuoc = !!lkTimeline?.ok;
-        const scTaiDuoc = !!scTimeline?.ok;
+        // v1.681: co ket qua goi y (don cua ca + don chua xong cung ma LK cua chinh KTV) thi dung no, chua co thi dung don cua ca.
+        const lkNguon = donGoiY?.lk.ok ? donGoiY.lk.orders : lkOrders;
+        const scNguon = donGoiY?.sc.ok ? (donGoiY.sc.don as typeof scDonList) : scDonList;
+        const maCuaCa = new Set([...lkOrders.map((o) => o.order_id.toUpperCase()), ...scDonList.map((d) => String(d.id).toUpperCase())]);
+        const lkTaiDuoc = !!lkTimeline?.ok || !!donGoiY?.lk.ok;
+        const scTaiDuoc = !!scTimeline?.ok || !!donGoiY?.sc.ok;
         const maNhap = form.ma_xuat_hang.trim().toUpperCase();
         const donChon = [
-          ...lkOrders
+          ...lkNguon
             .filter((o) => o.loai_don !== "tra_hang")
             .map((o) => {
               const n = donLkNhanHang(o);
@@ -3280,10 +3289,11 @@ export function CaseDetail({
                 tenLk: o.ten_lk,
                 trangThai: linhKienTrangThaiLabel(o.trang_thai_hien_tai, o.trang_thai_pxk),
                 ngay: linhKienIsoToVnLocal(o.ngay_tao),
+                caGoc: o.ma_yeu_cau_su_co ?? null,
                 nhan: n ? { nhan: donLkNhanHangLabel(n), nguoi: n.nguoi, luc: n.luc ? linhKienIsoToVnLocal(n.luc) : null } : null,
               };
             }),
-          ...scDonList.map((d) => {
+          ...scNguon.map((d) => {
             const n = donBhNhanHang(d);
             return {
               ma: String(d.id).toUpperCase(),
@@ -3292,12 +3302,20 @@ export function CaseDetail({
               tenLk: d.ten_lk,
               trangThai: d.trang_thai_cha_label ?? d.giai_doan_label ?? d.trang_thai_cha,
               ngay: d.tao_luc,
+              caGoc: d.case_id ?? null,
               nhan: n ? { nhan: donBhNhanHangLabel(n), nguoi: n.nguoi, luc: n.luc } : null,
             };
           }),
         ]
-          .map((d) => ({ ...d, dungMa: !!form.linh_kien_thieu && d.maLk === form.linh_kien_thieu }))
-          .sort((a, b) => Number(!!a.nhan) - Number(!!b.nhan) || Number(b.dungMa) - Number(a.dungMa) || String(b.ngay ?? "").localeCompare(String(a.ngay ?? "")));
+          .filter((d, i, arr) => arr.findIndex((x) => x.ma === d.ma) === i)
+          .map((d) => ({ ...d, dungMa: !!form.linh_kien_thieu && d.maLk === form.linh_kien_thieu, cuaCa: maCuaCa.has(d.ma) }))
+          .sort(
+            (a, b) =>
+              Number(!!a.nhan) - Number(!!b.nhan) ||
+              Number(b.cuaCa) - Number(a.cuaCa) ||
+              Number(b.dungMa) - Number(a.dungMa) ||
+              String(b.ngay ?? "").localeCompare(String(a.ngay ?? "")),
+          );
         const donDangChon = donChon.find((d) => d.ma === maNhap);
         const ddhHopLe = MA_DON_LK_DUNG.test(maNhap) && !donDangChon?.nhan;
         const missingRequired =
@@ -3360,7 +3378,14 @@ export function CaseDetail({
                   <label className="text-xs font-semibold text-[var(--ink-400)]">
                     {tr("Mã đơn của linh kiện thiếu (DDH- đặt LK / DH- gửi bảo hành)")} <span className="text-[var(--coral-500)]">*</span>
                   </label>
-                  {(lkLoading || scLoading) && <div className="mt-1 text-xs text-[var(--ink-400)]">{tr("Đang tải danh sách đơn của ca…")}</div>}
+                  {(lkLoading || scLoading || (goiYLoading && !!form.linh_kien_thieu)) && (
+                    <div className="mt-1 text-xs text-[var(--ink-400)]">{tr("Đang tải danh sách đơn của ca…")}</div>
+                  )}
+                  {donGoiY?.ktv && donChon.some((d) => !d.cuaCa) && (
+                    <div className="mt-1 text-[11px] text-[var(--ink-500)]">
+                      {tr("Gồm cả đơn chưa xong cùng mã linh kiện của KTV {0}.", donGoiY.ktv)}
+                    </div>
+                  )}
                   {!lkLoading && !scLoading && (!lkTaiDuoc || !scTaiDuoc) && (
                     <div className="mt-1 text-xs text-[var(--amber-600)] bg-[var(--amber-100)]/50 rounded-lg px-3 py-2">
                       {!lkTaiDuoc && !scTaiDuoc
@@ -3405,6 +3430,12 @@ export function CaseDetail({
                             </div>
                             <div className="mt-0.5 text-[11px] text-[var(--ink-400)]">
                               {tr("Tạo")} {d.ngay ? fmtDateTime(d.ngay) : "—"}
+                              {!d.cuaCa && (
+                                <span className="text-[var(--amber-600)] font-medium">
+                                  {" · "}
+                                  {d.caGoc ? tr("cùng KTV · ca {0}", d.caGoc) : tr("cùng KTV · chưa gắn ca")}
+                                </span>
+                              )}
                               {d.nhan && (
                                 <span className="text-[var(--coral-500)] font-medium">
                                   {" · "}{d.nhan.nhan}

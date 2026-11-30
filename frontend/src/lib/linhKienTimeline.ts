@@ -5,6 +5,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { tr } from "../i18n/tr";
+import type { SuaChuaTimelineResult } from "./suaChuaTimeline";
 
 export interface LinhKienTimelineEvent {
   at: string; // ISO 8601 +07:00
@@ -43,6 +44,8 @@ export interface LinhKienOrder {
   thieu_lk?: LinhKienThieuLk[];
   // 2026-11-26 (linh-kien-app v1.568): ma trang thai phieu xuat kho chua don - xem linhKienTrangThaiLabel.
   trang_thai_pxk?: string | null;
+  // ma ca / YCSC ghi tren don (linh-kien-app 2026-11-09) - o goi y giai trinh thieu LK hien "cùng KTV · ca X" cho don ca khac.
+  ma_yeu_cau_su_co?: string | null;
 }
 
 export interface LinhKienTimelineResult {
@@ -50,6 +53,24 @@ export interface LinhKienTimelineResult {
   ok: boolean;
   error: string | null;
   orders: LinhKienOrder[];
+}
+
+// O goi y ma don cua giai trinh thieu LK (2026-11-30, v1.681): don cua ca + don CHUA XONG cung ma LK cua chinh KTV xu ly ca, 2 app
+// (backend GET /cases/:id/don-lk-goi-y). Chi goi khi form giai trinh dang mo + da chon LK thieu.
+export interface DonLkGoiYResult {
+  ktv: string | null;
+  lk: LinhKienTimelineResult;
+  sc: SuaChuaTimelineResult;
+}
+export function useDonLkGoiY(caseId: string | null | undefined, maLk: string) {
+  return useQuery({
+    queryKey: ["don-lk-goi-y", caseId, maLk],
+    queryFn: () => api.get<DonLkGoiYResult>(`/cases/${encodeURIComponent(caseId!)}/don-lk-goi-y?ma_lk=${encodeURIComponent(maLk)}`),
+    enabled: !!caseId && !!maLk,
+    staleTime: 2 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
 }
 
 export function useLinhKienTimeline(caseId: string | null | undefined) {

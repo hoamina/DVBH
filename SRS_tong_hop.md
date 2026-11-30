@@ -514,6 +514,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - **v1.680 (30/11/2026)** — nguyên văn: "phát sinh thêm trường hợp thiếu linh kiện do đơn bảo hành gửi trả ktv chưa có linh kiện để tra" · chốt: "Có cả 2 nguồn,
   + cho phép nhập thủ công nếu không có trong ds" · ca chưa có đơn ở cả 2 app: "Cho nhập tay mã DH-/DDH-". → danh sách gộp DDH- (Đặt LK) + DH- (gửi bảo hành)
   của ca, luôn có ô nhập tay; server kiểm mã tồn tại trên app tương ứng + chưa nhận hàng (thay cho luật "phải thuộc ca" của v1.677).
+- **v1.681 (30/11/2026)** — nguyên văn: "danh sách DDH- và DH- đề xuất hiện thêm cả các đơn cùng mã linh kiện của chính ktv đang xử lý (ví dụ bơm 24h-s mã xxxxxx)
+  thì load cả các mã DH- của ktv đó đang chưa xong)." → gợi ý thêm đơn chưa xong cùng mã LK của KTV xử lý ca (cả DDH- và DH-), nhãn "cùng KTV · ca X".
 
 ## 21. Chi tiết ca v2 — "8 bước quy trình" (chốt 2026-11-27, v1.673)
 

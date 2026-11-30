@@ -239,6 +239,10 @@ reproduce this bug since it doesn't send that header. Don't remove this setting.
     reach the Bảo hành tab / steps 7–8). Not found → `DON_KHONG_TON_TAI` (no longer "must belong to case" — manual entry allowed). `donBhNhanHang(don)` in
     `lib/suaChuaTimeline.ts` (BE + FE copy): every `don_vi[].phieu_tra.trang_thai === "ktv_da_nhan"`; last phieu_tra log `nguoi === "Hệ thống"` → he_thong.
     FE picker merges `lkOrders` + `scDonList` (badge Đặt LK / Gửi bảo hành) + always-visible manual input.
+  - **v1.681**: `GET /cases/:id/don-lk-goi-y?ma_lk=` → `{ ktv, lk, sc }` = `fetchLinhKienTimeline(env,id,[],goiY)` + `fetchSuaChuaTimeline(env,id,[],goiY)` with
+    `goiY = { ktv: [code in "(...)" of ktv_trien_khai ?? ky_thuat_vien], maLk }` (linh-kien-app v1.583 / suachua v1.179 `&ktv=&ma_lk=`: ≤ 30 unfinished orders of
+    that KTV for that LK, 180 days). FE `useDonLkGoiY` (lib/linhKienTimeline.ts) only when the form is open + LK chosen; picker prefers its lists, dedupes by
+    code, `cuaCa` = code in the case's own lkOrders/scDonList; others labelled "cùng KTV · ca X" (`ma_yeu_cau_su_co` / `case_id`). Validation unchanged.
   - `lib/donLkGanNhat.ts` (2026-11-12, migration 0164 `don_lk_gan_nhat`, v1.577) — Quản lý tồn > Danh sách chi tiết cột "ID đặt hàng
     gần nhất" + trạng thái / ngày đặt / duyệt / xuất hàng cho ca đang tồn có "Mã linh kiện thiếu" ở giải trình gần nhất. Kéo từ linh-kien-app
     `POST /api/partner/v1/don-gan-nhat-theo-ca` (bên đó chọn 1 đơn/ca: bỏ trả hàng/từ chối/huỷ, ưu tiên đúng mã LK thiếu kể cả mã thay thế,

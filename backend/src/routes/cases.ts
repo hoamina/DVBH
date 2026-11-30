@@ -1506,6 +1506,27 @@ cases.get("/:id/linh-kien-timeline", async (c) => {
   return c.json(await fetchLinhKienTimeline(c.env, id));
 });
 
+// GET /:id/don-lk-goi-y?ma_lk=<ma> (2026-11-30, v1.681) - o chon ma don cua giai trinh thieu LK: don cua ca (DDH- app Dat LK + DH- app
+// Bao hanh doi tra) + don CHUA XONG cung ma LK cua chinh KTV dang xu ly ca (ma KTV trong ngoac cua "KTV trien khai", khong co thi
+// "Ky thuat vien"). Tach rieng khoi /linh-kien-timeline + /sua-chua-timeline de don ca khac KHONG lan vao tab / buoc 7-8 cua chi tiet ca.
+cases.get("/:id/don-lk-goi-y", async (c) => {
+  const id = c.req.param("id");
+  const caseRow = await c.env.DB.prepare("SELECT khu_vuc, ktv_trien_khai, ky_thuat_vien FROM case_dvbh WHERE id = ?")
+    .bind(id)
+    .first<{ khu_vuc: string | null; ktv_trien_khai: string | null; ky_thuat_vien: string | null }>();
+  if (!caseRow) return c.json({ error: "NOT_FOUND" }, 404);
+  const scope = scopeByKhuVuc(c);
+  if (scope !== null && !scope.includes(String(caseRow.khu_vuc))) {
+    return c.json({ error: "FORBIDDEN_KHU_VUC" }, 403);
+  }
+  const maKtv = (v: string | null) => v?.match(/^\s*\(([^()]+)\)/)?.[1]?.trim() ?? null;
+  const ktv = maKtv(caseRow.ktv_trien_khai) ?? maKtv(caseRow.ky_thuat_vien);
+  const maLk = (c.req.query("ma_lk") ?? "").trim().slice(0, 64);
+  const goiY = ktv && maLk ? { ktv: [ktv], maLk } : null;
+  const [lk, sc] = await Promise.all([fetchLinhKienTimeline(c.env, id, [], goiY), fetchSuaChuaTimeline(c.env, id, [], goiY)]);
+  return c.json({ ktv, lk, sc });
+});
+
 // Luong "Gui bao hanh linh kien" (he suachua, lib/suaChuaTimeline.ts, 2026-11-06) - CaseDetail tab "Gui BH" +
 // "Tien trinh chung". Cung pham vi khu vuc nhu chi tiet ca.
 cases.get("/:id/sua-chua-timeline", async (c) => {

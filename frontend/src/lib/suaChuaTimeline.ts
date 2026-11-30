@@ -123,6 +123,7 @@ export interface SuaChuaLog {
 
 export interface SuaChuaDon {
   id: string;
+  case_id?: string | null; // suachua v1.178 - ma ca ghi tren don (don lay kem theo ma_don / goi y cung KTV)
   odoo_id: number | null;
   ma_lk: string | null;
   ten_lk: string | null;

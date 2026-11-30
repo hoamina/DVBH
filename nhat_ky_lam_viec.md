@@ -6755,3 +6755,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   ô nhập tay luôn có; server kiểm mã tồn tại trên app tương ứng + chưa nhận hàng (DH-: mọi đơn vị có phiếu trả KTV đã nhận; phân biệt KTV / Hệ thống tự xác nhận).
 - Kiểm thử: typecheck 2 repo + build + i18n; local: mã sai dạng bị từ chối kèm thông báo, `dh-009204` qua bước kiểm (API ngoài chưa cấu hình ở local → chỉ kiểm dạng);
   form hiện cảnh báo tải lỗi + ô nhập tay + ghi chú "kiểm khi lưu". Chưa thử với dữ liệu thật trên production.
+
+## 2026-11-30 (2) — v1.681: Gợi ý mã đơn thiếu LK — thêm đơn chưa xong cùng mã LK của chính KTV
+
+- Yêu cầu (nguyên văn): "danh sách DDH- và DH- đề xuất hiện thêm cả các đơn cùng mã linh kiện của chính ktv đang xử lý (ví dụ bơm 24h-s mã xxxxxx) thì load cả các
+  mã DH- của ktv đó đang chưa xong)."
+- Đã làm: app Bảo hành đổi trả v1.179 + app Đặt LK v1.583 (đã deploy) — `case-timeline` nhận `ktv` + `ma_lk`, trả thêm ≤ 30 đơn chưa xong cùng mã LK của KTV
+  (email lấy cả `email_dang_nhap` và `gmail` — mã Trạm có thể chỉ có `gmail`). DVBH: endpoint `GET /cases/:id/don-lk-goi-y`, ô chọn mã đơn gộp thêm các đơn này
+  (nhãn "cùng KTV · ca X"), đơn của ca vẫn lên đầu; không lẫn vào tab Bảo hành / bước 7–8.
+- Kiểm thử: typecheck 3 repo + build + i18n; SQL chạy thật trên 2 D1 (chỉ đọc) với ca SC2611240242 (KTV thanhlv.trambhptdv-hcm, LK 2008010460): 9 đơn DH- chưa xong,
+  0 đơn DDH-; local: endpoint trả đúng mã KTV từ ca. Chưa mở form trên production.

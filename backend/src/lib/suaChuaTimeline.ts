@@ -25,13 +25,20 @@ const TIMEOUT_MS = 8000;
 
 /** maDon (2026-11-30): ma don gui BH "DH-xxxxxx" can lay KEM (don KTV gui chung voi ca khac) - CHI dung khi kiem ma giai trinh thieu LK,
  *  KHONG truyen cho tab Bao hanh / buoc 7-8 cua chi tiet ca (don ca khac lam sai tien do tra xac). */
-export async function fetchSuaChuaTimeline(env: Env, caseId: string, maDon: string[] = []): Promise<SuaChuaTimelineResult> {
+export async function fetchSuaChuaTimeline(
+  env: Env,
+  caseId: string,
+  maDon: string[] = [],
+  // 2026-11-30 (v1.681): them don gui BH CHUA XONG cung ma LK cua chinh KTV xu ly ca (suachua v1.179 `&ktv=&ma_lk=`) - chi cho o goi y.
+  goiY: { ktv: string[]; maLk: string } | null = null,
+): Promise<SuaChuaTimelineResult> {
   if (!env.SUACHUA_APP_URL || !env.SUACHUA_APP_API_KEY) {
     return { configured: false, ok: false, error: "NOT_CONFIGURED", don: [] };
   }
   const url =
     `${env.SUACHUA_APP_URL}/api/partner/v1/case-timeline?id=${encodeURIComponent(caseId)}` +
-    (maDon.length ? `&ma_don=${encodeURIComponent(maDon.slice(0, 20).join(","))}` : "");
+    (maDon.length ? `&ma_don=${encodeURIComponent(maDon.slice(0, 20).join(","))}` : "") +
+    (goiY ? `&ktv=${encodeURIComponent(goiY.ktv.join(","))}&ma_lk=${encodeURIComponent(goiY.maLk)}` : "");
   const init: RequestInit = { headers: { "X-API-Key": env.SUACHUA_APP_API_KEY }, signal: AbortSignal.timeout(TIMEOUT_MS) };
   try {
     // Service Binding tren production (fetch() thang workers.dev cung tai khoan bi loi 1042); local dev

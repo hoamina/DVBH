@@ -41,8 +41,9 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
 - Ca tồn = chưa có thời gian hoàn thành. Giám sát giải trình định kỳ; mỗi lần 1 dòng log, không ghi đè, lưu vĩnh viễn.
 - **Giải trình thiếu linh kiện bắt buộc mã đơn của LK thiếu (v1.677, mở rộng v1.680)**: lý do thuộc nhóm thiếu LK → ngoài mã LK thiếu + ngày yêu cầu
   có hàng, GS phải có mã đơn, 2 nguồn: **`DDH-…`** (đơn app Đặt linh kiện) hoặc **`DH-…`** (đơn gửi bảo hành, app Bảo hành đổi trả — LK thiếu vì chờ
-  phòng BH trả LK cho KTV). Danh sách gộp đơn của ca ở cả 2 app (đơn đúng mã LK thiếu lên đầu, bỏ đơn trả hàng); đơn không có trong danh sách (KTV đặt /
-  gửi chung với ca khác) → **nhập tay**. Đơn **đã nhận hàng** → chặn, ghi rõ ai xác nhận: DDH- = **KTV đã nhận hàng** / **Hệ thống tự xác nhận đã nhận**
+  phòng BH trả LK cho KTV). Danh sách gộp đơn của ca ở cả 2 app + (v1.681) **đơn CHƯA XONG cùng mã LK thiếu của chính KTV xử lý ca** (mã KTV trong ngoặc
+  của "KTV triển khai", không có thì "Kỹ thuật viên"; ≤ 30 đơn / app, 180 ngày; nhãn "cùng KTV · ca X"); đơn của ca lên đầu, rồi đơn đúng mã LK; bỏ đơn trả
+  hàng. Đơn không có trong danh sách → **nhập tay**. Đơn **đã nhận hàng** → chặn, ghi rõ ai xác nhận: DDH- = **KTV đã nhận hàng** / **Hệ thống tự xác nhận đã nhận**
   (quá 10 ngày) / **Kho đã kết thúc / trừ kho**; DH- = mọi đơn vị có phiếu trả "KTV đã nhận" → **KTV đã nhận linh kiện trả** / **Hệ thống tự xác nhận KTV
   đã nhận** (quá 14 ngày, người thao tác "Hệ thống"). Server kiểm khi lưu: sai dạng / mã không tồn tại trên app tương ứng / đã nhận → từ chối kèm lý do;
   app ngoài không trả lời được → chỉ kiểm đúng dạng. Lưu vào cột cũ `ma_xuat_hang_lien_quan`. Import CSV giải trình cũ / ETX / log tự động không áp luật này.

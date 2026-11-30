@@ -63,7 +63,14 @@ const TIMEOUT_MS = 8000;
 const MA_DDH = /DDH-\d{3,}/gi;
 
 /** themMaDon (2026-11-30): ma DDH- lay KEM ngoai ma ghi trong giai trinh (GS nhap tay khi giai trinh thieu LK). */
-export async function fetchLinhKienTimeline(env: Env, caseId: string, themMaDon: string[] = []): Promise<LinhKienTimelineResult> {
+/** goiY (2026-11-30, v1.681): them don CHUA XONG cung ma LK cua chinh KTV xu ly ca (linh-kien-app v1.583 `&ktv=&ma_lk=`) - CHI cho o goi y
+ *  ma don cua giai trinh thieu LK (GET /cases/:id/don-lk-goi-y), khong dung cho chi tiet ca. */
+export async function fetchLinhKienTimeline(
+  env: Env,
+  caseId: string,
+  themMaDon: string[] = [],
+  goiY: { ktv: string[]; maLk: string } | null = null,
+): Promise<LinhKienTimelineResult> {
   if (!env.LINHKIEN_APP_URL || !env.LINHKIEN_APP_API_KEY) {
     return { configured: false, ok: false, error: "NOT_CONFIGURED", orders: [] };
   }
@@ -78,7 +85,8 @@ export async function fetchLinhKienTimeline(env: Env, caseId: string, themMaDon:
   const maDon = [...new Set([...themMaDon, ...gt.flatMap((r) => (r.m.match(MA_DDH) ?? []).map((x) => x.toUpperCase()))])].slice(0, 20);
   const url =
     `${env.LINHKIEN_APP_URL}/api/partner/v1/case-timeline?id=${encodeURIComponent(caseId)}` +
-    (maDon.length ? `&ma_don=${encodeURIComponent(maDon.join(","))}` : "");
+    (maDon.length ? `&ma_don=${encodeURIComponent(maDon.join(","))}` : "") +
+    (goiY ? `&ktv=${encodeURIComponent(goiY.ktv.join(","))}&ma_lk=${encodeURIComponent(goiY.maLk)}` : "");
   const init: RequestInit = { headers: { "X-API-Key": env.LINHKIEN_APP_API_KEY }, signal: AbortSignal.timeout(TIMEOUT_MS) };
   try {
     // Service Binding tren production (fetch() thang workers.dev cung tai khoan bi loi 1042 - xem

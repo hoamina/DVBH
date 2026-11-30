@@ -15102,5 +15102,8 @@
   "Hoặc nhập tay mã đơn: DDH-000123 / DH-009204": ["Or type the order code: DDH-000123 / DH-009204","Atau ketik kode pesanan: DDH-000123 / DH-009204"],
   "Mã đơn phải có dạng DDH-xxxxxx hoặc DH-xxxxxx.": ["Order code must look like DDH-xxxxxx or DH-xxxxxx.","Kode pesanan harus berformat DDH-xxxxxx atau DH-xxxxxx."],
   "Đơn {0} đã nhận hàng — chọn đơn còn thiếu khác.": ["Order {0} has been received — choose another pending order.","Pesanan {0} sudah diterima — pilih pesanan lain yang masih kurang."],
-  "Mã không có trong danh sách của ca — hệ thống kiểm mã trên app khi lưu.": ["Code not in this case's list — the system will verify it in the app when saving.","Kode tidak ada di daftar kasus ini — sistem akan memeriksanya di aplikasi saat menyimpan."]
+  "Mã không có trong danh sách của ca — hệ thống kiểm mã trên app khi lưu.": ["Code not in this case's list — the system will verify it in the app when saving.","Kode tidak ada di daftar kasus ini — sistem akan memeriksanya di aplikasi saat menyimpan."],
+  "Gồm cả đơn chưa xong cùng mã linh kiện của KTV {0}.": ["Includes pending orders of the same part for technician {0}.","Termasuk pesanan belum selesai dengan suku cadang yang sama milik teknisi {0}."],
+  "cùng KTV · ca {0}": ["same technician · case {0}","teknisi sama · kasus {0}"],
+  "cùng KTV · chưa gắn ca": ["same technician · no case linked","teknisi sama · belum ditautkan kasus"]
 }
