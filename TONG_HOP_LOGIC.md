@@ -10,6 +10,9 @@
   ca lặp, nạp gas, tranh chấp, thiếu linh kiện, báo cáo NSKX…
 - 1 Worker (Hono) phục vụ API + React build; D1 là CSDL duy nhất; R2 cho ảnh chụp JSON lớn chỉ-đọc (ca đã đóng theo ngày); Cron Triggers.
   Google OAuth tự triển khai, tài khoản mới chờ Admin duyệt + gán vai trò / khu vực. Đa ngôn ngữ VI / EN / ID, đa quốc gia (VN, ID…).
+  File Excel tải về (v1.682): tiêu đề cột VÀ giá trị lựa chọn hệ thống (lý do tồn / quá hạn / giải trình, trạng thái CRM… — cùng bản dịch `gt()` của màn hình,
+  ô ghép "A; B" dịch từng phần) theo ngôn ngữ người tải; chữ tự do / tên / mã giữ nguyên. Giữ tiếng Việt: Mẫu tính lương, Mẫu tính báo cáo, 52 cột mẫu Form tồn,
+  file mẫu để điền rồi tải lên lại (Loại trừ khảo sát).
 
 ## 2. Vai trò
 
@@ -124,7 +127,7 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   Admin đang xem PH có nút "↻ Cập nhật ngày lễ PH" chạy ngay.
   Ô Chủ nhật = xám đậm nền trơn; ngày loại trừ Admin thêm (nghỉ phép, đào tạo…) = xám nhạt kẻ sọc (v1.660). Lũy kế / Tổng / Báo cáo tồn theo khu vực dùng số đã sửa; ảnh Telegram đã gửi không đổi. "Loại trừ" = xám kẻ sọc chéo, chữ xám (v1.657, trước là be — dễ lẫn với ô vàng/cam); ngày Tổng cộng có 1 số khu vực bị loại trừ = viền nét đứt sẫm (trước là nền hồng). Có chú thích màu trên bảng.
 - Lý do giải trình cuối cùng theo tháng (Quản lý tồn): bảng + 2 biểu đồ (tỷ lệ từng lý do; từng lý do chia theo khu vực / nhóm PH),
-  tính trên trình duyệt từ cùng dữ liệu bảng. Tên lý do hiện theo ngôn ngữ người xem (bản dịch EN/ID ở Cài đặt › Lý do, v1.663); file Excel giữ tiếng Việt.
+  tính trên trình duyệt từ cùng dữ liệu bảng. Tên lý do hiện theo ngôn ngữ người xem (bản dịch EN/ID ở Cài đặt › Lý do, v1.663); file Excel cũng dịch theo ngôn ngữ người tải (v1.682).
   Dòng hệ thống tự ghi "Case đã được kết thúc" (lib/autoLogCaKetThuc.ts) KHÔNG phải lý do giải trình → bỏ qua, mỗi ca lấy giải trình cuối cùng còn lại
   trong tháng; ca chỉ có dòng tự động thì không tính (v1.664).
 - **Chi tiết ca — 2 giao diện (v1.673)**: **v2 "8 bước quy trình" là mặc định**, nút **v1 | v2** trên thanh tiêu đề popup, lựa chọn lưu riêng từng máy

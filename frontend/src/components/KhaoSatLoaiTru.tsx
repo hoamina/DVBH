@@ -167,6 +167,8 @@ export function KhaoSatLoaiTruTab({ kyThuatVienOptions }: { kyThuatVienOptions: 
         { KTV: "and.mn2", "Nhóm lỗi": "120 phút, Lỡ kế hoạch", "Từ ngày": "01/10/2026", "Đến ngày": "15/10/2026", "Ghi chú": "" },
       ],
       ["KTV", "Nhóm lỗi", "Từ ngày", "Đến ngày", "Ghi chú"],
+      undefined,
+      true, // file mau de tai len lai: parseNhomLoi doc gia tri tieng Viet
     );
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Loai tru");

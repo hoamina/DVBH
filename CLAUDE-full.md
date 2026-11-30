@@ -766,3 +766,7 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   (helper `ticketKetThuc()` ở `frontend/src/lib/linhKienTimeline.ts`, sự kiện chia theo ticket bằng `suKienCuaTicket()` — chuyển từ `ThieuHangPanel.tsx`).
 - Dùng ở: `MuaHangPanel` (ThieuHangBox), `ThieuHangPanel` (nhãn + luồng dừng ở mốc "Kết thúc", bỏ chặng giao KTV), `GiaiTrinhLichSu` (chip), `buocQuyTrinh` bước 4.
 - Ca vẫn tồn tới khi CRM có thời gian hoàn thành — ticket/đơn không đóng ca.
+
+- **Excel dịch giá trị (v1.682, 2026-11-30)**: `lib/excelChung.ts` `giaTriExcel()` dịch ô chuỗi qua `gt()` khi ngôn ngữ ≠ vi (ô ghép "; " / ", " dịch từng phần).
+  `taoSheetTuDong(..., giuTieuDe, giuGiaTri)`: cột trong `giuTieuDe` (mẫu Form tồn) giữ cả giá trị; `giuGiaTri=true` cho file MẪU sẽ được tải lên lại
+  (KhaoSatLoaiTru). File mẫu mới để nhập lại phải truyền `giuGiaTri=true`. Mẫu tính lương / báo cáo không qua hàm này nên giữ tiếng Việt.

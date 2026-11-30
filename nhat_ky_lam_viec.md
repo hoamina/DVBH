@@ -6765,3 +6765,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   (nhãn "cùng KTV · ca X"), đơn của ca vẫn lên đầu; không lẫn vào tab Bảo hành / bước 7–8.
 - Kiểm thử: typecheck 3 repo + build + i18n; SQL chạy thật trên 2 D1 (chỉ đọc) với ca SC2611240242 (KTV thanhlv.trambhptdv-hcm, LK 2008010460): 9 đơn DH- chưa xong,
   0 đơn DDH-; local: endpoint trả đúng mã KTV từ ca. Chưa mở form trên production.
+
+## 2026-11-30 (3) — v1.682: File Excel tải về dịch cả giá trị lựa chọn hệ thống (EN / ID)
+
+- Yêu cầu (nguyên văn): "file tải về khu chọn ngôn ngữ EN hoặc DI đang vẫn hiện tiếng việt ở các lựa chọn hệ thống như lý do tồn, lý do quá hạn..." → "fix".
+- Nguyên nhân: `taoSheetTuDong` (`lib/excelChung.ts`, đường ghi chung của mọi file tải về) chỉ dịch tiêu đề cột; giá trị ô cố ý giữ tiếng Việt (quyết định cũ).
+- Đã làm: thêm `giaTriExcel()` — ô chuỗi đi qua `gt()` như màn hình (bản dịch lựa chọn Cài đặt → từ điển giá trị CRM/Odoo); không khớp nguyên ô thì thử tách
+  "; " / ", " và chỉ dùng khi có phần được dịch. Giữ tiếng Việt: 3 mẫu cố định (Mẫu tính lương, Mẫu tính báo cáo, cột mẫu Form tồn) và file mẫu Loại trừ khảo sát
+  (tải lên lại, parser đọc tiếng Việt). Ngôn ngữ "vi" không đổi gì.
+- Kiểm thử: typecheck frontend + i18n. Chưa tải file thật ở chế độ EN/ID trên production.
