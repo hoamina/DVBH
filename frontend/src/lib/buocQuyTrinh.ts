@@ -10,7 +10,7 @@
 //   chua   = chua toi
 //   bo_qua = khong ap dung cho ca nay (vd ca khong dat linh kien -> bo qua 3,4,5,7,8; kho co san -> bo qua 4)
 import type { CaseRow, LichHenItem } from "../types";
-import type { LinhKienOrder } from "./linhKienTimeline";
+import { ticketKetThuc, type LinhKienOrder } from "./linhKienTimeline";
 import type { SuaChuaDon } from "./suaChuaTimeline";
 import { tr } from "../i18n/tr";
 import { phutLamViec, fmtPhut, type KieuGio } from "./gioLamViec";
@@ -196,8 +196,10 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
   const thieu = orders.flatMap((o) => o.thieu_lk ?? []);
   const coThieuEvent = orders.some((o) => o.timeline.some((e) => e.source === "thieu_lk"));
   if (thieu.length || coThieuEvent || dv.soPo > 0) {
-    const chuaVe = thieu.filter((t) => !t.ngay_hang_ve_thuc_te);
-    if (thieu.length && chuaVe.length === 0) dat(4, maxLuc(thieu.map((t) => t.ngay_hang_ve_thuc_te)), tr("Mua hàng"));
+    // Ticket "Ket thuc" (thieu_lk_ket_thuc) ma khong ghi ngay hang ve = da xu ly xong, moc lay luc ket thuc (2026-11-30).
+    const lucXong = orders.flatMap((o) => (o.thieu_lk ?? []).map((t) => t.ngay_hang_ve_thuc_te || ticketKetThuc(o, t)?.at || null));
+    const chuaVe = thieu.filter((_, i) => !lucXong[i]);
+    if (thieu.length && chuaVe.length === 0) dat(4, maxLuc(lucXong), tr("Mua hàng"));
     else {
       const batDau = minLuc([...thieu.map((t) => t.ngay_tao), ...orders.flatMap((o) => o.timeline.filter((e) => e.source === "thieu_lk").map((e) => e.at))]);
       Object.assign(b(4), { trangThai: "dang" as TrangThaiBuoc, luc: batDau.luc, lucMs: batDau.ms });

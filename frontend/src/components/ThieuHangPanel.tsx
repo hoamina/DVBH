@@ -21,21 +21,14 @@ import {
   linhKienTrangThaiLabel,
   type LinhKienOrder,
   type LinhKienThieuLk,
-  type LinhKienTimelineEvent,
+  lkMs,
+  suKienCuaTicket,
+  ticketKetThuc,
 } from "../lib/linhKienTimeline";
 
 const THIEU_HUY = new Set(["thieu_lk_huy_bo", "thieu_lk_kho_tu_choi", "thieu_lk_mua_hang_tu_choi"]);
 
-/** Moc thoi gian (ms) tu ISO co offset hoac gio VN "YYYY-MM-DD[ HH:MM:SS]". */
-const ms = (s: string) => new Date(s.includes("T") ? s : `${s.length <= 10 ? `${s}T00:00:00` : s.replace(" ", "T")}+07:00`).getTime();
-
-function suKienCuaTicket(o: LinhKienOrder, t: LinhKienThieuLk): LinhKienTimelineEvent[] {
-  const ds = [...(o.thieu_lk ?? [])].sort((a, b) => ms(a.ngay_tao) - ms(b.ngay_tao));
-  const i = ds.findIndex((x) => x.id === t.id);
-  const tu = ms(t.ngay_tao) - 60_000;
-  const den = ds[i + 1] ? ms(ds[i + 1].ngay_tao) - 60_000 : Infinity;
-  return o.timeline.filter((e) => e.source === "thieu_lk" && ms(e.at) >= tu && ms(e.at) < den);
-}
+const ms = lkMs;
 
 export function ticketBiHuy(o: LinhKienOrder, t: LinhKienThieuLk): boolean {
   const ev = suKienCuaTicket(o, t);
@@ -50,6 +43,7 @@ export function mocCuaTicket(o: LinhKienOrder, t: LinhKienThieuLk): SuaChuaMoc[]
   const choMua = dauTien(ev, "thieu_lk_cho_mua_hang");
   const daDat = dauTien(ev, "thieu_lk_mua_hang_da_dat");
   const hangVeEv = cuoiCung(ev, "thieu_lk_kho_xac_nhan_hang_ve");
+  const ketThuc = ticketKetThuc(o, t);
   const hangVeAt = hangVeEv?.at ?? (t.ngay_hang_ve_thuc_te || null);
   const pxkSau = hangVeAt ? o.timeline.filter((e) => e.source === "phieu_xuat_kho" && ms(e.at) >= ms(hangVeAt) - 60_000) : [];
   const gui = dauTien(pxkSau, "pxk_dang_gui_ktv");
@@ -61,9 +55,11 @@ export function mocCuaTicket(o: LinhKienOrder, t: LinhKienThieuLk): SuaChuaMoc[]
     ...(choMua || daDat ? [moc("mua_dat", "Mua hàng đặt", daDat)] : []),
     hangVeEv
       ? moc("hang_ve", "Hàng về", hangVeEv)
-      : { key: "hang_ve", label: "Hàng về", trang_thai: hangVeAt ? "xong" : "chua", at: vn(hangVeAt), nguoi: null, ghi_chu: null },
-    moc("kho_gui", "Kho gửi KTV", gui),
-    moc("ktv_nhan", "KTV nhận", nhan),
+      : !hangVeAt && ketThuc
+        ? moc("hang_ve", "Kết thúc", ketThuc)
+        : { key: "hang_ve", label: "Hàng về", trang_thai: hangVeAt ? "xong" : "chua", at: vn(hangVeAt), nguoi: null, ghi_chu: null },
+    // Ticket "Ket thuc" ma khong ghi hang ve -> ticket dong tai day, khong cho chang giao KTV.
+    ...(!hangVeAt && ketThuc ? [] : [moc("kho_gui", "Kho gửi KTV", gui), moc("ktv_nhan", "KTV nhận", nhan)]),
   ];
   let sauXong = false;
   for (let i = ds.length - 1; i >= 0; i--) {
@@ -91,8 +87,9 @@ function TicketCard({ o, t }: { o: LinhKienOrder; t: LinhKienThieuLk }) {
   const [chiTiet, setChiTiet] = useState(false);
   const ds = mocCuaTicket(o, t);
   const ev = suKienCuaTicket(o, t);
+  const ketThuc = !huy && !t.ngay_hang_ve_thuc_te && !!ticketKetThuc(o, t);
   const daVe = ds.find((m) => m.key === "hang_ve")?.trang_thai === "xong";
-  const xong = ds.every((m) => m.trang_thai === "xong");
+  const xong = ketThuc || ds.every((m) => m.trang_thai === "xong");
   const now = Date.now();
   const hangVeAt = ds.find((m) => m.key === "hang_ve")?.at;
   const choNgay = Math.max(0, Math.floor(((daVe && hangVeAt ? ms(hangVeAt) : now) - ms(t.ngay_tao)) / 86_400_000));
@@ -139,6 +136,8 @@ function TicketCard({ o, t }: { o: LinhKienOrder; t: LinhKienThieuLk }) {
                 ▴
               </button>
             </>
+          ) : ketThuc ? (
+            <Badge tone="teal">{tr("Đã kết thúc")}</Badge>
           ) : xong ? (
             <Badge tone="teal">{tr("Đã giao KTV")}</Badge>
           ) : daVe ? (
@@ -162,7 +161,7 @@ function TicketCard({ o, t }: { o: LinhKienOrder; t: LinhKienThieuLk }) {
               </span>
             }
           />
-          <Field label={tr("Hàng về thực tế")} value={hangVeAt ? fmtDateTime(hangVeAt) : "—"} />
+          <Field label={ketThuc ? tr("Kết thúc lúc") : tr("Hàng về thực tế")} value={hangVeAt ? fmtDateTime(hangVeAt) : "—"} />
           <Field label={daVe ? tr("Thời gian chờ hàng") : tr("Đã chờ")} value={tr("{0} ngày", choNgay)} />
           <Field
             label={tr("Đơn liên quan")}

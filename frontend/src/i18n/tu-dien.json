@@ -15086,5 +15086,7 @@
   "Mỗi mốc 1 dòng: ngày giờ + tiêu đề": ["One line per milestone: date/time + title","Satu baris per tahap: tanggal/jam + judul"],
   "Rút gọn": ["Compact","Ringkas"],
   "Hiện đầy đủ log từng mốc": ["Show full logs of each milestone","Tampilkan log lengkap setiap tahap"],
-  "Đầy đủ": ["Full","Lengkap"]
+  "Đầy đủ": ["Full","Lengkap"],
+  "Kết thúc lúc": ["Ended at","Selesai pada"],
+  "đã kết thúc": ["ended","selesai"]
 }

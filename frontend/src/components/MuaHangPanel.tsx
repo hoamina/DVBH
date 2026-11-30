@@ -23,6 +23,7 @@ import {
   linhKienLoaiDonLabel,
   linhKienSlThucXuat,
   linhKienTrangThaiLabel,
+  ticketKetThuc,
   type LinhKienOrder,
   type LinhKienTimelineEvent,
 } from "../lib/linhKienTimeline";
@@ -161,10 +162,11 @@ function ThieuHangBox({ o }: { o: LinhKienOrder }) {
       <div className="space-y-1">
         {ds.map((t) => {
           const daVe = !!t.ngay_hang_ve_thuc_te;
+          const ketThuc = !daVe && !!ticketKetThuc(o, t);
           return (
             <div key={t.id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[var(--ink-700)]">
               <MoAppLink base={LINHKIEN_URL} id={t.id} />
-              <Badge tone={daVe ? "teal" : "amber"}>{daVe ? tr("Hàng đã về") : tr("Đang chờ hàng")}</Badge>
+              <Badge tone={daVe || ketThuc ? "teal" : "amber"}>{daVe ? tr("Hàng đã về") : ketThuc ? tr("Đã kết thúc") : tr("Đang chờ hàng")}</Badge>
               <span className="font-medium">{dl(t.ly_do) || tr("(chưa rõ lý do)")}</span>
               <span className="text-[var(--ink-500)]">· {tr("tạo {0}", fmtDateTime(vn(t.ngay_tao)))}</span>
               <span className="text-[var(--ink-500)]">· {tr("dự kiến {0}", t.ngay_du_kien_co_hang ? fmtDateTime(vn(t.ngay_du_kien_co_hang)) : "—")}</span>

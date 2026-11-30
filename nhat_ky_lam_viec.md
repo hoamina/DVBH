@@ -6732,3 +6732,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   trái, luồng phải). Sửa kèm: chấm luồng nổi đè thanh nút đáy điện thoại.
 - Kiểm thử: typecheck + build + i18n; local ca 1078080 ở 1440×900 (Rút gọn / Đầy đủ, cột ngày trái; thẻ có luồng dựng thử trong trang → 2 cột đúng hàng) và
   390×600 (Rút gọn 1 dòng, thanh nút đáy không bị đè). Dữ liệu local không có đơn LK thật nên chưa thấy luồng mini thật ở cột phải.
+
+## 2026-11-30 — v1.680: Ticket thiếu hàng đã "Kết thúc" không còn hiện "Đang chờ hàng"
+
+- Yêu cầu (nguyên văn): "đơn thiếu hàng này đã được duyệt rồi, sao trên app dvbh vẫn đang tồn" (ảnh: đơn DDH-007096, ticket TLK-001119 "gần nhất: Kết thúc"
+  nhưng nhãn "Đang chờ hàng").
+- Nguyên nhân: (1) Ca còn tồn vì CRM chưa có thời gian hoàn thành — đúng luật, đơn/ticket bên app Đặt linh kiện không đóng ca. (2) Lỗi hiển thị: DVBH chỉ
+  coi ticket xong khi có `ngay_hang_ve_thuc_te`; ticket Kho/Admin bấm "Kết thúc" (`thieu_lk_ket_thuc`) mà không ghi ngày hàng về vẫn hiện "Đang chờ hàng",
+  bước 4 "Mua hàng" của luồng 8 bước vẫn "đang xử lý".
+- Đã làm: `lib/linhKienTimeline.ts` thêm `suKienCuaTicket` / `ticketKetThuc` dùng chung; ticket kết thúc → nhãn "Đã kết thúc" (tab Mua hàng, tab Thiếu hàng,
+  chip trong lịch sử giải trình), luồng ticket dừng ở mốc "Kết thúc", bước 4 tính xong tại lúc kết thúc.
+- Kiểm thử: typecheck + build + i18n. Chưa xem trên ca thật bằng trình duyệt.

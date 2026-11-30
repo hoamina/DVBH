@@ -229,3 +229,23 @@ export function donLkNhanHangLabel(n: DonNhanHang): string {
   if (n.boi === "kho") return tr("Kho đã kết thúc / trừ kho");
   return tr("KTV đã nhận hàng");
 }
+
+// ---- Ticket thieu hang: su kien + trang thai ket thuc (2026-11-30) ----
+/** Moc thoi gian (ms) tu ISO co offset hoac gio VN "YYYY-MM-DD[ HH:MM:SS]". */
+export const lkMs = (s: string) => new Date(s.includes("T") ? s : `${s.length <= 10 ? `${s}T00:00:00` : s.replace(" ", "T")}+07:00`).getTime();
+
+/** Su kien thieu_lk trong timeline gan theo DON (khong co ma ticket) -> don nhieu ticket: chia theo ngay_tao ticket. */
+export function suKienCuaTicket(o: LinhKienOrder, t: LinhKienThieuLk): LinhKienTimelineEvent[] {
+  const ds = [...(o.thieu_lk ?? [])].sort((a, b) => lkMs(a.ngay_tao) - lkMs(b.ngay_tao));
+  const i = ds.findIndex((x) => x.id === t.id);
+  const tu = lkMs(t.ngay_tao) - 60_000;
+  const den = ds[i + 1] ? lkMs(ds[i + 1].ngay_tao) - 60_000 : Infinity;
+  return o.timeline.filter((e) => e.source === "thieu_lk" && lkMs(e.at) >= tu && lkMs(e.at) < den);
+}
+
+/** Ticket da duoc Kho/Admin "Ket thuc" (su kien cuoi = thieu_lk_ket_thuc) - coi nhu da xu ly xong, du khong ghi ngay hang ve. */
+export function ticketKetThuc(o: LinhKienOrder, t: LinhKienThieuLk): LinhKienTimelineEvent | null {
+  const ev = suKienCuaTicket(o, t);
+  const cuoi = ev[ev.length - 1];
+  return cuoi && cuoi.event === "thieu_lk_ket_thuc" ? cuoi : null;
+}

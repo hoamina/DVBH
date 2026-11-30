@@ -751,3 +751,9 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   CaseDetail loads `/settings/giai-trinh-exclude-ngay` (staleTime 1h) and keeps rows for `__ALL__[:<nuoc>]` or the case's khu_vuc as `ngayNghi`.
   Shown in v2 tiles (chip Đạt / Trong hạn / Quá SLA) + card line "⏱ …", v1 LuongTamBuoc (red "Quá SLA" chip, tooltip, detail list), summary "N bước quá SLA".
 
+## Ticket thiếu hàng "Kết thúc" (v1.680, 2026-11-30)
+
+- Ticket thiếu hàng (`thieu_lk` của đơn từ app Đặt linh kiện) coi là ĐÃ XONG khi có `ngay_hang_ve_thuc_te` HOẶC sự kiện cuối của ticket là `thieu_lk_ket_thuc`
+  (helper `ticketKetThuc()` ở `frontend/src/lib/linhKienTimeline.ts`, sự kiện chia theo ticket bằng `suKienCuaTicket()` — chuyển từ `ThieuHangPanel.tsx`).
+- Dùng ở: `MuaHangPanel` (ThieuHangBox), `ThieuHangPanel` (nhãn + luồng dừng ở mốc "Kết thúc", bỏ chặng giao KTV), `GiaiTrinhLichSu` (chip), `buocQuyTrinh` bước 4.
+- Ca vẫn tồn tới khi CRM có thời gian hoàn thành — ticket/đơn không đóng ca.

@@ -11,7 +11,7 @@ import { fmtDate, fmtDateTime, type GiaiTrinhRow } from "../types";
 import { dl } from "../lib/banDichDuLieu";
 import { tr } from "../i18n/tr";
 import type { SheetRow } from "../lib/purchaseWarrantySync";
-import { linhKienIsoToVnLocal, linhKienTrangThaiLabel, type LinhKienOrder } from "../lib/linhKienTimeline";
+import { linhKienIsoToVnLocal, linhKienTrangThaiLabel, ticketKetThuc, type LinhKienOrder } from "../lib/linhKienTimeline";
 import { donBiHuy } from "./MuaHangPanel";
 import { poTone, sheetNgayVeDb } from "./PoDatHangPanel";
 
@@ -164,7 +164,7 @@ function LinhKienTomTat({
   // nen don tram dat khong chon ma ca van co trong lkOrders (2026-11-26).
   const maDdh = new Set([...maXuat].flatMap((m) => (m.toUpperCase().match(/DDH-\d{3,}/g) ?? [])));
   const don = lkOrders.filter((o) => o.ma_lk === ma || maXuat.has(o.order_id) || maDdh.has(o.order_id.toUpperCase()));
-  const ticket = don.flatMap((o) => (o.ma_lk === ma ? (o.thieu_lk ?? []) : []));
+  const ticket = don.flatMap((o) => (o.ma_lk === ma ? (o.thieu_lk ?? []).map((t) => ({ ...t, ketThuc: !t.ngay_hang_ve_thuc_te && !!ticketKetThuc(o, t) })) : []));
   const po = poRows.filter((r) => r.maLinhKienDeXuat === ma || r.maLinhKienGoc === ma);
   // Ma xuat hang neu trong giai trinh nhung khong thay don tuong ung tren app -> van liet ke (co the la don sheet cu).
   const maXuatKhongThay = [...maXuat].filter((m) => !don.some((o) => o.order_id === m || m.toUpperCase().includes(o.order_id.toUpperCase())));
@@ -231,9 +231,11 @@ function LinhKienTomTat({
                 title={tr("Mở tab Thiếu hàng")}
               >
                 ⚠ <span className="font-mono">{t.id}</span>
-                <span className={daVe ? "text-[var(--teal-600)]" : "text-[var(--orange-600)]"}>
+                <span className={daVe || t.ketThuc ? "text-[var(--teal-600)]" : "text-[var(--orange-600)]"}>
                   ·{" "}
-                  {daVe
+                  {t.ketThuc
+                    ? tr("đã kết thúc")
+                    : daVe
                     ? tr("hàng về {0}", ddmm(linhKienIsoToVnLocal(t.ngay_hang_ve_thuc_te!)))
                     : t.ngay_du_kien_co_hang
                       ? tr("dự kiến {0}", ddmm(linhKienIsoToVnLocal(t.ngay_du_kien_co_hang)))
