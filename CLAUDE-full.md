@@ -770,3 +770,7 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **Excel dịch giá trị (v1.682, 2026-11-30)**: `lib/excelChung.ts` `giaTriExcel()` dịch ô chuỗi qua `gt()` khi ngôn ngữ ≠ vi (ô ghép "; " / ", " dịch từng phần).
   `taoSheetTuDong(..., giuTieuDe, giuGiaTri)`: cột trong `giuTieuDe` (mẫu Form tồn) giữ cả giá trị; `giuGiaTri=true` cho file MẪU sẽ được tải lên lại
   (KhaoSatLoaiTru). File mẫu mới để nhập lại phải truyền `giuGiaTri=true`. Mẫu tính lương / báo cáo không qua hàm này nên giữ tiếng Việt.
+
+- **Cache dashboard months / filters hết hạn theo ngày (v1.683, 2026-12-01)**: `getOrComputeTrongNgay` trong `lib/precomputedCache.ts` (so `date(updated_at,'+7 hours')`
+  với hôm nay VN). Lý do: `recomputeDashboardCaches` (waitUntil sau import) không còn ghi được từ 03/11 mà không có `bg_error` → bản theo phạm vi
+  (`precomputed_cache_<qg>`) kẹt vĩnh viễn (PH months = [] từ 10/11). Cache nào chỉ dựa vào tác vụ nền sau import thì nên có hạn tự thân như vậy.

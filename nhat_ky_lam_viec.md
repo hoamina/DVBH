@@ -6774,3 +6774,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   "; " / ", " và chỉ dùng khi có phần được dịch. Giữ tiếng Việt: 3 mẫu cố định (Mẫu tính lương, Mẫu tính báo cáo, cột mẫu Form tồn) và file mẫu Loại trừ khảo sát
   (tải lên lại, parser đọc tiếng Việt). Ngôn ngữ "vi" không đổi gì.
 - Kiểm thử: typecheck frontend + i18n. Chưa tải file thật ở chế độ EN/ID trên production.
+
+## 2026-12-01 — v1.683: Tổng quan PH chỉ hiện tháng 12 trong ô chọn tháng
+
+- Yêu cầu (nguyên văn): "data PH hiện mỗi tháng 12 => fix" (ảnh: Overview, quốc gia PH, ô tháng chỉ có "Month 12/2026 (current)").
+- Nguyên nhân (đã tra D1 thật, chỉ SELECT): `precomputed_cache_ph` khoá `dashboard-months` = `{"months":[]}` từ 10/11 (lúc PH chưa có ca đóng); thật ra PH có
+  11/2026 (494 ca) + 12/2026. Bản lưu chỉ được tính lại trong tác vụ nền sau import, mà tác vụ này lặng lẽ không chạy xong từ 03/11 (bản gốc cũng đứng
+  ở 03/11, `bg_error` rỗng) → mọi phạm vi (VN, PH…) kẹt danh sách tháng + giá trị bộ lọc khu vực / hãng cũ.
+- Đã làm: `getOrComputeTrongNgay` (`lib/precomputedCache.ts`) — bản lưu hết hạn khi sang ngày VN mới; dùng cho `/dashboard/months`, `/dashboard/filters`
+  và bảng theo khu vực. Tối đa 1 lần tính / ngày / phạm vi được xem.
+- Kiểm thử: typecheck backend; câu SQL hết hạn chạy thử trên D1 thật (PH months → hết hạn). Chưa mở lại màn Tổng quan PH sau deploy.
+- Còn dở: chưa tìm ra vì sao tác vụ nền sau import không xong (không có log lỗi); "Cập nhật lúc" trên thanh trên của phạm vi quốc gia cũng có thể cũ.

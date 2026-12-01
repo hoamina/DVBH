@@ -63,6 +63,23 @@ export async function getOrCompute<T>(db: D1Database, key: string, compute: () =
   return value;
 }
 
+/**
+ * Nhu getOrCompute nhung ban luu HET HAN khi sang ngay VN moi (updated_at luu UTC -> doi +7h). Luoi an toan cho cac cache chi
+ * duoc tinh lai trong tac vu nen sau import (dashboard months / filters): 2026-12-01 phat hien tac vu do lang le khong chay xong
+ * tu 03/11 (bg_error rong) -> danh sach thang PH ket o [] tu 10/11, chi hien thang hien tai. Chi phi: toi da 1 lan tinh / ngay /
+ * pham vi duoc xem.
+ */
+export async function getOrComputeTrongNgay<T>(db: D1Database, key: string, compute: () => Promise<T>): Promise<T> {
+  const row = await db
+    .prepare("SELECT payload, date(updated_at, '+7 hours') = date('now', '+7 hours') AS con_han FROM precomputed_cache WHERE key = ?")
+    .bind(key)
+    .first<{ payload: string; con_han: number }>();
+  if (row && row.con_han === 1) return JSON.parse(row.payload) as T;
+  const value = await compute();
+  await writeCache(db, key, value);
+  return value;
+}
+
 /** Tinh lai VA ghi de cache theo key, bat ke da co hay chua - dung khi biet chac du lieu nguon vua doi (sau import). */
 export async function recompute<T>(db: D1Database, key: string, compute: () => Promise<T>): Promise<T> {
   const value = await compute();
