@@ -6785,3 +6785,16 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   và bảng theo khu vực. Tối đa 1 lần tính / ngày / phạm vi được xem.
 - Kiểm thử: typecheck backend; câu SQL hết hạn chạy thử trên D1 thật (PH months → hết hạn). Chưa mở lại màn Tổng quan PH sau deploy.
 - Còn dở: chưa tìm ra vì sao tác vụ nền sau import không xong (không có log lỗi); "Cập nhật lúc" trên thanh trên của phạm vi quốc gia cũng có thể cũ.
+
+## 2026-12-01 (2) — v1.684: SỰ CỐ v1.683 làm D1 quá tải (log out liên tục, đếm tồn = 0) → rollback + sửa lại tháng PH an toàn
+
+- Yêu cầu (nguyên văn): "app đang bị bug, bị log out liên tục, đếm ca tồn không nhảy" (ảnh: Quản lý tồn toàn 0).
+- Nguyên nhân: v1.683 cho cả `/dashboard/filters` hết hạn theo ngày và tính lại ĐỒNG BỘ trong request. Bản gốc / VN cũ từ 03/11 → mỗi lần tải trang quét 9 lượt
+  toàn bảng, không kịp lưu → lặp lại → D1 "overloaded" cho mọi request (log `wrangler tail`: `/auth/me`, settings, cases… 500). `/auth/me` lỗi → app hiện màn
+  đăng nhập; các ô đếm ra 0. Ảnh hưởng khoảng 09:48 → ~14:10 giờ VN ngày 01/12.
+- Đã làm: `wrangler rollback` về v1.682 (log 75 giây sau: 66 request, 0 lỗi). Sửa lại: bộ lọc về như cũ (không hết hạn); chỉ `/dashboard/months` có lưới an toàn —
+  trả bản cũ ngay, `nhanLamMoiTrongNgay` (UPDATE có điều kiện) cho đúng 1 request / ngày / phạm vi bổ sung tháng ở nền (`waitUntil`), đọc tăng dần từ đầu tháng
+  mới nhất đã có (EXPLAIN: dùng `idx_case_hoan_thanh_not_null`, VN ~22 nghìn dòng). PH (danh sách rỗng) quét đầy đủ 1 lần (~1 nghìn dòng PH).
+- Kiểm thử: typecheck backend + build; EXPLAIN + chạy thử truy vấn trên D1 thật; theo dõi log sau deploy.
+- Bài học: KHÔNG bao giờ cho cache của phép tính nặng tự hết hạn rồi tính lại đồng bộ trong request đọc nhiều — luôn trả bản cũ + làm mới nền có khoá chiếm quyền.
+- Còn dở: bộ lọc khu vực / hãng các phạm vi vẫn cũ từ 03/11 (tác vụ nền sau import không ghi xong — chưa rõ vì sao).

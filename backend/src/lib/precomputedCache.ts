@@ -63,22 +63,28 @@ export async function getOrCompute<T>(db: D1Database, key: string, compute: () =
   return value;
 }
 
-/**
- * Nhu getOrCompute nhung ban luu HET HAN khi sang ngay VN moi (updated_at luu UTC -> doi +7h). Luoi an toan cho cac cache chi
- * duoc tinh lai trong tac vu nen sau import (dashboard months / filters): 2026-12-01 phat hien tac vu do lang le khong chay xong
- * tu 03/11 (bg_error rong) -> danh sach thang PH ket o [] tu 10/11, chi hien thang hien tai. Chi phi: toi da 1 lan tinh / ngay /
- * pham vi duoc xem.
- */
-export async function getOrComputeTrongNgay<T>(db: D1Database, key: string, compute: () => Promise<T>): Promise<T> {
+/** Doc cache kem co "con han" = cap nhat trong hom nay (gio VN; updated_at luu UTC). */
+export async function docCacheKemHan<T>(db: D1Database, key: string): Promise<{ payload: T; conHan: boolean } | null> {
   const row = await db
     .prepare("SELECT payload, date(updated_at, '+7 hours') = date('now', '+7 hours') AS con_han FROM precomputed_cache WHERE key = ?")
     .bind(key)
     .first<{ payload: string; con_han: number }>();
-  if (row && row.con_han === 1) return JSON.parse(row.payload) as T;
-  const value = await compute();
-  await writeCache(db, key, value);
-  return value;
+  return row ? { payload: JSON.parse(row.payload) as T, conHan: row.con_han === 1 } : null;
 }
+
+/** Chiem quyen lam moi 1 key trong hom nay: dat updated_at = bay gio CHI KHI dong con la ngay cu. true = request nay duoc lam
+ * (cac request dong thoi khac nhan false) -> toi da 1 lan / ngay / pham vi, ke ca khi lan lam moi that bai. */
+export async function nhanLamMoiTrongNgay(db: D1Database, key: string): Promise<boolean> {
+  const r = await db
+    .prepare(
+      "UPDATE precomputed_cache SET updated_at = datetime('now') WHERE key = ? AND date(updated_at, '+7 hours') <> date('now', '+7 hours')",
+    )
+    .bind(key)
+    .run();
+  return (r.meta?.changes ?? 0) > 0;
+}
+
+export const ghiCache = writeCache;
 
 /** Tinh lai VA ghi de cache theo key, bat ke da co hay chua - dung khi biet chac du lieu nguon vua doi (sau import). */
 export async function recompute<T>(db: D1Database, key: string, compute: () => Promise<T>): Promise<T> {

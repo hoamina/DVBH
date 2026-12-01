@@ -8,7 +8,7 @@ import { scopeByKhuVuc, khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { getDailyReportWithDelta, getSnapshotForUserAnToan, isDefaultReportParams } from "../lib/dailySnapshot";
 import { type DashboardFilterParams, computeDashboardKpis, PIVOT_DIMS, computeDashboardPivot, computeBaoCaoNganh } from "../lib/dashboardCompute";
 import { DIM_NGANH_HANG } from "../lib/backlogAgeSnapshot";
-import { getOrCompute, getOrComputeTrongNgay, DASHBOARD_MONTHS_CACHE_KEY, DASHBOARD_SYNC_STATUS_CACHE_KEY, DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY } from "../lib/precomputedCache";
+import { getOrCompute, docCacheKemHan, nhanLamMoiTrongNgay, ghiCache, DASHBOARD_MONTHS_CACHE_KEY, DASHBOARD_SYNC_STATUS_CACHE_KEY, DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY } from "../lib/precomputedCache";
 import { cachedReport, buildReportKey, chayGomDoc } from "../lib/reportCache";
 import { KHU_VUC_AN_KHOI_BAO_CAO } from "../lib/filterParams";
 
@@ -104,7 +104,7 @@ export function deriveDashboardFilters(idx: DashboardFiltersByKhuVuc, scope: str
 }
 
 export async function computeDashboardFilters(db: D1Database, scope: string[] | null): Promise<DashboardFiltersPayload> {
-  const idx = await getOrComputeTrongNgay(db, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, () => computeDashboardFiltersByKhuVuc(db));
+  const idx = await getOrCompute(db, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, () => computeDashboardFiltersByKhuVuc(db));
   return deriveDashboardFilters(idx, scope);
 }
 
@@ -118,7 +118,7 @@ dashboard.get("/filters", async (c) => {
   // Toan he thong: 1 dong cache san. Theo pham vi: ghep trong bo nho tu bang theo khu_vuc (khong quet D1, khong cache rieng).
   let payload =
     scope === null
-      ? await getOrComputeTrongNgay(c.env.DB, DASHBOARD_FILTERS_CACHE_KEY, () => computeDashboardFilters(c.env.DB, null))
+      ? await getOrCompute(c.env.DB, DASHBOARD_FILTERS_CACHE_KEY, () => computeDashboardFilters(c.env.DB, null))
       : await computeDashboardFilters(c.env.DB, scope);
   // Dropdown KTV: 1 dong / ma, ten moi nhat (lib/ktvTen.ts) - loc theo KTV khop moi ten cua cung ma (ktvLocClause).
   const bang = await layBangTenKtv(c.env.DB);
@@ -178,12 +178,38 @@ export async function computeDashboardMonths(db: D1Database): Promise<DashboardM
   return { months: results.map((r) => r.thang) };
 }
 
+/** Bo sung thang moi TANG DAN: chi doc ca dong tu dau thang moi nhat da co (index idx_case_hoan_thanh_not_null) - vai nghin dong,
+ * khong quet lai toan bo lich su. Danh sach cu rong -> quet day du 1 lan. */
+async function lamMoiThangTangDan(db: D1Database, cu: string[]): Promise<DashboardMonthsPayload> {
+  if (cu.length === 0) return computeDashboardMonths(db);
+  const { results } = await db
+    .prepare(
+      `SELECT DISTINCT strftime('%Y-%m', thoi_gian_hoan_thanh) as thang FROM case_hieu_luc
+       WHERE thoi_gian_hoan_thanh IS NOT NULL AND thoi_gian_hoan_thanh >= ?`,
+    )
+    .bind(`${cu[0]}-01`)
+    .all<{ thang: string }>();
+  const ds = new Set([...cu, ...results.map((r) => r.thang).filter(Boolean)]);
+  return { months: [...ds].sort().reverse() };
+}
+
 // GET /api/dashboard/months - danh sach thang xu ly (theo thoi_gian_hoan_thanh) de loc bao cao.
-// Doc qua precomputed_cache - danh sach thang chi doi khi co ca dong moi, ma dieu do cung chi
-// xay ra qua import (xem importRoute.ts).
+// Doc qua precomputed_cache (tinh lai sau import). 2026-12-01: tac vu nen sau import khong con ghi xong tu 03/11 -> ban theo
+// nuoc ket (PH = [] tu 10/11, o thang chi co "thang hien tai"). Luoi an toan: ban luu cu hon hom nay (gio VN) -> TRA NGAY ban cu,
+// 1 request duy nhat / ngay / pham vi (nhanLamMoiTrongNgay chiem quyen bang UPDATE co dieu kien) bo sung thang moi O NEN, doc tang
+// dan. KHONG tinh lai dong bo trong request (v1.683 lam vay cho ca /filters -> moi lan tai trang quet 9 luot -> D1 overload, rollback).
 dashboard.get("/months", async (c) => {
-  const payload = await getOrComputeTrongNgay(c.env.DB, DASHBOARD_MONTHS_CACHE_KEY, () => computeDashboardMonths(c.env.DB));
-  return c.json(payload);
+  const db = c.env.DB;
+  const row = await docCacheKemHan<DashboardMonthsPayload>(db, DASHBOARD_MONTHS_CACHE_KEY);
+  if (!row) return c.json(await getOrCompute(db, DASHBOARD_MONTHS_CACHE_KEY, () => computeDashboardMonths(db)));
+  if (!row.conHan && (await nhanLamMoiTrongNgay(db, DASHBOARD_MONTHS_CACHE_KEY))) {
+    c.executionCtx.waitUntil(
+      lamMoiThangTangDan(db, row.payload.months)
+        .then((v) => ghiCache(db, DASHBOARD_MONTHS_CACHE_KEY, v))
+        .catch((e) => console.error("[dashboard/months] lam moi that bai:", e)),
+    );
+  }
+  return c.json(row.payload);
 });
 
 // GET /api/dashboard/daily-report - bao cao "dong bang" 08:00 sang VN + delta trong ngay (xem

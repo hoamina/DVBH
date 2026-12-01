@@ -774,3 +774,7 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **Cache dashboard months / filters hết hạn theo ngày (v1.683, 2026-12-01)**: `getOrComputeTrongNgay` trong `lib/precomputedCache.ts` (so `date(updated_at,'+7 hours')`
   với hôm nay VN). Lý do: `recomputeDashboardCaches` (waitUntil sau import) không còn ghi được từ 03/11 mà không có `bg_error` → bản theo phạm vi
   (`precomputed_cache_<qg>`) kẹt vĩnh viễn (PH months = [] từ 10/11). Cache nào chỉ dựa vào tác vụ nền sau import thì nên có hạn tự thân như vậy.
+
+- **SỰ CỐ v1.683 → v1.684 (2026-12-01)**: `getOrComputeTrongNgay` (tính lại ĐỒNG BỘ khi bản lưu cũ hơn hôm nay) áp cho `/dashboard/filters` → mỗi request quét 9 lượt,
+  D1 overloaded toàn app ~4 giờ (log out, đếm 0). Đã rollback + bỏ hàm đó. Thay bằng `docCacheKemHan` + `nhanLamMoiTrongNgay` (UPDATE có điều kiện = khoá
+  1 request / ngày / phạm vi) + làm mới ở `waitUntil`, CHỈ cho `/dashboard/months` (đọc tăng dần qua index). Mẫu này là cách duy nhất được phép để làm mới cache nặng.

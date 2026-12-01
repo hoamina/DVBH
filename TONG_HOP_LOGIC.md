@@ -193,9 +193,9 @@ theo phạm vi** sau mỗi lần import.
 tồn, tồn trên 3/5/7/14 ngày và số theo khu vực (đủ cho biểu đồ "Số ca tồn theo mốc thời gian"), bỏ danh sách ID ca; dòng `canh_bao_ton|all`
 giữ nguyên. Không tra lại được danh sách ca của một ngày quá 35 ngày.
 
-**Danh sách tháng + giá trị bộ lọc khu vực / hãng (v1.683):** lưu sẵn trong `precomputed_cache` (theo từng phạm vi / quốc gia), tính lại sau import
-VÀ tự hết hạn khi sang ngày VN mới (`getOrComputeTrongNgay`) — lần xem đầu tiên mỗi ngày tính lại cho phạm vi đó. Tháng mới / hãng mới xuất hiện
-chậm nhất sang ngày hôm sau.
+**Danh sách tháng (ô chọn tháng, v1.684):** lưu sẵn trong `precomputed_cache` theo từng phạm vi / quốc gia, tính lại sau import. Lưới an toàn: bản lưu
+cũ hơn hôm nay (giờ VN) → vẫn trả bản cũ ngay, 1 request duy nhất / ngày / phạm vi bổ sung tháng mới ở nền (chỉ đọc ca đóng từ đầu tháng mới nhất đã có).
+Giá trị bộ lọc khu vực / hãng vẫn chỉ tính lại sau import (KHÔNG tự hết hạn — thử ở v1.683 gây quá tải D1, đã rollback).
 
 ## 8. Lịch chạy tự động (UTC, `wrangler.smarttrade.jsonc`)
 
