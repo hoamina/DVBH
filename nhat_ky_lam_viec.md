@@ -6798,3 +6798,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck backend + build; EXPLAIN + chạy thử truy vấn trên D1 thật; theo dõi log sau deploy.
 - Bài học: KHÔNG bao giờ cho cache của phép tính nặng tự hết hạn rồi tính lại đồng bộ trong request đọc nhiều — luôn trả bản cũ + làm mới nền có khoá chiếm quyền.
 - Còn dở: bộ lọc khu vực / hãng các phạm vi vẫn cũ từ 03/11 (tác vụ nền sau import không ghi xong — chưa rõ vì sao).
+
+## 2026-12-02 — v1.685: Đẩy log lịch sử hẹn lịch sang app vi phạm cho KTV xem khi giải trình
+
+- Yêu cầu (nguyên văn): "App vi phạm hiện tại đang đẩy 1 số thông tin cơ bản, để phục vụ cho thông tin giải trình => đẩy log lịch sử hẹn lịch vào app vi phạm
+  cho ktv nhìn thấy (tạo lúc mấy h, hẹn mấy giờ, lý do + ghi chú)".
+- Đã làm: `GET /api/partner/case-lookup` (app vi phạm gọi khi KTV mở "Thông tin case (DVBH)") trả thêm `preview.lich_hen` — mảng đã chuẩn hoá từ
+  `case_dvbh.lich_hen` (Odoo): tạo lúc, hẹn lúc, lý do, trạng thái, ghi chú, ảnh bằng chứng; sắp theo thời điểm tạo. Không thêm truy vấn (cùng 1 SELECT case).
+  App vi phạm (repo riêng) hiện khối "Lịch sử hẹn lịch".
+- Lý do: Odoo không có trường lý do riêng → lý do = "KTV hẹn lịch" / "Khách hàng hẹn lại lịch" (theo người hẹn), chi tiết nằm ở ghi chú.
+- Kiểm thử: typecheck backend; xem mẫu dữ liệu thật `lich_hen` trên D1 (chỉ SELECT) để khớp tên trường.

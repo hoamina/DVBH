@@ -778,3 +778,11 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **SỰ CỐ v1.683 → v1.684 (2026-12-01)**: `getOrComputeTrongNgay` (tính lại ĐỒNG BỘ khi bản lưu cũ hơn hôm nay) áp cho `/dashboard/filters` → mỗi request quét 9 lượt,
   D1 overloaded toàn app ~4 giờ (log out, đếm 0). Đã rollback + bỏ hàm đó. Thay bằng `docCacheKemHan` + `nhanLamMoiTrongNgay` (UPDATE có điều kiện = khoá
   1 request / ngày / phạm vi) + làm mới ở `waitUntil`, CHỈ cho `/dashboard/months` (đọc tăng dần qua index). Mẫu này là cách duy nhất được phép để làm mới cache nặng.
+
+## Log hẹn lịch sang app Vi phạm (v1.685, 2026-12-02)
+
+- `routes/partnerApi.ts`: `CASE_LOOKUP_COLUMNS` thêm `lich_hen`; `chuanHoaLichHen()` đổi chuỗi JSON Odoo (migration 0142) thành mảng
+  `{stt, ngay_tao, thoi_gian_hen, nguoi_hen_lich, ly_do, trang_thai, trang_thai_label, ghi_chu, anh_bang_chung: string[]}`, sắp `ngay_tao` tăng dần.
+  Không thêm truy vấn D1. Trường bổ sung → các đối tác khác dùng case-lookup bỏ qua được.
+- Odoo không có "lý do" riêng: `ly_do` = nhãn từ `nguoi_hen_lich` (technician → "KTV hẹn lịch", customer → "Khách hàng hẹn lại lịch").
+- Phía app vi phạm (repo `vi pham app`): `CaseLookupPanel.tsx` khối "Lịch sử hẹn lịch"; cache cũ thiếu trường này → tự đồng bộ lại 1 lần (im lặng).

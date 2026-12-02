@@ -226,6 +226,7 @@ Luôn là mảng (rỗng `[]` nếu không có / không tìm thấy case), sắp
 | `xu_ly_24h_bucket` | string | Có | Nhóm thời gian xử lý theo mốc 24h (chuỗi mô tả — thêm 2026-09-11) |
 | `ly_do_huy` | string | Có | Lý do hủy case (chỉ có giá trị nếu case đã bị hủy — thêm 2026-09-11) |
 | `link_hinh_anh` | array of string | Không (luôn là mảng, có thể rỗng `[]`) | Danh sách URL ảnh báo cáo công việc do KTV upload, đã lọc trùng và chuẩn hóa (thêm 2026-09-11) |
+| `lich_hen` | array of object | Không (luôn là mảng, có thể rỗng `[]`) | Log lịch sử hẹn lịch kỹ thuật (nguồn Odoo, thêm 2026-12-02), thứ tự tạo cũ → mới. Mỗi phần tử: `stt`, `ngay_tao` (tạo lịch lúc), `thoi_gian_hen` (hẹn lúc), `nguoi_hen_lich` (`technician`/`customer`), `ly_do` (nhãn: "KTV hẹn lịch" / "Khách hàng hẹn lại lịch" — Odoo không có trường lý do riêng), `trang_thai` (`active`/`moved`/`cancelled`) + `trang_thai_label`, `ghi_chu`, `anh_bang_chung` (mảng URL, cần đăng nhập OCRM). Giờ VN. |
 
 **Lưu ý về các field thời gian** (`ngay_mua`, `thoi_gian_cskh_tiep_nhan`, `thoi_gian_hen_xu_ly`,
 `thoi_gian_hoan_thanh`, `ngay_import`, `ngay_cap_nhat_gan_nhat`): đây là chuỗi giờ **địa phương Việt

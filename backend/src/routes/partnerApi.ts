@@ -286,7 +286,56 @@ const CASE_LOOKUP_COLUMNS = [
   "ngay_san_xuat",
   // 05/11/2026: app sua chua xac dinh nguoi duoc tao don bao hanh = Tram (ky_thuat_vien) HOAC KTV trien khai (migration 0135).
   "ktv_trien_khai",
+  // 02/12/2026: app vi pham hien "Lịch sử hẹn lịch" cho KTV khi giai trinh (JSON Odoo, migration 0142) - tra ve
+  // dang MANG da chuan hoa (xem chuanHoaLichHen) chu khong phai chuoi JSON tho.
+  "lich_hen",
 ] as const;
+
+// Nhan "ly do" hen lich - Odoo KHONG co truong ly do rieng, chi co nguoi_hen_lich (KTV hen / KH hen lai) + ghi_chu.
+const LY_DO_HEN_LICH: Record<string, string> = {
+  technician: "KTV hẹn lịch",
+  customer: "Khách hàng hẹn lại lịch",
+};
+const TRANG_THAI_HEN_LICH: Record<string, string> = {
+  active: "Đang hiệu lực",
+  moved: "Đã dời lịch",
+  cancelled: "Đã hủy",
+};
+
+// case_dvbh.lich_hen (chuoi JSON) -> mang log hen lich theo thu tu TAO (cu -> moi): tao luc / hen luc / ly do / ghi chu.
+function chuanHoaLichHen(raw: unknown) {
+  if (typeof raw !== "string" || !raw.trim()) return [];
+  let arr: unknown;
+  try {
+    arr = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(arr)) return [];
+  type Raw = { stt?: unknown; thoi_gian_hen?: unknown; nguoi_hen_lich?: unknown; trang_thai?: unknown; ghi_chu?: unknown; ngay_tao?: unknown; anh_bang_chung?: unknown };
+  const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  return (arr as Raw[])
+    .filter((p) => p && typeof p === "object")
+    .map((p, i) => {
+      const nguoi = str(p.nguoi_hen_lich);
+      const tt = str(p.trang_thai);
+      const anh = Array.isArray(p.anh_bang_chung) ? p.anh_bang_chung : [];
+      return {
+        stt: Number(p.stt) || i + 1,
+        ngay_tao: str(p.ngay_tao),
+        thoi_gian_hen: str(p.thoi_gian_hen),
+        nguoi_hen_lich: nguoi,
+        ly_do: nguoi ? (LY_DO_HEN_LICH[nguoi] ?? nguoi) : null,
+        trang_thai: tt,
+        trang_thai_label: tt ? (TRANG_THAI_HEN_LICH[tt] ?? tt) : null,
+        ghi_chu: str(p.ghi_chu),
+        anh_bang_chung: anh
+          .map((a: { url?: unknown }) => (a && typeof a.url === "string" ? a.url : null))
+          .filter((u: string | null): u is string => !!u && /^https?:\/\//i.test(u)),
+      };
+    })
+    .sort((a, b) => (a.ngay_tao ?? "").localeCompare(b.ngay_tao ?? "") || a.stt - b.stt);
+}
 type CaseLookupRow = Record<(typeof CASE_LOOKUP_COLUMNS)[number], string | number | null>;
 
 // GET /api/partner/case-lookup?id=... - tra cuu 1 case theo ID, CHI phuc vu he thong doc lap moi
@@ -378,7 +427,7 @@ partnerApi.get("/case-lookup", async (c) => {
     giai_trinh: vpGtByViPham.get(r.id) ?? [],
   }));
 
-  const preview = { ...caseRow, link_hinh_anh: parseHinhAnhUrls(caseRow.link_hinh_anh) };
+  const preview = { ...caseRow, link_hinh_anh: parseHinhAnhUrls(caseRow.link_hinh_anh), lich_hen: chuanHoaLichHen(caseRow.lich_hen) };
   return c.json({ found: true, preview, giaiTrinh, khaoSat, viPham });
 });
 
