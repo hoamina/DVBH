@@ -795,3 +795,7 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   Không thêm truy vấn D1. Trường bổ sung → các đối tác khác dùng case-lookup bỏ qua được.
 - Odoo không có "lý do" riêng: `ly_do` = nhãn từ `nguoi_hen_lich` (technician → "KTV hẹn lịch", customer → "Khách hàng hẹn lại lịch").
 - Phía app vi phạm (repo `vi pham app`): `CaseLookupPanel.tsx` khối "Lịch sử hẹn lịch"; cache cũ thiếu trường này → tự đồng bộ lại 1 lần (im lặng).
+
+- **Phân loại lý do giải trình (v1.689, 2026-12-02, migration 0183)**: `settings_ly_do.phan_loai` ∈ {"Chủ quan","Khách quan", NULL}; hằng số `PHAN_LOAI_LY_DO`
+  ở `routes/settings.ts` + `SettingsModule.tsx` (đồng bộ tay). Lý do tự động (ETX, Case đã được kết thúc, Giải trình qua tranh chấp) để `bat_tat = 0`: ẩn khỏi
+  dropdown GS (`CaseDetail` lọc `bat_tat`, POST giải trình kiểm `bat_tat = 1`) nhưng luồng tự động ghi thẳng tên nên vẫn chạy.

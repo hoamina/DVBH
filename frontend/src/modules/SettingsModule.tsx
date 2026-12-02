@@ -117,6 +117,9 @@ const LOAI_DONG_BO_LABELS: Record<string, string> = {
 
 // Cot "Bản dịch (EN / ID)" cho cac bang lua chon (2026-10-29, migration 0150, "Đa quốc gia" Q3 - xem components/BanDichCell.tsx).
 type CoBanDich = { id: number; ban_dich_en?: string | null; ban_dich_id?: string | null; nhom_loi_en?: string | null; nhom_loi_id?: string | null };
+// Phan loai ly do qua han (migration 0183) - khop PHAN_LOAI_LY_DO o backend/src/routes/settings.ts.
+const PHAN_LOAI_LY_DO = ["Chủ quan", "Khách quan"];
+
 function cotBanDich<T>(bang: string, queryKey: string[], truong: "ban_dich" | "nhom_loi" = "ban_dich"): Column<T> {
   return {
     key: `${truong}_dich`,
@@ -140,7 +143,7 @@ export function SettingsModule() {
   const qc = useQueryClient();
   const personDir = usePersonDirectory();
   const [addOpen, setAddOpen] = useState(false);
-  const [newReason, setNewReason] = useState({ ten: "", thieu: false, tranhChap: false });
+  const [newReason, setNewReason] = useState({ ten: "", thieu: false, tranhChap: false, phanLoai: "" });
   const [addPhanLoaiOpen, setAddPhanLoaiOpen] = useState(false);
   const [newPhanLoai, setNewPhanLoai] = useState("");
   const [addLyDoTonOpen, setAddLyDoTonOpen] = useState(false);
@@ -326,11 +329,20 @@ export function SettingsModule() {
     },
   });
 
+  const doiPhanLoai = useMutation({
+    mutationFn: ({ id, phan_loai }: { id: number; phan_loai: string | null }) => api.patch(`/settings/ly-do/${id}`, { phan_loai }),
+    onSuccess: () => {
+      addToast(tr("Đã cập nhật cài đặt lý do chậm"));
+      qc.invalidateQueries({ queryKey: ["settings-ly-do"] });
+    },
+  });
+
   const addReasonMutation = useMutation({
-    mutationFn: () => api.post("/settings/ly-do", { ten_ly_do: newReason.ten, thuoc_thieu_linh_kien: newReason.thieu, thuoc_tranh_chap: newReason.tranhChap }),
+    mutationFn: () =>
+      api.post("/settings/ly-do", { ten_ly_do: newReason.ten, thuoc_thieu_linh_kien: newReason.thieu, thuoc_tranh_chap: newReason.tranhChap, phan_loai: newReason.phanLoai || null }),
     onSuccess: () => {
       addToast(tr("Đã thêm lý do chậm mới"));
-      setNewReason({ ten: "", thieu: false, tranhChap: false });
+      setNewReason({ ten: "", thieu: false, tranhChap: false, phanLoai: "" });
       setAddOpen(false);
       qc.invalidateQueries({ queryKey: ["settings-ly-do"] });
     },
@@ -805,6 +817,25 @@ export function SettingsModule() {
       header: tr("Thuộc tranh chấp"),
       render: (r) => <ToggleSwitch checked={!!r.thuoc_tranh_chap} onChange={() => toggleReason.mutate({ id: r.id, field: "thuoc_tranh_chap", value: !r.thuoc_tranh_chap })} />,
     },
+    {
+      key: "phan_loai",
+      header: tr("Phân loại"),
+      // Gia tri luu tieng Viet (khoa so sanh); chi dich nhan hien thi.
+      render: (r) => (
+        <select
+          value={r.phan_loai ?? ""}
+          onChange={(e) => doiPhanLoai.mutate({ id: r.id, phan_loai: e.target.value || null })}
+          className="focus-ring border border-[var(--line)] rounded-lg px-2 py-1 text-xs bg-white"
+        >
+          <option value="">{tr("— Chưa phân loại —")}</option>
+          {PHAN_LOAI_LY_DO.map((p) => (
+            <option key={p} value={p}>
+              {tr(p)}
+            </option>
+          ))}
+        </select>
+      ),
+    },
   ];
 
   const lyDoChamColumns: Column<LyDoChamMuaLkRow>[] = [
@@ -1158,6 +1189,7 @@ export function SettingsModule() {
                     bat_tat: "Bật / Tắt",
                     thuoc_thieu_linh_kien: "Thuộc thiếu linh kiện",
                     thuoc_tranh_chap: "Thuộc tranh chấp",
+                    phan_loai: "Phân loại",
                   })
                 }
               >
@@ -1784,6 +1816,21 @@ export function SettingsModule() {
             <input type="checkbox" checked={newReason.thieu} onChange={(e) => setNewReason({ ...newReason, thieu: e.target.checked })} />  {tr("Thuộc nhóm thiếu linh kiện")}</label>
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" checked={newReason.tranhChap} onChange={(e) => setNewReason({ ...newReason, tranhChap: e.target.checked })} />  {tr("Thuộc nhóm tranh chấp")}</label>
+          <div>
+            <label className="text-xs font-semibold text-[var(--ink-400)]">{tr("Phân loại")}</label>
+            <select
+              value={newReason.phanLoai}
+              onChange={(e) => setNewReason({ ...newReason, phanLoai: e.target.value })}
+              className="focus-ring w-full mt-1 border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm bg-white"
+            >
+              <option value="">{tr("— Chưa phân loại —")}</option>
+          {PHAN_LOAI_LY_DO.map((p) => (
+            <option key={p} value={p}>
+              {tr(p)}
+            </option>
+          ))}
+            </select>
+          </div>
           <div className="flex justify-end gap-2">
             <Btn variant="ghost" onClick={() => setAddOpen(false)}>
               {tr("Hủy")}</Btn>

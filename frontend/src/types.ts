@@ -462,6 +462,8 @@ export interface LyDoRow {
   bat_tat: number;
   thuoc_thieu_linh_kien: number;
   thuoc_tranh_chap: number;
+  /** Phan loai ly do qua han (migration 0183): "Chủ quan" | "Khách quan" | null (chua phan loai). */
+  phan_loai?: string | null;
 }
 
 // Danh sach "Ly do cham" rieng cho module Dat mua linh kien (bang settings_ly_do_cham, migration

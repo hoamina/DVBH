@@ -1,4 +1,16 @@
 {
+ "— Chưa phân loại —": [
+  "— Unclassified —",
+  "— Belum diklasifikasi —"
+ ],
+ "Chủ quan": [
+  "Subjective",
+  "Subjektif"
+ ],
+ "Khách quan": [
+  "Objective",
+  "Objektif"
+ ],
  "Ca {0} đã bị hủy nên không hiển thị.": [
   "Case {0} was cancelled, so it is not shown.",
   "Kasus {0} telah dibatalkan sehingga tidak ditampilkan."

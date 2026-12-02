@@ -42,6 +42,9 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
 ## 4. Ca tồn & giải trình
 
 - Ca tồn = chưa có thời gian hoàn thành. Giám sát giải trình định kỳ; mỗi lần 1 dòng log, không ghi đè, lưu vĩnh viễn.
+- **Danh mục lý do giải trình** (`settings_ly_do`, Cài đặt › Lý do chậm): GS chỉ chọn được lý do đang Bật. Mỗi lý do có **Phân loại** Chủ quan / Khách quan
+  (v1.689, migration 0183, theo file khai báo 02/12/2026: 12 chủ quan, 12 khách quan). Lý do hệ thống tự ghi để Tắt (ẩn khỏi danh sách GS, luồng tự động vẫn
+  ghi được): "Đối tác B2B (ETX) tự động", "Case đã được kết thúc", "Giải trình qua tranh chấp" — 3 lý do này chưa phân loại.
 - **Giải trình thiếu linh kiện bắt buộc mã đơn của LK thiếu (v1.677, mở rộng v1.680)**: lý do thuộc nhóm thiếu LK → ngoài mã LK thiếu + ngày yêu cầu
   có hàng, GS phải có mã đơn, 2 nguồn: **`DDH-…`** (đơn app Đặt linh kiện) hoặc **`DH-…`** (đơn gửi bảo hành, app Bảo hành đổi trả — LK thiếu vì chờ
   phòng BH trả LK cho KTV). Danh sách gộp đơn của ca ở cả 2 app + (v1.681) **đơn CHƯA XONG cùng mã LK thiếu của chính KTV xử lý ca** (mã KTV trong ngoặc

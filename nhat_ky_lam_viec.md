@@ -6838,3 +6838,16 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   duyệt thùng, Kế toán duyệt = đã trả đối tác (1 lần / thùng), hoặc kết quả ngoài thùng (tiêu huỷ / không trả / lưu kho…) lúc xử lý. Ô bước 8 (lib
   `buocQuyTrinh.ts`) vốn đã tính theo thùng trả xác đối tác — không đổi.
 - Kiểm thử: typecheck frontend; i18n thêm 5 câu.
+
+## 2026-12-02 — v1.689: Cập nhật danh mục lý do giải trình theo file "Phân loại lý do (App DVBH).xlsx"
+
+- Yêu cầu (nguyên văn): "sửa và cập nhật lý do quá hạn cho giải trình trong settings theo khai báo sau" + "ETX là hệ thống tự động, ko hiện trong ds lựa chọn của GS".
+- Đã làm (migration 0183):
+  - Thêm cột `settings_ly_do.phan_loai` (Chủ quan / Khách quan / trống); điền theo file: 12 chủ quan, 12 khách quan.
+  - Bản dịch EN của 23 lý do theo cột "Điều chỉnh dịch thuật" (bản ID giữ nguyên).
+  - "Đối tác B2B (ETX) tự động": Tắt → ẩn khỏi danh sách GS; `etxGiaiTrinhSync.ts` ghi thẳng tên lý do, không kiểm bật/tắt nên vẫn tự ghi được.
+  - Thêm "Do bộ phận bán hàng" (EN "Due to sale", ID "Karena bagian penjualan" — ID tự dịch vì file không có), Khách quan.
+  - Cài đặt › Lý do chậm: cột "Phân loại" chọn ngay trong bảng, ô Phân loại trong form Thêm, Excel có cột Phân loại. API PATCH/POST nhận `phan_loai`.
+  - Xoá hash danh mục + bump domain `settings` để trình duyệt / bản dịch lấy dữ liệu mới.
+- Kiểm thử: typecheck 2 phía + i18n; migration chạy local (bảng ra đúng giá trị). Sau migrate production: SELECT kiểm lại.
+- Chưa làm: phân loại chưa dùng trong báo cáo nào (chỉ lưu + hiện ở Cài đặt).

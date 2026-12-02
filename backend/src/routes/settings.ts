@@ -69,6 +69,9 @@ async function logAudit(
 
 // ---------- Ly do cham ----------
 
+// Phan loai ly do qua han (migration 0183, file khai bao cua chu he thong 2026-12-02). NULL = chua phan loai.
+const PHAN_LOAI_LY_DO = ["Chủ quan", "Khách quan"];
+
 settings.get("/ly-do", async (c) => {
   const { results } = await c.env.DB.prepare("SELECT * FROM settings_ly_do ORDER BY id").all();
   return c.json({ rows: results });
@@ -81,13 +84,14 @@ settings.get("/ly-do/version", async (c) => {
 });
 
 settings.post("/ly-do", adminOnly, async (c) => {
-  const body = await c.req.json<{ ten_ly_do: string; thuoc_thieu_linh_kien?: boolean; thuoc_tranh_chap?: boolean }>();
+  const body = await c.req.json<{ ten_ly_do: string; thuoc_thieu_linh_kien?: boolean; thuoc_tranh_chap?: boolean; phan_loai?: string | null }>();
   if (!body.ten_ly_do?.trim()) return c.json({ error: "MISSING_TEN_LY_DO" }, 400);
+  if (body.phan_loai != null && !PHAN_LOAI_LY_DO.includes(body.phan_loai)) return c.json({ error: "INVALID_PHAN_LOAI" }, 400);
 
   const row = await c.env.DB.prepare(
-    `INSERT INTO settings_ly_do (ten_ly_do, thuoc_thieu_linh_kien, thuoc_tranh_chap) VALUES (?, ?, ?) RETURNING *`,
+    `INSERT INTO settings_ly_do (ten_ly_do, thuoc_thieu_linh_kien, thuoc_tranh_chap, phan_loai) VALUES (?, ?, ?, ?) RETURNING *`,
   )
-    .bind(body.ten_ly_do.trim(), body.thuoc_thieu_linh_kien ? 1 : 0, body.thuoc_tranh_chap ? 1 : 0)
+    .bind(body.ten_ly_do.trim(), body.thuoc_thieu_linh_kien ? 1 : 0, body.thuoc_tranh_chap ? 1 : 0, body.phan_loai ?? null)
     .first();
 
   const user = c.get("user");
@@ -100,9 +104,10 @@ settings.post("/ly-do", adminOnly, async (c) => {
 
 settings.patch("/ly-do/:id", adminOnly, async (c) => {
   const id = Number(c.req.param("id"));
-  const body = await c.req.json<{ bat_tat?: boolean; thuoc_thieu_linh_kien?: boolean; thuoc_tranh_chap?: boolean }>();
+  const body = await c.req.json<{ bat_tat?: boolean; thuoc_thieu_linh_kien?: boolean; thuoc_tranh_chap?: boolean; phan_loai?: string | null }>();
   const existing = await c.env.DB.prepare("SELECT * FROM settings_ly_do WHERE id = ?").bind(id).first();
   if (!existing) return c.json({ error: "NOT_FOUND" }, 404);
+  if (body.phan_loai != null && !PHAN_LOAI_LY_DO.includes(body.phan_loai)) return c.json({ error: "INVALID_PHAN_LOAI" }, 400);
 
   const next = {
     bat_tat: body.bat_tat !== undefined ? (body.bat_tat ? 1 : 0) : existing.bat_tat,
@@ -110,11 +115,12 @@ settings.patch("/ly-do/:id", adminOnly, async (c) => {
       body.thuoc_thieu_linh_kien !== undefined ? (body.thuoc_thieu_linh_kien ? 1 : 0) : existing.thuoc_thieu_linh_kien,
     thuoc_tranh_chap:
       body.thuoc_tranh_chap !== undefined ? (body.thuoc_tranh_chap ? 1 : 0) : existing.thuoc_tranh_chap,
+    phan_loai: body.phan_loai !== undefined ? body.phan_loai : existing.phan_loai,
   };
   await c.env.DB.prepare(
-    "UPDATE settings_ly_do SET bat_tat = ?, thuoc_thieu_linh_kien = ?, thuoc_tranh_chap = ?, updated_at = ? WHERE id = ?",
+    "UPDATE settings_ly_do SET bat_tat = ?, thuoc_thieu_linh_kien = ?, thuoc_tranh_chap = ?, phan_loai = ?, updated_at = ? WHERE id = ?",
   )
-    .bind(next.bat_tat, next.thuoc_thieu_linh_kien, next.thuoc_tranh_chap, nowVN(), id)
+    .bind(next.bat_tat, next.thuoc_thieu_linh_kien, next.thuoc_tranh_chap, next.phan_loai ?? null, nowVN(), id)
     .run();
 
   const user = c.get("user");
