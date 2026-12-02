@@ -137,7 +137,7 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   không thiếu = bỏ qua "Kho có sẵn") · 5 Giao LK cho KTV (phiếu xuất kho) · 6 Đóng ca (thời gian hoàn thành) · 7–8 lấy từ App Bảo hành đổi trả (chốt 2026-11-28, v1.676):
   **7 Trả xác = quá trình gửi sửa / đổi mới bảo hành** (chốt lại 2026-12-02, v1.686): bám luồng bảo hành từng đơn vị do App Bảo hành tính (KTV tạo đơn → gửi xe →
   Kho nhận → Admin BH nhận → phân loại → NV sửa chữa / đổi mới → phiếu trả → Kế toán duyệt → Kho gửi trả → KTV nhận; hoặc kết thúc huỷ / chuyển kho / không
-  gửi); đang = "Đang chờ: <mốc đang chờ>", xong khi MỌI đơn vị hết luồng (còn đơn chưa tách đơn vị — trừ thùng huỷ — thì chưa xong, v1.687). **8 XN xác = xử lý xác** (trả đối tác / tiêu huỷ / không trả…): "Chờ xử lý xác (n/m)" →
+  gửi); đang = "Đang chờ: <mốc đang chờ>", xong khi MỌI đơn vị hết luồng (còn đơn chưa tách đơn vị — trừ thùng huỷ — thì chưa xong, v1.687). **8 XN xác = trả xác cho ĐỐI TÁC** (không phải trả KTV — trả KTV thuộc bước 7; hoặc tiêu huỷ / không trả…): "Chờ xử lý xác (n/m)" →
   vào thùng "Chờ trả xác cho đối tác" → kế toán duyệt thùng = xong "Trả xác thành công"; xác kết thúc ngoài thùng — tiêu huỷ / thất lạc / lưu kho / không có /
   xử lý ngoài — cũng là xong; chỉ xong khi bước 7 đã xong (bảo hành chưa xong → "Chờ hoàn tất bảo hành để xác định xác"). Chưa có đơn gửi BH → cả 2 bước
   "Chưa có linh kiện bảo hành gửi nên chưa có xác"; bước 7 xong mà không có xác → 8 bỏ qua "Không có xác". Xác = xác đơn vị Đổi mới / Trừ công nợ + xác

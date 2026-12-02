@@ -751,6 +751,9 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   handling only (pending → in box → final); xong only after 7 xong; no xác after 7 xong → bo_qua. SLA 7 end = warranty done; SLA 8 start = warranty done.
 - v1.687: step 7 is never done while any đơn has no units (`trang_thai_cha` ≠ `huy_thung`) or no unit exists — parent `luong` stops at xac_nhan_sl and
   could be all "xong" when there is no phieu_gui.
+- v1.688: Tiến trình chung timeline — every suachua `luong` milestone (incl. phieu_tra / kho gửi trả / KTV nhận) gets badge B7; new cluster
+  `xac|<don>` "Trả xác đối tác" (B8) from `don_vi[].xac` + `xac_sua_chua[]`: box created / sent to KT / KT approved (once per box) or `xl_luc` for
+  outside-box results. Step 8 = return xác to PARTNER, never return to KTV.
 - v1.678 (2026-11-28): v2 side tab "Tiến trình chung" renders `<TienTrinhChung>` WITHOUT `quyTrinh` (`noiDungTabPhuV2`), so the 8-step line is not
   shown twice; v1 keeps `tienTrinhChungContent` with it. Mobile: `chiTietCaV2.css` block `@container cdv2 (max-width: 700px)` (meta grouped list, 84px
   tiles, compact `chua` cards, `.cdv2-bar` = sticky glass bottom bar rendering `hanhDong` a 2nd time while `.cdv2-sum .cdv2-acts` is hidden; `:empty` hides

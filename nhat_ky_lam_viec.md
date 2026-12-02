@@ -6827,3 +6827,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Rà code thấy thêm 1 đường báo nhầm: đơn chưa tách đơn vị (chưa xác nhận số lượng) mà chưa có phiếu gửi → luồng của đơn "xong hết" → bước 7 xong.
   Đã sửa (`buocQuyTrinh.ts`): còn đơn chưa tách (trừ thùng huỷ) hoặc chưa có đơn vị nào → bước 7 chưa xong.
 - Kiểm thử: typecheck frontend; kiểm bundle production v1.686 có logic mới.
+
+## 2026-12-02 (4) — v1.688: Bước 8 "XN xác" = trả xác cho ĐỐI TÁC (không phải trả KTV) trên dòng thời gian chi tiết ca
+
+- Yêu cầu (nguyên văn): "bước 8 là quy trình trả xác đối tác ấy ko phải trả ktv." (ảnh: màn Trả xác linh kiện bên App Bảo hành — Xác chờ gom → Thùng nháp
+  → Chờ KT duyệt → Đã duyệt / Đã xử lý khác).
+- Nguyên nhân: tab Tiến trình chung gắn nhãn bước cho mốc App Bảo hành theo bản cũ (Kho nhận / Admin nhận = B8), các mốc phiếu trả / Kho gửi trả KTV /
+  KTV nhận không gắn bước; mốc trả xác đối tác không hiện.
+- Đã làm (`CaseDetail.tsx`): mọi mốc luồng gửi sửa / đổi mới / trả KTV = B7 "Trả xác"; thêm cụm "Trả xác đối tác" (B8): vào thùng trả xác, gửi Kế toán
+  duyệt thùng, Kế toán duyệt = đã trả đối tác (1 lần / thùng), hoặc kết quả ngoài thùng (tiêu huỷ / không trả / lưu kho…) lúc xử lý. Ô bước 8 (lib
+  `buocQuyTrinh.ts`) vốn đã tính theo thùng trả xác đối tác — không đổi.
+- Kiểm thử: typecheck frontend; i18n thêm 5 câu.

@@ -1628,8 +1628,10 @@ export function CaseDetail({
 
     // --- He "Gui bao hanh linh kien" (suachua): CHI cac buoc chinh da xong (2026-11-06 vong 3). 1 don = 1 cum + luong ngang mini
     // (don 1 don vi). Moc chung cua thung 1 lan / don; tu buoc phan loai ghi theo tung don vi.
-    // Moc suachua -> buoc quy trinh 8 buoc: tao don / gui xe = B7 Tra xac 3T, kho / admin nhan = B8 Xac nhan xac.
-    const BUOC_QT_SC: Record<string, number | undefined> = { tao_don: 7, gui_xe: 7, kho_nhan: 8, admin_nhan: 8 };
+    // Moc suachua -> buoc quy trinh 8 buoc (chot lai 2026-12-02): TOAN BO luong gui sua / doi moi bao hanh (gui -> nhan -> phan loai -> sua / doi
+    // -> phieu tra -> tra KTV / ket thuc) = B7 "Tra xac". B8 "XN xac" = CHI qua trinh tra xac cho DOI TAC (thung tra xac) / tieu huy / khong tra
+    // -> moc rieng tu `don_vi[].xac` + `xac_sua_chua[]` ben duoi.
+    const BUOC_QT_SC = 7;
     for (const d of scDonList) {
       const lk = d.ten_lk || d.ma_lk || "—";
       const nhieu = d.don_vi.length > 1;
@@ -1658,11 +1660,53 @@ export function CaseDetail({
             buoc: `${tr(m.label)}${theoDv ? ` #${u.so_thu_tu}` : ""}`,
             noiDung: m.ghi_chu ?? "",
             luong: luongMini,
-            buocQt: BUOC_QT_SC[m.key],
+            buocQt: BUOC_QT_SC,
           });
         }
       }
-      // B7/B8 (2026-11-27): luong suachua thieu moc gui xac / kho nhan / admin nhan ma phieu gui co gio -> them tu phieu gui.
+      // B8 (2026-12-02): tra xac cho DOI TAC - moi xac (xac don vi Doi moi / Tru cong no + xac LK thay khi sua): vao thung tra xac,
+      // gui Ke toan, Ke toan duyet = da tra doi tac; hoac ket qua ngoai thung (tieu huy / khong tra / luu kho...) luc xl_luc.
+      // Moc thung dung chung nhieu xac -> 1 lan / thung.
+      const daThung = new Set<string>();
+      const xacDs = d.don_vi.flatMap((u) => [
+        ...(u.xac?.co_xac ? [{ ma: `${d.id}-${u.so_thu_tu}`, ten: u.ten_lk_thuc_te || u.ma_lk_thuc_te || lk, x: u.xac }] : []),
+        ...(u.xac_sua_chua ?? []).map((x) => ({ ma: x.id, ten: x.ten_lk || x.ma_lk || "—", x })),
+      ]);
+      for (const { ma, ten, x } of xacDs) {
+        const t = x.thung;
+        const moc: [string, string | null, string, string | null][] = t
+          ? daThung.has(t.id)
+            ? []
+            : [
+                ["thung", t.tao_luc, tr("Vào thùng trả xác {0}", t.id), t.doi_tac],
+                ["gui_kt", t.gui_kt_luc, tr("Gửi Kế toán duyệt thùng {0}", t.id), t.doi_tac],
+                ["kt", t.kt_luc, tr("Kế toán duyệt — đã trả xác đối tác"), t.doi_tac],
+              ]
+          : x.tt && x.tt !== "trong_thung" && x.tt !== "da_tra"
+            ? [["xl", x.xl_luc, x.tt_label, x.xl_ghi_chu]]
+            : [];
+        if (t) daThung.add(t.id);
+        for (const [k, at, nhan, ghiChu] of moc) {
+          if (!at) continue;
+          pushDb({
+            key: `xac-${t ? t.id : ma}-${k}`,
+            rawTs: at,
+            tone: "violet",
+            typeLabel: tr("Trả xác đối tác: {0}", nhan),
+            actor: k === "kt" ? tr("Kế toán") : tr("Admin BH"),
+            summary: `${t ? t.id : ma} · ${ten}${ghiChu ? `\n${ghiChu}` : ""}`,
+            jumpTab: "bao-hanh-app",
+            nguon: "bh",
+            cum: `xac|${d.id}`,
+            cumNhan: tr("Trả xác đối tác"),
+            cumTieuDe: `${d.id} · ${lk}`,
+            buoc: nhan,
+            noiDung: ghiChu ?? "",
+            buocQt: 8,
+          });
+        }
+      }
+      // B7 (2026-11-27): luong suachua thieu moc gui xac / kho nhan / admin nhan ma phieu gui co gio -> them tu phieu gui.
       const pg = d.phieu_gui;
       if (pg) {
         const bu: [string, string, string | null, string | null, string | null][] = [
@@ -1687,7 +1731,7 @@ export function CaseDetail({
             buoc: tr(nhan),
             noiDung: ghiChu ?? "",
             luong: luongMini,
-            buocQt: BUOC_QT_SC[k],
+            buocQt: BUOC_QT_SC,
           });
         }
       }
