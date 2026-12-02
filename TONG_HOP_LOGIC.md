@@ -131,6 +131,9 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   Ô Chủ nhật = xám đậm nền trơn; ngày loại trừ Admin thêm (nghỉ phép, đào tạo…) = xám nhạt kẻ sọc (v1.660). Lũy kế / Tổng / Báo cáo tồn theo khu vực dùng số đã sửa; ảnh Telegram đã gửi không đổi. "Loại trừ" = xám kẻ sọc chéo, chữ xám (v1.657, trước là be — dễ lẫn với ô vàng/cam); ngày Tổng cộng có 1 số khu vực bị loại trừ = viền nét đứt sẫm (trước là nền hồng). Có chú thích màu trên bảng.
 - Lý do giải trình cuối cùng theo tháng (Quản lý tồn): bảng + 2 biểu đồ (tỷ lệ từng lý do; từng lý do chia theo khu vực / nhóm PH),
   tính trên trình duyệt từ cùng dữ liệu bảng. Tên lý do hiện theo ngôn ngữ người xem (bản dịch EN/ID ở Cài đặt › Lý do, v1.663); file Excel cũng dịch theo ngôn ngữ người tải (v1.682).
+  **Chủ quan / Khách quan (v1.690):** phân loại lấy từ danh mục lý do (Cài đặt › Lý do chậm), lý do chưa phân loại / không còn trong danh mục = "Chưa phân loại".
+  Báo cáo có ô tổng % + số ca từng loại (bấm ô = lọc), biểu đồ thanh chồng 100% theo khu vực (hoặc nhóm PH), cột Phân loại trong bảng + Excel, bộ lọc
+  Phân loại chọn nhiều (lọc bảng + 2 biểu đồ lý do; ô tổng + biểu đồ phân loại luôn tính đủ cả 2 phía). Tính trên trình duyệt, không đọc thêm D1.
   Dòng hệ thống tự ghi "Case đã được kết thúc" (lib/autoLogCaKetThuc.ts) KHÔNG phải lý do giải trình → bỏ qua, mỗi ca lấy giải trình cuối cùng còn lại
   trong tháng; ca chỉ có dòng tự động thì không tính (v1.664).
 - **Chi tiết ca — 2 giao diện (v1.673)**: **v2 "8 bước quy trình" là mặc định**, nút **v1 | v2** trên thanh tiêu đề popup, lựa chọn lưu riêng từng máy

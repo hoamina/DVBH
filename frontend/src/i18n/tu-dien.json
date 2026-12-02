@@ -1,4 +1,36 @@
 {
+ "Chủ quan / Khách quan": [
+  "Subjective / Objective",
+  "Subjektif / Objektif"
+ ],
+ "Bấm để lọc bảng + biểu đồ theo phân loại này": [
+  "Click to filter the table + charts by this category",
+  "Klik untuk memfilter tabel + grafik menurut kategori ini"
+ ],
+ "{0} ca": [
+  "{0} cases",
+  "{0} kasus"
+ ],
+ "Phân loại theo Cài đặt › Lý do chậm. Bấm ô để lọc.": [
+  "Category from Settings › Delay reasons. Click a tile to filter.",
+  "Kategori dari Pengaturan › Alasan keterlambatan. Klik kotak untuk memfilter."
+ ],
+ "Chủ quan / Khách quan theo khu vực": [
+  "Subjective / Objective by area",
+  "Subjektif / Objektif per area"
+ ],
+ "Số = % số ca có giải trình của khu vực; rê chuột xem số ca": [
+  "Number = % of explained cases in the area; hover to see case counts",
+  "Angka = % kasus berpenjelasan di area; arahkan kursor untuk jumlah kasus"
+ ],
+ "{0}: {1}% · {2} ca": [
+  "{0}: {1}% · {2} cases",
+  "{0}: {1}% · {2} kasus"
+ ],
+ "Chưa phân loại": [
+  "Unclassified",
+  "Belum diklasifikasi"
+ ],
  "— Chưa phân loại —": [
   "— Unclassified —",
   "— Belum diklasifikasi —"

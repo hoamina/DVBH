@@ -6851,3 +6851,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   - Xoá hash danh mục + bump domain `settings` để trình duyệt / bản dịch lấy dữ liệu mới.
 - Kiểm thử: typecheck 2 phía + i18n; migration chạy local (bảng ra đúng giá trị). Sau migrate production: SELECT kiểm lại.
 - Chưa làm: phân loại chưa dùng trong báo cáo nào (chỉ lưu + hiện ở Cài đặt).
+
+## 2026-12-02 (2) — v1.690: Báo cáo "Lý do giải trình theo tháng" thêm Chủ quan / Khách quan
+
+- Yêu cầu: chủ hệ thống bấm "Add to report" (đưa phân loại Chủ quan / Khách quan vừa khai báo ở v1.689 vào báo cáo).
+- Đã làm (`components/ExplanationReasonReport.tsx`, chỉ frontend): ô tổng hợp % + số ca Chủ quan / Khách quan / Chưa phân loại (bấm ô để lọc), biểu đồ
+  "Chủ quan / Khách quan theo khu vực" (thanh chồng 100%, có số trên thanh), cột "Phân loại" trong bảng + Excel, bộ lọc Phân loại chọn nhiều.
+  Phân loại tra từ danh mục `settings-ly-do` (đã cache trình duyệt theo hash) → không thêm truy vấn D1, không đổi khoá cache báo cáo.
+- Kiểm thử: typecheck + i18n; chạy local (dev-login) tháng 10/2026: ô tổng, biểu đồ, cột bảng hiện đúng; bấm ô "Khách quan" → bảng lọc đúng. Dữ liệu local
+  chỉ 1 ca nên chưa thấy tỷ lệ thật — cần xem trên production.
