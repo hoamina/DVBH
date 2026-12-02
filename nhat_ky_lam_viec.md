@@ -6818,3 +6818,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   phiếu trả → KTV nhận / kết thúc), xong khi mọi đơn vị hết luồng; đang thì ghi mốc đang chờ. Bước 8 chỉ còn xử lý xác (chờ xử lý → thùng trả đối tác →
   kế toán duyệt, hoặc tiêu huỷ / không trả…), chỉ xong sau khi bước 7 xong. SLA: 7 ngày tính tới lúc xong bảo hành, 30 ngày XN xác tính từ lúc đó.
 - Kiểm thử: typecheck frontend, kiểm tra i18n (4 câu mới đã thêm từ điển).
+
+## 2026-12-02 (3) — v1.687: Bước 7 không còn báo xong với đơn gửi BH chưa tách đơn vị
+
+- Yêu cầu (nguyên văn): "SC2611090566 ví dụ đơn này bước 7 chưa hoàn thành nhưng lại hiện xong \"trả xác\"".
+- Tra D1 App Bảo hành (chỉ SELECT): ca có 1 đơn DH-005452 (thùng BH-000940), đơn vị DH-005452-1 hướng Sửa chữa, đang "chờ chẩn đoán", chưa có phiếu trả.
+  Với v1.686 ca này ra bước 7 "Đang chờ: NV sửa chữa / chẩn đoán" → màn người dùng thấy là bản cũ (v1.685) còn trong bộ nhớ trình duyệt.
+- Rà code thấy thêm 1 đường báo nhầm: đơn chưa tách đơn vị (chưa xác nhận số lượng) mà chưa có phiếu gửi → luồng của đơn "xong hết" → bước 7 xong.
+  Đã sửa (`buocQuyTrinh.ts`): còn đơn chưa tách (trừ thùng huỷ) hoặc chưa có đơn vị nào → bước 7 chưa xong.
+- Kiểm thử: typecheck frontend; kiểm bundle production v1.686 có logic mới.

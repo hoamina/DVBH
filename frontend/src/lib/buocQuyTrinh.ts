@@ -250,9 +250,13 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
       const coLuong = luongs.every((l) => !!l && l.length > 0);
       const unitXong = (u: SuaChuaDon["don_vi"][number]) =>
         String(u.trang_thai).startsWith("ket_thuc") || u.phieu_tra?.trang_thai === "ktv_da_nhan" || u.phieu_tra?.trang_thai === "ket_thuc_khong_gui";
-      const daXongBh = coLuong
-        ? luongs.every((l) => l!.every((m) => m.trang_thai === "xong"))
-        : dv.scDon.every((d) => d.don_vi.length > 0) && units.every(unitXong);
+      // Don CHUA tach don vi: luong cua don chi toi "Xac nhan so luong" (chua co phan sua / doi / tra) -> KHONG bao gio la xong BH,
+      // tru thung da huy. (2026-12-02: luong don cha co the "xong het" khi chua co phieu gui -> tung bao nham buoc 7 xong.)
+      const donChuaTach = dv.scDon.filter((d) => !d.don_vi.length && d.trang_thai_cha !== "huy_thung");
+      const daXongBh =
+        donChuaTach.length === 0 &&
+        units.length > 0 &&
+        (coLuong ? luongs.every((l) => l!.every((m) => m.trang_thai === "xong")) : units.every(unitXong));
       if (daXongBh) {
         const cuoi = coLuong
           ? maxLuc(luongs.map((l) => l![l!.length - 1]?.at ?? null))
