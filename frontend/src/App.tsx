@@ -19,6 +19,7 @@ import { TranhChapModule } from "./modules/TranhChapModule";
 import { NapGasModule } from "./modules/NapGasModule";
 import { SurveyModule } from "./modules/SurveyModule";
 import { BaoCaoViPhamModule } from "./modules/BaoCaoViPhamModule";
+import { BaoCaoThangModule } from "./modules/BaoCaoThangModule";
 import { CaLapModule } from "./modules/CaLapModule";
 import { DanhSachTongModule } from "./modules/DanhSachTongModule";
 import { QlNskxModule } from "./modules/QlNskxModule";
@@ -298,6 +299,7 @@ function MainApp({
           {active === "nap-gas" && <NapGasModule openCase={openCase} />}
           {active === "survey" && <SurveyModule openCase={openCase} />}
           {active === "bao-cao-vi-pham" && <BaoCaoViPhamModule openCase={openCase} />}
+          {active === "bao-cao-thang" && <BaoCaoThangModule />}
           {active === "ca-lap" && <CaLapModule openCase={openCase} role={role} />}
           {active === "danh-sach-tong" && <DanhSachTongModule openCase={openCase} />}
           {active === "ql-nskx" && <QlNskxModule openCase={openCase} headerExtra={headerExtraEl} />}

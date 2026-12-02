@@ -1,0 +1,339 @@
+// "Báo cáo tháng" (2026-12-02): dung 2 file Excel tu JSON cua GET /bao-cao-thang/hen-lich-120 va /bao-cao-thang/kpi.
+// So lieu server da tinh bang DUNG ham cua man goc (Quan ly khao sat, Bao cao theo nganh, Doanh thu, Ca lap, Ty le giai trinh);
+// o day chi gop theo ma KTV / khu vuc chuan (giong cac man khac: lib/khuVucShortLabel.ts) va tinh ty le tu tong tu / mau.
+// Noi dung file (tieu de, giai thich) giu tieng Viet theo mau KPI cua cong ty.
+import type * as XLSXNS from "xlsx";
+import { khuVucGop, shortKhuVuc, soSanhNhom, gopDongTheoKhuVuc } from "./khuVucShortLabel";
+import { KHU_VUC_AN_KHOI_BAO_CAO } from "../constants";
+
+type Cell = string | number | null | XLSXNS.CellObject;
+type Num = Record<string, number>;
+
+const maKtv = (s: string): string | null => /^\(([^)]+)\)/.exec(s.trim())?.[1]?.trim() ?? null;
+const tenBoMa = (s: string) => s.replace(/^\([^)]*\)\s*/, "").trim();
+const n = (v: unknown) => Number(v) || 0;
+const tyLe = (tu: number, mau: number): Cell => (mau ? { t: "n", v: tu / mau, z: "0.0%" } : null);
+const nhanKv = (kv: string | null | undefined) => (kv ? shortKhuVuc(khuVucGop(kv)) : "");
+
+/** "YYYY-MM-DD[ HH:MM[:SS]]" -> o ngay that cua Excel (khong lech mui gio: tinh theo UTC tren chuoi gio VN). */
+function oNgay(v: unknown): Cell {
+  if (typeof v !== "string") return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(v.trim());
+  if (!m) return v || null;
+  const ms = Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] ?? 0), +(m[5] ?? 0), +(m[6] ?? 0));
+  return { t: "n", v: ms / 86_400_000 + 25569, z: m[4] ? "dd/mm/yyyy hh:mm" : "dd/mm/yyyy" };
+}
+
+/** hangTieuDe = dong tieu de (1-based) dat bo loc; boCuoi = so dong cuoi nam NGOAI vung loc (dong tong - sap xep khong bi xao tron). */
+function sheet(XLSX: typeof XLSXNS, rows: Cell[][], widths: number[], hangTieuDe = 1, boCuoi = 0): XLSXNS.WorkSheet {
+  const ws = XLSX.utils.aoa_to_sheet(rows.map((r) => r.map((c) => (c === null ? "" : c))));
+  ws["!cols"] = widths.map((wch) => ({ wch }));
+  if (hangTieuDe && rows.length > 1 && rows[hangTieuDe - 1]?.length)
+    ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: hangTieuDe - 1, c: 0 }, e: { r: rows.length - 1 - boCuoi, c: rows[hangTieuDe - 1].length - 1 } }) };
+  return ws;
+}
+
+const thangVn = (thang: string) => `${thang.slice(5, 7)}/${thang.slice(0, 4)}`;
+
+// ======================================= FILE 1: HEN LICH 120' =======================================
+export interface HenLichPayload {
+  thang: string;
+  ktv: (Num & { nhom: string; loai_tru?: string })[];
+  viTri: { ktv: string; khu_vuc: string | null; tinh: string | null; so_ca: number }[];
+  loi: Record<string, unknown>[];
+  tenMoiNhat: Record<string, string>;
+  mocLoaiTru?: string;
+}
+
+const COT_SO_120 = ["tong_tiep_nhan", "nghi_ngo_120p", "da_goi_120p", "bo_qua_120p", "thanh_cong_120p", "da_goi_120p_hen_thanh_cong", "vi_pham_120p"] as const;
+const KQ_CAP_1: Record<string, string> = { "Loi khong lien he": "Lỗi không liên hệ", "Loi sai bao cao": "Lỗi sai báo cáo", "Loi khac": "Lỗi khác", "Khong loi": "Không lỗi" };
+const DA_HEN: Record<string, string> = { "Da hen KH": "Đã hẹn KH", "Chua hen KH": "Chưa hẹn KH", "Khong xac dinh": "Không xác định" };
+
+export async function taiFileHenLich120(d: HenLichPayload) {
+  const XLSX = await import("xlsx");
+  // Gop dong theo MA KTV (1 KTV co the co nhieu chuoi ten cu/moi) - giong cac bao cao KTV khac (lib/ktvTen.ts phia server).
+  const gop = new Map<string, { khoa: string; ma: string; ten: string; so: Num; loaiTru: string; kv: Map<string, number>; tinh: Map<string, number> }>();
+  const khoaCua = (raw: string) => maKtv(raw) ?? raw.normalize("NFC").trim();
+  for (const r of d.ktv) {
+    const k = khoaCua(r.nhom);
+    let g = gop.get(k);
+    if (!g) {
+      const ma = maKtv(r.nhom);
+      g = { khoa: k, ma: ma ?? "", ten: tenBoMa((ma && d.tenMoiNhat[ma]) || r.nhom), so: {}, loaiTru: "", kv: new Map(), tinh: new Map() };
+      gop.set(k, g);
+    }
+    for (const c of COT_SO_120) g.so[c] = (g.so[c] ?? 0) + n(r[c]);
+    if (r.loai_tru && !g.loaiTru) g.loaiTru = r.loai_tru;
+  }
+  for (const v of d.viTri) {
+    const g = gop.get(khoaCua(v.ktv));
+    if (!g) continue;
+    if (v.khu_vuc) g.kv.set(khuVucGop(v.khu_vuc), (g.kv.get(khuVucGop(v.khu_vuc)) ?? 0) + n(v.so_ca));
+    if (v.tinh) g.tinh.set(v.tinh, (g.tinh.get(v.tinh) ?? 0) + n(v.so_ca));
+  }
+  const nhieuNhat = (m: Map<string, number>) => [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+  const ds = [...gop.values()]
+    .map((g) => ({ ...g, kvChinh: nhieuNhat(g.kv), tinhChinh: nhieuNhat(g.tinh) }))
+    .sort((a, b) => soSanhNhom(a.kvChinh, b.kvChinh) || n(b.so.tong_tiep_nhan) - n(a.so.tong_tiep_nhan));
+
+  const chuDong = (s: Num) => tyLe(n(s.tong_tiep_nhan) - n(s.nghi_ngo_120p), n(s.tong_tiep_nhan));
+  const daGoiHen = (s: Num) => tyLe(n(s.tong_tiep_nhan) - (n(s.nghi_ngo_120p) - n(s.da_goi_120p_hen_thanh_cong)), n(s.tong_tiep_nhan));
+  const dong = (ma: string, ten: string, kv: string, tinh: string, s: Num, lt: string): Cell[] => [
+    ma, ten, kv, tinh, n(s.tong_tiep_nhan), chuDong(s), daGoiHen(s), n(s.nghi_ngo_120p), n(s.da_goi_120p), n(s.da_goi_120p_hen_thanh_cong), n(s.vi_pham_120p), lt,
+  ];
+  const tong: Num = {};
+  for (const g of ds) for (const c of COT_SO_120) tong[c] = (tong[c] ?? 0) + n(g.so[c]);
+
+  const s1: Cell[][] = [
+    ["ID KTV", "Tên KTV / Trạm", "Khu vực", "Tỉnh", "Số ca tiếp nhận trong tháng", "% KTV chủ động 120'", "Tỷ lệ % đã gọi hẹn 120'",
+      "SL ca KTV không hẹn trong 120' (nghi ngờ)", "SL ca đã gọi khảo sát 120'", "SL ca gọi được & KH xác nhận đã hẹn", "Số ca bị tính lỗi 120'", "Đang loại trừ khảo sát"],
+    ...ds.map((g) => dong(g.ma, g.ten, nhanKv(g.kvChinh), g.tinhChinh, g.so, g.loaiTru)),
+    [],
+    dong("", "TỔNG CÁC KTV", "", "", tong, ""),
+  ];
+
+  const s2: Cell[][] = [
+    ["ID case", "Tên KH", "Tỉnh", "Khu vực", "Trạm xử lý", "KTV tiếp nhận", "Ngày tiếp nhận", "Ngày hẹn", "Ngày tạo log hẹn đầu tiên", "Lỗi",
+      "Kết luận CSKH (cấp 1)", "Trạng thái chốt", "KH xác nhận đã hẹn?", "Người ghi nhận", "Ngày ghi nhận", "Người chốt (QC)", "Ngày chốt", "Ghi chú cuộc gọi"],
+    ...d.loi.map((r) => [
+      String(r.id ?? ""), String(r.khach_hang ?? ""), String(r.tinh ?? r.tinh_moi ?? ""), nhanKv(r.khu_vuc as string), String(r.ky_thuat_vien ?? ""),
+      String(r.ktv_trien_khai ?? r.ky_thuat_vien ?? ""), oNgay(r.thoi_gian_cskh_tiep_nhan), oNgay(r.thoi_gian_hen_xu_ly), oNgay(r.ngay_tao_hen_dau_tien),
+      "Lỗi 120 phút (KTV không hẹn lịch KH trong 120')", KQ_CAP_1[String(r.ket_qua_cap_1)] ?? String(r.ket_qua_cap_1 ?? ""),
+      r.chot_bo_cap_2 === 1 ? "QC đã chốt lỗi" : "Chờ QC chốt (tính theo kết luận CSKH)", DA_HEN[String(r.da_hen_kh)] ?? String(r.da_hen_kh ?? ""),
+      String(r.ten_nguoi_ghi_nhan ?? ""), oNgay(r.ngay_ghi_nhan), r.ten_nguoi_chot ? String(r.ten_nguoi_chot) : "", oNgay(r.ngay_chot), String(r.ghi_chu ?? ""),
+    ]),
+  ];
+
+  const tv = thangVn(d.thang);
+  const s3: Cell[][] = [
+    [`HƯỚNG DẪN ĐỌC BÁO CÁO TỶ LỆ KTV HẸN LỊCH VỚI KHÁCH HÀNG TRONG 120' — THÁNG ${tv}`],
+    [""],
+    ["1. Báo cáo này là gì?"],
+    ["Đo việc KTV/CTV/Trạm có gọi hẹn lịch với khách hàng trong vòng 120 phút (2 giờ) kể từ khi nhận ca hay không. Số liệu lấy từ menu Quản lý khảo sát › Báo cáo (nhóm theo KTV), cùng công thức, cùng dữ liệu — tải lúc nào thì là số lúc đó."],
+    [`Kỳ báo cáo: các ca có "Thời gian CSKH tiếp nhận" trong tháng ${tv} (theo giờ Việt Nam), không tính ca đã huỷ / lưu trữ và các khu vực ẩn khỏi báo cáo (KRF bán lẻ, ĐMX CSKH...).`],
+    [""],
+    ["2. Ghi nhận ra sao?"],
+    ["B1. Dữ liệu ca nhập từ CRM/Odoo có cờ \"Lỗi 120 phút\" (do hệ thống nguồn tính: KTV không tạo lịch hẹn trong 120' sau khi nhận ca) → ca vào danh sách NGHI NGỜ."],
+    ["B2. CSKH gọi khảo sát khách hàng (Quản lý khảo sát): hỏi KH \"KTV đã hẹn lịch chưa?\" → chọn Đã hẹn KH / Chưa hẹn KH / Không xác định, và kết luận cấp 1 (Không lỗi / Lỗi không liên hệ / Lỗi sai báo cáo / Lỗi khác)."],
+    ["B3. QC (KSNB) xét cấp 2: chốt lỗi hoặc bỏ lỗi. Kết quả cuối = cấp 2 nếu QC đã xét, chưa xét thì theo kết luận cấp 1 của CSKH."],
+    ["Mỗi ca chỉ lấy lần ghi nhận \"Lỗi 120 phút\" MỚI NHẤT (gọi lại nhiều lần không đếm trùng)."],
+    [""],
+    ["3. Giải thích từng cột (sheet \"Theo KTV\")"],
+    ["• ID KTV / Tên KTV / Trạm: mã tài khoản trong ngoặc của trường \"Kỹ thuật viên\" (Đội ngũ/Trạm) trên CRM/Odoo; tên lấy theo ca mới nhất (KTV đổi tên vẫn gộp 1 dòng)."],
+    ["• Khu vực / Tỉnh: khu vực, tỉnh xuất hiện NHIỀU NHẤT trong các ca KTV tiếp nhận tháng này."],
+    ["• Số ca tiếp nhận trong tháng (A): số ca giao cho KTV có giờ CSKH tiếp nhận trong tháng."],
+    ["• SL ca KTV không hẹn trong 120' (B): số ca có cờ Lỗi 120 phút (nghi ngờ, CHƯA chắc là lỗi)."],
+    ["• SL ca gọi được & KH xác nhận đã hẹn (C): trong B, CSKH liên hệ thành công và KH xác nhận \"Đã hẹn KH\" (KTV có hẹn nhưng hệ thống không ghi nhận)."],
+    ["• % KTV chủ động 120' = (A − B) / A: tỷ lệ ca KTV tự tạo lịch hẹn trên hệ thống trong 120'."],
+    ["• Tỷ lệ % đã gọi hẹn 120' = (A − (B − C)) / A: như trên nhưng cộng thêm các ca KH xác nhận đã được hẹn → tỷ lệ ca KH thực sự được KTV hẹn lịch. Luôn ≥ % KTV chủ động."],
+    ["• SL ca đã gọi khảo sát 120': số ca trong B đã có kết luận cuộc gọi (không tính \"Không cần khảo sát\")."],
+    ["• Số ca bị tính lỗi 120' (D): trong B, lỗi đã xác nhận = QC chốt lỗi, hoặc QC chưa xét mà CSKH kết luận khác \"Không lỗi\" (đúng cột \"Vi phạm 120'\" ở Quản lý khảo sát). Danh sách từng ca ở sheet \"Chi tiết ca bị tính lỗi\"."],
+    [`• Đang loại trừ khảo sát: KTV đang nằm trong danh sách loại trừ khảo sát tại ngày cuối kỳ (${d.mocLoaiTru ?? ""}) — ca của KTV này không bị gọi khảo sát lỗi tương ứng.`],
+    ["• Dòng TỔNG CÁC KTV (cuối sheet, nằm ngoài vùng lọc): cộng các dòng KTV rồi tính lại tỷ lệ từ tổng (không lấy trung bình các tỷ lệ)."],
+    [""],
+    ["4. Sheet \"Chi tiết ca bị tính lỗi\""],
+    ["• Trạm xử lý = \"Kỹ thuật viên\" (Đội ngũ/Trạm); KTV tiếp nhận = \"KTV triển khai\" Odoo (người thực sự nhận ca, ca CRM cũ = trạm)."],
+    ["• Ngày hẹn = \"Thời gian hẹn xử lý\" hiện tại (lần hẹn gần nhất). Ngày tạo log hẹn đầu tiên = thời điểm tạo lần hẹn đầu tiên trong lịch sử lịch hẹn Odoo — trống nếu ca không có lịch hẹn Odoo (ca CRM cũ) → so với Ngày tiếp nhận để thấy KTV hẹn chậm bao lâu."],
+    ["• Người ghi nhận / Ngày ghi nhận = CSKH gọi khảo sát và lúc lưu kết luận; Người chốt / Ngày chốt = QC chốt cấp 2 (trống = chưa chốt)."],
+    [""],
+    ["5. Lưu ý"],
+    ["• Số liệu thay đổi khi CSKH gọi thêm / QC chốt thêm: tải lại sau khi chốt tháng để có số cuối."],
+    ["• Giám sát chỉ thấy khu vực mình phụ trách; Admin / TBP / Viewer thấy toàn bộ theo quốc gia + phạm vi báo cáo đang chọn trên app."],
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s1, [16, 44, 10, 18, 14, 14, 14, 16, 14, 16, 12, 34], 1, 2), "Theo KTV");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s2, [12, 28, 16, 10, 36, 36, 17, 17, 17, 22, 18, 26, 16, 22, 17, 22, 17, 40]), "Chi tiết ca bị tính lỗi");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [160], 0), "Hướng dẫn");
+  XLSX.writeFile(wb, `bao_cao_hen_lich_120_${d.thang}.xlsx`);
+}
+
+// ======================================= FILE 2: CHI SO KPI =======================================
+export interface KpiPayload {
+  thang: string;
+  nganh: (Num & { khu_vuc: string; krf: number })[];
+  doanhThu: (Num & { khu_vuc: string })[];
+  caLap: (Num & { nhom: string })[];
+  survey: (Num & { nhom: string })[];
+  giaiTrinh: { rows: { ngay: string; khu_vuc: string; can_giai_trinh: number; da_giai_trinh: number }[]; excludedNgay: { ngay: string; khu_vuc: string }[] };
+}
+
+type DonVi = "%" | "VNĐ" | "giờ" | "ca";
+interface ChiSo {
+  stt: string;
+  nhom: string;
+  ten: string;
+  dv: DonVi;
+  khop: "Khớp" | "Gần đúng" | "Chưa có nguồn";
+  tu?: string; // khoa bo dem tu so (hoac gia tri neu khong co mau)
+  mau?: string;
+  congThucMau: string;
+  cachTinh: string;
+  tuSo?: string;
+  mauSo?: string;
+  ky: string;
+  nguon: string;
+  luuY?: string;
+}
+
+const KY_HT = "Ca hoàn thành (đóng) trong tháng, theo ngày hoàn thành";
+const KY_TN = "Ca có giờ CSKH tiếp nhận trong tháng";
+const SLA_CU = "SLA cũ = cờ Đúng hạn/Quá hạn từ pipeline (có loại trừ: QuickSight tra ma trận, tính từ giờ hẹn khi KH hẹn lại; Odoo theo cờ Trễ SLA khi đóng ca)";
+const SLA_MOI = "SLA mới (không loại trừ, từ 11/2026) = giờ liền 24/7 từ tiếp nhận → đóng ca so với mốc SLA Odoo 18/30/42/90h; ca không có mốc dùng SLA cũ";
+const H24_CU = "24h cũ = nhóm thời gian xử lý CRM \"0. Dưới 24h\"";
+const H24_MOI = "24h mới = giờ xử lý không loại trừ < 24";
+const KRF = "KRF = đối tác Karofi / Korihome / Livotec / NSKX / Purastar / Simple Home; B2B = mọi đối tác còn lại (Hãng khác) — chủ hệ thống chốt 02/12/2026";
+
+function danhSachChiSo(): ChiSo[] {
+  const sla = (nhom: "krf" | "b2b" | "all", moi: boolean): ChiSo => {
+    const ten = nhom === "krf" ? "KH KRF" : nhom === "b2b" ? "KH B2B (ngoài KRF)" : "toàn bộ";
+    return {
+      stt: nhom === "b2b" ? "3a" : nhom === "krf" ? "3b" : "3 (tổng)", nhom: "Nâng cao năng lực điều phối xử lý",
+      ten: `Tỷ lệ xử lý yêu cầu ${ten} đúng cam kết SLA — SLA ${moi ? "mới" : "cũ"}`, dv: "%", khop: "Khớp",
+      tu: `sla_ok_${moi ? "moi" : "cu"}_${nhom}`, mau: `sla_tinh_${moi ? "moi" : "cu"}_${nhom}`,
+      congThucMau: `Số yêu cầu ${ten} xử lý đúng cam kết SLA / Tổng số yêu cầu ${ten} phát sinh`,
+      cachTinh: `${moi ? SLA_MOI : SLA_CU}. ${KRF}.`, tuSo: "Số ca đúng hạn (ca tính KPI)", mauSo: "Số ca tính KPI có kết quả SLA", ky: KY_HT,
+      nguon: "Tổng quát › Báo cáo theo ngành (công tắc SLA cũ/mới)",
+    };
+  };
+  const h24 = (nhom: "krf" | "b2b" | "all", moi: boolean): ChiSo => {
+    const ten = nhom === "krf" ? "KH KRF" : nhom === "b2b" ? "KH B2B (ngoài KRF)" : "toàn bộ";
+    return {
+      stt: nhom === "b2b" ? "3c" : nhom === "krf" ? "3d" : "3 (tổng)", nhom: "Nâng cao năng lực điều phối xử lý",
+      ten: `Tỷ lệ xử lý yêu cầu ${ten} trong vòng 24h — ${moi ? "mới" : "cũ"}`, dv: "%", khop: "Khớp",
+      tu: `d24_${moi ? "moi" : "cu"}_${nhom}`, mau: `m24_${moi ? "moi" : "cu"}_${nhom}`,
+      congThucMau: `Số yêu cầu ${ten} xử lý trong vòng 24h / Tổng số yêu cầu ${ten} phát sinh`,
+      cachTinh: `${moi ? H24_MOI : H24_CU}. ${KRF}.`, tuSo: "Số ca xử lý dưới 24h", mauSo: "Số ca tính KPI có thời gian xử lý", ky: KY_HT,
+      nguon: "Tổng quát › Báo cáo theo ngành",
+    };
+  };
+  return [
+    { stt: "0", nhom: "Quy mô", ten: "Số ca hoàn thành tính KPI", dv: "ca", khop: "Khớp", tu: "ca_dong", congThucMau: "Mẫu số của SLA / 24h; dùng để tính chỉ tiêu doanh thu (Số ca hoàn thành × TB doanh thu/ca)", cachTinh: "Ca đóng trong tháng có cờ tính KPI = 1 (Hoàn thành / Không hoàn thành XLSC, không huỷ)", ky: KY_HT, nguon: "Tổng quát › Báo cáo theo ngành" },
+    { stt: "1", nhom: "Tối ưu chi phí / 1 sự vụ", ten: "Chi phí lương / ca sự vụ", dv: "VNĐ", khop: "Chưa có nguồn", congThucMau: "Tổng chi phí lương KTV, CTV, trạm / Tổng ca sự vụ của khu vực", cachTinh: "App DVBH không lưu chi phí lương KTV/CTV/trạm.", ky: "—", nguon: "Ngoài app (Báo cáo BSC / Kế toán)", luuY: "Mẫu số \"tổng ca sự vụ\" có thể lấy ở dòng Số ca hoàn thành tính KPI." },
+    { stt: "2", nhom: "Nâng cao sự hài lòng khách hàng", ten: "Tỷ lệ KH end-user hài lòng sau phục vụ", dv: "%", khop: "Chưa có nguồn", congThucMau: "KH hài lòng & không ý kiến thêm / Tổng KH end-user khảo sát", cachTinh: "Khảo sát hài lòng (chốt thẻ) do CSKH làm ngoài app; app chỉ khảo sát ca nghi ngờ lỗi.", ky: "—", nguon: "Ngoài app (file chốt thẻ CSKH)" },
+    { stt: "2b", nhom: "Nâng cao sự hài lòng khách hàng", ten: "Tỷ lệ ca khiếu nại KH xử lý đúng hạn", dv: "%", khop: "Chưa có nguồn", congThucMau: "Ca khiếu nại xử lý thành công đúng hạn / Tổng khiếu nại (liên quan DVBH)", cachTinh: "App có \"Tranh chấp, KN\" nhưng là ca tồn có lý do tranh chấp, không có hạn xử lý khiếu nại.", ky: "—", nguon: "Ngoài app (BC khiếu nại tháng CSKH)" },
+    sla("b2b", false), sla("b2b", true), sla("krf", false), sla("krf", true), sla("all", false), sla("all", true),
+    h24("b2b", false), h24("b2b", true), h24("krf", false), h24("krf", true), h24("all", false), h24("all", true),
+    { stt: "3e", nhom: "Nâng cao năng lực điều phối xử lý", ten: "RTAT — thời gian xử lý trung bình (giờ) — cũ", dv: "giờ", khop: "Khớp", tu: "gio_cu", mau: "co_gio_cu", congThucMau: "Trung bình thời gian từ khi CSKH tiếp nhận đến khi hoàn thành (chỉ tiêu TBP)", cachTinh: "Tổng số giờ xử lý / số ca tính KPI có giờ hợp lệ (0–8760h). Giờ cũ = số giờ xử lý pipeline (có loại trừ)", tuSo: "Tổng giờ xử lý", mauSo: "Số ca có giờ hợp lệ", ky: KY_HT, nguon: "Tổng quát › Báo cáo theo ngành" },
+    { stt: "3f", nhom: "Nâng cao năng lực điều phối xử lý", ten: "RTAT — thời gian xử lý trung bình (giờ) — mới", dv: "giờ", khop: "Khớp", tu: "gio_moi", mau: "co_gio_moi", congThucMau: "Như trên", cachTinh: "Như trên nhưng giờ không loại trừ (liền 24/7)", tuSo: "Tổng giờ xử lý", mauSo: "Số ca có giờ hợp lệ", ky: KY_HT, nguon: "Tổng quát › Báo cáo theo ngành" },
+    { stt: "3g", nhom: "Nâng cao năng lực điều phối xử lý", ten: "Tỷ lệ ca giải trình tồn (đã giải trình / cần giải trình)", dv: "%", khop: "Gần đúng", tu: "gt_da", mau: "gt_can", congThucMau: "Số ca được giải trình kịp thời và không thiếu linh kiện / tổng ca quá hạn trong tháng (mẫu chấm điểm đúng ngày / chậm 1–4 ngày)", cachTinh: "Cộng số chốt 17:30 mỗi ngày trong tháng: đã giải trình / cần giải trình (Tổng cần giải trình 7 nhánh), bỏ Chủ nhật và ngày loại trừ của khu vực; đã gồm sửa tay của Admin. Dòng tài khoản CTV/TEST ghi nhầm khu vực bị ẩn (khớp Telegram).", tuSo: "Lũy kế lượt ca đã giải trình", mauSo: "Lũy kế lượt ca cần giải trình", ky: "Các ngày chốt trong tháng", nguon: "Quản lý tồn › Tỷ lệ giải trình theo ngày (cột Tổng)", luuY: "KHÁC mẫu: app chấm theo ngày (đã/cần), không chấm điểm trừ theo số ngày chậm, không tách riêng ca thiếu linh kiện." },
+    { stt: "4", nhom: "Nâng cao năng lực đội ngũ", ten: "Tỷ lệ vi phạm KTV đã xác nhận (khảo sát nghi ngờ) / ca tiếp nhận — tham khảo", dv: "%", khop: "Gần đúng", tu: "tong_vi_pham", mau: "tong_tiep_nhan", congThucMau: "Số lượng lỗi đã chốt / Tổng số ca KH đồng ý trả lời khảo sát (khảo sát hài lòng)", cachTinh: "Tổng vi phạm đã xác nhận 4 loại (120', hẹn quá 24h, lỡ kế hoạch, KH hẹn lại) / số ca tiếp nhận. Vi phạm xác nhận = QC chốt lỗi, hoặc QC chưa xét mà CSKH kết luận có lỗi.", tuSo: "Vi phạm đã xác nhận", mauSo: "Ca tiếp nhận trong tháng", ky: KY_TN, nguon: "Quản lý khảo sát › Báo cáo", luuY: "KHÁC mẫu: mẫu dùng khảo sát hài lòng (chốt thẻ) ngoài app. Dùng tham khảo; xem thêm 2 dòng dưới." },
+    { stt: "4a", nhom: "Nâng cao năng lực đội ngũ", ten: "Số vi phạm KSNB (QC) đã chốt lỗi", dv: "ca", khop: "Gần đúng", tu: "ksnb_chot", congThucMau: "Tử số \"số lượng lỗi đã chốt\"", cachTinh: "Số dòng vi phạm QC chốt lỗi cấp 2 của ca tiếp nhận trong tháng", ky: KY_TN, nguon: "Quản lý khảo sát › Báo cáo (cột KSNB chốt)" },
+    { stt: "4b", nhom: "Nâng cao năng lực đội ngũ", ten: "Số cuộc gọi khảo sát liên hệ thành công", dv: "ca", khop: "Gần đúng", tu: "goi_thanh_cong", congThucMau: "Gần với mẫu số \"KH đồng ý trả lời khảo sát\"", cachTinh: "Cuộc gọi khảo sát kết quả \"Liên hệ thành công\", theo NGÀY GỌI trong tháng (khác mốc tiếp nhận)", ky: "Cuộc gọi thực hiện trong tháng", nguon: "Quản lý khảo sát › Báo cáo (cột Gọi thành công)" },
+    { stt: "4c", nhom: "Tăng tỷ lệ xử lý yêu cầu đạt chuẩn dịch vụ", ten: "Tỷ lệ lỗi lặp", dv: "%", khop: "Khớp", tu: "loi_lap", mau: "ra_soat", congThucMau: "Số ca lỗi lặp (do lỗi nghiệp vụ bảo hành) / tổng số ca của khu vực phụ trách", cachTinh: "Ca lặp đã chốt lỗi (QC chốt, chưa có thì theo Giám sát; nhóm lỗi nghiệp vụ) / số ca cần rà soát lặp (ca hoàn thành hợp lệ) của khu vực", tuSo: "Lỗi lặp đã chốt", mauSo: "Ca cần rà soát", ky: KY_HT, nguon: "Ca lặp › Báo cáo tổng quan (Tỷ lệ lỗi lặp)" },
+    { stt: "5", nhom: "Tăng doanh thu linh kiện", ten: "Doanh thu linh kiện + phí dịch vụ thực đạt", dv: "VNĐ", khop: "Khớp", tu: "dt_lk_dv", congThucMau: "Doanh thu linh kiện và phí dịch vụ thực đạt (mẫu: FIX-XLSC Doanh thu linh kiện + dịch vụ)", cachTinh: "Cộng DT linh kiện + DT dịch vụ (số SAU sửa tay) của ca Hoàn thành XLSC tính KPI, hoàn thành trong tháng", ky: KY_HT, nguon: "Báo cáo doanh thu (tách cột LK / DV)" },
+    { stt: "5a", nhom: "Tăng doanh thu linh kiện", ten: "  Trong đó: Doanh thu linh kiện", dv: "VNĐ", khop: "Khớp", tu: "dt_lk", congThucMau: "", cachTinh: "Tổng DT linh kiện", ky: KY_HT, nguon: "Báo cáo doanh thu" },
+    { stt: "5b", nhom: "Tăng doanh thu linh kiện", ten: "  Trong đó: Doanh thu dịch vụ", dv: "VNĐ", khop: "Khớp", tu: "dt_dv", congThucMau: "", cachTinh: "Tổng DT dịch vụ", ky: KY_HT, nguon: "Báo cáo doanh thu" },
+    { stt: "5c", nhom: "Tăng doanh thu linh kiện", ten: "  Số ca Hoàn thành XLSC tính KPI (mẫu số TB doanh thu / ca)", dv: "ca", khop: "Khớp", tu: "dt_so_ca", congThucMau: "Số ca hoàn thành (để tính chỉ tiêu M2 = số ca × TB doanh thu/ca theo PL 01)", cachTinh: "Số ca Hoàn thành XLSC tính KPI (dòng này); số ca có DT LK+DV > 0 xem sheet Tử số – mẫu số", ky: KY_HT, nguon: "Báo cáo doanh thu" },
+    { stt: "6", nhom: "Tăng chất lượng dịch vụ", ten: "Tỷ lệ hẹn lịch KH của KTV — % KTV chủ động 120'", dv: "%", khop: "Khớp", tu: "chu_dong", mau: "tong_tiep_nhan", congThucMau: "Số KH được KTV/CTV/Trạm hẹn lịch / tổng số KH", cachTinh: "(Ca tiếp nhận − ca nghi ngờ lỗi 120') / ca tiếp nhận", tuSo: "Ca KTV tự hẹn trong 120'", mauSo: "Ca tiếp nhận", ky: KY_TN, nguon: "Quản lý khảo sát › Báo cáo (% KTV chủ động 120')", luuY: "Chi tiết theo KTV: file Báo cáo hẹn lịch 120'." },
+    { stt: "6a", nhom: "Tăng chất lượng dịch vụ", ten: "Tỷ lệ hẹn lịch KH của KTV — Tỷ lệ % đã gọi hẹn 120'", dv: "%", khop: "Khớp", tu: "da_goi_hen", mau: "tong_tiep_nhan", congThucMau: "Số KH được KTV/CTV/Trạm hẹn lịch / tổng số KH", cachTinh: "(Ca tiếp nhận − (ca nghi ngờ 120' − ca gọi được & KH xác nhận đã hẹn)) / ca tiếp nhận", tuSo: "Ca KH thực sự được hẹn", mauSo: "Ca tiếp nhận", ky: KY_TN, nguon: "Quản lý khảo sát › Báo cáo (Tỷ lệ % đã gọi hẹn 120')" },
+    { stt: "7", nhom: "Nâng cao tỷ lệ hoàn thành công việc (TBP)", ten: "Tỷ lệ hoàn thành công việc theo kế hoạch tháng", dv: "%", khop: "Chưa có nguồn", congThucMau: "Số công việc hoàn thành / Tổng công việc được giao", cachTinh: "App DVBH không quản lý kế hoạch công việc.", ky: "—", nguon: "Ngoài app" },
+  ];
+}
+
+export async function taiFileKpi(d: KpiPayload) {
+  const XLSX = await import("xlsx");
+  const anKhoi = new Set<string>(KHU_VUC_AN_KHOI_BAO_CAO);
+  const bo = new Map<string, Num>();
+  const lay = (kvGoc: string | null | undefined) => {
+    const k = khuVucGop(kvGoc ?? "");
+    if (!k || anKhoi.has(k)) return null;
+    let o = bo.get(k);
+    if (!o) bo.set(k, (o = {}));
+    return o;
+  };
+  const cong = (o: Num | null, k: string, v: unknown) => {
+    if (o) o[k] = (o[k] ?? 0) + n(v);
+  };
+  for (const r of d.nganh) {
+    const o = lay(r.khu_vuc);
+    const nh = r.krf ? "krf" : "b2b";
+    cong(o, "ca_dong", r.ca_dong);
+    for (const t of [nh, "all"]) {
+      cong(o, `sla_ok_cu_${t}`, r.sla_ok); cong(o, `sla_tinh_cu_${t}`, r.sla_tinh);
+      cong(o, `sla_ok_moi_${t}`, r.sla_ok_moi); cong(o, `sla_tinh_moi_${t}`, r.sla_tinh_moi);
+      cong(o, `d24_cu_${t}`, r.d24_cu); cong(o, `m24_cu_${t}`, r.m24_cu);
+      cong(o, `d24_moi_${t}`, r.d24_moi); cong(o, `m24_moi_${t}`, r.m24_moi);
+    }
+    cong(o, "gio_cu", r.tong_gio); cong(o, "co_gio_cu", r.co_gio);
+    cong(o, "gio_moi", r.tong_gio_moi); cong(o, "co_gio_moi", r.co_gio_moi);
+  }
+  for (const r of d.doanhThu) {
+    const o = lay(r.khu_vuc);
+    cong(o, "dt_lk", r.dt_linh_kien); cong(o, "dt_dv", r.dt_dich_vu); cong(o, "dt_lk_dv", n(r.dt_linh_kien) + n(r.dt_dich_vu));
+    cong(o, "dt_so_ca", r.so_ca); cong(o, "dt_so_ca_co_dt", r.so_ca_co_dt);
+  }
+  for (const r of d.caLap) {
+    const o = lay(r.nhom);
+    cong(o, "loi_lap", r.loi_chot); cong(o, "ra_soat", r.raSoat);
+  }
+  for (const r of d.survey) {
+    const o = lay(r.nhom);
+    cong(o, "tong_tiep_nhan", r.tong_tiep_nhan);
+    cong(o, "chu_dong", n(r.tong_tiep_nhan) - n(r.nghi_ngo_120p));
+    cong(o, "da_goi_hen", n(r.tong_tiep_nhan) - (n(r.nghi_ngo_120p) - n(r.da_goi_120p_hen_thanh_cong)));
+    cong(o, "tong_vi_pham", r.tong_vi_pham); cong(o, "ksnb_chot", r.ksnb_chot); cong(o, "goi_thanh_cong", r.goi_thanh_cong);
+  }
+  // Giai trinh: gop + an dong CTV/TEST nhu bang "Tỷ lệ giải trình theo ngày", bo Chu nhat + ngay loai tru.
+  const exKeys = new Set(d.giaiTrinh.excludedNgay.map((r) => `${r.ngay}|${r.khu_vuc}`));
+  const loaiTru = (ngay: string, kv: string) => new Date(`${ngay}T00:00:00Z`).getUTCDay() === 0 || exKeys.has(`${ngay}|__ALL__`) || exKeys.has(`${ngay}|${kv}`);
+  const theoKv = new Map<string, { ngay: string; can_giai_trinh: number; da_giai_trinh: number }[]>();
+  for (const r of d.giaiTrinh.rows) {
+    const a = theoKv.get(r.khu_vuc) ?? [];
+    a.push(r);
+    theoKv.set(r.khu_vuc, a);
+  }
+  for (const row of gopDongTheoKhuVuc([...theoKv.entries()].map(([khu_vuc, days]) => ({ khu_vuc, days })))) {
+    const o = lay(row.khu_vuc);
+    for (const day of row.days) if (!loaiTru(day.ngay, row.khu_vuc)) { cong(o, "gt_can", day.can_giai_trinh); cong(o, "gt_da", day.da_giai_trinh); }
+  }
+
+  const dsKv = [...bo.keys()].sort(soSanhNhom);
+  const tong: Num = {};
+  for (const o of bo.values()) for (const [k, v] of Object.entries(o)) tong[k] = (tong[k] ?? 0) + v;
+  const giaTri = (cs: ChiSo, o: Num | undefined): Cell => {
+    if (!cs.tu || !o) return null;
+    const tu = o[cs.tu] ?? 0;
+    if (cs.mau) {
+      const mau = o[cs.mau] ?? 0;
+      if (!mau) return null;
+      return cs.dv === "%" ? { t: "n", v: tu / mau, z: "0.0%" } : { t: "n", v: tu / mau, z: "0.0" };
+    }
+    return { t: "n", v: tu, z: cs.dv === "VNĐ" ? "#,##0" : "#,##0" };
+  };
+  const chiSo = danhSachChiSo();
+  const tv = thangVn(d.thang);
+
+  const s1: Cell[][] = [
+    ["STT", "Mục tiêu", "Chỉ tiêu", "ĐVT", "Độ khớp mẫu", ...dsKv.map((k) => shortKhuVuc(k)), "Toàn bộ"],
+    ...chiSo.map((cs) => [cs.stt, cs.nhom, cs.ten, cs.dv, cs.khop, ...(cs.tu ? [...dsKv.map((k) => giaTri(cs, bo.get(k))), giaTri(cs, tong)] : [...dsKv.map(() => "—"), "Chưa có nguồn"])]),
+  ];
+
+  const s2: Cell[][] = [["STT", "Chỉ tiêu", "Khu vực", "Tử số", "Diễn giải tử số", "Mẫu số", "Diễn giải mẫu số", "Kết quả"]];
+  for (const cs of chiSo) {
+    if (!cs.tu) continue;
+    for (const [nhan, o] of [...dsKv.map((k) => [shortKhuVuc(k), bo.get(k)] as const), ["Toàn bộ", tong] as const]) {
+      s2.push([cs.stt, cs.ten, nhan, { t: "n", v: o?.[cs.tu] ?? 0, z: "#,##0.##" }, cs.tuSo ?? cs.cachTinh, cs.mau ? { t: "n", v: o?.[cs.mau] ?? 0, z: "#,##0" } : null, cs.mauSo ?? "", giaTri(cs, o)]);
+    }
+  }
+  // Them dong so ca co DT de tien tinh TB doanh thu / ca phat sinh DT.
+  for (const [nhan, o] of [...dsKv.map((k) => [shortKhuVuc(k), bo.get(k)] as const), ["Toàn bộ", tong] as const]) {
+    s2.push(["5d", "Số ca có phát sinh DT linh kiện + dịch vụ > 0", nhan, { t: "n", v: o?.dt_so_ca_co_dt ?? 0, z: "#,##0" }, "Ca Hoàn thành XLSC tính KPI có DT LK + DV > 0", null, "", null]);
+  }
+
+  const s3: Cell[][] = [
+    [`GIẢI THÍCH CÁCH TÍNH CHỈ SỐ KPI — THÁNG ${tv}`],
+    ["Đối chiếu file mẫu \"Bộ KPI của TBP, TNGS và doanh thu\". Mỗi khu vực (MB1…MN3, B2B, KDDV…) = 1 cột như mẫu; cột Toàn bộ = cộng tử số và mẫu số các khu vực rồi chia (không lấy trung bình tỷ lệ). Số tải lúc nào là số lúc đó; tải lại sau khi chốt tháng."],
+    ["Độ khớp: Khớp = cùng định nghĩa với mẫu · Gần đúng = app có số gần nghĩa, xem cột Lưu ý · Chưa có nguồn = app không có dữ liệu, cần lấy ngoài app."],
+    ["Khu vực gộp như mọi báo cáo của app (2 mã B2B cũ/mới gộp 1; tài khoản CTV/TEST về khu vực chuẩn); ẩn KRF bán lẻ / ĐMX CSKH. Giám sát chỉ thấy khu vực phụ trách."],
+    [""],
+    ["STT", "Chỉ tiêu", "Độ khớp", "ĐVT", "Công thức theo mẫu KPI", "App tính thế nào", "Tử số", "Mẫu số", "Kỳ / mốc thời gian", "Lấy ở đâu trong app", "Lưu ý / khác biệt"],
+    ...chiSo.map((cs) => [cs.stt, cs.ten.trim(), cs.khop, cs.dv, cs.congThucMau, cs.cachTinh, cs.tuSo ?? (cs.tu ? "(giá trị trực tiếp)" : ""), cs.mauSo ?? "", cs.ky, cs.nguon, cs.luuY ?? ""]),
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s1, [6, 30, 62, 6, 13, ...dsKv.map(() => 12), 14]), "KPI theo khu vực");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s2, [6, 60, 12, 16, 40, 14, 34, 12]), "Tử số - mẫu số");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [6, 50, 13, 6, 50, 70, 26, 26, 30, 36, 50], 6), "Giải thích cách tính");
+  XLSX.writeFile(wb, `chi_so_kpi_thang_${d.thang}.xlsx`);
+}

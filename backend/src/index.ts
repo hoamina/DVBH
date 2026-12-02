@@ -13,6 +13,7 @@ import viPhamRoutes from "./routes/viPham";
 import viPhamKtvRoutes from "./routes/viPhamKtv";
 import importViPhamRoutes from "./routes/importViPham";
 import baoCaoViPhamRoutes from "./routes/baoCaoViPham";
+import baoCaoThangRoutes from "./routes/baoCaoThang";
 import importRoutes from "./routes/importRoute";
 import importGiaiTrinhRoutes from "./routes/importGiaiTrinh";
 import importGiaiTrinhLapRoutes from "./routes/importGiaiTrinhLap";
@@ -101,6 +102,7 @@ app.route("/api/survey", surveyRoutes);
 app.route("/api/vi-pham", viPhamRoutes);
 app.route("/api/vi-pham-ktv", viPhamKtvRoutes);
 app.route("/api/bao-cao-vi-pham", baoCaoViPhamRoutes);
+app.route("/api/bao-cao-thang", baoCaoThangRoutes);
 // "/api/import/vi-pham" PHAI mount TRUOC "/api/import": importRoutes co use("*", requireRole("Admin",
 // "TBP DVBH")) - middleware "*" cua router mount o "/api/import" khop CA moi duong dan con, nen neu mount
 // sau thi CSKH/TN CSKH/TBP CSKH/QC bi 403 o moi endpoint import vi pham (bug 2026-09-30: chon file

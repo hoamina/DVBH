@@ -494,6 +494,17 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   Tồn bình quân / ngày = tổng số ca tồn lúc 08:00 các ngày trong kỳ / số ngày có số chốt (tuần = 7 ngày).
 - 24h / SLA / RTAT theo nút SLA cũ / SLA mới. Menu: "Báo cáo vi phạm" nằm ở nhóm Tổng quan (v1.639).
 - Số chốt tồn theo Ngành × Hãng ghi mỗi sáng từ 21/11/2026; tháng 11 ghi bù từ thời gian tiếp nhận / đóng ca.
+## 19b. Menu "Báo cáo tháng" — tải Excel (chốt 2026-12-02, v1.691)
+
+- Vai trò: Admin, TBP DVBH, Giám sát (chỉ khu vực phụ trách), Viewer; người khác Admin cấp ở Quản lý User.
+- Màn hình: chọn tháng (mặc định tháng trước) + 2 thẻ, mỗi thẻ 1 nút "Tải Excel". File tính tại lúc tải, theo quốc gia + phạm vi báo cáo đang chọn.
+- File 1 "Báo cáo tỷ lệ KTV hẹn lịch 120'": sheet Theo KTV (ID KTV, tên, khu vực, tỉnh, ca tiếp nhận, % KTV chủ động 120', tỷ lệ % đã gọi hẹn 120',
+  SL nghi ngờ, SL đã gọi, SL KH xác nhận đã hẹn, số ca bị tính lỗi, đang loại trừ; dòng tổng cuối sheet) · Chi tiết ca bị tính lỗi (ID, KH, tỉnh, khu vực,
+  trạm xử lý, KTV tiếp nhận, ngày tiếp nhận, ngày hẹn, ngày tạo log hẹn đầu tiên, lỗi, kết luận cấp 1, trạng thái chốt, người / ngày ghi nhận, người / ngày
+  chốt) · Hướng dẫn. Số khớp Quản lý khảo sát › Báo cáo.
+- File 2 "Chỉ số KPI tháng": KPI theo khu vực (thứ tự như mẫu Bộ KPI TBP / TNGS, cột Độ khớp: Khớp / Gần đúng / Chưa có nguồn) · Tử số – mẫu số ·
+  Giải thích cách tính (công thức mẫu, cách app tính, kỳ, nơi lấy, khác biệt).
+- Quyết định đã chốt: ca bị tính lỗi = vi phạm đã xác nhận; KH B2B = ngoài nhóm đối tác KRF; SLA / 24h / RTAT có cả bản cũ và mới.
 
 ## 20. Ca VIP/S.VIP tồn ≥24h — tin Telegram 12:00 + bổ sung 13:30 (chốt 2026-11-27, v1.669)
 

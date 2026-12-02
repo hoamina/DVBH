@@ -26,6 +26,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "luy-ke", label: tr("Báo cáo lũy kế"), icon: "📈" },
       // 2026-11-20 (chu he thong): chuyen tu nhom "Vận hành" len "Tổng quan" - quyen xem module giu nguyen.
       { key: "bao-cao-vi-pham", label: tr("Báo cáo vi phạm"), icon: "🛡" },
+      // 2026-12-02 (chu he thong): tai bao cao thang dang Excel (hen lich 120' theo KTV + chi so KPI theo khu vuc).
+      { key: "bao-cao-thang", label: tr("Báo cáo tháng"), icon: "🗓" },
     ],
   },
   {
@@ -74,13 +76,13 @@ export const NAV_GROUPS: NavGroup[] = [
 // localStorage active-module dang luu cua nguoi dung hien tai.
 export const ROLE_MODULES: Record<VaiTro, string[]> = {
   Admin: NAV_GROUPS.flatMap((g) => g.items.map((i) => i.key)),
-  Viewer: ["dashboard", "revenue", "luy-ke", "backlog", "missing-parts", "tranh-chap", "nap-gas", "survey", "ca-lap", "danh-sach-tong", "ql-nskx", "dat-mua-lk", "sua-doanh-thu", "giao-dien"],
+  Viewer: ["dashboard", "revenue", "luy-ke", "bao-cao-thang", "backlog", "missing-parts", "tranh-chap", "nap-gas", "survey", "ca-lap", "danh-sach-tong", "ql-nskx", "dat-mua-lk", "sua-doanh-thu", "giao-dien"],
   QC: ["dashboard", "backlog", "missing-parts", "tranh-chap", "nap-gas", "survey", "bao-cao-vi-pham", "ca-lap", "danh-sach-tong", "ql-nskx", "dat-mua-lk", "sua-doanh-thu", "giao-dien"],
-  "Giam sat": ["dashboard", "revenue", "luy-ke", "backlog", "missing-parts", "tranh-chap", "nap-gas", "bao-cao-vi-pham", "ca-lap", "danh-sach-tong", "ql-nskx", "dat-mua-lk", "tra-hang", "sua-doanh-thu", "giao-dien"],
+  "Giam sat": ["dashboard", "revenue", "luy-ke", "bao-cao-thang", "backlog", "missing-parts", "tranh-chap", "nap-gas", "bao-cao-vi-pham", "ca-lap", "danh-sach-tong", "ql-nskx", "dat-mua-lk", "tra-hang", "sua-doanh-thu", "giao-dien"],
   // "dat-mua-lk"/"tra-hang" KHONG con hardcode o day tu 2026-08-16 (migration 0081) - Tac nghiep
   // tach doc lap khoi vai_tro (xem App.tsx dong cap them tu dong theo la_tac_nghiep, khop dung
   // DEFAULT_MODULES_BY_ROLE["TBP DVBH"] o backend/src/lib/moduleAccess.ts).
-  "TBP DVBH": ["dashboard", "revenue", "luy-ke", "backlog", "missing-parts", "tranh-chap", "nap-gas", "bao-cao-vi-pham", "ca-lap", "danh-sach-tong", "ql-nskx", "sua-doanh-thu", "giao-dien"],
+  "TBP DVBH": ["dashboard", "revenue", "luy-ke", "bao-cao-thang", "backlog", "missing-parts", "tranh-chap", "nap-gas", "bao-cao-vi-pham", "ca-lap", "danh-sach-tong", "ql-nskx", "sua-doanh-thu", "giao-dien"],
   CSKH: ["dashboard", "survey", "danh-sach-tong", "dat-mua-lk", "sua-doanh-thu", "giao-dien"],
   "TN CSKH": ["dashboard", "survey", "danh-sach-tong", "dat-mua-lk", "sua-doanh-thu", "giao-dien"],
   "TBP CSKH": ["dashboard", "revenue", "luy-ke", "survey", "bao-cao-vi-pham", "danh-sach-tong", "sua-doanh-thu", "giao-dien"],
@@ -100,6 +102,7 @@ export const MODULE_TITLES: Record<string, string> = {
   "nap-gas": tr("Đánh giá nạp gas"),
   survey: tr("Quản lý khảo sát"),
   "bao-cao-vi-pham": tr("Báo cáo vi phạm"),
+  "bao-cao-thang": tr("Báo cáo tháng"),
   "ca-lap": tr("Ca lặp"),
   "danh-sach-tong": tr("Danh sách tổng"),
   "ql-nskx": tr("QL NSKX"),

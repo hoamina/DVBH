@@ -799,3 +799,18 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **Phân loại lý do giải trình (v1.689, 2026-12-02, migration 0183)**: `settings_ly_do.phan_loai` ∈ {"Chủ quan","Khách quan", NULL}; hằng số `PHAN_LOAI_LY_DO`
   ở `routes/settings.ts` + `SettingsModule.tsx` (đồng bộ tay). Lý do tự động (ETX, Case đã được kết thúc, Giải trình qua tranh chấp) để `bat_tat = 0`: ẩn khỏi
   dropdown GS (`CaseDetail` lọc `bat_tat`, POST giải trình kiểm `bat_tat = 1`) nhưng luồng tự động ghi thẳng tên nên vẫn chạy.
+
+## Báo cáo tháng — tải Excel (v1.691, 2026-12-02)
+
+- Module key `bao-cao-thang` (moduleAccess `DEFAULT_MODULES_BY_ROLE` Admin/Viewer/Giam sat/TBP DVBH ↔ navConfig `ROLE_MODULES`; UsersModule BC_MODULE_KEYS +
+  CUSTOMIZABLE_MODULE_KEYS). Route `backend/src/routes/baoCaoThang.ts` mount `/api/bao-cao-thang`.
+- `GET /hen-lich-120?thang=YYYY-MM` → `{ ktv (SurveyKhuVucRow dim ky_thuat_vien), viTri, loi, tenMoiNhat, mocLoaiTru }`. `ktv` qua `docSurveyBaoCaoThang`
+  (survey.ts — CÙNG khoá `survey/bao-cao-khu-vuc-v9` với tab Báo cáo khi chỉ chọn tháng). `loi` = case_hieu_luc tiếp nhận trong tháng, loi_120p=1, JOIN
+  vi_pham "Loi 120 phut" mới nhất (ORDER BY ngay_ghi_nhan DESC, id DESC) đã xác nhận = đúng tập đếm `vi_pham_120p`; `lich_hen` được rút thành
+  `ngay_tao_hen_dau_tien` trên server (không gửi JSON thô).
+- `GET /kpi?thang=` → `{ nganh (computeBaoCaoNganh, khoá dashboard/bao-cao-nganh-v2), doanhThu (buildRevenueFilterClause + kpiEligibleClause gộp khu_vuc),
+  caLap (computeCaLapTongQuan.khuVuc: loi_chot / raSoat), survey (dim khu_vuc), giaiTrinh { rows giai_trinh_daily_log, excludedNgay locLoaiTruTheoNuoc } }`.
+  Các bước gọi TUẦN TỰ (ngân sách D1, tránh Promise.all).
+- Frontend: `modules/BaoCaoThangModule.tsx` (chọn tháng, 2 thẻ), `lib/baoCaoThangExcel.ts` (xlsx import động; gộp khu vực qua khuVucGop /
+  gopDongTheoKhuVuc, bỏ KHU_VUC_AN_KHOI_BAO_CAO; % = ô số định dạng 0.0%, ngày = serial Excel tính từ chuỗi giờ VN). Nội dung file tiếng Việt (theo mẫu KPI).
+- Đổi công thức ở màn gốc → file tự theo (dùng chung hàm). Thêm chỉ số KPI: thêm 1 phần tử vào `danhSachChiSo()` + bộ đếm trong `taiFileKpi`.

@@ -15158,5 +15158,18 @@
   "Mã không có trong danh sách của ca — hệ thống kiểm mã trên app khi lưu.": ["Code not in this case's list — the system will verify it in the app when saving.","Kode tidak ada di daftar kasus ini — sistem akan memeriksanya di aplikasi saat menyimpan."],
   "Gồm cả đơn chưa xong cùng mã linh kiện của KTV {0}.": ["Includes pending orders of the same part for technician {0}.","Termasuk pesanan belum selesai dengan suku cadang yang sama milik teknisi {0}."],
   "cùng KTV · ca {0}": ["same technician · case {0}","teknisi sama · kasus {0}"],
-  "cùng KTV · chưa gắn ca": ["same technician · no case linked","teknisi sama · belum ditautkan kasus"]
+  "cùng KTV · chưa gắn ca": ["same technician · no case linked","teknisi sama · belum ditautkan kasus"],
+  "Báo cáo tháng": ["Monthly reports", "Laporan bulanan"],
+  "Báo cáo tỷ lệ KTV hẹn lịch với khách hàng trong 120'": ["Technician 120' customer appointment rate report", "Laporan tingkat janji teknisi dengan pelanggan dalam 120'"],
+  "Theo từng KTV: số ca tiếp nhận, % KTV chủ động 120', tỷ lệ % đã gọi hẹn 120', số ca bị tính lỗi — cùng số với Quản lý khảo sát.": ["Per technician: cases received, % proactive within 120', % appointed within 120' after calls, cases counted as errors — same figures as Survey management.", "Per teknisi: kasus diterima, % proaktif 120', % janji 120' setelah ditelepon, kasus dihitung kesalahan — sama dengan Manajemen survei."],
+  "Chi tiết ca bị tính lỗi": ["Cases counted as errors", "Rincian kasus yang dihitung kesalahan"],
+  "Chỉ số KPI tháng theo khu vực": ["Monthly KPI indicators by area", "Indikator KPI bulanan per area"],
+  "Các chỉ số trong bộ KPI TBP / TNGS lấy được từ app: SLA, 24h (KRF / B2B), RTAT, giải trình tồn, lỗi lặp, doanh thu LK + DV, hẹn lịch 120'.": ["KPI indicators available from the app: SLA, 24h (KRF / B2B), RTAT, backlog explanation, repeat errors, parts + service revenue, 120' appointments.", "Indikator KPI yang tersedia dari aplikasi: SLA, 24 jam (KRF / B2B), RTAT, penjelasan tunggakan, kesalahan berulang, pendapatan suku cadang + jasa, janji 120'."],
+  "KPI theo khu vực": ["KPI by area", "KPI per area"],
+  "Tử số - mẫu số": ["Numerator - denominator", "Pembilang - penyebut"],
+  "Giải thích cách tính": ["Calculation notes", "Penjelasan perhitungan"],
+  "Không tải được báo cáo": ["Could not download the report", "Gagal mengunduh laporan"],
+  "Chọn tháng rồi bấm tải. File Excel tính tại thời điểm tải, đúng phạm vi khu vực bạn được xem.": ["Pick a month and download. The Excel file is computed at download time, within the areas you can view.", "Pilih bulan lalu unduh. File Excel dihitung saat diunduh, sesuai area yang boleh Anda lihat."],
+  "Tháng báo cáo": ["Report month", "Bulan laporan"],
+  "Tải Excel": ["Download Excel", "Unduh Excel"]
 }

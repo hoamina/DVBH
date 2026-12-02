@@ -166,6 +166,15 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
 
 ## 7. Tổng quát & báo cáo
 
+- **Báo cáo tháng (v1.691, menu "Báo cáo tháng" nhóm Tổng quan)** — chỉ để tải Excel; quyền Admin / TBP DVBH / Giám sát (khu vực phụ trách) / Viewer.
+  Server (`routes/baoCaoThang.ts`) trả JSON lấy bằng ĐÚNG hàm + khoá cache của màn gốc, trình duyệt dựng file (`lib/baoCaoThangExcel.ts`):
+  - **Hẹn lịch 120'** (theo tháng tiếp nhận): theo KTV (gộp theo mã, tên mới nhất; khu vực / tỉnh = giá trị gặp nhiều nhất trong ca của KTV) —
+    % KTV chủ động = (tiếp nhận − nghi ngờ 120') / tiếp nhận; % đã gọi hẹn = (tiếp nhận − (nghi ngờ − gọi được & "Đã hẹn KH")) / tiếp nhận; ca bị tính
+    lỗi = dòng vi phạm "Lỗi 120 phút" mới nhất của ca đã xác nhận (QC chốt lỗi, hoặc QC chưa xét mà CSKH kết luận ≠ Không lỗi). Sheet chi tiết: ngày tạo
+    log hẹn đầu tiên = `ngay_tao` nhỏ nhất trong `lich_hen` Odoo. Sheet hướng dẫn.
+  - **Chỉ số KPI** theo khu vực (cột = khu vực, Toàn bộ = tổng tử / tổng mẫu): SLA + 24h (KRF / B2B = Hãng khác / toàn bộ, cũ + mới) và RTAT từ
+    Báo cáo theo ngành; doanh thu LK + DV (điều kiện Báo cáo doanh thu); tỷ lệ lỗi lặp (Ca lặp); hẹn lịch 120' + vi phạm (Quản lý khảo sát); giải trình
+    tồn = cộng sổ chốt 17:30 đã/cần, bỏ Chủ nhật + ngày loại trừ. Chi phí lương / hài lòng / khiếu nại / hoàn thành công việc: "Chưa có nguồn".
 - Kỳ xem Tổng quát: chọn "Theo tháng" (1 tháng) HOẶC "Theo tuần" (tuần ISO, thứ 2 → CN, tính theo ngày hoàn thành; mặc định tuần hiện tại),
   không xem chồng 2 loại; ô kỳ tự ghi đầy đủ kỳ đang xem ("Tháng 11/2026 (hiện tại)" / "Tuần 47/2026 · 17/11–23/11 (tuần này)").
 - Bố cục Tổng quát (v1.644): phần điều khiển ~3 dòng — dải "Hôm nay" (số chốt trong ngày: tồn >3 ngày cần GT, thiếu LK, ca lặp, cần

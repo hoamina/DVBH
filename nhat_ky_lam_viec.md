@@ -6860,3 +6860,26 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Phân loại tra từ danh mục `settings-ly-do` (đã cache trình duyệt theo hash) → không thêm truy vấn D1, không đổi khoá cache báo cáo.
 - Kiểm thử: typecheck + i18n; chạy local (dev-login) tháng 10/2026: ô tổng, biểu đồ, cột bảng hiện đúng; bấm ô "Khách quan" → bảng lọc đúng. Dữ liệu local
   chỉ 1 ca nên chưa thấy tỷ lệ thật — cần xem trên production.
+
+## 2026-12-02 (3) — v1.691: Menu "Báo cáo tháng" — tải Excel hẹn lịch 120' + chỉ số KPI
+
+- Yêu cầu (nguyên văn): "tôi cần xây dựng menu báo cáo riêng chuyên để tải các báo cáo tháng dạng excel về để lấy dữ liệu báo cáo:
+  1. Báo cáo tỷ lệ KTV hẹn lịch với khách hàng trong 120': gồm 3 sheet. 1 sheet là báo cáo theo danh sách KTV gồm 1 cột ID KTV, tên KTV, khu vực,
+  tỉnh, số ca tiếp nhận trong tháng + "% KTV chủ động 120' (?) Tỷ lệ % đã gọi hẹn 120' (?)" (các số liệu lấy từ menu Quản lý khảo sát) + sl ca + số ca
+  bị tính lỗi. 1 sheet là chi tiết các ca bị tính lỗi. gồm các thông tin cơ bản cần thiết: ID case, Tên KH, tỉnh, khu vực, trạm xử lý, ktv tiếp nhận,
+  ngày tiếp nhận, ngày hẹn, ngày tạo log hẹn đầu tiên, lỗi, người ghi nhận, ngày ghi nhận. 1 sheet là hướng dẫn cách tính các chỉ số. giải thích báo
+  cáo, nó là số gì, ghi nhận ra sao. 2. các số liệu theo mẫu báo cáo trong file tôi gửi. có số liệu nào có thể lấy được luôn. tạo 1 file excel có thể
+  tải các số liệu đó về. sắp xếp để tiện lấy thông tin nhất có thể. kèm giải thích chi tiết cách tính, diễn giải từng còn số..."
+  (file mẫu: "2026.11 - Bộ KPI của TBP, TNGS và doanh thu.xlsx").
+- Chủ hệ thống chốt 4 điểm (02/12/2026): ca bị tính lỗi = vi phạm đã xác nhận (như cột "Vi phạm 120'"); quyền = Admin, TBP DVBH, Giám sát (khu vực
+  phụ trách), Viewer; KH B2B = "Hãng khác" (ngoài nhóm đối tác KRF); SLA / 24h hiện cả bản cũ và mới.
+- Đã làm: backend `routes/baoCaoThang.ts` (GET /api/bao-cao-thang/hen-lich-120, /kpi — chỉ trả JSON, tái dùng hàm + khoá cache của màn gốc,
+  đọc tuần tự); `survey.ts` thêm `docSurveyBaoCaoThang` (cùng khoá cache tab Báo cáo khảo sát); module `bao-cao-thang` (moduleAccess + navConfig +
+  Quản lý User); frontend `BaoCaoThangModule.tsx` + `lib/baoCaoThangExcel.ts` dựng 2 file (3 sheet mỗi file).
+- Đối chiếu mẫu KPI: lấy được SLA / 24h KRF & B2B (cũ + mới), RTAT, số ca hoàn thành, doanh thu LK + DV, tỷ lệ lỗi lặp, hẹn lịch 120' (2 tỷ lệ);
+  gần đúng: giải trình tồn (đã/cần theo ngày, mẫu chấm điểm chậm), vi phạm KTV (khảo sát nghi ngờ, mẫu là khảo sát hài lòng); chưa có nguồn: chi phí
+  lương / ca, hài lòng end-user, khiếu nại đúng hạn, hoàn thành công việc (TBP).
+- Kiểm thử: typecheck 2 phía + build; chạy local (dev-login) 06/2026, 10/2026, 11/2026 — 2 API 200, bấm 2 nút tải không lỗi; dựng file bằng Node rồi
+  đọc lại bằng openpyxl: đủ sheet / cột, ngày là ô ngày thật, % định dạng 0.0%, dòng tổng KTV ngoài vùng lọc; tỷ lệ "Toàn bộ" file KPI = dòng tổng file 120'.
+  Local không có ca lỗi 120' đã xác nhận → sheet chi tiết thử bằng 1 dòng giả + chạy câu SQL trên DB local (bỏ điều kiện) đúng cột.
+- Còn lại: người dùng đã tuỳ chỉnh quyền riêng (users.modules) không tự có menu mới → Admin tick thêm ở Quản lý User.
