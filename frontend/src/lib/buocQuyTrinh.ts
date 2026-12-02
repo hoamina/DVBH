@@ -140,7 +140,7 @@ export const DINH_NGHIA_BUOC: { so: BuocQuyTrinh["so"]; ten: string; tenNgan: st
   { so: 4, ten: tr("Mua hàng"), tenNgan: tr("Mua hàng"), ai: tr("Mua hàng / Kho") },
   { so: 5, ten: tr("Giao LK cho KTV"), tenNgan: tr("Giao LK"), ai: tr("Kho") },
   { so: 6, ten: tr("Đóng ca"), tenNgan: tr("Đóng ca"), ai: tr("KTV / Trạm") },
-  { so: 7, ten: tr("Trả xác 3T"), tenNgan: tr("Trả xác"), ai: tr("KTV / Kho / Admin BH") },
+  { so: 7, ten: tr("Trả xác 3T"), tenNgan: tr("Trả xác"), ai: tr("KTV / Admin BH / NV sửa chữa") },
   { so: 8, ten: tr("Xác nhận xác"), tenNgan: tr("XN xác"), ai: tr("Admin BH / Kế toán") },
 ];
 
@@ -224,10 +224,12 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
   dat(6, { luc: c?.thoi_gian_hoan_thanh ?? null, ms: lucToMs(c?.thoi_gian_hoan_thanh) }, c?.ky_thuat_vien ?? null);
   if (c?.tien_do_hoan_thanh) b(6).chiSo.push(c.tien_do_hoan_thanh);
 
-  // 7-8 (chot 2026-11-28) - App Bao hanh doi tra 3T:
-  //   7 "Tra xac 3T" = DON GUI DOI TRA: KTV tao don -> gui xe -> Kho nhan -> Admin BH nhan (xong khi Admin BH nhan du moi phieu gui).
-  //   8 "Xac nhan xac" = TIEN DO TRA XAC: cho xu ly xac -> vao thung tra xac -> Ke toan duyet = tra xac thanh cong (xong);
-  //     xac ket thuc ngoai thung (tieu huy / that lac / luu kho / khong co / xu ly ngoai) cung la xong (ghi ket qua).
+  // 7-8 (chot lai 2026-12-02 theo chu he thong - App Bao hanh doi tra 3T):
+  //   7 "Tra xac" = QUA TRINH GUI SUA / DOI MOI BAO HANH: KTV tao don -> gui xe -> Kho nhan -> Admin BH nhan -> phan loai
+  //     -> NV sua chua / doi moi -> phieu tra -> Ke toan duyet -> Kho gui tra -> KTV nhan (hoac ket thuc: huy / chuyen kho / khong gui).
+  //     Xong khi MOI don vi da het luong bao hanh (moi moc trong `luong` cua don vi do suachua tinh deu "xong").
+  //   8 "XN xac" = XU LY XAC: xac tra doi tac (vao thung -> Ke toan duyet) hoac tieu huy / khong tra / luu kho / that lac...
+  //     Xong khi buoc 7 xong VA moi xac da co ket qua cuoi. Khong co xac -> bo qua.
   //   Chua co don gui -> ca 2 buoc "Chua co linh kien bao hanh gui nen chua co xac".
   //   Xac = xac don vi Doi moi / Tru cong no + xac linh kien sau sua chua (de xuat da xuat).
   if (daTaiScSom(dv)) {
@@ -235,33 +237,42 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
     if (!dv.scDon.length) {
       for (const so of [7, 8]) b(so).ghiChu = tr("Chưa có linh kiện bảo hành gửi nên chưa có xác");
     } else {
-      // ---- Buoc 7: don gui doi tra ----
+      // ---- Buoc 7: qua trinh gui sua / doi moi bao hanh ----
       const phieuMap = new Map(dv.scDon.filter((d) => d.phieu_gui).map((d) => [d.phieu_gui!.id, d.phieu_gui!]));
       const phieu = [...phieuMap.values()];
       b(7).chiSo.push(tr("{0} đơn gửi BH", dv.scDon.length));
       for (const p of phieu) b(7).chiSo.push([p.id, p.trang_thai_label].filter(Boolean).join(" · "));
+      const huongs = [...new Set(units.map((u) => u.huong_xu_ly_label ?? u.huong_xu_ly).filter((x): x is string => !!x))];
+      if (huongs.length) b(7).chiSo.push(huongs.join(", "));
       const taoDau = minLuc(dv.scDon.map((d) => d.phieu_gui?.tao_luc ?? d.tao_luc));
-      const donKhongThung = dv.scDon.filter((d) => !d.phieu_gui);
-      const daNhanHet = phieu.every((p) => p.admin_nhan_luc) && donKhongThung.every((d) => d.don_vi.length > 0);
-      if (daNhanHet) {
-        dat(
-          7,
-          phieu.length ? maxLuc(phieu.map((p) => p.admin_nhan_luc)) : maxLuc(donKhongThung.map((d) => d.tao_luc)),
-          phieu.find((p) => p.admin_nhan)?.admin_nhan ?? tr("Admin BH"),
-        );
+      // Luong tung don vi (don chua tach don vi -> luong cua don). API cu khong co `luong` -> suy tu trang thai / phieu tra.
+      const luongs = dv.scDon.flatMap((d) => (d.don_vi.length ? d.don_vi.map((u) => u.luong ?? null) : [d.luong ?? null]));
+      const coLuong = luongs.every((l) => !!l && l.length > 0);
+      const unitXong = (u: SuaChuaDon["don_vi"][number]) =>
+        String(u.trang_thai).startsWith("ket_thuc") || u.phieu_tra?.trang_thai === "ktv_da_nhan" || u.phieu_tra?.trang_thai === "ket_thuc_khong_gui";
+      const daXongBh = coLuong
+        ? luongs.every((l) => l!.every((m) => m.trang_thai === "xong"))
+        : dv.scDon.every((d) => d.don_vi.length > 0) && units.every(unitXong);
+      if (daXongBh) {
+        const cuoi = coLuong
+          ? maxLuc(luongs.map((l) => l![l!.length - 1]?.at ?? null))
+          : maxLuc(units.map((u) => u.phieu_tra?.cap_nhat ?? u.cap_nhat));
+        const nguoiCuoi = coLuong ? (luongs.map((l) => l![l!.length - 1]).find((m) => m?.at === cuoi.luc)?.nguoi ?? null) : null;
+        if (!dat(7, cuoi, nguoiCuoi ?? tr("Admin BH"))) Object.assign(b(7), { trangThai: "xong" as TrangThaiBuoc });
       } else {
-        const choAdmin = phieu.some((p) => p.kho_nhan_luc && !p.admin_nhan_luc);
-        const dangGui = phieu.some((p) => p.gui_xe_luc && !p.kho_nhan_luc);
+        // Moc dang cham nhat (moc "dang" / "loi" som nhat giua cac don vi) lam ghi chu.
+        const dangMoc = coLuong ? luongs.map((l) => l!.find((m) => m.trang_thai === "loi") ?? l!.find((m) => m.trang_thai !== "xong")).filter(Boolean) : [];
+        const nhanDang = [...new Set(dangMoc.map((m) => m!.label))];
         Object.assign(b(7), {
           trangThai: "dang" as TrangThaiBuoc,
           luc: taoDau.luc,
           lucMs: taoDau.ms,
           nguoi: phieu[0]?.ktv ?? null,
-          ghiChu: choAdmin ? tr("Kho đã nhận — chờ Admin BH nhận") : dangGui ? tr("Đang gửi về kho") : tr("Chờ KTV gửi"),
+          ghiChu: nhanDang.length ? tr("Đang chờ: {0}", nhanDang.join(", ")) : tr("Đang xử lý bảo hành (sửa / đổi mới)"),
         });
       }
 
-      // ---- Buoc 8: tien do tra xac ----
+      // ---- Buoc 8: xu ly xac (tra doi tac / tieu huy / khong tra...) ----
       // 1 "xac" = xac don vi Doi moi / Tru cong no (SL 1) + xac linh kien sau sua chua (de xuat da xuat) - cung dinh nghia man Quan ly xac ben suachua.
       const coTruongXac = units.some((u) => u.xac);
       type Xac = { tt: string | null; tt_label: string; xl_luc: string | null; thung: NonNullable<SuaChuaDon["don_vi"][number]["xac"]>["thung"]; sl: number };
@@ -269,43 +280,35 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
         ...(u.xac?.co_xac ? [{ tt: u.xac.tt, tt_label: u.xac.tt_label, xl_luc: u.xac.xl_luc, thung: u.xac.thung, sl: 1 }] : []),
         ...(u.xac_sua_chua ?? []).map((d) => ({ tt: d.tt, tt_label: d.tt_label, xl_luc: d.xl_luc, thung: d.thung, sl: d.so_luong || 1 })),
       ]);
-      const daPhanLoaiHet = units.length > 0 && units.every((u) => !!u.huong_xu_ly);
-      // Don vi sua chua chua xong (chua ket thuc / chua co phieu tra) -> co the con phat sinh xac linh kien thay.
-      const dangSua = units.some(
-        (u) => (u.huong_xu_ly === "sua_chua" || u.huong_xu_ly === "dich_vu_tinh_phi") && !u.phieu_tra && !String(u.trang_thai).startsWith("ket_thuc"),
-      );
       const soXac = xacs.reduce((n, x) => n + x.sl, 0);
       const nhan = [...new Set(xacs.map((x) => x.tt_label))];
       if (xacs.length) b(8).chiSo.push(tr("{0} xác", soXac), ...nhan);
       const thung = [...new Map(xacs.filter((x) => x.thung).map((x) => [x.thung!.id, x.thung!])).values()];
       for (const t of thung) b(8).chiSo.push([t.id, t.doi_tac, t.trang_thai_label].filter(Boolean).join(" · "));
-      if (coTruongXac && xacs.length === 0 && daPhanLoaiHet && !dangSua) {
-        const huong = [...new Set(units.map((u) => u.huong_xu_ly_label ?? u.huong_xu_ly).filter((x): x is string => !!x))].join(", ");
-        Object.assign(b(8), { trangThai: "bo_qua" as TrangThaiBuoc, ghiChu: tr("Không có xác ({0})", huong) });
-      } else if (b(7).trangThai !== "xong") {
-        b(8).ghiChu = tr("Chờ đơn gửi đổi trả về tới Admin BH");
-      } else if (!xacs.length) {
-        Object.assign(b(8), { trangThai: "dang" as TrangThaiBuoc, ghiChu: dangSua ? tr("Đang sửa chữa — chờ xác định xác") : tr("Chờ xử lý xác") });
-      } else {
-        const chuaXl = xacs.filter((x) => !x.tt);
-        const trongThungChoKt = xacs.filter((x) => x.tt === "trong_thung");
-        if (chuaXl.length || dangSua) {
-          Object.assign(b(8), {
-            trangThai: "dang" as TrangThaiBuoc,
-            ghiChu: chuaXl.length ? tr("Chờ xử lý xác ({0}/{1})", chuaXl.length, xacs.length) : tr("Đang sửa chữa — chờ xác định xác"),
-          });
-        } else if (trongThungChoKt.length) {
-          Object.assign(b(8), { trangThai: "dang" as TrangThaiBuoc, ghiChu: tr("Chờ trả xác cho đối tác") });
-        } else {
-          // Moi xac da co ket qua cuoi: da tra (ke toan duyet thung) hoac ket thuc ngoai thung.
-          const daTra = xacs.filter((x) => x.tt === "da_tra");
-          dat(
-            8,
-            maxLuc([...daTra.map((x) => x.thung?.kt_luc ?? null), ...xacs.filter((x) => x.tt !== "da_tra").map((x) => x.xl_luc)]),
-            daTra.length ? tr("Kế toán") : tr("Admin BH"),
-          );
-          b(8).ghiChu = daTra.length === xacs.length ? tr("Trả xác thành công") : nhan.join(", ");
+      const chuaXl = xacs.filter((x) => !x.tt);
+      const trongThungChoKt = xacs.filter((x) => x.tt === "trong_thung");
+      const b7Xong = b(7).trangThai === "xong";
+      if (!xacs.length) {
+        if (!b7Xong) b(8).ghiChu = tr("Chờ hoàn tất bảo hành để xác định xác");
+        else if (coTruongXac || units.length) {
+          Object.assign(b(8), { trangThai: "bo_qua" as TrangThaiBuoc, ghiChu: huongs.length ? tr("Không có xác ({0})", huongs.join(", ")) : tr("Không có xác") });
         }
+      } else if (chuaXl.length) {
+        Object.assign(b(8), { trangThai: "dang" as TrangThaiBuoc, ghiChu: tr("Chờ xử lý xác ({0}/{1})", chuaXl.length, xacs.length) });
+      } else if (trongThungChoKt.length) {
+        Object.assign(b(8), { trangThai: "dang" as TrangThaiBuoc, ghiChu: tr("Chờ trả xác cho đối tác") });
+      } else if (!b7Xong) {
+        // Xac hien co da xu ly xong nhung bao hanh chua xong -> co the con phat sinh xac linh kien thay.
+        Object.assign(b(8), { trangThai: "dang" as TrangThaiBuoc, ghiChu: tr("Chờ hoàn tất bảo hành để xác định xác") });
+      } else {
+        // Moi xac da co ket qua cuoi: da tra (ke toan duyet thung) hoac ket thuc ngoai thung.
+        const daTra = xacs.filter((x) => x.tt === "da_tra");
+        dat(
+          8,
+          maxLuc([...daTra.map((x) => x.thung?.kt_luc ?? null), ...xacs.filter((x) => x.tt !== "da_tra").map((x) => x.xl_luc)]),
+          daTra.length ? tr("Kế toán") : tr("Admin BH"),
+        );
+        b(8).ghiChu = daTra.length === xacs.length ? tr("Trả xác thành công") : nhan.join(", ");
       }
     }
   }
@@ -372,9 +375,9 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
     5: { bd: b(4).trangThai !== "bo_qua" && baoThieu.ms !== null ? hangVe.ms : boDuyet.ms ?? minLuc(orders.map((o) => o.ngay_tao)).ms, kt: b(5).trangThai === "xong" ? b(5).lucMs : null },
     // 6: tu luc KTV nhan LK (hoac giao LK / hen neu khong can LK) -> dong ca trong 3 ngay KTV.
     6: { bd: ktvNhanLk.ms ?? (b(5).trangThai === "xong" ? b(5).lucMs : null) ?? (orders.length ? null : b(2).lucMs ?? b(1).lucMs), kt: b(6).lucMs },
-    // 7: tu dong ca -> Admin BH nhan don gui doi tra trong 7 ngay.
+    // 7: tu dong ca -> hoan tat qua trinh gui sua / doi moi bao hanh trong 7 ngay.
     7: { bd: dv.scDon.length ? b(6).lucMs : null, kt: b(7).trangThai === "xong" ? b(7).lucMs : null },
-    // 8: tu Admin BH nhan -> tra xac xong trong 30 ngay.
+    // 8: tu luc hoan tat bao hanh -> xu ly xac xong (tra doi tac / tieu huy / khong tra) trong 30 ngay.
     8: { bd: b(7).trangThai === "xong" ? b(7).lucMs : null, kt: b(8).trangThai === "xong" ? b(8).lucMs : null },
   };
   for (const [soStr, def] of Object.entries(SLA_BUOC)) {

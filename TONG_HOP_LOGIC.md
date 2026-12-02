@@ -135,19 +135,19 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   chung. Điện thoại / popup hẹp ≤ 700px: dải 8 ô cuộn ngang tự tới bước đang xử lý, nút thao tác ghim đáy, popup mở dạng bottom-sheet (v1.678). Tab Tiến trình chung có nút Rút gọn | Đầy đủ (v2 mặc định Rút gọn: mỗi mốc 1 dòng ngày giờ + tiêu đề; v1.679). 8 bước: 1 Khởi tạo (giờ CSKH tiếp nhận) · 2 Xác nhận lịch hẹn (lần hẹn Odoo đầu tiên; không có thì "thời gian hẹn
   xử lý") · 3 Đặt linh kiện (đơn đầu tiên app Đặt mua LK) · 4 Mua hàng (yêu cầu thiếu LK / PO; xong khi mọi yêu cầu có ngày hàng về; có đơn LK mà
   không thiếu = bỏ qua "Kho có sẵn") · 5 Giao LK cho KTV (phiếu xuất kho) · 6 Đóng ca (thời gian hoàn thành) · 7–8 lấy từ App Bảo hành đổi trả (chốt 2026-11-28, v1.676):
-  **7 Trả xác 3T = đơn gửi đổi trả** (KTV tạo đơn → gửi xe → Kho nhận → Admin BH nhận; đang = "Chờ KTV gửi" / "Đang gửi về kho" / "Kho đã nhận — chờ
-  Admin BH nhận", xong khi Admin BH nhận đủ mọi phiếu gửi); **8 Xác nhận xác = tiến độ trả xác** (chỉ bắt đầu khi bước 7 xong: "Chờ xử lý xác" → vào thùng
-  trả xác "Chờ trả xác cho đối tác" → kế toán duyệt thùng = xong "Trả xác thành công"; xác kết thúc ngoài thùng — tiêu huỷ / thất lạc / lưu kho / không có /
-  xử lý ngoài — cũng là xong, ghi kết quả). Chưa có đơn gửi BH → cả 2 bước "Chưa có linh kiện bảo hành gửi nên chưa có xác"; đơn đã phân loại mà hướng
-  không có xác → 8 bỏ qua "Không có xác". Xác = xác đơn vị Đổi mới / Trừ công nợ + xác linh kiện sau sửa chữa; đơn vị sửa chữa chưa xong → 8 "Đang sửa
-  chữa — chờ xác định xác". Ca đã đóng không có đơn LK → bỏ qua 3–5; app LK / Bảo hành chưa tải được → "Chưa tải được dữ liệu",
-  KHÔNG kết luận bỏ qua. Xác gồm (v1.675) xác đơn vị Đổi mới / Trừ công nợ VÀ xác linh kiện sau sửa chữa (đề xuất cấp LK đã xuất); đơn vị sửa chữa
-  chưa xong → bước 7 "Đang sửa chữa — chờ xác định xác". Popup chi tiết (Mở rộng) = 98% × 98% màn hình ở cả v1 và v2. **SLA từng bước** (chốt 2026-11-28, v1.679, chỉ hiển thị — chưa trừ điểm): giờ hành chính (BO / Kho / Mua hàng / Admin BH) = T2–T6 8:00–12:00 +
+  **7 Trả xác = quá trình gửi sửa / đổi mới bảo hành** (chốt lại 2026-12-02, v1.686): bám luồng bảo hành từng đơn vị do App Bảo hành tính (KTV tạo đơn → gửi xe →
+  Kho nhận → Admin BH nhận → phân loại → NV sửa chữa / đổi mới → phiếu trả → Kế toán duyệt → Kho gửi trả → KTV nhận; hoặc kết thúc huỷ / chuyển kho / không
+  gửi); đang = "Đang chờ: <mốc đang chờ>", xong khi MỌI đơn vị hết luồng. **8 XN xác = xử lý xác** (trả đối tác / tiêu huỷ / không trả…): "Chờ xử lý xác (n/m)" →
+  vào thùng "Chờ trả xác cho đối tác" → kế toán duyệt thùng = xong "Trả xác thành công"; xác kết thúc ngoài thùng — tiêu huỷ / thất lạc / lưu kho / không có /
+  xử lý ngoài — cũng là xong; chỉ xong khi bước 7 đã xong (bảo hành chưa xong → "Chờ hoàn tất bảo hành để xác định xác"). Chưa có đơn gửi BH → cả 2 bước
+  "Chưa có linh kiện bảo hành gửi nên chưa có xác"; bước 7 xong mà không có xác → 8 bỏ qua "Không có xác". Xác = xác đơn vị Đổi mới / Trừ công nợ + xác
+  linh kiện sau sửa chữa. Ca đã đóng không có đơn LK → bỏ qua 3–5; app LK / Bảo hành chưa tải được → "Chưa tải được dữ liệu",
+  KHÔNG kết luận bỏ qua. Popup chi tiết (Mở rộng) = 98% × 98% màn hình ở cả v1 và v2. **SLA từng bước** (chốt 2026-11-28, v1.679, chỉ hiển thị — chưa trừ điểm): giờ hành chính (BO / Kho / Mua hàng / Admin BH) = T2–T6 8:00–12:00 +
   13:30–17:30, T7 8:00–12:00, nghỉ chiều T7 + Chủ nhật; giờ KTV = 7:00–19:00 mọi ngày (12h, không trừ chiều T7 / Chủ nhật); cả hai trừ "Ngày loại trừ giải
   trình" của khu vực / nước của ca. Hẹn 2 giờ KTV (nhận ca → lần hẹn đầu) · Đặt LK 8 giờ hành chính (KTV tạo đơn → BO duyệt) · Mua hàng 8 giờ hành chính
   (báo thiếu → Kho/Mua hàng cập nhật thông tin hoặc xác nhận hàng về) · Giao LK 8 giờ hành chính (BO duyệt — hoặc hàng về nếu thiếu → phiếu xuất kho) ·
-  Đóng ca 3 ngày làm việc KTV = 36 giờ KTV (KTV nhận LK — hoặc giao LK / hẹn nếu không cần LK → đóng ca) · Trả xác 7 ngày lịch (đóng ca → Admin BH nhận
-  đơn gửi) · Xác nhận xác 30 ngày lịch (Admin BH nhận → trả xác xong). Bước đang chạy tính tới hiện tại ("Trong hạn · còn …" / "Quá SLA …"); câu tóm tắt
+  Đóng ca 3 ngày làm việc KTV = 36 giờ KTV (KTV nhận LK — hoặc giao LK / hẹn nếu không cần LK → đóng ca) · Trả xác 7 ngày lịch (đóng ca → hoàn tất
+  sửa / đổi mới bảo hành) · XN xác 30 ngày lịch (hoàn tất bảo hành → xử lý xác xong). Bước đang chạy tính tới hiện tại ("Trong hạn · còn …" / "Quá SLA …"); câu tóm tắt
   có "N bước quá SLA". v1 và v2 hiện CÙNG thông tin (cùng bộ tính, cùng câu tóm tắt "Đang ở bước … — chờ …", x/8 xong, tổng thời gian) — chỉ khác cách trình bày. Bước "đang xử
   lý" = bước chưa xong đầu tiên (1–6 khi ca mở; 7–8 sau khi đóng). Chỉ HIỂN THỊ: chưa có SLA từng bước, chưa có mã lỗi theo bước. Bộ tính dùng
   chung `lib/buocQuyTrinh.ts`; nội dung từng bước v2 là nguyên khối của v1 (không đổi quyền / thao tác); khoá tab cũ (module ngoài mở ca

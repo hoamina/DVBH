@@ -6808,3 +6808,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   App vi phạm (repo riêng) hiện khối "Lịch sử hẹn lịch".
 - Lý do: Odoo không có trường lý do riêng → lý do = "KTV hẹn lịch" / "Khách hàng hẹn lại lịch" (theo người hẹn), chi tiết nằm ở ghi chú.
 - Kiểm thử: typecheck backend; xem mẫu dữ liệu thật `lich_hen` trên D1 (chỉ SELECT) để khớp tên trường.
+
+## 2026-12-02 (2) — v1.686: Sửa nghĩa bước 7 "Trả xác" / bước 8 "XN xác" trong luồng 8 bước chi tiết ca
+
+- Yêu cầu (nguyên văn): "2 logic này đang bị nhầm rồi: 1. Trả xác: là quá trình gửi sửa đổi mới bảo hành 2. XN xác: là quá trình xác linh kiện trả đối tác
+  hoặc tiêu hủy/không trả..." (ảnh: Trả xác xong 19:47 11/11, XN xác "Đang sửa chữa — chờ xác định xác").
+- Nguyên nhân: v1.676 cho bước 7 xong ngay khi Admin BH nhận thùng gửi; phần sửa chữa / đổi mới bị dồn sang bước 8.
+- Đã làm (`frontend/src/lib/buocQuyTrinh.ts`): bước 7 bám luồng bảo hành từng đơn vị của App Bảo hành đổi trả (gửi → nhận → phân loại → sửa / đổi mới →
+  phiếu trả → KTV nhận / kết thúc), xong khi mọi đơn vị hết luồng; đang thì ghi mốc đang chờ. Bước 8 chỉ còn xử lý xác (chờ xử lý → thùng trả đối tác →
+  kế toán duyệt, hoặc tiêu huỷ / không trả…), chỉ xong sau khi bước 7 xong. SLA: 7 ngày tính tới lúc xong bảo hành, 30 ngày XN xác tính từ lúc đó.
+- Kiểm thử: typecheck frontend, kiểm tra i18n (4 câu mới đã thêm từ điển).
