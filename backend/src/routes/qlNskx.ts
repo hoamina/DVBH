@@ -46,11 +46,11 @@ export const NSKX_DONG_BO_TU_NGAY = "2026-11-01";
 const DE_XUAT_LOI_EXPR = "(CASE WHEN c.linh_kien_loi LIKE '%lõi%' OR c.linh_kien_loi LIKE '%LÕI%' THEN 'co' ELSE 'khong' END)";
 // Danh gia loi loc. n.thay_loi: 1 = co thay, 0 = khong thay, 2 = khong ap dung (GS xac nhan). Chua xac nhan: ca DA HOAN THANH ma
 // linh kien sua chua khong co chu "lõi" -> mac dinh "tu_dong_khong_thay" (chu he thong 2026-11-11); con lai "chua_danh_gia".
-const TT_LOI_LOC_EXPR = `(CASE WHEN n.thay_loi = 1 THEN 'thay' WHEN n.thay_loi = 0 THEN 'khong_thay' WHEN n.thay_loi = 2 THEN 'khong_ap_dung'
+export const TT_LOI_LOC_EXPR = `(CASE WHEN n.thay_loi = 1 THEN 'thay' WHEN n.thay_loi = 0 THEN 'khong_thay' WHEN n.thay_loi = 2 THEN 'khong_ap_dung'
   WHEN c.thoi_gian_hoan_thanh IS NOT NULL AND NOT (COALESCE(c.linh_kien_loi, '') LIKE '%lõi%' OR COALESCE(c.linh_kien_loi, '') LIKE '%LÕI%') THEN 'tu_dong_khong_thay'
   ELSE 'chua_danh_gia' END)`;
 // Trang thai don: co don > khong can (khong thay / tu dong khong thay) > khong ap dung (GS chon, hoac ca truoc NSKX_DONG_BO_TU_NGAY) > chua.
-const TT_DON_EXPR = `(CASE WHEN d.co_don = 1 THEN 'da_len_don' WHEN ${TT_LOI_LOC_EXPR} IN ('khong_thay', 'tu_dong_khong_thay') THEN 'khong_can'
+export const TT_DON_EXPR = `(CASE WHEN d.co_don = 1 THEN 'da_len_don' WHEN ${TT_LOI_LOC_EXPR} IN ('khong_thay', 'tu_dong_khong_thay') THEN 'khong_can'
   WHEN n.thay_loi = 2 OR c.thoi_gian_cskh_tiep_nhan < '${NSKX_DONG_BO_TU_NGAY}' THEN 'khong_ap_dung' ELSE 'chua_len_don' END)`;
 const TRANG_THAI_EXPR = "(CASE WHEN c.thoi_gian_hoan_thanh IS NULL THEN 'Đang xử lý' ELSE 'Đã hoàn thành' END)";
 

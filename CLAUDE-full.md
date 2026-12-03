@@ -821,6 +821,10 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   `khoaFile()`); `soTrongNgay(..., nguoi, ...)` lưu `tinh_boi`. Màn: query `bao-cao-thang-trang-thai`, refetch sau mỗi lần tải; hộp xác nhận Tính lại.
 - v1.697: khoá bản lưu `bct:bao-cao-thang/file-<loại>|thang=…|scope=…` (không "rpt:" để khỏi bị `donRacCacheBaoCao` xoá sau 7 ngày); `laThangCu()` →
   tháng đã qua dùng lại bản lưu bất kể ngày, chỉ `?tinh_lai=1` tính lại; `/trang-thai` thêm `thang_cu`, `dung_lai`.
+- v1.698: `GET /chat-luong-tg?thang=` → `{ thang, rows }` (DK_TG = NSKX + Minh Thành VN, Hoàn thành XLSC, theo ngày HT, KHÔNG lọc archived_at; JOIN
+  nskx_loi_loc / nskx_don_lk + `TT_LOI_LOC_EXPR` / `TT_DON_EXPR` export từ qlNskx.ts); `tinhDongTg()` tính cột thay hàm Excel (BANG_CHIU_PHI = sheet Note
+  file mẫu, `tuanExcel15` = WEEKNUM type 15). `soTrongNgay` chia bản lưu > 300k ký tự thành `<key>|p<i>` (ghi 1 batch, dòng chính giữ `phan`).
+  Frontend `taiFileChatLuongTg` (COT_TG 43 cột, `sheet()` thêm `cotTinh` / `mauTheoGiaTri` / `khongXuongDong`).
 - Định dạng (v1.693): file Báo cáo tháng dùng `xlsx-js-style` (import động qua `napXlsx()` — gói CommonJS, lấy `default` khi cần), cell `.s` style;
   `sheet(XLSX, rows, widths, { hangTieuDe, boCuoi, cotTyLe, cotLoi, cotKhop, cotTong })` tô màu chung. Các file xuất khác vẫn `xlsx` (không style).
 - Đổi công thức ở màn gốc → file tự theo (dùng chung hàm). Thêm chỉ số KPI: thêm 1 phần tử vào `danhSachChiSo()` + bộ đếm trong `taiFileKpi`.

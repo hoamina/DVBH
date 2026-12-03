@@ -25,6 +25,7 @@ import { locLoaiTruTheoNuoc } from "../lib/quocGia";
 import { nowVN } from "../lib/vnTime";
 import { docSurveyBaoCaoThang } from "./survey";
 import { computeCaLapTongQuan } from "./caLap";
+import { TT_LOI_LOC_EXPR, TT_DON_EXPR } from "./qlNskx";
 
 const baoCaoThang = new Hono<{ Bindings: Env }>();
 baoCaoThang.use("*", verifySessionMiddleware, loadUser, async (c, next) => {
@@ -77,24 +78,47 @@ async function soTrongNgay<T>(db: D1Database, loai: string, thang: string, scope
   const row = await db.prepare("SELECT payload FROM precomputed_cache WHERE key = ?").bind(key).first<{ payload: string }>();
   if (row) {
     try {
-      const cu = JSON.parse(row.payload) as { ngay: string; tinh_luc: string; tinh_ms: number; tinh_boi?: string; data: T };
+      // v1.698: ban lon (file chat luong TG) chia "phan" dong rieng "<key>|p<i>" - dong chinh chi giu thong tin + so phan.
+      const cu = JSON.parse(row.payload) as { ngay: string; tinh_luc: string; tinh_ms: number; tinh_boi?: string; data?: T; phan?: number };
       const vuaTinh = Date.now() - (cu.tinh_ms || 0) < CHAN_TINH_LAI_MS;
-      if ((cu.ngay === homNay || laThangCu(thang)) && (!tinhLai || vuaTinh)) return { ...cu.data, tinh_luc: cu.tinh_luc, tinh_boi: cu.tinh_boi ?? null };
+      if ((cu.ngay === homNay || laThangCu(thang)) && (!tinhLai || vuaTinh)) {
+        let data = cu.data;
+        if (cu.phan) {
+          const { results } = await db
+            .prepare("SELECT key, payload FROM precomputed_cache WHERE key >= ? AND key < ?")
+            .bind(`${key}|p`, `${key}|q`)
+            .all<{ key: string; payload: string }>();
+          const theoSo = new Map(results.map((r) => [Number(r.key.slice(key.length + 2)), r.payload]));
+          const phanDu = Array.from({ length: cu.phan }, (_, i) => theoSo.get(i));
+          if (phanDu.every((x) => x !== undefined)) data = JSON.parse(phanDu.join("")) as T;
+        }
+        if (data !== undefined) return { ...data, tinh_luc: cu.tinh_luc, tinh_boi: cu.tinh_boi ?? null };
+      }
     } catch {
       /* ban luu hong -> tinh lai */
     }
   }
   const data = await tinh();
-  const goi = { ngay: homNay, tinh_luc: nowVN(), tinh_ms: Date.now(), tinh_boi: nguoi, data };
-  await db
-    .prepare(
-      `INSERT INTO precomputed_cache (key, payload, updated_at) VALUES (?, ?, datetime('now'))
-       ON CONFLICT(key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
-    )
-    .bind(key, JSON.stringify(goi))
-    .run();
-  return { ...data, tinh_luc: goi.tinh_luc, tinh_boi: nguoi };
+  const meta = { ngay: homNay, tinh_luc: nowVN(), tinh_ms: Date.now(), tinh_boi: nguoi };
+  const chuoi = JSON.stringify(data);
+  const ghi = (k: string, v: string) =>
+    db
+      .prepare(
+        `INSERT INTO precomputed_cache (key, payload, updated_at) VALUES (?, ?, datetime('now'))
+         ON CONFLICT(key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
+      )
+      .bind(k, v);
+  // D1 gioi han ~2 MB / dong: chuoi > CO_PHAN ky tu (chu Viet <= 3 byte -> <= ~1 MB) thi chia phan, ghi chung 1 batch.
+  if (chuoi.length <= CO_PHAN) {
+    await ghi(key, JSON.stringify({ ...meta, data })).run();
+  } else {
+    const phan: string[] = [];
+    for (let i = 0; i < chuoi.length; i += CO_PHAN) phan.push(chuoi.slice(i, i + CO_PHAN));
+    await db.batch([...phan.map((p, i) => ghi(`${key}|p${i}`, p)), ghi(key, JSON.stringify({ ...meta, phan: phan.length }))]);
+  }
+  return { ...data, tinh_luc: meta.tinh_luc, tinh_boi: nguoi };
 }
+const CO_PHAN = 300_000;
 
 /** Chi giu cac cot file 120' dung (tranh luu ~60 cot x hang nghin dong KTV vao 1 dong cache). */
 const COT_120 = ["tong_tiep_nhan", "nghi_ngo_120p", "da_goi_120p", "bo_qua_120p", "thanh_cong_120p", "da_goi_120p_hen_thanh_cong", "vi_pham_120p"] as const;
@@ -139,7 +163,7 @@ baoCaoThang.get("/trang-thai", async (c) => {
   const homNay = nowVN().slice(0, 10);
   const thangCu = laThangCu(ky.thang);
   const out: Record<string, { tinh_luc: string; tinh_boi: string | null; la_hom_nay: boolean; thang_cu: boolean; dung_lai: boolean } | null> = {};
-  for (const loai of ["hen-lich-120", "kpi"]) {
+  for (const loai of ["hen-lich-120", "kpi", "chat-luong-tg"]) {
     const r = await c.env.DB
       .prepare("SELECT json_extract(payload, '$.ngay') AS ngay, json_extract(payload, '$.tinh_luc') AS luc, json_extract(payload, '$.tinh_boi') AS boi FROM precomputed_cache WHERE key = ?")
       .bind(khoaFile(loai, ky.thang, scope))
@@ -277,6 +301,176 @@ baoCaoThang.get("/kpi", async (c: Context<{ Bindings: Env }>) => {
       survey: survey.rows,
       giaiTrinh: { rows: logRows, excludedNgay: locLoaiTruTheoNuoc(exRows, quocGiaCua(db)) },
     };
+  });
+  return c.json(goi);
+});
+
+// ======================= BC chất lượng kênh trả góp (v1.698, chu he thong 2026-12-03, mau "261130 - BC chất lượng kênh TG.xlsx" sheet DATA) =======================
+// Pham vi (chot): ca doi tac NSKX + Minh Thanh (VN) "Hoàn thành XLSC" co thoi gian hoan thanh trong thang. Server tra dong ca da tinh san cac cot
+// tinh toan (thay ham Excel cua file mau) - trinh duyet chi dung file. Nguon goc loi tu Odoo (linh_kien_loi.nguon_goc_loi) gop 3 nhom (chot):
+//   Lỗi sản xuất = Lỗi sản xuất + Lỗi nhà máy · Lỗi lắp đặt = Lỗi lắp đặt · Lỗi khách quan = Lỗi khách quan + Lỗi khách hàng + Lỗi vận chuyển.
+// "hết 1 năm" (chot): ngay CSKH tiep nhan - ngay lap (ngay_mua; khong co thi ngay_san_xuat) > 365 ngay.
+// Nguon chiu phi: dung cong thuc file mau (cot BK) - NSKX tra bang Note (Tại nhà KH / Tại kho x Không / ĐHKK x loai loi), MT: chi "Lỗi sản xuất"
+// -> KRF chịu phí, con lai MT chịu phí. Lõi đã thay / đánh giá lõi / tình trạng đặt lõi = dung bieu thuc man QL NSKX (qlNskx.ts).
+const DK_TG = "(c.doi_tac IN ('NSKX', '[NSKX]') OR c.doi_tac LIKE '%MINH TH%') AND COALESCE(c.quoc_gia, 'VN') = 'VN'";
+const NHAN_LOI_LOC: Record<string, string> = {
+  thay: "Có thay",
+  khong_thay: "Không thay",
+  khong_ap_dung: "Không áp dụng",
+  tu_dong_khong_thay: "Không thay lõi (tự động)",
+  chua_danh_gia: "Chưa đánh giá",
+};
+const NHAN_DON: Record<string, string> = { da_len_don: "Đã đặt lõi", khong_can: "Không cần", khong_ap_dung: "Không áp dụng", chua_len_don: "Chưa đặt lõi" };
+const NHOM_NGUON_GOC: Record<string, "sx" | "ld" | "kq"> = {
+  "lỗi sản xuất": "sx",
+  "lỗi nhà máy": "sx",
+  "lỗi lắp đặt": "ld",
+  "lỗi khách quan": "kq",
+  "lỗi khách hàng": "kq",
+  "lỗi vận chuyển": "kq",
+};
+// Bang "Note" cua file mau: [Tại nhà KH | Tại kho];[Không | ĐHKK] x loai loi tong hop.
+const BANG_CHIU_PHI: Record<string, Record<string, string>> = {
+  "Tại nhà KH;Không": { "Lỗi sản xuất": "KRF chịu phí", "Lỗi lắp đặt": "KRF chịu phí", "Lỗi khách quan": "KRF chịu phí" },
+  "Tại nhà KH;ĐHKK": { "Lỗi sản xuất": "KRF chịu phí", "Lỗi lắp đặt": "NSKX chịu phí", "Lỗi khách quan": "KRF chịu phí" },
+  "Tại kho;Không": { "Lỗi sản xuất": "KRF chịu phí", "Lỗi lắp đặt": "NSKX chịu phí", "Lỗi khách quan": "NSKX chịu phí" },
+  "Tại kho;ĐHKK": { "Lỗi sản xuất": "KRF chịu phí", "Lỗi lắp đặt": "NSKX chịu phí", "Lỗi khách quan": "NSKX chịu phí" },
+};
+
+/** WEEKNUM(ngay, 15) cua Excel (tuan bat dau thu Sau, tuan 1 chua 01/01) - giong cot "Tuần" file mau. */
+function tuanExcel15(ngay: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ngay);
+  if (!m) return "";
+  const y = Number(m[1]);
+  const d = Date.UTC(y, Number(m[2]) - 1, Number(m[3]));
+  const dau = Date.UTC(y, 0, 1);
+  const lechThuSau = (new Date(dau).getUTCDay() - 5 + 7) % 7;
+  const tuan = Math.floor(((d - dau) / 86_400_000 + lechThuSau) / 7) + 1;
+  return `Tuần ${String(tuan).padStart(2, "0")}`;
+}
+
+function soNgay(a: string, b: string): number | null {
+  const ta = Date.parse(`${a.slice(0, 10)}T00:00:00Z`);
+  const tb = Date.parse(`${b.slice(0, 10)}T00:00:00Z`);
+  return Number.isFinite(ta) && Number.isFinite(tb) ? (ta - tb) / 86_400_000 : null;
+}
+
+interface DongTgTho {
+  [k: string]: unknown;
+  id: string;
+  khach_hang: string | null;
+  nhom_kh: string | null;
+  muc_do: string | null;
+  doi_tac: string | null;
+  san_pham_bao_hanh: string | null;
+  thoi_gian_cskh_tiep_nhan: string | null;
+  thoi_gian_hoan_thanh: string | null;
+  ngay_mua: string | null;
+  ngay_san_xuat: string | null;
+  linh_kien_loi: string | null;
+  tt_loi_loc: string | null;
+  tt_don: string | null;
+  ds_loi: string | null;
+  co_nskx: number;
+}
+
+function tinhDongTg(r: DongTgTho) {
+  const kh = r.khach_hang ?? "";
+  const laNskx = !!r.co_nskx;
+  const vipNguon = `${r.nhom_kh ?? ""} ${r.muc_do ?? ""} ${kh}`;
+  const vip = /S\.?\s?VIP/i.test(vipNguon) ? "S.VIP" : /VIP/i.test(vipNguon) ? "VIP" : "";
+  // Ngay lap = ngay mua (CRM/Odoo); khong co thi ngay san xuat.
+  const ngayLap = r.ngay_mua || r.ngay_san_xuat || "";
+  const tuoi = ngayLap && r.thoi_gian_cskh_tiep_nhan ? soNgay(r.thoi_gian_cskh_tiep_nhan, ngayLap) : null;
+  const phanLoaiTg = tuoi === null ? "Không có ngày lắp / SX" : tuoi > 365 ? "Trên 1 năm" : "Dưới 1 năm";
+  const nguon = `${laNskx ? "NSKX" : "MT"}${tuoi !== null && tuoi > 365 ? " - hết 1 năm" : ""}`;
+  // Linh kien loi Odoo: nguyen nhan + nguon goc tung linh kien.
+  let lk: { nguon_goc_loi?: string; nguyen_nhan_loi?: string; mo_ta_nguyen_nhan?: string }[] = [];
+  try {
+    const p = r.linh_kien_loi ? JSON.parse(r.linh_kien_loi) : [];
+    if (Array.isArray(p)) lk = p;
+  } catch {
+    /* JSON hong -> coi nhu khong co */
+  }
+  const khac = (xs: (string | undefined)[]) => [...new Set(xs.map((x) => (x ?? "").trim()).filter(Boolean))];
+  const nguyenNhan = khac(lk.map((x) => (x.nguyen_nhan_loi === "Khác" && x.mo_ta_nguyen_nhan ? `Khác: ${x.mo_ta_nguyen_nhan}` : x.nguyen_nhan_loi))).join("; ");
+  const nguonGoc = khac(lk.map((x) => x.nguon_goc_loi));
+  const nhom = new Set(nguonGoc.map((g) => NHOM_NGUON_GOC[g.toLowerCase()]).filter(Boolean));
+  const loiSx = nhom.has("sx") ? "Lỗi sản xuất" : "";
+  const loiLd = nhom.has("ld") ? "Lỗi lắp đặt" : "";
+  const loiKq = nhom.has("kq") ? "Lỗi khách quan" : "";
+  const tongLoi = loiSx + loiLd + loiKq || "Chưa đánh giá";
+  const tongHop = loiSx || loiLd || loiKq || "Chưa đánh giá";
+  const taiKho = kh.includes("Kho ") ? "Tại kho" : "Tại nhà KH";
+  const dhkk = /điều ho[àa]/i.test((r.san_pham_bao_hanh ?? "").normalize("NFC")) ? "ĐHKK" : "Không";
+  const nguonChiuPhi = laNskx
+    ? (BANG_CHIU_PHI[`${taiKho};${dhkk}`]?.[tongHop] ?? "Chưa đánh giá")
+    : tongLoi === "Lỗi sản xuất"
+      ? "KRF chịu phí"
+      : "MT chịu phí";
+  let loiDaThay = "";
+  try {
+    const ds = r.ds_loi ? JSON.parse(r.ds_loi) : [];
+    if (Array.isArray(ds))
+      loiDaThay = ds.map((x: { ma_linh_kien?: string; ten_linh_kien?: string; so_luong?: number }) => `${x.ten_linh_kien ?? x.ma_linh_kien ?? ""}${x.so_luong ? ` x${x.so_luong}` : ""}`).join("; ");
+  } catch {
+    /* bo qua */
+  }
+  const ht = r.thoi_gian_hoan_thanh ?? "";
+  const { linh_kien_loi: _lk, ds_loi: _ds, co_nskx: _n, tt_loi_loc, tt_don, muc_do: _md, ...goc } = r;
+  return {
+    ...goc,
+    vip,
+    nguyen_nhan_loi: nguyenNhan,
+    nguon_goc_loi: nguonGoc.join("; "),
+    ngay_lap: ngayLap,
+    phan_loai_tg: phanLoaiTg,
+    nguon,
+    thang: ht ? `Y${ht.slice(2, 4)}${ht.slice(5, 7)}` : "",
+    loi_da_thay: loiDaThay,
+    danh_gia_loi: laNskx ? (NHAN_LOI_LOC[tt_loi_loc ?? ""] ?? "") : "",
+    tinh_trang_dat_hang: laNskx ? (NHAN_DON[tt_don ?? ""] ?? "") : "",
+    phan_loai_kh: /kho/i.test(kh) ? "Kho NSKX" : "KH lẻ",
+    tuan: ht ? tuanExcel15(ht) : "",
+    tai_nha_kho: taiKho,
+    dh_ln: dhkk,
+    loi_sx: loiSx,
+    loi_ld: loiLd,
+    loi_kq: loiKq,
+    tong_loi: tongLoi,
+    nguon_chiu_phi: nguonChiuPhi,
+  };
+}
+
+// GET /api/bao-cao-thang/chat-luong-tg?thang=YYYY-MM[&tinh_lai=1] - so lieu file "BC chất lượng kênh TG" (sheet DATA).
+baoCaoThang.get("/chat-luong-tg", async (c) => {
+  const ky = kyThang(c.req.query("thang"));
+  if (!ky) return c.json({ error: "INVALID_THANG" }, 400);
+  const db = c.env.DB;
+  const scope = scopeByKhuVuc(c);
+  const goi = await soTrongNgay(db, "chat-luong-tg", ky.thang, scope, c.req.query("tinh_lai") === "1", tenNguoi(c), async () => {
+    const sc = khuVucWhereClause(scope, "c.khu_vuc");
+    const anKhoi = khuVucReportExclusionClause("c.khu_vuc");
+    // 1 cau / lan tinh: loc theo khoang thoi_gian_hoan_thanh (co index) + doi tac; JOIN 2 bang QL NSKX theo PK case_id.
+    // KHONG loai ca luu tru (archived_at - ca dong > 3 thang van con du lieu) - giong QL NSKX, de thang cu van du ca.
+    const { results } = await thuLaiKhiQuaTai(() =>
+      db
+        .prepare(
+          `SELECT c.id, c.khach_hang, c.nhom_kh, c.muc_do, COALESCE(NULLIF(c.tinh, ''), c.tinh_moi) AS tinh, COALESCE(NULLIF(c.xa_moi, ''), c.xa_cu) AS xa,
+             c.thoi_gian_cskh_tiep_nhan, c.nhom_yeu_cau, c.loai_yeu_cau, c.mo_ta_loi, c.san_pham_bao_hanh, c.hang, c.doi_tac, c.ky_thuat_vien,
+             c.ktv_trien_khai, c.hinh_thuc_bao_hanh, c.tien_do_hoan_thanh, c.thoi_gian_hoan_thanh, c.cach_thuc_xu_ly, c.luu_y_loi_linh_kien,
+             c.ly_do_qua_han, c.ngay_mua, c.ngay_san_xuat, c.noi_dung_xu_ly, c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu, c.khu_vuc, c.linh_kien_loi,
+             n.ds_loi, ${TT_LOI_LOC_EXPR} AS tt_loi_loc, ${TT_DON_EXPR} AS tt_don,
+             CASE WHEN c.doi_tac IN ('NSKX', '[NSKX]') THEN 1 ELSE 0 END AS co_nskx
+           FROM case_hieu_luc c LEFT JOIN nskx_loi_loc n ON n.case_id = c.id LEFT JOIN nskx_don_lk d ON d.case_id = c.id
+           WHERE c.thoi_gian_hoan_thanh >= ? AND c.thoi_gian_hoan_thanh < ? AND c.tien_do_hoan_thanh = 'Hoàn thành XLSC'
+             AND c.huy_bo_at IS NULL AND ${DK_TG}${sc.sql}${anKhoi.sql}
+           ORDER BY c.thoi_gian_hoan_thanh`,
+        )
+        .bind(ky.start, ky.end, ...sc.binds, ...anKhoi.binds)
+        .all<DongTgTho>(),
+    );
+    return { thang: ky.thang, rows: results.map(tinhDongTg) };
   });
   return c.json(goi);
 });

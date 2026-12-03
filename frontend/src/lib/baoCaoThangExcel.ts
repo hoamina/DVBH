@@ -28,7 +28,7 @@ function oNgay(v: unknown): Cell {
 // Mau theo skill giao-dien-apple: tieu de nen xanh #0071E3 chu trang; dong tong nen xanh nhat; vien manh xam; ty le 120' theo nguong KPI
 // (muc tieu 90%, nguong = 60% muc tieu = 54% - file mau "Bộ KPI": G20 = H20*60%).
 const MAU = { xanh: "0071E3", xanhNhat: "E8F1FC", vien: "D2D2D7", chu: "1D1D1F", xam: "86868B",
-  laNen: "E2F6E7", laChu: "1D8A3C", camNen: "FFF1DC", camChu: "9C4F00", doNen: "FFE7E5", doChu: "D70015" };
+  camChuDam: "C26400", laNen: "E2F6E7", laChu: "1D8A3C", camNen: "FFF1DC", camChu: "9C4F00", doNen: "FFE7E5", doChu: "D70015" };
 const VIEN = { style: "thin" as const, color: { rgb: MAU.vien } };
 const VIEN_4 = { top: VIEN, bottom: VIEN, left: VIEN, right: VIEN };
 const FONT = "Calibri";
@@ -47,6 +47,12 @@ interface TuyChonSheet {
   cotKhop?: number;
   /** Cot "Toàn bộ" (file KPI) - nen xanh nhat, dam. */
   cotTong?: number;
+  /** v1.698: cot tinh toan (khong co san tren CRM/Odoo) - tieu de nen cam dam de phan biet cot du lieu goc. */
+  cotTinh?: number[];
+  /** v1.698: to o theo gia tri cua 1 cot: { cot, mau: { "<gia tri>": [nen, chu] } }. */
+  mauTheoGiaTri?: { cot: number; mau: Record<string, [string, string]> }[];
+  /** v1.698: o chu KHONG tu xuong dong (bang du lieu dai, vd sheet DATA) - giu moi dong 1 hang. */
+  khongXuongDong?: boolean;
 }
 
 type O = XLSXNS.CellObject & { s?: Record<string, unknown> };
@@ -91,11 +97,11 @@ function sheet(XLSX: typeof XLSXNS, rows: Cell[][], widths: number[], tc: TuyCho
     for (let c = 0; c < soCot; c++) {
       const cell = o(r, c);
       const font: Record<string, unknown> = { name: FONT, sz: 11, color: { rgb: MAU.chu } };
-      const s: Record<string, unknown> = { font, border: VIEN_4, alignment: { vertical: "center", wrapText: tieuDe || cell.t === "s" } };
+      const s: Record<string, unknown> = { font, border: VIEN_4, alignment: { vertical: "center", wrapText: tieuDe || (cell.t === "s" && !tc.khongXuongDong) } };
       if (cell.z) s.numFmt = cell.z;
       if (tieuDe) {
         Object.assign(font, { bold: true, color: { rgb: "FFFFFF" } });
-        s.fill = { fgColor: { rgb: MAU.xanh } };
+        s.fill = { fgColor: { rgb: tc.cotTinh?.includes(c) ? MAU.camChuDam : MAU.xanh } };
         s.alignment = { horizontal: "center", vertical: "center", wrapText: true };
       } else {
         if (cell.t === "n") s.alignment = { horizontal: "right", vertical: "center" };
@@ -116,6 +122,12 @@ function sheet(XLSX: typeof XLSXNS, rows: Cell[][], widths: number[], tc: TuyCho
           s.fill = { fgColor: { rgb: nen } };
           Object.assign(font, { bold: true, color: { rgb: chu } });
           s.alignment = { horizontal: "center", vertical: "center" };
+        }
+        for (const m of tc.mauTheoGiaTri ?? []) {
+          const mau = c === m.cot && typeof cell.v === "string" ? m.mau[cell.v] : undefined;
+          if (!mau) continue;
+          s.fill = { fgColor: { rgb: mau[0] } };
+          Object.assign(font, { bold: true, color: { rgb: mau[1] } });
         }
       }
       cell.s = s;
@@ -524,4 +536,134 @@ export async function taiFileKpi(d: KpiPayload) {
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s2, [6, 60, 12, 16, 40, 14, 34, 12]), "Tử số - mẫu số");
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [6, 50, 13, 6, 50, 70, 26, 26, 30, 36, 50], { hangTieuDe: 7, cotKhop: 2 }), "Giải thích cách tính");
   XLSX.writeFile(wb, `chi_so_kpi_thang_${d.thang}.xlsx`);
+}
+
+// ======================================= FILE 3: BC CHAT LUONG KENH TRA GOP (v1.698) =======================================
+// Mau "261130 - BC chất lượng kênh TG.xlsx" sheet DATA. Server (GET /bao-cao-thang/chat-luong-tg) tra dong ca da tinh san cot tinh toan.
+export interface ChatLuongTgPayload {
+  thang: string;
+  tinh_luc?: string;
+  rows: Record<string, unknown>[];
+}
+
+type KieuCot = "chu" | "ngay" | "so";
+const COT_TG: { k: string; t: string; w: number; kieu?: KieuCot; tinh?: boolean }[] = [
+  { k: "id", t: "ID", w: 13 },
+  { k: "vip", t: "VIP", w: 7 },
+  { k: "khach_hang", t: "Tên KH", w: 32 },
+  { k: "tinh", t: "Tỉnh", w: 16 },
+  { k: "xa", t: "Xã", w: 18 },
+  { k: "thoi_gian_cskh_tiep_nhan", t: "Ngày tiếp nhận", w: 16, kieu: "ngay" },
+  { k: "nhom_yeu_cau", t: "Nhóm yêu cầu", w: 26 },
+  { k: "loai_yeu_cau", t: "Loại yêu cầu", w: 26 },
+  { k: "mo_ta_loi", t: "Mô tả", w: 40 },
+  { k: "san_pham_bao_hanh", t: "Sản phẩm", w: 36 },
+  { k: "hang", t: "Hãng", w: 10 },
+  { k: "doi_tac", t: "Đối tác", w: 14 },
+  { k: "ky_thuat_vien", t: "Trạm triển khai", w: 34 },
+  { k: "ktv_trien_khai", t: "Người triển khai", w: 34 },
+  { k: "hinh_thuc_bao_hanh", t: "Hình thức bảo hành", w: 18 },
+  { k: "tien_do_hoan_thanh", t: "Tiến độ hoàn thành", w: 16 },
+  { k: "thoi_gian_hoan_thanh", t: "Ngày hoàn thành", w: 16, kieu: "ngay" },
+  { k: "cach_thuc_xu_ly", t: "Cách thức xử lý", w: 40 },
+  { k: "nguyen_nhan_loi", t: "Nguyên nhân lỗi (Odoo)", w: 40 },
+  { k: "luu_y_loi_linh_kien", t: "Lưu ý thông tin lỗi linh kiện", w: 36 },
+  { k: "ly_do_qua_han", t: "Lý do quá hạn", w: 24 },
+  { k: "nguon", t: "Nguồn (đối tác & thời gian)", w: 18, tinh: true },
+  { k: "ngay_lap", t: "Ngày lắp / SX", w: 13, kieu: "ngay", tinh: true },
+  { k: "phan_loai_tg", t: "Phân loại thời gian", w: 16, tinh: true },
+  { k: "noi_dung_xu_ly", t: "Nội dung xử lý chi tiết", w: 40 },
+  { k: "dt_san_pham", t: "DT sản phẩm", w: 13, kieu: "so" },
+  { k: "dt_linh_kien", t: "DT linh kiện", w: 13, kieu: "so" },
+  { k: "dt_dich_vu", t: "DT dịch vụ", w: 13, kieu: "so" },
+  { k: "khu_vuc", t: "Khu vực", w: 10 },
+  { k: "thang", t: "Tháng", w: 8, tinh: true },
+  { k: "loi_da_thay", t: "Lõi đã thay", w: 32 },
+  { k: "danh_gia_loi", t: "Đánh giá lõi", w: 20 },
+  { k: "tinh_trang_dat_hang", t: "Tình trạng đặt hàng (lõi)", w: 16 },
+  { k: "phan_loai_kh", t: "Phân loại KH", w: 12, tinh: true },
+  { k: "tuan", t: "Tuần", w: 9, tinh: true },
+  { k: "tai_nha_kho", t: "Tại nhà KH / Tại kho", w: 13, tinh: true },
+  { k: "dh_ln", t: "ĐH/LN", w: 8, tinh: true },
+  { k: "nguon_goc_loi", t: "Nguồn gốc lỗi (Odoo)", w: 22, tinh: true },
+  { k: "loi_sx", t: "Lỗi sản xuất", w: 13, tinh: true },
+  { k: "loi_ld", t: "Lỗi lắp đặt", w: 12, tinh: true },
+  { k: "loi_kq", t: "Lỗi khách quan", w: 13, tinh: true },
+  { k: "tong_loi", t: "Tổng lỗi", w: 22, tinh: true },
+  { k: "nguon_chiu_phi", t: "Nguồn chịu phí", w: 15, tinh: true },
+];
+const MAU_CHIU_PHI: Record<string, [string, string]> = {
+  "KRF chịu phí": [MAU.xanhNhat, "0058B0"],
+  "NSKX chịu phí": [MAU.camNen, MAU.camChu],
+  "MT chịu phí": [MAU.camNen, MAU.camChu],
+  "Chưa đánh giá": ["F5F5F7", MAU.xam],
+};
+
+export async function taiFileChatLuongTg(d: ChatLuongTgPayload) {
+  const XLSX = await napXlsx();
+  const oCot = (c: (typeof COT_TG)[number], v: unknown): Cell => {
+    if (v === null || v === undefined || v === "") return null;
+    if (c.kieu === "ngay") return oNgay(v);
+    if (c.kieu === "so") return { t: "n", v: n(v), z: "#,##0" };
+    if (c.k === "khu_vuc") return nhanKv(String(v));
+    return String(v);
+  };
+  const sData: Cell[][] = [COT_TG.map((c) => c.t), ...d.rows.map((r) => COT_TG.map((c) => oCot(c, r[c.k])))];
+  const viTri = (k: string) => COT_TG.findIndex((c) => c.k === k);
+
+  // Tong hop: so ca theo Nguon chiu phi x Nguon (doi tac & thoi gian) - doc nhanh, khong thay pivot cua file mau.
+  const nguonDs = [...new Set(d.rows.map((r) => String(r.nguon ?? "")))].sort();
+  const phiDs = ["KRF chịu phí", "NSKX chịu phí", "MT chịu phí", "Chưa đánh giá"].filter((p) => d.rows.some((r) => r.nguon_chiu_phi === p));
+  const dem = (phi: string | null, nguon: string | null) => d.rows.filter((r) => (phi === null || r.nguon_chiu_phi === phi) && (nguon === null || r.nguon === nguon)).length;
+  const sTong: Cell[][] = [
+    ["Nguồn chịu phí", ...nguonDs, "Tổng"],
+    ...phiDs.map((p) => [p, ...nguonDs.map((g) => dem(p, g)), dem(p, null)]),
+    [],
+    ["TỔNG", ...nguonDs.map((g) => dem(null, g)), d.rows.length],
+  ];
+
+  const tv = thangVn(d.thang);
+  const luc = d.tinh_luc ? `${d.tinh_luc.slice(11, 16)} ngày ${d.tinh_luc.slice(8, 10)}/${d.tinh_luc.slice(5, 7)}/${d.tinh_luc.slice(0, 4)}` : "";
+  const sHd: Cell[][] = [
+    [`HƯỚNG DẪN — BÁO CÁO CHẤT LƯỢNG KÊNH TRẢ GÓP — THÁNG ${tv}`],
+    [""],
+    [`Số liệu tính lúc ${luc}. Tháng hiện tại: mỗi ngày tính 1 lần (lần tải đầu tiên), cả ngày giữ cố định. Tháng đã qua: giữ cố định, chỉ tính lại khi có người bấm "Tính lại" trên app.`],
+    [""],
+    ["1. Phạm vi"],
+    [`• Ca đối tác NSKX và Minh Thành (Việt Nam) có Tiến độ "Hoàn thành XLSC" và thời gian hoàn thành trong tháng ${tv}; không tính ca huỷ và khu vực ẩn khỏi báo cáo (ca đã lưu trữ sau 3 tháng vẫn tính). Giám sát chỉ thấy khu vực phụ trách.`],
+    ["• Sheet DATA: tiêu đề XANH = dữ liệu gốc từ CRM/Odoo; tiêu đề CAM = cột app tự tính thay cho hàm Excel của file mẫu (giải thích dưới đây)."],
+    [""],
+    ["2. Các cột tính toán"],
+    ["• Nguồn (đối tác & thời gian): NSKX / MT (Minh Thành), thêm \" - hết 1 năm\" nếu Ngày CSKH tiếp nhận − Ngày lắp > 365 ngày."],
+    ["• Ngày lắp / SX: \"Ngày mua\" trên CRM/Odoo; không có thì \"Ngày sản xuất\". Phân loại thời gian: Trên 1 năm / Dưới 1 năm / Không có ngày lắp / SX (khi đó Nguồn không có \"hết 1 năm\")."],
+    ["• Tháng: \"Y\" + năm (2 số) + tháng của ngày hoàn thành (vd Y2611)."],
+    ["• Phân loại KH: tên KH có chữ \"kho\" (không phân biệt hoa thường) → Kho NSKX, còn lại KH lẻ."],
+    ["• Tuần: tuần trong năm của ngày hoàn thành, như hàm WEEKNUM(ngày, 15) của file mẫu (tuần bắt đầu thứ Sáu, tuần 1 chứa 01/01)."],
+    ["• Tại nhà KH / Tại kho: tên KH có \"Kho \" (chữ K hoa, có dấu cách) → Tại kho. ĐH/LN: sản phẩm là điều hòa → ĐHKK, còn lại Không."],
+    ["• Nguồn gốc lỗi (Odoo): \"nguồn gốc lỗi\" của các linh kiện lỗi KTV khai trên Odoo. Gộp 3 cột: Lỗi sản xuất = Lỗi sản xuất + Lỗi nhà máy; Lỗi lắp đặt = Lỗi lắp đặt; Lỗi khách quan = Lỗi khách quan + Lỗi khách hàng + Lỗi vận chuyển (chủ hệ thống chốt 03/12/2026). Ca không khai = Chưa đánh giá."],
+    ["• Tổng lỗi: nối các loại lỗi có trong ca (vd \"Lỗi sản xuấtLỗi khách quan\"), không có = Chưa đánh giá — như cột Tổng lỗi file mẫu."],
+    ["• Nguồn chịu phí — như công thức file mẫu:"],
+    ["   – Ca NSKX: lấy loại lỗi ưu tiên (Lỗi sản xuất > Lỗi lắp đặt > Lỗi khách quan) tra bảng: Tại nhà KH + Không: mọi lỗi KRF chịu phí · Tại nhà KH + ĐHKK: lỗi lắp đặt NSKX chịu phí, còn lại KRF · Tại kho (Không / ĐHKK): lỗi sản xuất KRF, lỗi lắp đặt + khách quan NSKX chịu phí. Chưa đánh giá lỗi → Chưa đánh giá."],
+    ["   – Ca Minh Thành: Tổng lỗi đúng \"Lỗi sản xuất\" → KRF chịu phí, còn lại (kể cả chưa đánh giá) → MT chịu phí."],
+    ["• Lõi đã thay / Đánh giá lõi / Tình trạng đặt hàng (lõi): từ menu QL NSKX (Giám sát xác nhận lõi, đồng bộ đơn lõi TG12 từ app Đặt linh kiện) — chỉ ca NSKX."],
+    ["• VIP: S.VIP / VIP theo nhóm KH / mức độ / tên KH."],
+    [""],
+    ["3. Sheet Tổng hợp: số ca theo Nguồn chịu phí × Nguồn (đối tác & thời gian)."],
+    [""],
+    ["4. Chưa có trong app (so với file mẫu): chi phí lõi / bảo hành / công ca (file công nợ TG, Ms Hằng), đánh giá công ca bổ sung, nhập tay Lõi lọc tắc bẩn / Lỗi khác / Hút lu."],
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(
+    wb,
+    sheet(XLSX, sData, COT_TG.map((c) => c.w), {
+      cotTinh: COT_TG.flatMap((c, i) => (c.tinh ? [i] : [])),
+      mauTheoGiaTri: [{ cot: viTri("nguon_chiu_phi"), mau: MAU_CHIU_PHI }],
+      khongXuongDong: true,
+    }),
+    "DATA",
+  );
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, sTong, [18, ...nguonDs.map(() => 16), 10], { boCuoi: 2, mauTheoGiaTri: [{ cot: 0, mau: MAU_CHIU_PHI }] }), "Tổng hợp");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, sHd, [160], { hangTieuDe: 0 }), "Hướng dẫn");
+  XLSX.writeFile(wb, `bc_chat_luong_kenh_tg_${d.thang}.xlsx`);
 }

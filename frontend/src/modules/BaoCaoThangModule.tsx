@@ -8,7 +8,7 @@ import { api, buildQuery, ApiError } from "../api/client";
 import { Card } from "../components/ui/Card";
 import { Btn } from "../components/ui/Btn";
 import { Select } from "../components/ui/Select";
-import { taiFileHenLich120, taiFileKpi, type HenLichPayload, type KpiPayload } from "../lib/baoCaoThangExcel";
+import { taiFileHenLich120, taiFileKpi, taiFileChatLuongTg, type HenLichPayload, type KpiPayload, type ChatLuongTgPayload } from "../lib/baoCaoThangExcel";
 import { tr } from "../i18n/tr";
 
 function thangTruoc(): string {
@@ -19,7 +19,7 @@ function thangTruoc(): string {
 }
 
 interface MucBaoCao {
-  key: "hen-lich-120" | "kpi";
+  key: "hen-lich-120" | "kpi" | "chat-luong-tg";
   icon: string;
   ten: string;
   moTa: string;
@@ -40,6 +40,13 @@ const MUC: MucBaoCao[] = [
     ten: tr("Chỉ số KPI tháng theo khu vực"),
     moTa: tr("Các chỉ số trong bộ KPI TBP / TNGS lấy được từ app: SLA, 24h (KRF / B2B), RTAT, giải trình tồn, lỗi lặp, doanh thu LK + DV, hẹn lịch 120'."),
     sheets: [tr("KPI theo khu vực"), tr("Tử số - mẫu số"), tr("Giải thích cách tính")],
+  },
+  {
+    key: "chat-luong-tg",
+    icon: "🧾",
+    ten: tr("BC chất lượng kênh trả góp"),
+    moTa: tr("Ca NSKX + Minh Thành hoàn thành trong tháng: thông tin ca, lõi đã thay, tình trạng đặt lõi, phân loại 1 năm, tuần, lỗi sản xuất / lắp đặt / khách quan, nguồn chịu phí."),
+    sheets: ["DATA", tr("Tổng hợp"), tr("Hướng dẫn")],
   },
 ];
 
@@ -79,7 +86,8 @@ export function BaoCaoThangModule() {
     try {
       const q = buildQuery({ thang, tinh_lai: tinhLai ? "1" : undefined });
       if (key === "hen-lich-120") await taiFileHenLich120(await api.get<HenLichPayload>(`/bao-cao-thang/hen-lich-120${q}`));
-      else await taiFileKpi(await api.get<KpiPayload>(`/bao-cao-thang/kpi${q}`));
+      else if (key === "kpi") await taiFileKpi(await api.get<KpiPayload>(`/bao-cao-thang/kpi${q}`));
+      else await taiFileChatLuongTg(await api.get<ChatLuongTgPayload>(`/bao-cao-thang/chat-luong-tg${q}`));
     } catch (e) {
       setLoi(e instanceof ApiError ? `${tr("Không tải được báo cáo")}: ${e.detail ?? e.code ?? e.status}` : tr("Không tải được báo cáo"));
     } finally {
@@ -89,7 +97,7 @@ export function BaoCaoThangModule() {
   }
 
   return (
-    <div className="max-w-[1100px] mx-auto space-y-4">
+    <div className="max-w-[1500px] mx-auto space-y-4">
       <Card className="p-5 flex flex-wrap items-center gap-4">
         <div className="flex-1 min-w-[240px]">
           <div className="text-[14px] text-[var(--ink-600)]">{tr("Chọn tháng rồi bấm tải. Tháng hiện tại: số tính 1 lần mỗi ngày (lần tải đầu tiên), giữ cố định cả ngày. Tháng đã qua: số giữ cố định, chỉ tính lại khi có người bấm Tính lại. Đúng phạm vi khu vực bạn được xem.")}</div>
@@ -109,7 +117,7 @@ export function BaoCaoThangModule() {
 
       {loi && <div className="rounded-xl bg-[var(--coral-100)] text-[var(--coral-600)] text-sm font-medium px-4 py-3">{loi}</div>}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {MUC.map((m) => {
           const st = trangThai?.[m.key] ?? null;
           const dungLai = !!(st?.dung_lai ?? st?.la_hom_nay);

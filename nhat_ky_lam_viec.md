@@ -6960,3 +6960,30 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
     này; chỉ tính lại khi bấm Tính lại"; bấm Tính lại luôn hỏi xác nhận khi đang có số dùng lại. File Excel ghi rõ quy tắc tháng hiện tại / tháng đã qua.
 - Kiểm thử: typecheck 2 phía + i18n; local giả lập bản lưu ngày 20/11: tháng 06 tải lại giữ bản cũ, tháng 12 tự tính mới, trang-thai đúng
   (06: thang_cu + dung_lai; 12: la_hom_nay), tháng 06 bấm Tính lại thì tính mới; màn hình hiện đúng câu tháng đã qua.
+
+## 2026-12-03 (7) — v1.698: BC KPIs tháng thêm file "BC chất lượng kênh trả góp"
+
+- Yêu cầu (nguyên văn, mẫu "261130 - BC chất lượng kênh TG.xlsx"): "tôi cần thêm báo cáo này tải trong BC KPIs tháng: Sheet "DATA": thông tin cơ bản ca sự
+  cố: ID, VIP, tên KH, tỉnh, xã, ngày tiếp nhận, nhóm yc, loại yc, mô tả, sp, hãng, đối tác, trạm triển khai, người triển khai, Hình thức bảo hành, Tiến độ
+  hoàn thành, ngày hoàn thành, cách thức xử lý, nguyên nhân lỗi, lý do quá hạn, đối tác (NSKX, Minh thành). phân loại thời gian (trên 1 năm/ dưới 1 năm - so
+  với ngày lắp / ngày sản xuất (nếu ko có ngày lắp), Nội dung xử lý chi tiết, dt sp, dt lk, dt dv, khu vực, tháng, lõi đã thay, tình trạng đặt hàng, cột bổ
+  sung, tính trên web: 1. Phân loại KH = KH lẻ/Kho NSKX (nếu có từ "kho"trong trên KH) 2. Tuần (trong năm) 3. Các cột có hàm tính toán: Nguồn chịu phí
+  4. Lỗi sản xuất Lỗi lắp đặt Lỗi khách quan".
+- Chủ hệ thống chốt (03/12/2026): ca NSKX + Minh Thành "Hoàn thành XLSC" trong tháng (theo ngày hoàn thành); gộp nguồn gốc lỗi Odoo: Lỗi sản xuất = Lỗi sản
+  xuất + Lỗi nhà máy, Lỗi lắp đặt = Lỗi lắp đặt, Lỗi khách quan = Lỗi khách quan + Lỗi khách hàng + Lỗi vận chuyển; "hết 1 năm" = ngày CSKH tiếp nhận − ngày
+  lắp (ngày mua; không có thì ngày SX) > 365 ngày.
+- Đã làm:
+  - `GET /api/bao-cao-thang/chat-luong-tg` (1 câu theo khoảng ngày hoàn thành + đối tác, JOIN bảng QL NSKX) — server tính sẵn các cột thay hàm Excel của file
+    mẫu: Nguồn (NSKX / MT ± "- hết 1 năm"), Phân loại thời gian, Tháng (Y+yymm), Phân loại KH, Tuần (= WEEKNUM(…,15)), Tại nhà KH / Tại kho, ĐH/LN (sản phẩm
+    điều hòa = ĐHKK), Lỗi sản xuất / lắp đặt / khách quan, Tổng lỗi, Nguồn chịu phí (bảng Note của file mẫu cho NSKX; MT: chỉ "Lỗi sản xuất" → KRF chịu phí);
+    Lõi đã thay / Đánh giá lõi / Tình trạng đặt lõi dùng biểu thức QL NSKX (`TT_LOI_LOC_EXPR`, `TT_DON_EXPR` export từ qlNskx.ts).
+  - Không loại ca lưu trữ (> 3 tháng) như QL NSKX — tháng cũ vẫn đủ ca.
+  - Theo quy tắc số cố định (tháng hiện tại 1 lần / ngày, tháng đã qua chỉ khi bấm Tính lại); `soTrongNgay` tự chia bản lưu > 300.000 ký tự thành nhiều
+    dòng `…|p<i>` (D1 giới hạn ~2 MB / dòng).
+  - File: DATA (43 cột; tiêu đề xanh = dữ liệu gốc, cam = cột tính; Nguồn chịu phí tô màu) · Tổng hợp (số ca Nguồn chịu phí × Nguồn) · Hướng dẫn.
+    `sheet()` thêm tuỳ chọn `cotTinh`, `mauTheoGiaTri`, `khongXuongDong`.
+- Chưa có trong app (so với file mẫu): chi phí lõi / bảo hành / công ca (file công nợ TG, Ms Hằng), đánh giá công ca bổ sung, nhập tay Lõi lọc tắc bẩn /
+  Lỗi khác / Hút lu.
+- Kiểm thử: typecheck 2 phía + i18n + build; local tháng 10/2026 (8 ca, Tuần 41 khớp WEEKNUM(03/10/2026,15)), tháng 02/2026 (622 ca lưu trữ, bản lưu
+  1,14 triệu ký tự chia phần, đọc lại giống hệt); file dựng lại: 43 cột, ngày là ô ngày, màu tiêu đề / Nguồn chịu phí đúng, Tổng hợp cộng đúng; màn hình 3 thẻ,
+  bấm Tải không lỗi.

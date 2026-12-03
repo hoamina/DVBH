@@ -505,6 +505,9 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   chốt) · Hướng dẫn. Số khớp Quản lý khảo sát › Báo cáo.
 - File 2 "Chỉ số KPI tháng": KPI theo khu vực (thứ tự như mẫu Bộ KPI TBP / TNGS, cột Độ khớp: Khớp / Gần đúng / Chưa có nguồn) · Tử số – mẫu số ·
   Giải thích cách tính (công thức mẫu, cách app tính, kỳ, nơi lấy, khác biệt).
+- File 3 "BC chất lượng kênh trả góp" (v1.698, mẫu "261130 - BC chất lượng kênh TG.xlsx"): DATA 43 cột (thông tin ca + lõi đã thay / tình trạng đặt lõi +
+  cột tính: Nguồn, phân loại thời gian, tháng, phân loại KH, tuần, tại nhà / tại kho, ĐH/LN, lỗi sản xuất / lắp đặt / khách quan, tổng lỗi, nguồn chịu phí) ·
+  Tổng hợp · Hướng dẫn. Chốt: ca NSKX + Minh Thành hoàn thành trong tháng; gộp nguồn gốc lỗi Odoo theo nghĩa; mốc 1 năm = ngày CSKH tiếp nhận.
 - Quyết định đã chốt: ca bị tính lỗi = vi phạm đã xác nhận; KH B2B = ngoài nhóm đối tác KRF; SLA / 24h / RTAT có cả bản cũ và mới.
 - Số liệu (v1.694, chủ hệ thống: "2 báo cáo này là số cố định, chỉ cần tính 1 lần 1 ngày, tính lại nếu bấm tính lại"): mỗi ngày tính 1 lần, giữ
   cố định cả ngày; mỗi thẻ có nút "↻ Tính lại"; file ghi thời điểm tính.
