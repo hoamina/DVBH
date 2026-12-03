@@ -25,7 +25,7 @@ import { locLoaiTruTheoNuoc } from "../lib/quocGia";
 import { nowVN } from "../lib/vnTime";
 import { docSurveyBaoCaoThang } from "./survey";
 import { computeCaLapTongQuan } from "./caLap";
-import { TT_LOI_LOC_EXPR, TT_DON_EXPR } from "./qlNskx";
+import { TT_LOI_LOC_EXPR, TT_DON_EXPR, DK_NSKX } from "./qlNskx";
 
 const baoCaoThang = new Hono<{ Bindings: Env }>();
 baoCaoThang.use("*", verifySessionMiddleware, loadUser, async (c, next) => {
@@ -312,7 +312,10 @@ baoCaoThang.get("/kpi", async (c: Context<{ Bindings: Env }>) => {
 // "hết 1 năm" (chot): ngay CSKH tiep nhan - ngay lap (ngay_mua; khong co thi ngay_san_xuat) > 365 ngay.
 // Nguon chiu phi: dung cong thuc file mau (cot BK) - NSKX tra bang Note (Tại nhà KH / Tại kho x Không / ĐHKK x loai loi), MT: chi "Lỗi sản xuất"
 // -> KRF chịu phí, con lai MT chịu phí. Lõi đã thay / đánh giá lõi / tình trạng đặt lõi = dung bieu thuc man QL NSKX (qlNskx.ts).
-const DK_TG = "(c.doi_tac IN ('NSKX', '[NSKX]') OR c.doi_tac LIKE '%MINH TH%') AND COALESCE(c.quoc_gia, 'VN') = 'VN'";
+// v1.701 (chu he thong 2026-12-03 "lọc ca NSKX theo logic đang lọc QL NSKX"): ca NSKX = DUNG dieu kien DK_NSKX cua menu QL NSKX (qlNskx.ts);
+// Minh Thanh: doi tac co "MINH TH" (VN). Ca doi tac khac (vd KAROFI, ke ca ten KH "[CRM NSKX]") khong tinh - giong QL NSKX.
+const DK_MT = "c.doi_tac LIKE '%MINH TH%' AND COALESCE(c.quoc_gia, 'VN') = 'VN'";
+const DK_TG = `((${DK_NSKX}) OR (${DK_MT}))`;
 const NHAN_LOI_LOC: Record<string, string> = {
   thay: "Có thay",
   khong_thay: "Không thay",
@@ -461,7 +464,7 @@ baoCaoThang.get("/chat-luong-tg", async (c) => {
              c.ktv_trien_khai, c.hinh_thuc_bao_hanh, c.tien_do_hoan_thanh, c.thoi_gian_hoan_thanh, c.cach_thuc_xu_ly, c.luu_y_loi_linh_kien,
              c.ly_do_qua_han, c.ngay_mua, c.ngay_san_xuat, c.noi_dung_xu_ly, c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu, c.khu_vuc, c.linh_kien_loi,
              n.ds_loi, ${TT_LOI_LOC_EXPR} AS tt_loi_loc, ${TT_DON_EXPR} AS tt_don,
-             CASE WHEN c.doi_tac IN ('NSKX', '[NSKX]') THEN 1 ELSE 0 END AS co_nskx
+             CASE WHEN ${DK_NSKX} THEN 1 ELSE 0 END AS co_nskx
            FROM case_hieu_luc c LEFT JOIN nskx_loi_loc n ON n.case_id = c.id LEFT JOIN nskx_don_lk d ON d.case_id = c.id
            WHERE c.thoi_gian_hoan_thanh >= ? AND c.thoi_gian_hoan_thanh < ? AND c.tien_do_hoan_thanh = 'Hoàn thành XLSC'
              AND c.huy_bo_at IS NULL AND ${DK_TG}${sc.sql}${anKhoi.sql}

@@ -59,7 +59,7 @@ import { computeCaseTickers } from "../lib/caseTickers";
 import { usePurchaseWarrantyData } from "../hooks/usePurchaseWarrantyData";
 import { matchQcThucTe, matchPoDatHang, parseSheetDateTime } from "../lib/purchaseWarrantyMatch";
 import { parseRawRow } from "../lib/purchaseWarrantySync";
-import { NskxPanel, NSKX_DOI_TAC } from "../components/NskxPanel";
+import { NskxPanel, laCaQlNskx } from "../components/NskxPanel";
 import { DtHdBhPanel } from "../components/DtHdBhPanel";
 import { donLkHuyTuChoi, donLkNhanHang, donLkNhanHangLabel, MA_DON_LK_DUNG, useDonLkGoiY } from "../lib/linhKienTimeline";
 import { useLinhKienTimeline, linhKienEventLabel, linhKienSourceLabel, linhKienLoaiDonLabel, linhKienTrangThaiLabel, linhKienActorDisplay, linhKienIsoToVnLocal, linhKienSlThucXuat, linhKienEventLaLogPhu } from "../lib/linhKienTimeline";
@@ -2103,7 +2103,7 @@ export function CaseDetail({
     onError: () => addToast(tr("Không thể chốt đánh giá nạp gas, thử lại sau.")),
   });
 
-  const laCaNskx = coNskx && !!c && NSKX_DOI_TAC.includes(c.doi_tac ?? "") && (c.quoc_gia ?? "VN") === "VN";
+  const laCaNskx = coNskx && !!c && laCaQlNskx(c);
   // Tab "nskx" (mo tu QL NSKX) tren ca KHONG phai NSKX (vd bam sang ca lien quan) -> ve tab mac dinh thay vi trang rong.
   useEffect(() => {
     if (tab === "nskx" && c && !laCaNskx) onTabChange(viewMode === "compact" ? "info" : "giai-trinh");

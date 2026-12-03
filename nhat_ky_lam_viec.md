@@ -7008,3 +7008,23 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Kho / KTV phản hồi vẫn hiện (chưa phải kết thúc).
 - Kiểm thử: typecheck frontend + build; kiểm hàm lọc với các trạng thái thật của linh-kien-app ("Da huy", "Ke toan huy", "TN tu choi" → bỏ;
   "Cho hang", "KTV da nhan", "Dang tao phieu" → giữ). Chưa bấm thử trên giao diện với ca có đơn huỷ thật.
+
+## 2026-12-03 (8) — v1.701: Đối chiếu "BC chất lượng kênh TG" tháng 10 + ca NSKX gồm tên KH có "NSKX" (QL NSKX + báo cáo)
+
+- Yêu cầu (nguyên văn): "Đối chiếu tháng 10" → chốt (nguyên văn): kỳ: "Đó là file demo nên dữ liệu không đủ, nếu cần tôi sẽ gửi full"; ca KAROFI: "Trong tên
+  hoặc mô tả có chữ "nskx" "NSKX"" rồi đổi lại "lọc ca NSKX theo logic đang lọc "QL NSKX"" + "QL NSKX cũng bổ sung logic nếu có chữ NSKX trong tên kh";
+  "hết 1 năm": "Giữ quy tắc ngày > 365"; ca Odoo chưa khai nguồn gốc lỗi: "Để "Chưa đánh giá"".
+- Đối chiếu (SELECT chỉ đọc trên D1 production, tính cột bằng đúng hàm của app, so từng ID với file mẫu 891 ca):
+  - App 1.219 ca (trọn 01–31/10) / mẫu 891 — mẫu là file demo, thiếu ca hoàn thành 01–12/10. Ca chung 884.
+  - Khớp 100%: Tháng, Phân loại KH, Tuần, Tại nhà KH / Tại kho.
+  - Lệch do quy tắc đã chốt / dữ liệu mẫu: "hết 1 năm" (mẫu ghi tay, 81% ca kể cả mua < 6 tháng; app theo ngày > 365); Lỗi SX/LĐ/KQ (mẫu đánh tay "Lỗi sản
+    xuất" 100%; app theo Odoo: khách quan / khách hàng phần lớn); ĐH/LN (mẫu #N/A 179 ca do thiếu danh mục → "Chưa đánh giá"; app tính được → KRF chịu phí).
+  - 7 ca mẫu xếp NSKX nhưng đối tác KAROFI và không có chữ NSKX (xếp tay) — app không tự nhận.
+- Đã làm:
+  - Ca NSKX (menu QL NSKX, đặt lõi, BC chất lượng kênh TG) = đối tác NSKX / [NSKX] HOẶC tên KH có "nskx" (VN). `DK_NSKX` định nghĩa 1 nơi ở
+    `lib/nskxDatLoi.ts`; qlNskx.ts re-export, baoCaoThang.ts dùng chung. Nút "Phạm vi báo cáo: NSKX" (lib/phamVi.ts) KHÔNG đổi.
+  - Migration 0184: chỉ mục một phần `idx_case_kh_nskx` (thoi_gian_cskh_tiep_nhan) WHERE khach_hang LIKE '%nskx%'; `GET /ql-nskx/thang` viết 2 nhánh UNION
+    (dạng "A OR B" planner quét cả bảng mỗi lần mở menu). Các truy vấn theo khoảng ngày vẫn dùng chỉ mục thời gian.
+  - Chi tiết ca: tab "NSKX" hiện cho cả ca tên KH có "nskx" (`laCaQlNskx`, NskxPanel.tsx).
+- Kiểm thử: typecheck 2 phía + build; EXPLAIN QUERY PLAN local: 2 nhánh dùng idx_case_doi_tac / idx_case_kh_nskx; local /ql-nskx/thang, danh sách, báo cáo TG
+  (tháng 07: +10 ca KAROFI "[CRM NSKX]" xếp NSKX); production tháng 10: 1.219 ca, ca chỉ có trong mẫu 15 → 7.

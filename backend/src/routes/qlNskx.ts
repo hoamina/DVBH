@@ -29,6 +29,7 @@ import { nowVN } from "../lib/vnTime";
 import {
   CA_TOI_DA_MOI_LAN, LoiLinhKienApp, NSKX_DAT_LOI_TU_NGAY, docDonLoiLocSong, ghiDonLk, khoaCa, kiemTraPhieu, lapKeHoach, moKhoaCa, moTaLoi, taoPhieu,
   type KetQuaTao,
+  DK_NSKX,
 } from "../lib/nskxDatLoi";
 
 const qlNskx = new Hono<{ Bindings: Env }>();
@@ -38,7 +39,8 @@ qlNskx.use("*", async (c, next) => {
   await next();
 });
 
-const DK_NSKX = "c.doi_tac IN ('NSKX', '[NSKX]') AND COALESCE(c.quoc_gia, 'VN') = 'VN'";
+// DK_NSKX: dinh nghia duy nhat o lib/nskxDatLoi.ts (v1.701: them ten KH co "nskx") - re-export cho baoCaoThang.ts.
+export { DK_NSKX };
 const LOAI_DE_XUAT_LOI = "HỖ TRỢ NGOÀI BẢO HÀNH TG12";
 // Chot chu he thong 2026-11-11: chi dong bo don loi loc cho ca NSKX tiep nhan tu thang 11/2026 tro di.
 export const NSKX_DONG_BO_TU_NGAY = "2026-11-01";
@@ -116,11 +118,17 @@ function whereGoc(c: { req: { query: (k: string) => string | undefined } }, scop
 qlNskx.get("/thang", async (c) => {
   const scope = scopeByKhuVuc(c);
   const sc = khuVucWhereClause(scope, "c.khu_vuc");
+  // v1.701: DK_NSKX co "OR ten KH LIKE" -> viet 2 nhanh UNION (theo id) de moi nhanh dung 1 chi muc (idx_case_doi_tac / idx_case_kh_nskx);
+  // dang "A OR B" planner quet ca bang case_dvbh moi lan mo menu.
+  const VN = "COALESCE(c.quoc_gia, 'VN') = 'VN' AND c.thoi_gian_cskh_tiep_nhan IS NOT NULL";
   const { results } = await c.env.DB.prepare(
-    `SELECT substr(c.thoi_gian_cskh_tiep_nhan, 1, 7) AS thang, COUNT(*) AS n FROM case_hieu_luc c
-     WHERE ${DK_NSKX} AND c.thoi_gian_cskh_tiep_nhan IS NOT NULL${sc.sql} GROUP BY 1 ORDER BY 1 DESC`,
+    `SELECT substr(t, 1, 7) AS thang, COUNT(*) AS n FROM (
+       SELECT c.id, c.thoi_gian_cskh_tiep_nhan AS t FROM case_hieu_luc c WHERE c.doi_tac IN ('NSKX', '[NSKX]') AND ${VN}${sc.sql}
+       UNION
+       SELECT c.id, c.thoi_gian_cskh_tiep_nhan FROM case_hieu_luc c WHERE c.khach_hang LIKE '%nskx%' AND ${VN}${sc.sql}
+     ) GROUP BY 1 ORDER BY 1 DESC`,
   )
-    .bind(...sc.binds)
+    .bind(...sc.binds, ...sc.binds)
     .all<{ thang: string; n: number }>();
   const dongBo = await c.env.DB.prepare("SELECT gia_tri, updated_at, updated_by FROM cai_dat_he_thong WHERE khoa = 'nskx_dong_bo_don'").first<{
     gia_tri: string;

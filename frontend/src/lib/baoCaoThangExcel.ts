@@ -630,7 +630,7 @@ export async function taiFileChatLuongTg(d: ChatLuongTgPayload) {
     [`Số liệu tính lúc ${luc}. Tháng hiện tại: mỗi ngày tính 1 lần (lần tải đầu tiên), cả ngày giữ cố định. Tháng đã qua: giữ cố định, chỉ tính lại khi có người bấm "Tính lại" trên app.`],
     [""],
     ["1. Phạm vi"],
-    [`• Ca đối tác NSKX và Minh Thành (Việt Nam) có Tiến độ "Hoàn thành XLSC" và thời gian hoàn thành trong tháng ${tv}; không tính ca huỷ và khu vực ẩn khỏi báo cáo (ca đã lưu trữ sau 3 tháng vẫn tính). Giám sát chỉ thấy khu vực phụ trách.`],
+    [`• Ca NSKX lọc đúng như menu QL NSKX (đối tác NSKX / [NSKX], Việt Nam) và ca đối tác Minh Thành có Tiến độ "Hoàn thành XLSC" và thời gian hoàn thành trong tháng ${tv}; không tính ca huỷ và khu vực ẩn khỏi báo cáo (ca đã lưu trữ sau 3 tháng vẫn tính). Giám sát chỉ thấy khu vực phụ trách.`],
     ["• Sheet DATA: tiêu đề XANH = dữ liệu gốc từ CRM/Odoo; tiêu đề CAM = cột app tự tính thay cho hàm Excel của file mẫu (giải thích dưới đây)."],
     [""],
     ["2. Các cột tính toán"],

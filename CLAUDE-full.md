@@ -832,6 +832,9 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   nskx_loi_loc / nskx_don_lk + `TT_LOI_LOC_EXPR` / `TT_DON_EXPR` export từ qlNskx.ts); `tinhDongTg()` tính cột thay hàm Excel (BANG_CHIU_PHI = sheet Note
   file mẫu, `tuanExcel15` = WEEKNUM type 15). `soTrongNgay` chia bản lưu > 300k ký tự thành `<key>|p<i>` (ghi 1 batch, dòng chính giữ `phan`).
   Frontend `taiFileChatLuongTg` (COT_TG 43 cột, `sheet()` thêm `cotTinh` / `mauTheoGiaTri` / `khongXuongDong`).
+- v1.701: ca NSKX = `DK_NSKX` (lib/nskxDatLoi.ts, nơi duy nhất): doi_tac NSKX/[NSKX] OR khach_hang LIKE '%nskx%', VN — QL NSKX, đặt lõi, BC chất lượng
+  kênh TG, tab NSKX chi tiết ca (`laCaQlNskx`). Migration 0184 partial index `idx_case_kh_nskx`; truy vấn KHÔNG có khoảng ngày phải tách UNION 2 nhánh
+  (xem GET /ql-nskx/thang). lib/phamVi.ts (nút Phạm vi NSKX) giữ theo đối tác.
 - Định dạng (v1.693): file Báo cáo tháng dùng `xlsx-js-style` (import động qua `napXlsx()` — gói CommonJS, lấy `default` khi cần), cell `.s` style;
   `sheet(XLSX, rows, widths, { hangTieuDe, boCuoi, cotTyLe, cotLoi, cotKhop, cotTong })` tô màu chung. Các file xuất khác vẫn `xlsx` (không style).
 - Đổi công thức ở màn gốc → file tự theo (dùng chung hàm). Thêm chỉ số KPI: thêm 1 phần tử vào `danhSachChiSo()` + bộ đếm trong `taiFileKpi`.

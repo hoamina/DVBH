@@ -92,6 +92,8 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
 - **Nạp gas — ca cần đánh giá** = cờ `nghi_ngo_nap_gas` = 1 (pipeline auto qs tính, app chỉ ratchet) VÀ "Hoàn thành XLSC", theo tháng hoàn thành.
   Luật cờ (CRM và Odoo như nhau): lý do quá hạn "KTV/CTV/Trạm tự nạp gas, làm block" HOẶC "Cách thức xử lý" chứa ga / nạp / sạc / nap / sac
   (phân biệt hoa thường). Odoo bị tắt cờ 04/10–18/11/2026; ca VN hoàn thành từ 01/10 đã được bật bù bằng migration 0175.
+- **Ca NSKX** (menu QL NSKX, đặt lõi, BC chất lượng kênh TG — v1.701): đối tác NSKX / [NSKX] HOẶC tên KH có "nskx" (không phân biệt hoa thường), chỉ VN.
+  Nút "Phạm vi báo cáo: NSKX" vẫn chỉ theo đối tác.
 - **Thiếu linh kiện**: tồn kho MB / MN / KTV kéo từ app Đặt linh kiện (mỗi giờ 8h–18h T2–T7, 1 phiên bản), tình trạng từng mã
   (kho có hàng → KTV giữ → hết hàng chưa / trễ / chờ PO), hồ sơ linh kiện.
 - **PO đặt hàng**: nhận từ app EO mua hàng (mỗi dòng EO = 1 PO).
@@ -177,7 +179,7 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   - **Chỉ số KPI** theo khu vực (cột = khu vực, Toàn bộ = tổng tử / tổng mẫu): SLA + 24h (KRF / B2B = Hãng khác / toàn bộ, cũ + mới) và RTAT từ
     Báo cáo theo ngành; doanh thu LK + DV (điều kiện Báo cáo doanh thu); tỷ lệ lỗi lặp (Ca lặp); hẹn lịch 120' + vi phạm (Quản lý khảo sát); giải trình
     tồn = cộng sổ chốt 17:30 đã/cần, bỏ Chủ nhật + ngày loại trừ. Chi phí lương / hài lòng / khiếu nại / hoàn thành công việc: "Chưa có nguồn".
-  - **BC chất lượng kênh trả góp** (v1.698): ca NSKX + Minh Thành "Hoàn thành XLSC" trong tháng (kể cả ca đã lưu trữ). Cột tính: Nguồn = NSKX / MT, thêm
+  - **BC chất lượng kênh trả góp** (v1.698): ca NSKX (đúng điều kiện QL NSKX) + Minh Thành "Hoàn thành XLSC" trong tháng (kể cả ca đã lưu trữ). Cột tính: Nguồn = NSKX / MT, thêm
     "- hết 1 năm" nếu tiếp nhận − ngày lắp (ngày mua, không có thì ngày SX) > 365 ngày; Tuần = WEEKNUM(ngày HT, 15); Phân loại KH (tên có "kho" → Kho
     NSKX); nguồn gốc lỗi Odoo gộp Lỗi sản xuất (+ nhà máy) / Lỗi lắp đặt / Lỗi khách quan (+ khách hàng, vận chuyển); Nguồn chịu phí: NSKX tra bảng
     (Tại nhà KH / Tại kho × Không / ĐHKK × loại lỗi ưu tiên sản xuất > lắp đặt > khách quan), MT: chỉ Lỗi sản xuất → KRF chịu phí, còn lại MT chịu phí.
