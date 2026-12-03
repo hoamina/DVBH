@@ -348,7 +348,7 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 
 ## 13. Menu "QL NSKX" — báo cáo riêng ca đối tác NSKX (chốt 2026-11-11)
 
-- Phạm vi: mọi ca `doi_tac` = NSKX / [NSKX] **hoặc tên KH có chữ "NSKX"** (v1.701, không phân biệt hoa thường), chỉ VN, chia theo **tháng tiếp nhận CSKH**; tôn trọng khu vực phụ trách của người xem.
+- Phạm vi: mọi ca `doi_tac` = NSKX / [NSKX] **hoặc tên KH / mô tả có chữ "NSKX"** (v1.701 tên KH, v1.704 mô tả; không phân biệt hoa thường), chỉ VN, chia theo **tháng tiếp nhận CSKH**; tôn trọng khu vực phụ trách của người xem.
   Không phụ thuộc nút "Phạm vi báo cáo". Quyền mặc định: Admin, Viewer, QC, Giám sát, TBP DVBH (tài khoản đã tuỳ chỉnh module phải tick thêm).
 - Tab **Danh sách**: lọc/sắp xếp kiểu Excel trên tiêu đề cột + thanh "Bộ lọc" (trạng thái ca, đánh giá lõi, đơn lõi lọc, đề xuất lõi,
   tỉnh, KTV, model, loại yêu cầu, SLA, 24h, ngày tiếp nhận/hoàn thành), xuất Excel.

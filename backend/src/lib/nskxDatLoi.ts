@@ -23,8 +23,11 @@ const KHOA_HET_HAN_PHUT = 5;
  * Doi tac NSKX / [NSKX] (VN), HOAC (v1.701, chu he thong 2026-12-03 "QL NSKX cũng bổ sung logic nếu có chữ NSKX trong tên kh") ten KH co "nskx"
  * (LIKE khong phan biet hoa thuong chu ASCII, vd "[CRM NSKX] ..."). Chi muc rieng idx_case_kh_nskx (migration 0184, partial index dung DUNG bieu thuc
  * `khach_hang LIKE '%nskx%'`) de truy van khong co khoang ngay (GET /ql-nskx/thang) khong quet ca bang - xem cach viet UNION o do.
+ * v1.704 (chu he thong 2026-12-03 "Có, thêm mô tả" - doi chieu file NSKX T10: 12 ca doi tac KAROFI mo ta "NSKX báo ca: ..."): them mo ta co "nskx"
+ * (chi muc idx_case_mota_nskx, migration 0185).
  * KHONG ap cho nut "Phạm vi báo cáo: NSKX" (lib/phamVi.ts - dinh nghia rieng, chi theo doi tac). */
-export const DK_NSKX = "(c.doi_tac IN ('NSKX', '[NSKX]') OR c.khach_hang LIKE '%nskx%') AND COALESCE(c.quoc_gia, 'VN') = 'VN'";
+export const DK_NSKX =
+  "(c.doi_tac IN ('NSKX', '[NSKX]') OR c.khach_hang LIKE '%nskx%' OR c.mo_ta_loi LIKE '%nskx%') AND COALESCE(c.quoc_gia, 'VN') = 'VN'";
 
 export type DongDat = { case_id: string; ma_lk: string; ten_lk: string; so_luong: number };
 export type PhieuDat = { ma_ktv: string; ten_nguoi_nhan: string; ca: string[]; dong: DongDat[] };

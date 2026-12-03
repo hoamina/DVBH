@@ -7052,3 +7052,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   31 ca T10 + 223 ca T11 (NSKX / Minh Thành, Hoàn thành XLSC trong tháng) mà file không có — không có điểm chung nào (ngày, loại YC, khu vực, nhóm KH rải
   đều), cần chủ hệ thống kiểm nguồn xuất file.
 - Kiểm thử: typecheck + build; chạy lại so sánh như trên.
+
+## 2026-12-03 (11) — v1.704: Ca NSKX thêm điều kiện mô tả có "NSKX"
+
+- Yêu cầu (nguyên văn): "Có, thêm mô tả" (trả lời câu hỏi có tính thêm ca có chữ NSKX trong mô tả vào QL NSKX không — sau đối chiếu file NSKX T10+T11).
+- Đo trước trên production (SELECT chỉ đọc): T10–T11 chỉ thêm đúng 12 ca (đối tác KAROFI, mô tả "NSKX báo ca: …") — trùng 12 ca file có mà app chưa lấy.
+- Đã làm: `DK_NSKX` (lib/nskxDatLoi.ts) thêm `c.mo_ta_loi LIKE '%nskx%'` — áp cho QL NSKX, đặt lõi, BC chất lượng kênh TG; tab NSKX chi tiết ca
+  (`laCaQlNskx`) xét cả mô tả. Migration 0185 chỉ mục một phần `idx_case_mota_nskx`; `GET /ql-nskx/thang` thêm nhánh UNION ALL thứ 3 (bỏ ca đã thuộc 2 nhánh
+  trên). Bản lưu file chất lượng TG đổi khoá "-v3" (tập ca tháng cũ đổi).
+- Kiểm thử: typecheck 2 phía + build; EXPLAIN local + production: 3 nhánh đều đi qua chỉ mục; local /ql-nskx/thang = danh sách (T07 851 ca).

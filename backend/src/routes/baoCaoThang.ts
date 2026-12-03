@@ -70,7 +70,8 @@ const CHAN_TINH_LAI_MS = 2 * 60 * 1000;
 // So dong it (2 file x so thang x so pham vi) nen khong can don.
 // Phien ban ban luu tung file: TANG khi sua LOI cach tinh (ban thang cu giu co dinh se khong tu tinh lai) -> ban cu bi bo, lan tai sau tinh lai.
 // chat-luong-tg v2 (v1.703): sua nhan dien "điều hòa" (ĐH/LN) bo sot cach viet "hòa".
-const PHIEN_BAN_FILE: Record<string, string> = { "chat-luong-tg": "-v2" };
+// chat-luong-tg v3 (v1.704): them ca co "nskx" trong mo ta (DK_NSKX) - tap ca thang cu doi.
+const PHIEN_BAN_FILE: Record<string, string> = { "chat-luong-tg": "-v3" };
 const khoaFile = (loai: string, thang: string, scope: string[] | null) =>
   `bct:${buildReportKey(`bao-cao-thang/file-${loai}${PHIEN_BAN_FILE[loai] ?? ""}`, { thang }, scope).slice(4)}`;
 /** Bo dau tieng Viet (đ -> d) + chu thuong - so khop chu khong phu thuoc cach bo dau ("hòa" / "hoà") hay dung san / to hop. */

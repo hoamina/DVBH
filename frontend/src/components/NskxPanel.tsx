@@ -18,9 +18,9 @@ import { tr } from "../i18n/tr";
 import { DatLoiNskxModal } from "./DatLoiNskxModal";
 
 export const NSKX_DOI_TAC = ["NSKX", "[NSKX]"];
-/** Ca thuoc QL NSKX - khop backend lib/nskxDatLoi.ts DK_NSKX: doi tac NSKX / [NSKX] HOAC ten KH co "nskx" (v1.701), chi VN. */
-export function laCaQlNskx(c: { doi_tac?: string | null; khach_hang?: string | null; quoc_gia?: string | null }): boolean {
-  return (NSKX_DOI_TAC.includes(c.doi_tac ?? "") || /nskx/i.test(c.khach_hang ?? "")) && (c.quoc_gia ?? "VN") === "VN";
+/** Ca thuoc QL NSKX - khop backend lib/nskxDatLoi.ts DK_NSKX: doi tac NSKX / [NSKX] HOAC ten KH (v1.701) / mo ta (v1.704) co "nskx", chi VN. */
+export function laCaQlNskx(c: { doi_tac?: string | null; khach_hang?: string | null; mo_ta_loi?: string | null; quoc_gia?: string | null }): boolean {
+  return (NSKX_DOI_TAC.includes(c.doi_tac ?? "") || /nskx/i.test(c.khach_hang ?? "") || /nskx/i.test(c.mo_ta_loi ?? "")) && (c.quoc_gia ?? "VN") === "VN";
 }
 // 3 loi thuong dung (chu he thong 2026-11-12): nut chon nhanh trong form danh gia, an ma da co trong bao cao linh kien cua KTV / da chon.
 const LOI_THUONG_DUNG: { ma: string; ten: string }[] = [

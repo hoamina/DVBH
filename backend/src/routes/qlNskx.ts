@@ -121,6 +121,7 @@ qlNskx.get("/thang", async (c) => {
   // v1.701: DK_NSKX co "OR ten KH LIKE" -> 2 nhanh, moi nhanh 1 chi muc (idx_case_doi_tac / idx_case_kh_nskx); dang "A OR B" quet ca bang.
   // v1.702: UNION ALL + nhanh 2 bo ca doi tac NSKX (khong trung) - "UNION" (khu trung) tren production bi planner doi sang quet ca bang theo
   // khoa chinh (EXPLAIN tren D1 that: SCAN case_dvbh USING INDEX sqlite_autoindex); UNION ALL: 2 nhanh deu SEARCH theo chi muc (~25k dong).
+  // v1.704: nhanh 3 = mo ta co "nskx" (chi muc idx_case_mota_nskx), bo ca da thuoc 2 nhanh tren.
   const VN = "COALESCE(c.quoc_gia, 'VN') = 'VN' AND c.thoi_gian_cskh_tiep_nhan IS NOT NULL";
   const { results } = await c.env.DB.prepare(
     `SELECT substr(t, 1, 7) AS thang, COUNT(*) AS n FROM (
@@ -128,9 +129,12 @@ qlNskx.get("/thang", async (c) => {
        UNION ALL
        SELECT c.thoi_gian_cskh_tiep_nhan FROM case_hieu_luc c
        WHERE c.khach_hang LIKE '%nskx%' AND COALESCE(c.doi_tac, '') NOT IN ('NSKX', '[NSKX]') AND ${VN}${sc.sql}
+       UNION ALL
+       SELECT c.thoi_gian_cskh_tiep_nhan FROM case_hieu_luc c
+       WHERE c.mo_ta_loi LIKE '%nskx%' AND COALESCE(c.doi_tac, '') NOT IN ('NSKX', '[NSKX]') AND COALESCE(c.khach_hang, '') NOT LIKE '%nskx%' AND ${VN}${sc.sql}
      ) GROUP BY 1 ORDER BY 1 DESC`,
   )
-    .bind(...sc.binds, ...sc.binds)
+    .bind(...sc.binds, ...sc.binds, ...sc.binds)
     .all<{ thang: string; n: number }>();
   const dongBo = await c.env.DB.prepare("SELECT gia_tri, updated_at, updated_by FROM cai_dat_he_thong WHERE khoa = 'nskx_dong_bo_don'").first<{
     gia_tri: string;
