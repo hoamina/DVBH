@@ -634,7 +634,7 @@ export async function taiFileChatLuongTg(d: ChatLuongTgPayload) {
     ["• Sheet DATA: tiêu đề XANH = dữ liệu gốc từ CRM/Odoo; tiêu đề CAM = cột app tự tính thay cho hàm Excel của file mẫu (giải thích dưới đây)."],
     [""],
     ["2. Các cột tính toán"],
-    ["• Nguồn (đối tác & thời gian): NSKX / MT (Minh Thành), thêm \" - hết 1 năm\" nếu Ngày CSKH tiếp nhận − Ngày lắp > 365 ngày."],
+    ["• Nguồn (đối tác & thời gian): NSKX / MT (Minh Thành), thêm \" - hết 1 năm\" nếu Ngày CSKH tiếp nhận − Ngày lắp ≥ 365 ngày (tròn 1 năm, cùng ngày năm sau, đã tính là hết 1 năm)."],
     ["• Ngày lắp / SX: \"Ngày mua\" trên CRM/Odoo; không có thì \"Ngày sản xuất\". Phân loại thời gian: Trên 1 năm / Dưới 1 năm / Không có ngày lắp / SX (khi đó Nguồn không có \"hết 1 năm\")."],
     ["• Tháng: \"Y\" + năm (2 số) + tháng của ngày hoàn thành (vd Y2611)."],
     ["• Phân loại KH: tên KH có chữ \"kho\" (không phân biệt hoa thường) → Kho NSKX, còn lại KH lẻ."],

@@ -180,7 +180,7 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
     Báo cáo theo ngành; doanh thu LK + DV (điều kiện Báo cáo doanh thu); tỷ lệ lỗi lặp (Ca lặp); hẹn lịch 120' + vi phạm (Quản lý khảo sát); giải trình
     tồn = cộng sổ chốt 17:30 đã/cần, bỏ Chủ nhật + ngày loại trừ. Chi phí lương / hài lòng / khiếu nại / hoàn thành công việc: "Chưa có nguồn".
   - **BC chất lượng kênh trả góp** (v1.698): ca NSKX (đúng điều kiện QL NSKX) + Minh Thành "Hoàn thành XLSC" trong tháng (kể cả ca đã lưu trữ). Cột tính: Nguồn = NSKX / MT, thêm
-    "- hết 1 năm" nếu tiếp nhận − ngày lắp (ngày mua, không có thì ngày SX) > 365 ngày; Tuần = WEEKNUM(ngày HT, 15); Phân loại KH (tên có "kho" → Kho
+    "- hết 1 năm" nếu tiếp nhận − ngày lắp (ngày mua, không có thì ngày SX) ≥ 365 ngày; ĐH/LN: tên sản phẩm (không dấu) có "dieu hoa", trừ quạt điều hòa; Tuần = WEEKNUM(ngày HT, 15); Phân loại KH (tên có "kho" → Kho
     NSKX); nguồn gốc lỗi Odoo gộp Lỗi sản xuất (+ nhà máy) / Lỗi lắp đặt / Lỗi khách quan (+ khách hàng, vận chuyển); Nguồn chịu phí: NSKX tra bảng
     (Tại nhà KH / Tại kho × Không / ĐHKK × loại lỗi ưu tiên sản xuất > lắp đặt > khách quan), MT: chỉ Lỗi sản xuất → KRF chịu phí, còn lại MT chịu phí.
   - Số cố định (v1.694, v1.697): mỗi file / tháng / phạm vi lưu 1 bản `precomputed_cache` (khoá `bct:`, không bị dọn). Tháng hiện tại: tính 1 lần / ngày

@@ -7036,3 +7036,19 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   cả bảng (local thì dùng chỉ mục nên không lộ).
 - Sửa: `UNION ALL`, nhánh 2 bỏ ca đối tác NSKX / [NSKX] (không trùng nên không cần khử trùng). EXPLAIN trên production: 2 nhánh đều SEARCH theo chỉ mục;
   chạy thử đọc 24.959 dòng (ngang mức lọc theo đối tác trước đây). Kết quả đếm tháng không đổi.
+
+## 2026-12-03 (10) — v1.703: Đối chiếu BC chất lượng kênh TG với file đầy đủ "NSKX tháng 10 + 11" — sửa 2 lỗi tính
+
+- Yêu cầu: chủ hệ thống gửi file đầy đủ "NSKX tháng 10 + 11.xlsx" (2.243 ca: T10 1.200, T11 1.043) để đối chiếu.
+- Cách đối chiếu: SELECT chỉ đọc trên D1 production (cùng câu truy vấn báo cáo) T10 + T11, tính cột bằng đúng hàm `tinhDongTg` của app, so theo ID.
+- Sửa (lỗi máy tính sai so với file / luật đã chốt):
+  - ĐH/LN: nhận "điều hòa" chỉ bắt "hoà", bỏ sót "hòa" → 13 ca điều hòa ghi "Không"; đồng thời quạt điều hòa (Livotec LAC-…) không phải ĐHKK. Nay so
+    không dấu: có "dieu hoa" và không phải "quat dieu hoa" → ĐHKK. Khớp file 100% cả 2 tháng.
+  - "hết 1 năm": ≥ 365 ngày (trước > 365) — 3 ca tiếp nhận đúng ngày tròn 1 năm (vd mua 04/11/2025, tiếp nhận 04/11/2026) file tính hết 1 năm.
+  - Bản lưu file chất lượng TG đổi khoá (`PHIEN_BAN_FILE` "-v2") để bản tháng cũ đã lưu (tính sai) bị bỏ, lần tải sau tính lại.
+- Kết quả sau sửa (ca chung): T11 khớp 100% Nguồn / Tuần / Phân loại KH / Tại nhà-kho / ĐH/LN (1.043/1.043); T10: khớp 100% trừ Nguồn 435/1.188 — file T10
+  ghi "hết 1 năm" không theo ngày (ghi tay, kể cả ca mua < 6 tháng), file T11 thì đúng quy tắc ngày. Cột lỗi / nguồn chịu phí file để "Chưa đánh giá" nên không so.
+- Chưa khớp, chờ chủ hệ thống: (1) 12 ca T10 file có mà app không lấy — đối tác KAROFI, chữ "NSKX" chỉ có trong MÔ TẢ (không trong tên KH); (2) app có thêm
+  31 ca T10 + 223 ca T11 (NSKX / Minh Thành, Hoàn thành XLSC trong tháng) mà file không có — không có điểm chung nào (ngày, loại YC, khu vực, nhóm KH rải
+  đều), cần chủ hệ thống kiểm nguồn xuất file.
+- Kiểm thử: typecheck + build; chạy lại so sánh như trên.

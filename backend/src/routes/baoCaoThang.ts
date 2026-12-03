@@ -68,7 +68,13 @@ const DOMAINS_120 = ["cases", "vi_pham", "ket_qua_goi", "khao_sat_loai_tru"] as 
 const CHAN_TINH_LAI_MS = 2 * 60 * 1000;
 // v1.697: khoa "bct:" (KHONG phai "rpt:") - "rpt:%" bi don sau 7 ngay (lib/precomputedCache.ts donRacCacheBaoCao), ban thang cu phai giu lau.
 // So dong it (2 file x so thang x so pham vi) nen khong can don.
-const khoaFile = (loai: string, thang: string, scope: string[] | null) => `bct:${buildReportKey(`bao-cao-thang/file-${loai}`, { thang }, scope).slice(4)}`;
+// Phien ban ban luu tung file: TANG khi sua LOI cach tinh (ban thang cu giu co dinh se khong tu tinh lai) -> ban cu bi bo, lan tai sau tinh lai.
+// chat-luong-tg v2 (v1.703): sua nhan dien "điều hòa" (ĐH/LN) bo sot cach viet "hòa".
+const PHIEN_BAN_FILE: Record<string, string> = { "chat-luong-tg": "-v2" };
+const khoaFile = (loai: string, thang: string, scope: string[] | null) =>
+  `bct:${buildReportKey(`bao-cao-thang/file-${loai}${PHIEN_BAN_FILE[loai] ?? ""}`, { thang }, scope).slice(4)}`;
+/** Bo dau tieng Viet (đ -> d) + chu thuong - so khop chu khong phu thuoc cach bo dau ("hòa" / "hoà") hay dung san / to hop. */
+const khongDau = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 /** Thang da qua (truoc thang hien tai theo gio VN): so giu co dinh, KHONG tu tinh lai khi sang ngay moi - chi tinh lai khi co nguoi bam "Tính lại"
  * (chu he thong 2026-12-03: "Các tháng cũ không tính lại tự động, chỉ tính lại tháng cũ nếu có người bấm"). Thang hien tai: 1 lan / ngay. */
 const laThangCu = (thang: string) => thang < nowVN().slice(0, 7);
@@ -309,7 +315,7 @@ baoCaoThang.get("/kpi", async (c: Context<{ Bindings: Env }>) => {
 // Pham vi (chot): ca doi tac NSKX + Minh Thanh (VN) "Hoàn thành XLSC" co thoi gian hoan thanh trong thang. Server tra dong ca da tinh san cac cot
 // tinh toan (thay ham Excel cua file mau) - trinh duyet chi dung file. Nguon goc loi tu Odoo (linh_kien_loi.nguon_goc_loi) gop 3 nhom (chot):
 //   Lỗi sản xuất = Lỗi sản xuất + Lỗi nhà máy · Lỗi lắp đặt = Lỗi lắp đặt · Lỗi khách quan = Lỗi khách quan + Lỗi khách hàng + Lỗi vận chuyển.
-// "hết 1 năm" (chot): ngay CSKH tiep nhan - ngay lap (ngay_mua; khong co thi ngay_san_xuat) > 365 ngay.
+// "hết 1 năm" (chot): ngay CSKH tiep nhan - ngay lap (ngay_mua; khong co thi ngay_san_xuat) >= 365 ngay (v1.703: tron 1 nam - cung ngay nam sau - la het 1 nam, khop file NSKX T11).
 // Nguon chiu phi: dung cong thuc file mau (cot BK) - NSKX tra bang Note (Tại nhà KH / Tại kho x Không / ĐHKK x loai loi), MT: chi "Lỗi sản xuất"
 // -> KRF chịu phí, con lai MT chịu phí. Lõi đã thay / đánh giá lõi / tình trạng đặt lõi = dung bieu thuc man QL NSKX (qlNskx.ts).
 // v1.701 (chu he thong 2026-12-03 "lọc ca NSKX theo logic đang lọc QL NSKX"): ca NSKX = DUNG dieu kien DK_NSKX cua menu QL NSKX (qlNskx.ts);
@@ -385,8 +391,8 @@ function tinhDongTg(r: DongTgTho) {
   // Ngay lap = ngay mua (CRM/Odoo); khong co thi ngay san xuat.
   const ngayLap = r.ngay_mua || r.ngay_san_xuat || "";
   const tuoi = ngayLap && r.thoi_gian_cskh_tiep_nhan ? soNgay(r.thoi_gian_cskh_tiep_nhan, ngayLap) : null;
-  const phanLoaiTg = tuoi === null ? "Không có ngày lắp / SX" : tuoi > 365 ? "Trên 1 năm" : "Dưới 1 năm";
-  const nguon = `${laNskx ? "NSKX" : "MT"}${tuoi !== null && tuoi > 365 ? " - hết 1 năm" : ""}`;
+  const phanLoaiTg = tuoi === null ? "Không có ngày lắp / SX" : tuoi >= 365 ? "Trên 1 năm" : "Dưới 1 năm";
+  const nguon = `${laNskx ? "NSKX" : "MT"}${tuoi !== null && tuoi >= 365 ? " - hết 1 năm" : ""}`;
   // Linh kien loi Odoo: nguyen nhan + nguon goc tung linh kien.
   let lk: { nguon_goc_loi?: string; nguyen_nhan_loi?: string; mo_ta_nguyen_nhan?: string }[] = [];
   try {
@@ -405,7 +411,10 @@ function tinhDongTg(r: DongTgTho) {
   const tongLoi = loiSx + loiLd + loiKq || "Chưa đánh giá";
   const tongHop = loiSx || loiLd || loiKq || "Chưa đánh giá";
   const taiKho = kh.includes("Kho ") ? "Tại kho" : "Tại nhà KH";
-  const dhkk = /điều ho[àa]/i.test((r.san_pham_bao_hanh ?? "").normalize("NFC")) ? "ĐHKK" : "Không";
+  // SUA v1.703: truoc chi bat "hoà" (dau tren a), bo sot "hòa" (dau tren o) -> 13 ca dieu hoa T10-T11 ghi nham "Không" (doi chieu file NSKX T10+11).
+  const spKd = khongDau(r.san_pham_bao_hanh ?? "");
+  // Quat dieu hoa (Livotec LAC-...) KHONG phai dieu hoa khong khi - giong danh muc "Hãng" file mau.
+  const dhkk = spKd.includes("dieu hoa") && !spKd.includes("quat dieu hoa") ? "ĐHKK" : "Không";
   const nguonChiuPhi = laNskx
     ? (BANG_CHIU_PHI[`${taiKho};${dhkk}`]?.[tongHop] ?? "Chưa đánh giá")
     : tongLoi === "Lỗi sản xuất"
