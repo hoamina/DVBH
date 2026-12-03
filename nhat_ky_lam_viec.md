@@ -6997,3 +6997,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Form tồn để trống. File không phải danh sách ca (báo cáo tổng hợp, bảng linh kiện) không có mẫu cố định.
 - Kiểm thử: typecheck frontend + i18n + build; local Ca thiếu linh kiện › Danh sách chi tiết: bảng chọn cột hiện 3 nút, bấm "Form tồn" tải file không lỗi;
   bảng tải báo cáo linh kiện tồn (không phải danh sách ca) vẫn không có mẫu.
+
+## 2026-12-03 (9) — v1.700: Giải trình thiếu LK — danh sách mã DDH- / DH- bỏ đơn huỷ, bị từ chối
+
+- Yêu cầu (nguyên văn): "khi giải trình tồn, danh sách mã ID khi giải trình: DDH- va DH- bỏ không hiện mã hủy, chưa bị từ chối."
+- Đã làm: Chi tiết ca › "+ Thêm giải trình" (lý do thiếu linh kiện) — danh sách chọn mã đơn không còn đơn:
+  - DDH- (app Đặt linh kiện): trạng thái đơn Đã huỷ / Kế toán huỷ / TN từ chối / Từ chối (`donLkHuyTuChoi`).
+  - DH- (app Bảo hành đổi trả): thùng bị huỷ, hoặc mọi đơn vị bị "Từ chối / huỷ bảo hành" (đơn chưa tách xét giai đoạn) (`donBhHuyTuChoi`).
+- Giới hạn: chỉ lọc danh sách gợi ý; nhập tay mã vẫn theo luật cũ (server kiểm dạng / tồn tại / đã nhận). Đơn bị Admin từ chối THÙNG nhưng đang chờ
+  Kho / KTV phản hồi vẫn hiện (chưa phải kết thúc).
+- Kiểm thử: typecheck frontend + build; kiểm hàm lọc với các trạng thái thật của linh-kien-app ("Da huy", "Ke toan huy", "TN tu choi" → bỏ;
+  "Cho hang", "KTV da nhan", "Dang tao phieu" → giữ). Chưa bấm thử trên giao diện với ca có đơn huỷ thật.

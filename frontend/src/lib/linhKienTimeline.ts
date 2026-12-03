@@ -247,6 +247,13 @@ export function donLkNhanHang(o: LinhKienOrder): DonNhanHang | null {
   return { boi: tuDong ? "he_thong" : "ktv", luc: ev?.at ?? null, nguoi: tuDong ? null : ev?.actor_name ?? ev?.actor ?? o.nguoi_nhan_hang_ten ?? null };
 }
 
+// 2026-12-03 (chu he thong: "danh sach ma ID khi giai trinh: DDH- va DH- bo khong hien ma huy, bi tu choi"): don DDH- da huy / bi tu
+// choi (trang thai don linh-kien-app) khong dua vao danh sach chon ma don khi giai trinh thieu LK.
+const DON_LK_HUY_TU_CHOI = new Set(["da_huy", "ke_toan_huy", "tn_tu_choi", "tu_choi", "thieu_lk_huy_bo"]);
+export function donLkHuyTuChoi(o: { trang_thai_hien_tai: string | null }): boolean {
+  return !!o.trang_thai_hien_tai && DON_LK_HUY_TU_CHOI.has(o.trang_thai_hien_tai.trim().toLowerCase().replace(/\s+/g, "_"));
+}
+
 export function donLkNhanHangLabel(n: DonNhanHang): string {
   if (n.boi === "he_thong") return tr("Hệ thống tự xác nhận đã nhận");
   if (n.boi === "kho") return tr("Kho đã kết thúc / trừ kho");

@@ -39,7 +39,7 @@ import {
 } from "../components/OdooBoSungParts";
 import { LuongMailPanel, useMailTimeline, NHAT_KY_LABEL } from "../components/LuongMailPanel";
 import { SuaChuaPanel, MOC_CHUNG } from "../components/SuaChuaPanel";
-import { useSuaChuaTimeline, donBhNhanHang, donBhNhanHangLabel } from "../lib/suaChuaTimeline";
+import { useSuaChuaTimeline, donBhHuyTuChoi, donBhNhanHang, donBhNhanHangLabel } from "../lib/suaChuaTimeline";
 import { MoAppLink, LINHKIEN_URL } from "../components/MoAppLink";
 import { LadaIds, type CaseLadaRow } from "../components/LadaPanel";
 import { CaLapEvalModal } from "../components/CaLapEvalModal";
@@ -61,7 +61,7 @@ import { matchQcThucTe, matchPoDatHang, parseSheetDateTime } from "../lib/purcha
 import { parseRawRow } from "../lib/purchaseWarrantySync";
 import { NskxPanel, NSKX_DOI_TAC } from "../components/NskxPanel";
 import { DtHdBhPanel } from "../components/DtHdBhPanel";
-import { donLkNhanHang, donLkNhanHangLabel, MA_DON_LK_DUNG, useDonLkGoiY } from "../lib/linhKienTimeline";
+import { donLkHuyTuChoi, donLkNhanHang, donLkNhanHangLabel, MA_DON_LK_DUNG, useDonLkGoiY } from "../lib/linhKienTimeline";
 import { useLinhKienTimeline, linhKienEventLabel, linhKienSourceLabel, linhKienLoaiDonLabel, linhKienTrangThaiLabel, linhKienActorDisplay, linhKienIsoToVnLocal, linhKienSlThucXuat, linhKienEventLaLogPhu } from "../lib/linhKienTimeline";
 import { shortKhuVuc } from "../lib/khuVucShortLabel";
 import { usePersonDirectory, formatPersonDisplay } from "../lib/personDisplay";
@@ -3323,7 +3323,7 @@ export function CaseDetail({
         const maNhap = form.ma_xuat_hang.trim().toUpperCase();
         const donChon = [
           ...lkNguon
-            .filter((o) => o.loai_don !== "tra_hang")
+            .filter((o) => o.loai_don !== "tra_hang" && !donLkHuyTuChoi(o))
             .map((o) => {
               const n = donLkNhanHang(o);
               return {
@@ -3337,7 +3337,7 @@ export function CaseDetail({
                 nhan: n ? { nhan: donLkNhanHangLabel(n), nguoi: n.nguoi, luc: n.luc ? linhKienIsoToVnLocal(n.luc) : null } : null,
               };
             }),
-          ...scNguon.map((d) => {
+          ...scNguon.filter((d) => !donBhHuyTuChoi(d)).map((d) => {
             const n = donBhNhanHang(d);
             return {
               ma: String(d.id).toUpperCase(),

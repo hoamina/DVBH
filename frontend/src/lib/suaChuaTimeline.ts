@@ -181,6 +181,14 @@ export function donBhNhanHang(d: SuaChuaDon): DonBhNhanHang | null {
   const heThong = log?.nguoi === "Hệ thống";
   return { boi: heThong ? "he_thong" : "ktv", luc: log?.at ?? null, nguoi: heThong ? null : (log?.nguoi ?? null) };
 }
+/** 2026-12-03: don gui BH DH- da huy / bi tu choi (thung huy, Admin tu choi / huy bao hanh moi don vi) -> khong dua vao danh sach chon
+ * ma don khi giai trinh thieu LK. Don chua tach don vi xet giai_doan; da tach thi MOI don vi deu "ket_thuc_tu_choi". */
+export function donBhHuyTuChoi(d: SuaChuaDon): boolean {
+  if (d.trang_thai_cha === "huy_thung") return true;
+  const dv = d.don_vi ?? [];
+  if (!dv.length) return d.giai_doan === "ket_thuc_tu_choi" || d.giai_doan === "thung_da_huy";
+  return dv.every((u) => u.trang_thai === "ket_thuc_tu_choi" || u.giai_doan === "ket_thuc_tu_choi");
+}
 export function donBhNhanHangLabel(n: DonBhNhanHang): string {
   return n.boi === "he_thong" ? tr("Hệ thống tự xác nhận KTV đã nhận") : tr("KTV đã nhận linh kiện trả");
 }

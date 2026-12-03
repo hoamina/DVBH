@@ -780,6 +780,10 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   `taoSheetTuDong(..., giuTieuDe, giuGiaTri)`: cột trong `giuTieuDe` (mẫu Form tồn) giữ cả giá trị; `giuGiaTri=true` cho file MẪU sẽ được tải lên lại
   (KhaoSatLoaiTru). File mẫu mới để nhập lại phải truyền `giuGiaTri=true`. Mẫu tính lương / báo cáo không qua hàm này nên giữ tiếng Việt.
 
+- **Giải trình thiếu LK bỏ đơn huỷ / từ chối (v1.700, 2026-12-03)**: `CaseDetail.tsx` danh sách chọn mã đơn lọc `donLkHuyTuChoi` (`lib/linhKienTimeline.ts`,
+  trạng thái đơn linh-kien-app chuẩn hoá: da_huy / ke_toan_huy / tn_tu_choi / tu_choi / thieu_lk_huy_bo) + `donBhHuyTuChoi` (`lib/suaChuaTimeline.ts`: trang_thai_cha
+  huy_thung, hoặc mọi đơn vị ket_thuc_tu_choi; đơn chưa tách xét giai_doan ket_thuc_tu_choi / thung_da_huy). Chỉ lọc danh sách, server không đổi.
+
 - **Form tồn cho mọi danh sách ca (v1.699, 2026-12-03)**: `lib/exportExcel.ts` — 3 mẫu cố định (Mẫu tính lương · Mẫu tính báo cáo · Form tồn) hiện
   cho mọi file `laDongCa`, không còn khoá theo tên file `quan_ly_ton` (hằng `FILE_CO_FORM_TON` đã bỏ). Cột Quản lý tồn file khác không có → trống.
 

@@ -542,6 +542,9 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   của ca, luôn có ô nhập tay; server kiểm mã tồn tại trên app tương ứng + chưa nhận hàng (thay cho luật "phải thuộc ca" của v1.677).
 - **v1.681 (30/11/2026)** — nguyên văn: "danh sách DDH- và DH- đề xuất hiện thêm cả các đơn cùng mã linh kiện của chính ktv đang xử lý (ví dụ bơm 24h-s mã xxxxxx)
   thì load cả các mã DH- của ktv đó đang chưa xong)." → gợi ý thêm đơn chưa xong cùng mã LK của KTV xử lý ca (cả DDH- và DH-), nhãn "cùng KTV · ca X".
+- **v1.700 (03/12/2026)** — nguyên văn: "khi giải trình tồn, danh sách mã ID khi giải trình: DDH- va DH- bỏ không hiện mã hủy, chưa bị từ chối." →
+  danh sách chọn mã đơn không hiện đơn đã huỷ / bị từ chối (DDH-: Đã huỷ, Kế toán huỷ, TN từ chối, Từ chối; DH-: thùng huỷ, Từ chối / huỷ bảo hành).
+  Nhập tay vẫn theo luật cũ.
 
 ## 21. Chi tiết ca v2 — "8 bước quy trình" (chốt 2026-11-27, v1.673)
 
