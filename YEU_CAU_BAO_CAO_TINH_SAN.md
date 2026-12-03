@@ -77,6 +77,7 @@ Lưu ý: KHÔNG bọc các endpoint trả danh sách phân trang (GET /cases, /m
 | GET /bao-cao-nskx/xu-huong (thêm 2026-09-21) | baoCaoNskx.ts | cases (đọc lại bảng `daily_snapshot` đã có, không tính sống từ case_dvbh) |
 | GET /partner/thong-ke-ktv (thêm 2026-10-26 — API đối tác cho vipham, key `partner/thong-ke-ktv/<thang>` dùng chung mọi KTV, lọc `ma_ktv` trong JS) | partnerApi.ts (lib/thongKeKtv.ts) | cases (đọc thêm vi_pham nhưng CỐ Ý không khai báo — domain đó bump mỗi lượt khảo sát/chốt, chấp nhận chậm tới lần import kế tiếp) |
 | GET /ca-lap/tong-quan | caLap.ts | cases, giai_trinh_lap, blacklist, settings (Block A doc settings_loai_yeu_cau_bo_qua_lap qua eligibleClause(), them 2026-08-29) |
+| (v1.694) 2 route Báo cáo tháng bọc thêm `soTrongNgay` — bản chụp cả file theo NGÀY VN (không theo version-tag), chỉ tính lại khi sang ngày hoặc `?tinh_lai=1`; hen-lich-120 dùng 1 khoá `survey/bao-cao-khu-vuc-v9` dim `khu_vuc_ktv` | baoCaoThang.ts | (như dòng dưới) |
 | GET /bao-cao-thang/hen-lich-120 (thêm 2026-12-02) | baoCaoThang.ts | cases, vi_pham, ket_qua_goi, khao_sat_loai_tru (dùng chung khoá `survey/bao-cao-khu-vuc-v9`; thêm `bao-cao-thang/ktv-vi-tri` = cases, `bao-cao-thang/loi-120-v1`) |
 | GET /bao-cao-thang/kpi (thêm 2026-12-02) | baoCaoThang.ts | gọi lại `dashboard/bao-cao-nganh-v2` (cases), `survey/bao-cao-khu-vuc-v9`, computeCaLapTongQuan (tự cache); thêm `bao-cao-thang/doanh-thu` = cases, doanh_thu; sổ chốt giai_trinh_daily_log đọc sống |
 

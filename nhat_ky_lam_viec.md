@@ -6908,3 +6908,22 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   - Sheet Hướng dẫn / phần đầu Giải thích: tiêu đề xanh 14, đề mục "1. …" đậm, chữ tự xuống dòng (phần đầu Giải thích gộp ô ngang bảng).
 - Kiểm thử: typecheck + build; dựng 2 file bằng Node rồi đọc lại bằng openpyxl (màu nền / chữ / đậm / viền / định dạng số đúng từng loại ô);
   chạy local bấm 2 nút tải trên trình duyệt: không lỗi.
+
+## 2026-12-03 (3) — v1.694: Sửa lỗi tải file 120' (INTERNAL_ERROR) + Báo cáo tháng tính 1 lần / ngày, nút "Tính lại"
+
+- Lỗi báo (nguyên văn): "bug: Không tải được báo cáo: INTERNAL_ERROR khi ấn tải file báo cáo tháng 120'".
+- Yêu cầu thêm (nguyên văn): "2 báo cáo này là số cố định, chỉ cần tính 1 lần 1 ngày, tính lại nếu bấm tính lại (thêm nút)".
+- Nguyên nhân (log production qua `wrangler tail`): `D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.` —
+  v1.692 cho file 120' gọi 8 lần tính báo cáo khảo sát (theo KTV, theo khu vực, 6 lần từng khu vực DVBH) nối tiếp, mỗi lần có 6 câu chạy song song.
+- Đã sửa:
+  - Chỉ tính 1 lần với chiều nhóm mới `khu_vuc_ktv` (survey.ts `SURVEY_REPORT_DIMS` + `filterParams.dimGroupExpr`: khu vực × KTV, ca chưa gán KTV vẫn
+    giữ) — cùng hàm `computeSurveyKhuVucReport`, không đổi công thức. Trình duyệt cộng ra 3 sheet (Theo khu vực / Theo KTV / Số liệu) nên luôn khớp nhau.
+    Ca chưa gán KTV: có trong tổng khu vực, hiện dòng "(Ca chưa gán KTV)" ở sheet Theo KTV.
+  - `thuLaiKhiQuaTai`: D1 báo overloaded → đợi 3 giây / 6 giây thử lại (tối đa 2 lần), áp cho mọi bước nặng của 2 file.
+  - Số cố định trong ngày: cả payload 1 file lưu 1 dòng `precomputed_cache` (theo phạm vi / quốc gia, khoá `rpt:bao-cao-thang/file-<loại>|thang|scope`)
+    kèm ngày VN; trong ngày trả lại bản đã lưu (kể cả có import mới); `?tinh_lai=1` (nút "↻ Tính lại") tính mới, nhưng bản vừa tính < 2 phút thì
+    trả bản đó (chống bấm liên tục). File ghi "Số liệu tính lúc …"; màn hình hiện "Số tính lúc HH:MM dd/mm" cạnh nút.
+  - File 120' chỉ gửi 7 cột số cần dùng / dòng (bản lưu nhỏ, local 73 dòng = 31 KB).
+- Kiểm thử: typecheck 2 phía + i18n; local: tải lần 1 tính + lưu, lần 2 trả đúng bản đã lưu, "Tính lại" < 2 phút trả bản cũ, > 2 phút tính mới, bản
+  lưu ngày hôm qua tự tính lại; file dựng lại: 5 khu vực DVBH khớp bản v1.692 (MB2 28 · MB3 41 · MN1 33 · MN2 17 · MN3 4, tổng 123 = tổng sheet
+  Theo KTV), Số liệu 129 như cũ. Chưa kiểm được trên production (cần tài khoản đăng nhập) — nhờ chủ hệ thống bấm thử.

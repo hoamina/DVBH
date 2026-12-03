@@ -47,18 +47,31 @@ export function BaoCaoThangModule() {
   const [thang, setThang] = useState(thangTruoc);
   const [dangTai, setDangTai] = useState<string | null>(null);
   const [loi, setLoi] = useState<string | null>(null);
+  // "Số tính lúc" tung file theo thang (server tra tinh_luc - so co dinh trong ngay, v1.694).
+  const [tinhLuc, setTinhLuc] = useState<Record<string, string>>({});
   const { data: monthData } = useQuery({ queryKey: ["dashboard-months"], queryFn: () => api.get<{ months: string[] }>("/dashboard/months") });
   const thangOptions = useMemo(() => {
     const ds = new Set<string>([thangTruoc(), ...(monthData?.months ?? []).filter((m) => /^\d{4}-\d{2}$/.test(m))]);
     return [...ds].sort().reverse().map((m) => ({ value: m, label: `${tr("Tháng")} ${m.slice(5, 7)}/${m.slice(0, 4)}` }));
   }, [monthData]);
 
-  async function tai(key: MucBaoCao["key"]) {
-    setDangTai(key);
+  // tinhLai = nut "Tính lại": server bo so da luu trong ngay, tinh moi roi tai file.
+  async function tai(key: MucBaoCao["key"], tinhLai = false) {
+    setDangTai(tinhLai ? `${key}:tinh-lai` : key);
     setLoi(null);
     try {
-      if (key === "hen-lich-120") await taiFileHenLich120(await api.get<HenLichPayload>(`/bao-cao-thang/hen-lich-120${buildQuery({ thang })}`));
-      else await taiFileKpi(await api.get<KpiPayload>(`/bao-cao-thang/kpi${buildQuery({ thang })}`));
+      const q = buildQuery({ thang, tinh_lai: tinhLai ? "1" : undefined });
+      let luc: string | undefined;
+      if (key === "hen-lich-120") {
+        const d = await api.get<HenLichPayload>(`/bao-cao-thang/hen-lich-120${q}`);
+        luc = d.tinh_luc;
+        await taiFileHenLich120(d);
+      } else {
+        const d = await api.get<KpiPayload>(`/bao-cao-thang/kpi${q}`);
+        luc = d.tinh_luc;
+        await taiFileKpi(d);
+      }
+      if (luc) setTinhLuc((x) => ({ ...x, [`${key}|${thang}`]: luc! }));
     } catch (e) {
       setLoi(e instanceof ApiError ? `${tr("Không tải được báo cáo")}: ${e.detail ?? e.code ?? e.status}` : tr("Không tải được báo cáo"));
     } finally {
@@ -70,7 +83,7 @@ export function BaoCaoThangModule() {
     <div className="max-w-[1100px] mx-auto space-y-4">
       <Card className="p-5 flex flex-wrap items-center gap-4">
         <div className="flex-1 min-w-[240px]">
-          <div className="text-[14px] text-[var(--ink-600)]">{tr("Chọn tháng rồi bấm tải. File Excel tính tại thời điểm tải, đúng phạm vi khu vực bạn được xem.")}</div>
+          <div className="text-[14px] text-[var(--ink-600)]">{tr("Chọn tháng rồi bấm tải. Số liệu tính 1 lần mỗi ngày (lần tải đầu tiên) và giữ cố định cả ngày; bấm Tính lại để lấy số mới nhất. Đúng phạm vi khu vực bạn được xem.")}</div>
         </div>
         <div className="w-56">
           <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-400)] mb-1">{tr("Tháng báo cáo")}</div>
@@ -97,10 +110,25 @@ export function BaoCaoThangModule() {
                 </span>
               ))}
             </div>
-            <div className="mt-auto pt-1">
+            <div className="mt-auto pt-1 flex flex-wrap items-center gap-2">
               <Btn className="rounded-full" onClick={() => tai(m.key)} loading={dangTai === m.key} disabled={!!dangTai && dangTai !== m.key}>
                 ↓ {tr("Tải Excel")}
               </Btn>
+              <Btn
+                variant="ghost"
+                className="rounded-full"
+                onClick={() => tai(m.key, true)}
+                loading={dangTai === `${m.key}:tinh-lai`}
+                disabled={!!dangTai && dangTai !== `${m.key}:tinh-lai`}
+                title={tr("Bỏ số đã tính trong ngày, tính lại từ dữ liệu mới nhất rồi tải file")}
+              >
+                ↻ {tr("Tính lại")}
+              </Btn>
+              {tinhLuc[`${m.key}|${thang}`] && (
+                <span className="text-[12px] text-[var(--ink-500)] tabular-nums">
+                  {tr("Số tính lúc")} {tinhLuc[`${m.key}|${thang}`].slice(11, 16)} {tinhLuc[`${m.key}|${thang}`].slice(8, 10)}/{tinhLuc[`${m.key}|${thang}`].slice(5, 7)}
+                </span>
+              )}
             </div>
           </Card>
         ))}

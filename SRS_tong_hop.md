@@ -506,6 +506,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - File 2 "Chỉ số KPI tháng": KPI theo khu vực (thứ tự như mẫu Bộ KPI TBP / TNGS, cột Độ khớp: Khớp / Gần đúng / Chưa có nguồn) · Tử số – mẫu số ·
   Giải thích cách tính (công thức mẫu, cách app tính, kỳ, nơi lấy, khác biệt).
 - Quyết định đã chốt: ca bị tính lỗi = vi phạm đã xác nhận; KH B2B = ngoài nhóm đối tác KRF; SLA / 24h / RTAT có cả bản cũ và mới.
+- Số liệu (v1.694, chủ hệ thống: "2 báo cáo này là số cố định, chỉ cần tính 1 lần 1 ngày, tính lại nếu bấm tính lại"): mỗi ngày tính 1 lần, giữ
+  cố định cả ngày; mỗi thẻ có nút "↻ Tính lại" + dòng "Số tính lúc …"; file ghi thời điểm tính.
 - Định dạng file (v1.693): tiêu đề bảng xanh chữ trắng, viền mọi ô, dòng tổng nền xanh nhạt; tỷ lệ 120' tô theo mục tiêu 90% (≥ 90% xanh lá,
   54% – < 90% cam, < 54% đỏ); số ca lỗi > 0 chữ đỏ; cột Độ khớp: Khớp xanh lá, Gần đúng cam, Chưa có nguồn xám.
 

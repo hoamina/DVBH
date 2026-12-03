@@ -181,6 +181,9 @@ export function diaGioiLoc(raw: string | undefined, prefix = "c."): { sql: strin
 export function dimGroupExpr(dimColRaw: string, prefix = "c."): string {
   const cot = (x: string) => `COALESCE(${prefix}${x},'')`;
   if (dimColRaw === "tinh") return `(${cot("tinh")} || char(31) || ${cot("tinh_moi")})`;
+  // "khu_vuc_ktv" (Báo cáo tháng v1.694, chi survey.ts SURVEY_REPORT_DIMS): khu vuc x KTV. Ca chua co KTV van giu (chuoi rong) de cong
+  // theo khu vuc = dung nhom theo khu vuc; khu_vuc NULL -> ca bieu thuc NULL -> bi loai giong dim khu_vuc.
+  if (dimColRaw === "khu_vuc_ktv") return `(${prefix}khu_vuc || char(31) || COALESCE(${prefix}ky_thuat_vien, ''))`;
   if (dimColRaw === "quan_huyen") return `(${cot("tinh")} || char(31) || ${cot("tinh_moi")} || char(31) || ${cot("quan_huyen")} || char(31) || ${cot("xa_moi")})`;
   return `${prefix}${dimColRaw}`;
 }

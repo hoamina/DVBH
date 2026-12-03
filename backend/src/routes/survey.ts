@@ -540,6 +540,8 @@ const SURVEY_REPORT_DIMS: Record<string, string> = {
   tinh: "tinh",
   quan_huyen: "quan_huyen",
   ky_thuat_vien: "ky_thuat_vien",
+  // Báo cáo tháng (v1.694): khu vuc x KTV trong 1 lan tinh (thay 8 lan tinh rieng gay "D1 DB is overloaded") - xem dimGroupExpr().
+  khu_vuc_ktv: "khu_vuc_ktv",
 };
 
 // KHONG them gio "00:00:00" vao bound - xem giai thich chi tiet o monthBounds() trong cases.ts
@@ -1059,7 +1061,9 @@ export async function computeSurveyKhuVucReport(db: D1Database, params: SurveyKh
       if (r.den_ngay > e.den) e.den = r.den_ngay;
       ltByMa.set(r.ma_ktv, e);
     }
-    const laKtvDim = dimColRaw === "ky_thuat_vien";
+    // "khu_vuc_ktv" (Báo cáo tháng v1.694): nhom = "<khu_vuc>\u001f<ky_thuat_vien>" - phan KTV nam sau dau tach.
+    const laKtvDim = dimColRaw === "ky_thuat_vien" || dimColRaw === "khu_vuc_ktv";
+    const ktvCuaNhom = (nhom: string) => (dimColRaw === "khu_vuc_ktv" ? nhom.split("\u001f")[1] ?? "" : nhom);
     const ktvTheoNhom = new Map<string, string[]>();
     if (!laKtvDim) {
       const { results } = await db
@@ -1083,8 +1087,8 @@ export async function computeSurveyKhuVucReport(db: D1Database, params: SurveyKh
     const fmt = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
     for (const row of map.values()) {
       if (laKtvDim) {
-        const e = ltByMa.get(extractMaKtv(row.nhom) ?? "");
-        row.ktv_loai_tru = e ? [row.nhom] : [];
+        const e = ltByMa.get(extractMaKtv(ktvCuaNhom(row.nhom)) ?? "");
+        row.ktv_loai_tru = e ? [ktvCuaNhom(row.nhom)] : [];
         row.loai_tru = e ? `Đang loại trừ: ${[...e.loi].join(", ")} (đến ${fmt(e.den)})` : "";
       } else {
         row.ktv_loai_tru = ktvTheoNhom.get(row.nhom) ?? [];
@@ -1129,7 +1133,7 @@ async function docSurveyBaoCao(c: Context<{ Bindings: Env }>) {
 
 /** "Báo cáo tháng" (routes/baoCaoThang.ts, 2026-12-02): CUNG ham + CUNG khoa cache voi tab Bao cao cua Quan ly khao sat khi chi chon
  * thang (khong loc gi them) -> so trong file Excel khop 100% man hinh. dim = khu_vuc | ky_thuat_vien. */
-export function docSurveyBaoCaoThang(db: D1Database, dim: "khu_vuc" | "ky_thuat_vien", thang: string, scope: string[] | null, khuVuc?: string) {
+export function docSurveyBaoCaoThang(db: D1Database, dim: "khu_vuc" | "ky_thuat_vien" | "khu_vuc_ktv", thang: string, scope: string[] | null, khuVuc?: string) {
   const params: SurveyKhuVucParams = { dim, thang, khu_vuc: khuVuc };
   const key = buildReportKey("survey/bao-cao-khu-vuc-v9", params, scope);
   return cachedReport(db, key, [...SURVEY_REPORT_DOMAINS, "khao_sat_loai_tru"], () => computeSurveyKhuVucReport(db, params, scope));

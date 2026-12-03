@@ -136,12 +136,12 @@ const KV_DVBH = ["MB1", "MB2", "MB3", "MN1", "MN2", "MN3"];
 const thangVn = (thang: string) => `${thang.slice(5, 7)}/${thang.slice(0, 4)}`;
 
 // ======================================= FILE 1: HEN LICH 120' =======================================
+type DongKtv = Num & { nhom: string; loai_tru?: string };
 export interface HenLichPayload {
   thang: string;
-  ktv: (Num & { nhom: string; loai_tru?: string })[];
-  /** v1.692: dim khu_vuc + KTV trong tung khu vuc DVBH (MB1..MN3) - 2 sheet dau. */
-  khuVuc?: (Num & { nhom: string })[];
-  ktvTheoKhuVuc?: { khu_vuc: string; rows: (Num & { nhom: string; loai_tru?: string })[] }[];
+  /** v1.694: 1 lan tinh khu vuc x KTV (nhom = "<khu_vuc>\u001f<ky_thuat_vien>", KTV rong = ca chua gan KTV). 3 tap duoi cong ra tu day. */
+  ktvKv: DongKtv[];
+  tinh_luc?: string;
   viTri: { ktv: string; khu_vuc: string | null; tinh: string | null; so_ca: number }[];
   loi: Record<string, unknown>[];
   tenMoiNhat: Record<string, string>;
@@ -152,8 +152,38 @@ const COT_SO_120 = ["tong_tiep_nhan", "nghi_ngo_120p", "da_goi_120p", "bo_qua_12
 const KQ_CAP_1: Record<string, string> = { "Loi khong lien he": "Lỗi không liên hệ", "Loi sai bao cao": "Lỗi sai báo cáo", "Loi khac": "Lỗi khác", "Khong loi": "Không lỗi" };
 const DA_HEN: Record<string, string> = { "Da hen KH": "Đã hẹn KH", "Chua hen KH": "Chưa hẹn KH", "Khong xac dinh": "Không xác định" };
 
-export async function taiFileHenLich120(d: HenLichPayload) {
+/** Cong dong khu vuc x KTV ra: ktv (moi KTV, bo ca chua gan KTV - nhu nhom theo KTV o Quan ly khao sat), khuVuc (gom ca chua gan KTV - nhu
+ * nhom theo khu vuc), ktvTheoKhuVuc (chi 6 khu vuc DVBH, theo nhan rut gon de tai khoan CTV ghi nham khu vuc gop dung khu vuc chuan). */
+function tachKtvKv(rows: DongKtv[]) {
+  const cong = (m: Map<string, DongKtv>, k: string, r: DongKtv) => {
+    const o = m.get(k) ?? ({ nhom: k } as DongKtv);
+    for (const c of COT_SO_120) o[c] = (o[c] ?? 0) + n(r[c]);
+    if (r.loai_tru && !o.loai_tru) o.loai_tru = r.loai_tru;
+    m.set(k, o);
+  };
+  const ktv = new Map<string, DongKtv>();
+  const khuVuc = new Map<string, DongKtv>();
+  const theoKv = new Map<string, Map<string, DongKtv>>();
+  for (const r of rows) {
+    const [kv, tenKtv = ""] = r.nhom.split("\u001f");
+    cong(khuVuc, kv, r);
+    if (tenKtv) cong(ktv, tenKtv, r);
+    const nhan = nhanKv(kv);
+    if (!KV_DVBH.includes(nhan)) continue;
+    const m = theoKv.get(nhan) ?? new Map<string, DongKtv>();
+    cong(m, tenKtv, r);
+    theoKv.set(nhan, m);
+  }
+  return {
+    ktv: [...ktv.values()],
+    khuVuc: [...khuVuc.values()],
+    ktvTheoKhuVuc: [...theoKv.entries()].map(([khu_vuc, m]) => ({ khu_vuc, rows: [...m.values()] })),
+  };
+}
+
+export async function taiFileHenLich120(goc: HenLichPayload) {
   const XLSX = await napXlsx();
+  const d = { ...goc, ...tachKtvKv(goc.ktvKv) };
   // Gop dong theo MA KTV (1 KTV co the co nhieu chuoi ten cu/moi) - giong cac bao cao KTV khac (lib/ktvTen.ts phia server).
   const gop = new Map<string, { khoa: string; ma: string; ten: string; so: Num; loaiTru: string; kv: Map<string, number>; tinh: Map<string, number> }>();
   const khoaCua = (raw: string) => maKtv(raw) ?? raw.normalize("NFC").trim();
@@ -218,7 +248,7 @@ export async function taiFileHenLich120(d: HenLichPayload) {
     for (const r of nhom.rows) {
       const k = khoaCua(r.nhom);
       const ma = maKtv(r.nhom);
-      const o = g.get(k) ?? { ma: ma ?? "", ten: tenBoMa((ma && d.tenMoiNhat[ma]) || r.nhom), so: {}, loaiTru: "" };
+      const o = g.get(k) ?? { ma: ma ?? "", ten: r.nhom ? tenBoMa((ma && d.tenMoiNhat[ma]) || r.nhom) : "(Ca chưa gán KTV)", so: {}, loaiTru: "" };
       congVao(o.so, r);
       if (r.loai_tru && !o.loaiTru) o.loaiTru = r.loai_tru;
       g.set(k, o);
@@ -251,11 +281,13 @@ export async function taiFileHenLich120(d: HenLichPayload) {
   ];
 
   const tv = thangVn(d.thang);
+  const lucTinh = d.tinh_luc ? `${d.tinh_luc.slice(11, 16)} ngày ${d.tinh_luc.slice(8, 10)}/${d.tinh_luc.slice(5, 7)}/${d.tinh_luc.slice(0, 4)}` : "";
   const s3: Cell[][] = [
     [`HƯỚNG DẪN ĐỌC BÁO CÁO TỶ LỆ KTV HẸN LỊCH VỚI KHÁCH HÀNG TRONG 120' — THÁNG ${tv}`],
     [""],
     ["1. Báo cáo này là gì?"],
-    ["Đo việc KTV/CTV/Trạm có gọi hẹn lịch với khách hàng trong vòng 120 phút (2 giờ) kể từ khi nhận ca hay không. Số liệu lấy từ menu Quản lý khảo sát › Báo cáo (nhóm theo KTV), cùng công thức, cùng dữ liệu — tải lúc nào thì là số lúc đó."],
+    ["Đo việc KTV/CTV/Trạm có gọi hẹn lịch với khách hàng trong vòng 120 phút (2 giờ) kể từ khi nhận ca hay không. Số liệu lấy từ menu Quản lý khảo sát › Báo cáo (nhóm theo KTV), cùng công thức, cùng dữ liệu."],
+    [`Số liệu tính lúc ${lucTinh} — mỗi ngày tính 1 lần (lần tải đầu tiên trong ngày), cả ngày tải lại vẫn ra đúng số này; muốn số mới bấm "Tính lại" trên app.`],
     [`Kỳ báo cáo: các ca có "Thời gian CSKH tiếp nhận" trong tháng ${tv} (theo giờ Việt Nam), không tính ca đã huỷ / lưu trữ và các khu vực ẩn khỏi báo cáo (KRF bán lẻ, ĐMX CSKH...).`],
     [""],
     ["2. Ghi nhận ra sao?"],
@@ -267,6 +299,7 @@ export async function taiFileHenLich120(d: HenLichPayload) {
     ["3. Các sheet số liệu"],
     ["• Theo khu vực: 6 khu vực DVBH (MB1, MB2, MB3, MN1, MN2, MN3) — mỗi ca tính vào khu vực của CA (cột Khu vực trên CRM/Odoo), đúng như Quản lý khảo sát › Báo cáo nhóm theo khu vực. Dòng TỔNG DVBH = cộng 6 khu vực."],
     ["• Theo KTV: KTV trong từng khu vực DVBH (giống chọn 1 khu vực + nhóm theo KTV ở Quản lý khảo sát). KTV nhận ca ở 2 khu vực sẽ có 2 dòng. Dòng TỔNG DVBH luôn bằng dòng tổng sheet Theo khu vực."],
+    ["• Cả 3 sheet cộng ra từ CÙNG 1 lần tính (khu vực × KTV) nên luôn khớp nhau. Ca chưa gán KTV vẫn tính vào khu vực (dòng \"(Ca chưa gán KTV)\" ở sheet Theo KTV), không có ở sheet Số liệu."],
     ["• Số liệu: toàn bộ KTV mọi khu vực (kể cả B2B, KDDV, SCVP...), mỗi KTV 1 dòng, khu vực / tỉnh = nơi KTV nhận nhiều ca nhất."],
     [""],
     ["4. Giải thích từng cột"],
@@ -288,7 +321,7 @@ export async function taiFileHenLich120(d: HenLichPayload) {
     ["• Người ghi nhận / Ngày ghi nhận = CSKH gọi khảo sát và lúc lưu kết luận; Người chốt / Ngày chốt = QC chốt cấp 2 (trống = chưa chốt)."],
     [""],
     ["6. Lưu ý"],
-    ["• Số liệu thay đổi khi CSKH gọi thêm / QC chốt thêm: tải lại sau khi chốt tháng để có số cuối."],
+    ["• Số liệu thay đổi khi CSKH gọi thêm / QC chốt thêm: sau khi chốt tháng bấm \"Tính lại\" trên app để có số cuối."],
     ["• Giám sát chỉ thấy khu vực mình phụ trách; Admin / TBP / Viewer thấy toàn bộ theo quốc gia + phạm vi báo cáo đang chọn trên app."],
   ];
 
@@ -304,6 +337,7 @@ export async function taiFileHenLich120(d: HenLichPayload) {
 // ======================================= FILE 2: CHI SO KPI =======================================
 export interface KpiPayload {
   thang: string;
+  tinh_luc?: string;
   nganh: (Num & { khu_vuc: string; krf: number })[];
   doanhThu: (Num & { khu_vuc: string })[];
   caLap: (Num & { nhom: string })[];
@@ -476,7 +510,8 @@ export async function taiFileKpi(d: KpiPayload) {
 
   const s3: Cell[][] = [
     [`GIẢI THÍCH CÁCH TÍNH CHỈ SỐ KPI — THÁNG ${tv}`],
-    ["Đối chiếu file mẫu \"Bộ KPI của TBP, TNGS và doanh thu\". Mỗi khu vực (MB1…MN3, B2B, KDDV…) = 1 cột như mẫu; cột Toàn bộ = cộng tử số và mẫu số các khu vực rồi chia (không lấy trung bình tỷ lệ). Số tải lúc nào là số lúc đó; tải lại sau khi chốt tháng."],
+    ["Đối chiếu file mẫu \"Bộ KPI của TBP, TNGS và doanh thu\". Mỗi khu vực (MB1…MN3, B2B, KDDV…) = 1 cột như mẫu; cột Toàn bộ = cộng tử số và mẫu số các khu vực rồi chia (không lấy trung bình tỷ lệ). Số cố định trong ngày; sau khi chốt tháng bấm Tính lại để lấy số cuối."],
+    [d.tinh_luc ? `Số liệu tính lúc ${d.tinh_luc.slice(11, 16)} ngày ${d.tinh_luc.slice(8, 10)}/${d.tinh_luc.slice(5, 7)}/${d.tinh_luc.slice(0, 4)} — mỗi ngày tính 1 lần, cả ngày giữ cố định; muốn số mới bấm "Tính lại" trên app.` : ""],
     ["Độ khớp: Khớp = cùng định nghĩa với mẫu · Gần đúng = app có số gần nghĩa, xem cột Lưu ý · Chưa có nguồn = app không có dữ liệu, cần lấy ngoài app."],
     ["Khu vực gộp như mọi báo cáo của app (2 mã B2B cũ/mới gộp 1; tài khoản CTV/TEST về khu vực chuẩn); ẩn KRF bán lẻ / ĐMX CSKH. Giám sát chỉ thấy khu vực phụ trách."],
     [""],
@@ -487,6 +522,6 @@ export async function taiFileKpi(d: KpiPayload) {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s1, [6, 30, 62, 6, 13, ...dsKv.map(() => 12), 14], { cotKhop: 4, cotTong: 5 + dsKv.length }), "KPI theo khu vực");
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s2, [6, 60, 12, 16, 40, 14, 34, 12]), "Tử số - mẫu số");
-  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [6, 50, 13, 6, 50, 70, 26, 26, 30, 36, 50], { hangTieuDe: 6, cotKhop: 2 }), "Giải thích cách tính");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [6, 50, 13, 6, 50, 70, 26, 26, 30, 36, 50], { hangTieuDe: 7, cotKhop: 2 }), "Giải thích cách tính");
   XLSX.writeFile(wb, `chi_so_kpi_thang_${d.thang}.xlsx`);
 }
