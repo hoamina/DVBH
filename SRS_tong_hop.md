@@ -494,7 +494,7 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   Tồn bình quân / ngày = tổng số ca tồn lúc 08:00 các ngày trong kỳ / số ngày có số chốt (tuần = 7 ngày).
 - 24h / SLA / RTAT theo nút SLA cũ / SLA mới. Menu: "Báo cáo vi phạm" nằm ở nhóm Tổng quan (v1.639).
 - Số chốt tồn theo Ngành × Hãng ghi mỗi sáng từ 21/11/2026; tháng 11 ghi bù từ thời gian tiếp nhận / đóng ca.
-## 19b. Menu "Báo cáo tháng" — tải Excel (chốt 2026-12-02, v1.691)
+## 19b. Menu "BC KPIs tháng" (trước v1.696 tên "Báo cáo tháng") — tải Excel (chốt 2026-12-02, v1.691)
 
 - Vai trò: Admin, TBP DVBH, Giám sát (chỉ khu vực phụ trách), Viewer; người khác Admin cấp ở Quản lý User.
 - Màn hình: chọn tháng (mặc định tháng trước) + 2 thẻ, mỗi thẻ 1 nút "Tải Excel". File tính tại lúc tải, theo quốc gia + phạm vi báo cáo đang chọn.

@@ -15159,7 +15159,7 @@
   "Gồm cả đơn chưa xong cùng mã linh kiện của KTV {0}.": ["Includes pending orders of the same part for technician {0}.","Termasuk pesanan belum selesai dengan suku cadang yang sama milik teknisi {0}."],
   "cùng KTV · ca {0}": ["same technician · case {0}","teknisi sama · kasus {0}"],
   "cùng KTV · chưa gắn ca": ["same technician · no case linked","teknisi sama · belum ditautkan kasus"],
-  "Báo cáo tháng": ["Monthly reports", "Laporan bulanan"],
+  "BC KPIs tháng": ["Monthly KPI reports", "Laporan KPI bulanan"],
   "Báo cáo tỷ lệ KTV hẹn lịch với khách hàng trong 120'": ["Technician 120' customer appointment rate report", "Laporan tingkat janji teknisi dengan pelanggan dalam 120'"],
   "Theo từng KTV: số ca tiếp nhận, % KTV chủ động 120', tỷ lệ % đã gọi hẹn 120', số ca bị tính lỗi — cùng số với Quản lý khảo sát.": ["Per technician: cases received, % proactive within 120', % appointed within 120' after calls, cases counted as errors — same figures as Survey management.", "Per teknisi: kasus diterima, % proaktif 120', % janji 120' setelah ditelepon, kasus dihitung kesalahan — sama dengan Manajemen survei."],
   "Chi tiết ca bị tính lỗi": ["Cases counted as errors", "Rincian kasus yang dihitung kesalahan"],

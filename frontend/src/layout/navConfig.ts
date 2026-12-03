@@ -27,7 +27,7 @@ export const NAV_GROUPS: NavGroup[] = [
       // 2026-11-20 (chu he thong): chuyen tu nhom "Vận hành" len "Tổng quan" - quyen xem module giu nguyen.
       { key: "bao-cao-vi-pham", label: tr("Báo cáo vi phạm"), icon: "🛡" },
       // 2026-12-02 (chu he thong): tai bao cao thang dang Excel (hen lich 120' theo KTV + chi so KPI theo khu vuc).
-      { key: "bao-cao-thang", label: tr("Báo cáo tháng"), icon: "🗓" },
+      { key: "bao-cao-thang", label: tr("BC KPIs tháng"), icon: "🗓" },
     ],
   },
   {
@@ -102,7 +102,7 @@ export const MODULE_TITLES: Record<string, string> = {
   "nap-gas": tr("Đánh giá nạp gas"),
   survey: tr("Quản lý khảo sát"),
   "bao-cao-vi-pham": tr("Báo cáo vi phạm"),
-  "bao-cao-thang": tr("Báo cáo tháng"),
+  "bao-cao-thang": tr("BC KPIs tháng"),
   "ca-lap": tr("Ca lặp"),
   "danh-sach-tong": tr("Danh sách tổng"),
   "ql-nskx": tr("QL NSKX"),

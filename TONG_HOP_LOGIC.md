@@ -166,7 +166,7 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
 
 ## 7. Tổng quát & báo cáo
 
-- **Báo cáo tháng (v1.691, menu "Báo cáo tháng" nhóm Tổng quan)** — chỉ để tải Excel; quyền Admin / TBP DVBH / Giám sát (khu vực phụ trách) / Viewer.
+- **BC KPIs tháng (v1.691; tên menu "BC KPIs tháng" từ v1.696, trước là "Báo cáo tháng"; nhóm Tổng quan)** — chỉ để tải Excel; quyền Admin / TBP DVBH / Giám sát (khu vực phụ trách) / Viewer.
   Server (`routes/baoCaoThang.ts`) trả JSON lấy bằng ĐÚNG hàm + khoá cache của màn gốc, trình duyệt dựng file (`lib/baoCaoThangExcel.ts`):
   - **Hẹn lịch 120'** (theo tháng tiếp nhận): theo KTV (gộp theo mã, tên mới nhất; khu vực / tỉnh = giá trị gặp nhiều nhất trong ca của KTV) —
     % KTV chủ động = (tiếp nhận − nghi ngờ 120') / tiếp nhận; % đã gọi hẹn = (tiếp nhận − (nghi ngờ − gọi được & "Đã hẹn KH")) / tiếp nhận; ca bị tính

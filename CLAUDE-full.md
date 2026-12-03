@@ -800,7 +800,7 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   ở `routes/settings.ts` + `SettingsModule.tsx` (đồng bộ tay). Lý do tự động (ETX, Case đã được kết thúc, Giải trình qua tranh chấp) để `bat_tat = 0`: ẩn khỏi
   dropdown GS (`CaseDetail` lọc `bat_tat`, POST giải trình kiểm `bat_tat = 1`) nhưng luồng tự động ghi thẳng tên nên vẫn chạy.
 
-## Báo cáo tháng — tải Excel (v1.691, 2026-12-02)
+## Báo cáo tháng — tải Excel (v1.691, 2026-12-02; tên menu "BC KPIs tháng" từ v1.696, module key vẫn `bao-cao-thang`)
 
 - Module key `bao-cao-thang` (moduleAccess `DEFAULT_MODULES_BY_ROLE` Admin/Viewer/Giam sat/TBP DVBH ↔ navConfig `ROLE_MODULES`; UsersModule BC_MODULE_KEYS +
   CUSTOMIZABLE_MODULE_KEYS). Route `backend/src/routes/baoCaoThang.ts` mount `/api/bao-cao-thang`.

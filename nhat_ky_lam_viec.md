@@ -6940,3 +6940,10 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
     người tải hôm nay) với nút "Vẫn tính lại" / "Huỷ". Chưa có số hôm nay thì tính luôn.
 - Kiểm thử: typecheck 2 phía + i18n (8 câu mới); local: ô hiện "✓ Báo cáo gần nhất: 08:23 03/12/2026", bấm Tính lại ra hộp xác nhận, "Vẫn tính lại"
   → ô đổi thành "08:34 03/12/2026 · người tạo Test Admin"; thẻ KPI chưa có số hiện "Chưa có báo cáo tháng này".
+
+## 2026-12-03 (5) — v1.696: Đổi tên menu "Báo cáo tháng" → "BC KPIs tháng"
+
+- Yêu cầu (nguyên văn): "đổi tên thành BC KPIs tháng".
+- Đã làm: nhãn menu + tiêu đề màn + tên module ở Quản lý User (`navConfig.ts` NAV_GROUPS + MODULE_TITLES), bản dịch EN "Monthly KPI reports" /
+  ID "Laporan KPI bulanan". Mã module `bao-cao-thang`, đường API `/api/bao-cao-thang/*` và quyền đã cấp giữ nguyên.
+- Kiểm thử: typecheck frontend + i18n + build.
