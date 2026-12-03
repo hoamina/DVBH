@@ -2,7 +2,7 @@
 // So lieu server da tinh bang DUNG ham cua man goc (Quan ly khao sat, Bao cao theo nganh, Doanh thu, Ca lap, Ty le giai trinh);
 // o day chi gop theo ma KTV / khu vuc chuan (giong cac man khac: lib/khuVucShortLabel.ts) va tinh ty le tu tong tu / mau.
 // Noi dung file (tieu de, giai thich) giu tieng Viet theo mau KPI cua cong ty.
-import type * as XLSXNS from "xlsx";
+import type * as XLSXNS from "xlsx-js-style";
 import { khuVucGop, shortKhuVuc, soSanhNhom, gopDongTheoKhuVuc } from "./khuVucShortLabel";
 import { KHU_VUC_AN_KHOI_BAO_CAO } from "../constants";
 
@@ -24,13 +24,112 @@ function oNgay(v: unknown): Cell {
   return { t: "n", v: ms / 86_400_000 + 25569, z: m[4] ? "dd/mm/yyyy hh:mm" : "dd/mm/yyyy" };
 }
 
-/** hangTieuDe = dong tieu de (1-based) dat bo loc; boCuoi = so dong cuoi nam NGOAI vung loc (dong tong - sap xep khong bi xao tron). */
-function sheet(XLSX: typeof XLSXNS, rows: Cell[][], widths: number[], hangTieuDe = 1, boCuoi = 0): XLSXNS.WorkSheet {
+// ---------- Dinh dang (v1.693, chu he thong "tô màu, làm đẹp báo cáo với màu sắc và viền"): goi xlsx-js-style (SheetJS + ghi style). ----------
+// Mau theo skill giao-dien-apple: tieu de nen xanh #0071E3 chu trang; dong tong nen xanh nhat; vien manh xam; ty le 120' theo nguong KPI
+// (muc tieu 90%, nguong = 60% muc tieu = 54% - file mau "Bộ KPI": G20 = H20*60%).
+const MAU = { xanh: "0071E3", xanhNhat: "E8F1FC", vien: "D2D2D7", chu: "1D1D1F", xam: "86868B",
+  laNen: "E2F6E7", laChu: "1D8A3C", camNen: "FFF1DC", camChu: "9C4F00", doNen: "FFE7E5", doChu: "D70015" };
+const VIEN = { style: "thin" as const, color: { rgb: MAU.vien } };
+const VIEN_4 = { top: VIEN, bottom: VIEN, left: VIEN, right: VIEN };
+const FONT = "Calibri";
+const NGUONG_120 = { dat: 0.9, nguong: 0.54 };
+
+interface TuyChonSheet {
+  /** Dong tieu de bang (1-based); 0 = sheet chi co van ban (huong dan). Dong truoc dong tieu de = van ban dau trang. */
+  hangTieuDe?: number;
+  /** So dong cuoi nam NGOAI vung loc (dong tong - sap xep khong bi xao tron). */
+  boCuoi?: number;
+  /** Cot ty le 120' (0-based) - to xanh / cam / do theo nguong KPI. */
+  cotTyLe?: number[];
+  /** Cot so ca loi (0-based) - > 0 chu do dam. */
+  cotLoi?: number[];
+  /** Cot "Độ khớp" (file KPI) - Khớp xanh la / Gần đúng cam / Chưa có nguồn xam. */
+  cotKhop?: number;
+  /** Cot "Toàn bộ" (file KPI) - nen xanh nhat, dam. */
+  cotTong?: number;
+}
+
+type O = XLSXNS.CellObject & { s?: Record<string, unknown> };
+
+function sheet(XLSX: typeof XLSXNS, rows: Cell[][], widths: number[], tc: TuyChonSheet = {}): XLSXNS.WorkSheet {
+  const hangTieuDe = tc.hangTieuDe ?? 1;
+  const boCuoi = tc.boCuoi ?? 0;
   const ws = XLSX.utils.aoa_to_sheet(rows.map((r) => r.map((c) => (c === null ? "" : c))));
   ws["!cols"] = widths.map((wch) => ({ wch }));
-  if (hangTieuDe && rows.length > 1 && rows[hangTieuDe - 1]?.length)
-    ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: hangTieuDe - 1, c: 0 }, e: { r: rows.length - 1 - boCuoi, c: rows[hangTieuDe - 1].length - 1 } }) };
+  const soCot = hangTieuDe ? rows[hangTieuDe - 1]?.length ?? 0 : 1;
+  if (hangTieuDe && rows.length > 1 && soCot)
+    ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: hangTieuDe - 1, c: 0 }, e: { r: rows.length - 1 - boCuoi, c: soCot - 1 } }) };
+  const chieuCao: { hpt?: number }[] = [];
+  const o = (r: number, c: number): O => {
+    const k = XLSX.utils.encode_cell({ r, c });
+    if (!ws[k]) ws[k] = { t: "s", v: "" };
+    return ws[k] as O;
+  };
+  const laDongTong = (row: Cell[]) => row.some((x) => typeof x === "string" && (/^TỔNG/.test(x) || x === "Toàn bộ"));
+  rows.forEach((row, r) => {
+    // Van ban (dau trang / sheet huong dan): tieu de lon xanh, de muc "1. ..." dam, con lai xuong dong.
+    if (!hangTieuDe || r < hangTieuDe - 1) {
+      const v = row[0];
+      if (v === null || v === undefined || v === "") return;
+      const cell = o(r, 0);
+      const laTieuDe = r === 0;
+      const laMuc = typeof v === "string" && /^\d+\.\s/.test(v);
+      cell.s = { font: { name: FONT, sz: laTieuDe ? 14 : 11, bold: laTieuDe || laMuc, color: { rgb: laTieuDe ? MAU.xanh : laMuc ? MAU.chu : "3A3A3C" } },
+        alignment: { wrapText: true, vertical: "top" } };
+      // Van ban dau trang cua sheet co bang: gop o ngang ca bang de chu khong bi don vao cot A hep.
+      if (hangTieuDe) {
+        (ws["!merges"] ??= []).push({ s: { r, c: 0 }, e: { r, c: soCot - 1 } });
+        chieuCao[r] = { hpt: laTieuDe ? 24 : 32 };
+      }
+      if (!hangTieuDe) chieuCao[r] = { hpt: laTieuDe ? 24 : laMuc ? 20 : Math.max(16, Math.ceil(String(v).length / 150) * 15) };
+      return;
+    }
+    if (!row.length) return; // dong trong ngan cach bang va dong tong
+    const tieuDe = r === hangTieuDe - 1;
+    const tong = !tieuDe && laDongTong(row);
+    const khop = tc.cotKhop !== undefined ? row[tc.cotKhop] : null;
+    for (let c = 0; c < soCot; c++) {
+      const cell = o(r, c);
+      const font: Record<string, unknown> = { name: FONT, sz: 11, color: { rgb: MAU.chu } };
+      const s: Record<string, unknown> = { font, border: VIEN_4, alignment: { vertical: "center", wrapText: tieuDe || cell.t === "s" } };
+      if (cell.z) s.numFmt = cell.z;
+      if (tieuDe) {
+        Object.assign(font, { bold: true, color: { rgb: "FFFFFF" } });
+        s.fill = { fgColor: { rgb: MAU.xanh } };
+        s.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+      } else {
+        if (cell.t === "n") s.alignment = { horizontal: "right", vertical: "center" };
+        if (tong || c === tc.cotTong) {
+          font.bold = true;
+          s.fill = { fgColor: { rgb: MAU.xanhNhat } };
+        }
+        if (tc.cotTyLe?.includes(c) && cell.t === "n") {
+          const v = Number(cell.v);
+          const [nen, chu] = v >= NGUONG_120.dat ? [MAU.laNen, MAU.laChu] : v >= NGUONG_120.nguong ? [MAU.camNen, MAU.camChu] : [MAU.doNen, MAU.doChu];
+          s.fill = { fgColor: { rgb: nen } };
+          Object.assign(font, { bold: true, color: { rgb: chu } });
+        }
+        if (tc.cotLoi?.includes(c) && cell.t === "n" && Number(cell.v) > 0) Object.assign(font, { bold: true, color: { rgb: MAU.doChu } });
+        if (khop === "Chưa có nguồn" && c !== tc.cotKhop) font.color = { rgb: MAU.xam };
+        if (c === tc.cotKhop && typeof khop === "string") {
+          const [nen, chu] = khop === "Khớp" ? [MAU.laNen, MAU.laChu] : khop === "Gần đúng" ? [MAU.camNen, MAU.camChu] : ["F5F5F7", MAU.xam];
+          s.fill = { fgColor: { rgb: nen } };
+          Object.assign(font, { bold: true, color: { rgb: chu } });
+          s.alignment = { horizontal: "center", vertical: "center" };
+        }
+      }
+      cell.s = s;
+    }
+    if (tieuDe) chieuCao[r] = { hpt: 42 };
+  });
+  ws["!rows"] = chieuCao;
   return ws;
+}
+
+/** xlsx-js-style la goi CommonJS (UMD): import dong co the chi co "default" (Node, mot so ban dong goi) - lay ca 2 kieu. */
+async function napXlsx(): Promise<typeof XLSXNS> {
+  const m = (await import("xlsx-js-style")) as typeof XLSXNS & { default?: typeof XLSXNS };
+  return m.utils ? m : m.default!;
 }
 
 const KV_DVBH = ["MB1", "MB2", "MB3", "MN1", "MN2", "MN3"];
@@ -54,7 +153,7 @@ const KQ_CAP_1: Record<string, string> = { "Loi khong lien he": "Lỗi không li
 const DA_HEN: Record<string, string> = { "Da hen KH": "Đã hẹn KH", "Chua hen KH": "Chưa hẹn KH", "Khong xac dinh": "Không xác định" };
 
 export async function taiFileHenLich120(d: HenLichPayload) {
-  const XLSX = await import("xlsx");
+  const XLSX = await napXlsx();
   // Gop dong theo MA KTV (1 KTV co the co nhieu chuoi ten cu/moi) - giong cac bao cao KTV khac (lib/ktvTen.ts phia server).
   const gop = new Map<string, { khoa: string; ma: string; ten: string; so: Num; loaiTru: string; kv: Map<string, number>; tinh: Map<string, number> }>();
   const khoaCua = (raw: string) => maKtv(raw) ?? raw.normalize("NFC").trim();
@@ -194,11 +293,11 @@ export async function taiFileHenLich120(d: HenLichPayload) {
   ];
 
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, sheet(XLSX, sKv, [14, 14, 14, 14, 16, 14, 16, 12], 1, 2), "Theo khu vực");
-  XLSX.utils.book_append_sheet(wb, sheet(XLSX, sKtvKv, [10, 16, 44, 14, 14, 14, 16, 14, 16, 12, 34], 1, 2), "Theo KTV");
-  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s1, [16, 44, 10, 18, 14, 14, 14, 16, 14, 16, 12, 34], 1, 2), "Số liệu");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, sKv, [14, 14, 14, 14, 16, 14, 16, 12], { boCuoi: 2, cotTyLe: [2, 3], cotLoi: [7] }), "Theo khu vực");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, sKtvKv, [10, 16, 44, 14, 14, 14, 16, 14, 16, 12, 34], { boCuoi: 2, cotTyLe: [4, 5], cotLoi: [9] }), "Theo KTV");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s1, [16, 44, 10, 18, 14, 14, 14, 16, 14, 16, 12, 34], { boCuoi: 2, cotTyLe: [5, 6], cotLoi: [10] }), "Số liệu");
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s2, [12, 28, 16, 10, 36, 36, 17, 17, 17, 22, 18, 26, 16, 22, 17, 22, 17, 40]), "Chi tiết ca bị tính lỗi");
-  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [160], 0), "Hướng dẫn");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [160], { hangTieuDe: 0 }), "Hướng dẫn");
   XLSX.writeFile(wb, `bao_cao_hen_lich_120_${d.thang}.xlsx`);
 }
 
@@ -286,7 +385,7 @@ function danhSachChiSo(): ChiSo[] {
 }
 
 export async function taiFileKpi(d: KpiPayload) {
-  const XLSX = await import("xlsx");
+  const XLSX = await napXlsx();
   const anKhoi = new Set<string>(KHU_VUC_AN_KHOI_BAO_CAO);
   const bo = new Map<string, Num>();
   const lay = (kvGoc: string | null | undefined) => {
@@ -386,8 +485,8 @@ export async function taiFileKpi(d: KpiPayload) {
   ];
 
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s1, [6, 30, 62, 6, 13, ...dsKv.map(() => 12), 14]), "KPI theo khu vực");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s1, [6, 30, 62, 6, 13, ...dsKv.map(() => 12), 14], { cotKhop: 4, cotTong: 5 + dsKv.length }), "KPI theo khu vực");
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s2, [6, 60, 12, 16, 40, 14, 34, 12]), "Tử số - mẫu số");
-  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [6, 50, 13, 6, 50, 70, 26, 26, 30, 36, 50], 6), "Giải thích cách tính");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [6, 50, 13, 6, 50, 70, 26, 26, 30, 36, 50], { hangTieuDe: 6, cotKhop: 2 }), "Giải thích cách tính");
   XLSX.writeFile(wb, `chi_so_kpi_thang_${d.thang}.xlsx`);
 }

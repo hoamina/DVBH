@@ -176,6 +176,8 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   - **Chỉ số KPI** theo khu vực (cột = khu vực, Toàn bộ = tổng tử / tổng mẫu): SLA + 24h (KRF / B2B = Hãng khác / toàn bộ, cũ + mới) và RTAT từ
     Báo cáo theo ngành; doanh thu LK + DV (điều kiện Báo cáo doanh thu); tỷ lệ lỗi lặp (Ca lặp); hẹn lịch 120' + vi phạm (Quản lý khảo sát); giải trình
     tồn = cộng sổ chốt 17:30 đã/cần, bỏ Chủ nhật + ngày loại trừ. Chi phí lương / hài lòng / khiếu nại / hoàn thành công việc: "Chưa có nguồn".
+  - Định dạng (v1.693, gói `xlsx-js-style`): tiêu đề xanh chữ trắng, viền mảnh, dòng tổng nền xanh nhạt; tỷ lệ 120' ≥ 90% xanh lá / 54–90% cam /
+    < 54% đỏ; số ca lỗi > 0 chữ đỏ; cột Độ khớp KPI xanh lá / cam / xám.
 - Kỳ xem Tổng quát: chọn "Theo tháng" (1 tháng) HOẶC "Theo tuần" (tuần ISO, thứ 2 → CN, tính theo ngày hoàn thành; mặc định tuần hiện tại),
   không xem chồng 2 loại; ô kỳ tự ghi đầy đủ kỳ đang xem ("Tháng 11/2026 (hiện tại)" / "Tuần 47/2026 · 17/11–23/11 (tuần này)").
 - Bố cục Tổng quát (v1.644): phần điều khiển ~3 dòng — dải "Hôm nay" (số chốt trong ngày: tồn >3 ngày cần GT, thiếu LK, ca lặp, cần

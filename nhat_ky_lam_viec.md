@@ -6895,3 +6895,16 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
     khu vực có 2 dòng, tổng sheet KTV = tổng sheet khu vực. Hướng dẫn bổ sung mục "Các sheet số liệu".
 - Kiểm thử: typecheck 2 phía; local tháng 06/2026: 5 sheet đúng thứ tự, Theo khu vực 5 khu vực có ca, tổng 123 = tổng sheet Theo KTV 123.
 - Chưa làm: tô màu / viền — thư viện `xlsx` bản miễn phí không ghi được định dạng màu; cần thêm gói `xlsx-js-style` (chờ chủ hệ thống đồng ý cài).
+
+## 2026-12-03 (2) — v1.693: Tô màu, kẻ viền 2 file Báo cáo tháng
+
+- Yêu cầu: chủ hệ thống bấm "Đồng ý, cài và tô màu" (hỏi ở v1.692: "các file có thể tô màu, làm đẹp báo cáo với màu sắc và viền... không?").
+- Đã làm: thêm gói `xlsx-js-style` 1.2.0 (Apache-2.0, SheetJS + ghi style; chỉ tải khi bấm Tải Excel) cho `lib/baoCaoThangExcel.ts`; gói `xlsx` cũ
+  vẫn dùng cho mọi file xuất khác. Hàm `sheet()` định dạng chung:
+  - Tiêu đề bảng nền xanh #0071E3 chữ trắng đậm, xuống dòng, cao 42; mọi ô viền mảnh xám #D2D2D7; số căn phải; dòng TỔNG / "Toàn bộ" nền xanh nhạt đậm.
+  - Tỷ lệ 120' (% KTV chủ động, % đã gọi hẹn): ≥ 90% xanh lá, 54% – < 90% cam, < 54% đỏ (mục tiêu 90%, ngưỡng = 60% mục tiêu như file mẫu KPI);
+    số ca bị tính lỗi > 0 chữ đỏ đậm.
+  - File KPI: cột Độ khớp Khớp xanh lá / Gần đúng cam / Chưa có nguồn xám (cả dòng chữ xám); cột Toàn bộ nền xanh nhạt.
+  - Sheet Hướng dẫn / phần đầu Giải thích: tiêu đề xanh 14, đề mục "1. …" đậm, chữ tự xuống dòng (phần đầu Giải thích gộp ô ngang bảng).
+- Kiểm thử: typecheck + build; dựng 2 file bằng Node rồi đọc lại bằng openpyxl (màu nền / chữ / đậm / viền / định dạng số đúng từng loại ô);
+  chạy local bấm 2 nút tải trên trình duyệt: không lỗi.

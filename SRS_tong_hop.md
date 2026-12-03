@@ -506,6 +506,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - File 2 "Chỉ số KPI tháng": KPI theo khu vực (thứ tự như mẫu Bộ KPI TBP / TNGS, cột Độ khớp: Khớp / Gần đúng / Chưa có nguồn) · Tử số – mẫu số ·
   Giải thích cách tính (công thức mẫu, cách app tính, kỳ, nơi lấy, khác biệt).
 - Quyết định đã chốt: ca bị tính lỗi = vi phạm đã xác nhận; KH B2B = ngoài nhóm đối tác KRF; SLA / 24h / RTAT có cả bản cũ và mới.
+- Định dạng file (v1.693): tiêu đề bảng xanh chữ trắng, viền mọi ô, dòng tổng nền xanh nhạt; tỷ lệ 120' tô theo mục tiêu 90% (≥ 90% xanh lá,
+  54% – < 90% cam, < 54% đỏ); số ca lỗi > 0 chữ đỏ; cột Độ khớp: Khớp xanh lá, Gần đúng cam, Chưa có nguồn xám.
 
 ## 20. Ca VIP/S.VIP tồn ≥24h — tin Telegram 12:00 + bổ sung 13:30 (chốt 2026-11-27, v1.669)
 
