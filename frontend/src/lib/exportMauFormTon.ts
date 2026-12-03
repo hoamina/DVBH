@@ -2,8 +2,8 @@ import { kenhTiepNhan } from "./exportMauTinhLuong";
 import { NHAN_CAP_1, NHAN_CAP_2, diaGioiModeHienTai } from "./diaGioi";
 
 /**
- * "Form tồn" (CHOT 2026-11-20, chu he thong - file mau "Form tồn.xlsx"): mau CO DINH thu 2 trong bang chon cot, CHI cho file
- * Quan ly ton > Danh sach chi tiet (quan_ly_ton.xlsx). 52 cot theo dung thu tu / tieu de file mau (32 cot dau = tieu de CRM nhu
+ * "Form tồn" (CHOT 2026-11-20, chu he thong - file mau "Form tồn.xlsx"): mau CO DINH trong bang chon cot. Tu 2026-12-03 hien o
+ * MOI file danh sach ca (truoc chi Quan ly ton > Danh sach chi tiet quan_ly_ton.xlsx); file khong co cot Quan ly ton -> cac cot do trong. 52 cot theo dung thu tu / tieu de file mau (32 cot dau = tieu de CRM nhu
  * "Mẫu tính lương", 20 cot sau = cot Quan ly ton). KHAC "Mẫu tính lương": cac cot he thong KHONG nam trong mau duoc NOI SAU cot
  * cuoi cua mau, theo thu tu + tich chon trong bang chon cot; khong tich cot nao -> noi TAT CA (lib/exportExcel.ts).
  * Quyet dinh cot khong co du lieu san (giong Mẫu tính lương): "Kênh tiếp nhận" = tien to [..] thu 2 cua Khách hàng; "KQ CS sơ bộ" =
@@ -87,5 +87,3 @@ export function cotFormTon(): CotFormTon[] {
   return ds.map(([tieuDe, c]) => ({ tieuDe, ...c }));
 }
 
-/** Ten file co mau "Form tồn" (khoa mau tai file - lib/exportTemplate.ts exportTemplateKey). */
-export const FILE_CO_FORM_TON = "quan_ly_ton";

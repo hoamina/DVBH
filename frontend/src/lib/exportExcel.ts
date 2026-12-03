@@ -5,7 +5,7 @@ import { pickExportColumns } from "../components/ExportColumnPicker";
 import { exportTemplateKey } from "./exportTemplate";
 import { taoSheetMauTinhLuong } from "./exportMauTinhLuong";
 import { taoSheetMauTinhBaoCao } from "./exportMauTinhBaoCao";
-import { COT_DG_1, COT_DG_2, FILE_CO_FORM_TON, cotFormTon } from "./exportMauFormTon";
+import { COT_DG_1, COT_DG_2, cotFormTon } from "./exportMauFormTon";
 import { taoSheetTuDong } from "./excelChung";
 import { tr } from "../i18n/tr";
 import { DiaGioiIndex, NHAN_CAP_1, NHAN_CAP_2, coTienTo, diaGioiModeHienTai, khoaTen, type QuyDoiRow } from "./diaGioi";
@@ -69,10 +69,11 @@ export async function exportRowsToExcel<T extends object>(
       ? [
           { key: "tinh-luong", label: tr("Mẫu tính lương"), moTa: tr("Tải ngay theo đúng cột, thứ tự, tiêu đề file mẫu tính lương") },
           { key: "tinh-bao-cao", label: tr("Mẫu tính báo cáo"), moTa: tr("Tải ngay theo đúng 67 cột, thứ tự, tiêu đề file mẫu tính báo cáo (cột app không lưu để trống)") },
+          // "Form tồn" (2026-12-03, chu he thong: "bo sung nut tai form ton o tat ca cac ui tai excel"): moi danh sach ca, khong con
+          // rieng quan_ly_ton. Cot Quan ly ton ma file khac khong co (tuoi ton, giai trinh, PO, don LK...) de trong.
+          { key: "form-ton", label: tr("Form tồn"), moTa: tr("Tải theo cột, thứ tự, tiêu đề file Form tồn; các cột khác đang tích nối tiếp phía sau (không tích cột nào = nối tất cả)") },
         ]
       : [];
-    if (laDanhSachCa && tplKey === FILE_CO_FORM_TON)
-      presets.push({ key: "form-ton", label: tr("Form tồn"), moTa: tr("Tải theo cột, thứ tự, tiêu đề file Form tồn; các cột khác đang tích nối tiếp phía sau (không tích cột nào = nối tất cả)") });
     const picked = await pickExportColumns(filename, allCols, tplKey, presets);
     if (!picked) return; // nguoi dung huy - khong tai
     if ("preset" in picked && picked.preset === "form-ton") {

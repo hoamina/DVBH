@@ -780,6 +780,9 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   `taoSheetTuDong(..., giuTieuDe, giuGiaTri)`: cột trong `giuTieuDe` (mẫu Form tồn) giữ cả giá trị; `giuGiaTri=true` cho file MẪU sẽ được tải lên lại
   (KhaoSatLoaiTru). File mẫu mới để nhập lại phải truyền `giuGiaTri=true`. Mẫu tính lương / báo cáo không qua hàm này nên giữ tiếng Việt.
 
+- **Form tồn cho mọi danh sách ca (v1.699, 2026-12-03)**: `lib/exportExcel.ts` — 3 mẫu cố định (Mẫu tính lương · Mẫu tính báo cáo · Form tồn) hiện
+  cho mọi file `laDongCa`, không còn khoá theo tên file `quan_ly_ton` (hằng `FILE_CO_FORM_TON` đã bỏ). Cột Quản lý tồn file khác không có → trống.
+
 - **Cache dashboard months / filters hết hạn theo ngày (v1.683, 2026-12-01)**: `getOrComputeTrongNgay` trong `lib/precomputedCache.ts` (so `date(updated_at,'+7 hours')`
   với hôm nay VN). Lý do: `recomputeDashboardCaches` (waitUntil sau import) không còn ghi được từ 03/11 mà không có `bg_error` → bản theo phạm vi
   (`precomputed_cache_<qg>`) kẹt vĩnh viễn (PH months = [] từ 10/11). Cache nào chỉ dựa vào tác vụ nền sau import thì nên có hạn tự thân như vậy.

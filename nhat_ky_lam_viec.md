@@ -6987,3 +6987,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck 2 phía + i18n + build; local tháng 10/2026 (8 ca, Tuần 41 khớp WEEKNUM(03/10/2026,15)), tháng 02/2026 (622 ca lưu trữ, bản lưu
   1,14 triệu ký tự chia phần, đọc lại giống hệt); file dựng lại: 43 cột, ngày là ô ngày, màu tiêu đề / Nguồn chịu phí đúng, Tổng hợp cộng đúng; màn hình 3 thẻ,
   bấm Tải không lỗi.
+
+## 2026-12-03 (8) — v1.699: Nút tải "Form tồn" ở mọi bảng chọn cột tải Excel danh sách ca
+
+- Yêu cầu (nguyên văn): "bổ sung nút tải form tồn ở tất cả các ui tải excel" (kèm ảnh bảng chọn cột quan_ly_ton.xlsx có 3 nút, ca_thieu_linh_kien.xlsx chỉ 2 nút).
+- Đã làm: `lib/exportExcel.ts` bỏ điều kiện chỉ hiện "Form tồn" cho file `quan_ly_ton` — mọi file danh sách ca (`laDongCa`) có đủ 3 mẫu cố định
+  (Mẫu tính lương · Mẫu tính báo cáo · Form tồn). Bỏ hằng `FILE_CO_FORM_TON` (`lib/exportMauFormTon.ts`) không còn dùng.
+- Giới hạn: file không có cột Quản lý tồn (Số ngày tồn, Lý do tồn, giải trình, PO theo KV, tồn kho MB/MN, đơn LK gần nhất…) thì các cột đó trong
+  Form tồn để trống. File không phải danh sách ca (báo cáo tổng hợp, bảng linh kiện) không có mẫu cố định.
+- Kiểm thử: typecheck frontend + i18n + build; local Ca thiếu linh kiện › Danh sách chi tiết: bảng chọn cột hiện 3 nút, bấm "Form tồn" tải file không lỗi;
+  bảng tải báo cáo linh kiện tồn (không phải danh sách ca) vẫn không có mẫu.
