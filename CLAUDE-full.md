@@ -804,7 +804,8 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 
 - Module key `bao-cao-thang` (moduleAccess `DEFAULT_MODULES_BY_ROLE` Admin/Viewer/Giam sat/TBP DVBH ↔ navConfig `ROLE_MODULES`; UsersModule BC_MODULE_KEYS +
   CUSTOMIZABLE_MODULE_KEYS). Route `backend/src/routes/baoCaoThang.ts` mount `/api/bao-cao-thang`.
-- `GET /hen-lich-120?thang=YYYY-MM` → `{ ktv (SurveyKhuVucRow dim ky_thuat_vien), viTri, loi, tenMoiNhat, mocLoaiTru }`. `ktv` qua `docSurveyBaoCaoThang`
+- `GET /hen-lich-120?thang=YYYY-MM` → `{ ktv (SurveyKhuVucRow dim ky_thuat_vien), khuVuc (dim khu_vuc), ktvTheoKhuVuc [{khu_vuc, rows}] (v1.692: 6 lần
+  `docSurveyBaoCaoThang(..., khuVuc)` tuần tự cho MB1..MN3, bỏ khu vực ngoài scope), viTri, loi, tenMoiNhat, mocLoaiTru }`. `ktv` qua `docSurveyBaoCaoThang`
   (survey.ts — CÙNG khoá `survey/bao-cao-khu-vuc-v9` với tab Báo cáo khi chỉ chọn tháng). `loi` = case_hieu_luc tiếp nhận trong tháng, loi_120p=1, JOIN
   vi_pham "Loi 120 phut" mới nhất (ORDER BY ngay_ghi_nhan DESC, id DESC) đã xác nhận = đúng tập đếm `vi_pham_120p`; `lich_hen` được rút thành
   `ngay_tao_hen_dau_tien` trên server (không gửi JSON thô).

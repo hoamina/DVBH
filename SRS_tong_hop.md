@@ -498,7 +498,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 
 - Vai trò: Admin, TBP DVBH, Giám sát (chỉ khu vực phụ trách), Viewer; người khác Admin cấp ở Quản lý User.
 - Màn hình: chọn tháng (mặc định tháng trước) + 2 thẻ, mỗi thẻ 1 nút "Tải Excel". File tính tại lúc tải, theo quốc gia + phạm vi báo cáo đang chọn.
-- File 1 "Báo cáo tỷ lệ KTV hẹn lịch 120'": sheet Theo KTV (ID KTV, tên, khu vực, tỉnh, ca tiếp nhận, % KTV chủ động 120', tỷ lệ % đã gọi hẹn 120',
+- File 1 "Báo cáo tỷ lệ KTV hẹn lịch 120'" (v1.692): 2 sheet đầu chỉ 6 khu vực DVBH MB1..MN3 — Theo khu vực (Khu vực + chỉ số + dòng tổng),
+  Theo KTV (Khu vực, ID KTV, tên + chỉ số + dòng tổng; KTV tính theo khu vực của ca); rồi sheet Số liệu (ID KTV, tên, khu vực, tỉnh, ca tiếp nhận, % KTV chủ động 120', tỷ lệ % đã gọi hẹn 120',
   SL nghi ngờ, SL đã gọi, SL KH xác nhận đã hẹn, số ca bị tính lỗi, đang loại trừ; dòng tổng cuối sheet) · Chi tiết ca bị tính lỗi (ID, KH, tỉnh, khu vực,
   trạm xử lý, KTV tiếp nhận, ngày tiếp nhận, ngày hẹn, ngày tạo log hẹn đầu tiên, lỗi, kết luận cấp 1, trạng thái chốt, người / ngày ghi nhận, người / ngày
   chốt) · Hướng dẫn. Số khớp Quản lý khảo sát › Báo cáo.

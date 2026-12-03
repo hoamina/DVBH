@@ -6883,3 +6883,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   đọc lại bằng openpyxl: đủ sheet / cột, ngày là ô ngày thật, % định dạng 0.0%, dòng tổng KTV ngoài vùng lọc; tỷ lệ "Toàn bộ" file KPI = dòng tổng file 120'.
   Local không có ca lỗi 120' đã xác nhận → sheet chi tiết thử bằng 1 dòng giả + chạy câu SQL trên DB local (bỏ điều kiện) đúng cột.
 - Còn lại: người dùng đã tuỳ chỉnh quyền riêng (users.modules) không tự có menu mới → Admin tick thêm ở Quản lý User.
+
+## 2026-12-03 — v1.692: File "Báo cáo hẹn lịch 120'" thêm 2 sheet đầu chỉ DVBH
+
+- Yêu cầu (nguyên văn): "file báo cáo tháng 120' => sửa tên sheet "Theo KTV" => Số liệu. bổ sung 2 sheet đầu: 1. Theo khu vực: Khu vực + các chỉ số
+  phía sau (Chỉ lấy danh sách DVBH, MB1,MB2,MB3, MN1,MN2,MN3) + 1 dòng tổng 2. Theo KTV: Khu vực:, ID KTV + các chỉ số phía sau (Chỉ lấy danh sách
+  DVBH, MB1,MB2,MB3, MN1,MN2,MN3) + 1 dòng tổng => các file có thể tô màu, làm đẹp báo cáo với màu sắc và viền... không?"
+- Đã làm: thứ tự sheet mới Theo khu vực · Theo KTV · Số liệu (= sheet "Theo KTV" cũ) · Chi tiết ca bị tính lỗi · Hướng dẫn.
+  - Theo khu vực = Quản lý khảo sát nhóm theo khu vực, chỉ MB1..MN3, dòng TỔNG DVBH.
+  - Theo KTV = KTV TRONG TỪNG khu vực DVBH (server gọi báo cáo khảo sát lọc từng khu vực + nhóm theo KTV, cùng khoá cache màn khảo sát) → KTV nhận ca 2
+    khu vực có 2 dòng, tổng sheet KTV = tổng sheet khu vực. Hướng dẫn bổ sung mục "Các sheet số liệu".
+- Kiểm thử: typecheck 2 phía; local tháng 06/2026: 5 sheet đúng thứ tự, Theo khu vực 5 khu vực có ca, tổng 123 = tổng sheet Theo KTV 123.
+- Chưa làm: tô màu / viền — thư viện `xlsx` bản miễn phí không ghi được định dạng màu; cần thêm gói `xlsx-js-style` (chờ chủ hệ thống đồng ý cài).

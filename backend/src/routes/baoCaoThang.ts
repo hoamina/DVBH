@@ -44,6 +44,8 @@ function kyThang(thang: string | undefined): { thang: string; start: string; end
 }
 
 // Domain giong SURVEY_REPORT_DOMAINS (survey.ts) - 2 bang phu ben duoi doc cung bang case_dvbh / vi_pham / ket_qua_goi.
+// 6 khu vuc DVBH (chu he thong 2026-12-03: 2 sheet dau file 120' chi lay MB1..MN3).
+const KHU_VUC_DVBH = ["(qldvbh.mb1) Quản lý khu vực MB1", "(qldvbh.mb2) Quản lý khu vực MB2", "(qldvbh.mb3) Quản lý khu vực MB3", "(qldvbh.mn1) Quản lý khu vực MN1", "(qldvbh.mn2) Quản lý khu vực MN2", "(qldvbh.mn3) Quản lý khu vực MN3"];
 const DOMAINS_120 = ["cases", "vi_pham", "ket_qua_goi", "khao_sat_loai_tru"] as const;
 
 /** Ngay tao lan hen DAU TIEN trong case_dvbh.lich_hen (JSON Odoo, migration 0142) - ca QuickSight / chua co log = null. */
@@ -72,6 +74,15 @@ baoCaoThang.get("/hen-lich-120", async (c) => {
 
   // (1) Chi so theo KTV - dung y het tab Bao cao › nhom theo KTV cua Quan ly khao sat.
   const theoKtv = await docSurveyBaoCaoThang(db, "ky_thuat_vien", ky.thang, scope);
+  // (1b) 2 sheet dau (v1.692): theo khu vuc (dim khu_vuc) + KTV TRONG TUNG khu vuc DVBH (loc khu_vuc - cung khoa cache voi man khao sat khi
+  // chon 1 khu vuc + nhom theo KTV) -> KTV lam nhieu khu vuc duoc tach dung, tong sheet KTV = tong sheet khu vuc. Doc tuan tu; bo khu vuc
+  // ngoai pham vi Giam sat.
+  const theoKhuVuc = await docSurveyBaoCaoThang(db, "khu_vuc", ky.thang, scope);
+  const ktvTheoKhuVuc: { khu_vuc: string; rows: typeof theoKtv.rows }[] = [];
+  for (const kv of KHU_VUC_DVBH) {
+    if (scope && !scope.includes(kv)) continue;
+    ktvTheoKhuVuc.push({ khu_vuc: kv, rows: (await docSurveyBaoCaoThang(db, "ky_thuat_vien", ky.thang, scope, kv)).rows });
+  }
 
   const scopeSql = khuVucWhereClause(scope, "c.khu_vuc");
   const anKhoi = khuVucReportExclusionClause("c.khu_vuc");
@@ -125,7 +136,7 @@ baoCaoThang.get("/hen-lich-120", async (c) => {
     const ma = extractMaKtv(r.nhom);
     if (ma && bang.has(ma)) tenMoiNhat[ma] = bang.get(ma)!;
   }
-  return c.json({ thang: ky.thang, ktv: theoKtv.rows, viTri, loi, tenMoiNhat, mocLoaiTru: theoKtv.moc_loai_tru });
+  return c.json({ thang: ky.thang, ktv: theoKtv.rows, khuVuc: theoKhuVuc.rows, ktvTheoKhuVuc, viTri, loi, tenMoiNhat, mocLoaiTru: theoKtv.moc_loai_tru });
 });
 
 // GET /api/bao-cao-thang/kpi?thang=YYYY-MM - so lieu file "Chỉ số KPI tháng" theo khu vuc.

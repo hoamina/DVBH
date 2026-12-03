@@ -32,7 +32,7 @@ const MUC: MucBaoCao[] = [
     icon: "⏱",
     ten: tr("Báo cáo tỷ lệ KTV hẹn lịch với khách hàng trong 120'"),
     moTa: tr("Theo từng KTV: số ca tiếp nhận, % KTV chủ động 120', tỷ lệ % đã gọi hẹn 120', số ca bị tính lỗi — cùng số với Quản lý khảo sát."),
-    sheets: [tr("Theo KTV"), tr("Chi tiết ca bị tính lỗi"), tr("Hướng dẫn")],
+    sheets: [tr("Theo khu vực"), tr("Theo KTV"), tr("Số liệu"), tr("Chi tiết ca bị tính lỗi"), tr("Hướng dẫn")],
   },
   {
     key: "kpi",

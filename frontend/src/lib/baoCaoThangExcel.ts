@@ -33,12 +33,16 @@ function sheet(XLSX: typeof XLSXNS, rows: Cell[][], widths: number[], hangTieuDe
   return ws;
 }
 
+const KV_DVBH = ["MB1", "MB2", "MB3", "MN1", "MN2", "MN3"];
 const thangVn = (thang: string) => `${thang.slice(5, 7)}/${thang.slice(0, 4)}`;
 
 // ======================================= FILE 1: HEN LICH 120' =======================================
 export interface HenLichPayload {
   thang: string;
   ktv: (Num & { nhom: string; loai_tru?: string })[];
+  /** v1.692: dim khu_vuc + KTV trong tung khu vuc DVBH (MB1..MN3) - 2 sheet dau. */
+  khuVuc?: (Num & { nhom: string })[];
+  ktvTheoKhuVuc?: { khu_vuc: string; rows: (Num & { nhom: string; loai_tru?: string })[] }[];
   viTri: { ktv: string; khu_vuc: string | null; tinh: string | null; so_ca: number }[];
   loi: Record<string, unknown>[];
   tenMoiNhat: Record<string, string>;
@@ -84,6 +88,49 @@ export async function taiFileHenLich120(d: HenLichPayload) {
   const tong: Num = {};
   for (const g of ds) for (const c of COT_SO_120) tong[c] = (tong[c] ?? 0) + n(g.so[c]);
 
+  // --- 2 sheet dau (v1.692, chu he thong 2026-12-03): chi 6 khu vuc DVBH MB1..MN3 + 1 dong tong. ---
+  const TIEU_DE_CHI_SO = ["Số ca tiếp nhận trong tháng", "% KTV chủ động 120'", "Tỷ lệ % đã gọi hẹn 120'", "SL ca KTV không hẹn trong 120' (nghi ngờ)",
+    "SL ca đã gọi khảo sát 120'", "SL ca gọi được & KH xác nhận đã hẹn", "Số ca bị tính lỗi 120'"];
+  const chiSo = (s: Num): Cell[] => [n(s.tong_tiep_nhan), chuDong(s), daGoiHen(s), n(s.nghi_ngo_120p), n(s.da_goi_120p), n(s.da_goi_120p_hen_thanh_cong), n(s.vi_pham_120p)];
+  const congVao = (dich: Num, r: Num) => { for (const c of COT_SO_120) dich[c] = (dich[c] ?? 0) + n(r[c]); };
+  const kvTheoNhan = new Map<string, Num>();
+  for (const r of d.khuVuc ?? []) {
+    const nhan = nhanKv(r.nhom);
+    if (!KV_DVBH.includes(nhan)) continue;
+    const o = kvTheoNhan.get(nhan) ?? {};
+    congVao(o, r);
+    kvTheoNhan.set(nhan, o);
+  }
+  const tongKv: Num = {};
+  const sKv: Cell[][] = [["Khu vực", ...TIEU_DE_CHI_SO]];
+  for (const nhan of KV_DVBH) {
+    const o = kvTheoNhan.get(nhan);
+    if (!o) continue;
+    congVao(tongKv, o);
+    sKv.push([nhan, ...chiSo(o)]);
+  }
+  sKv.push([], ["TỔNG DVBH", ...chiSo(tongKv)]);
+
+  const tongKtvKv: Num = {};
+  const sKtvKv: Cell[][] = [["Khu vực", "ID KTV", "Tên KTV / Trạm", ...TIEU_DE_CHI_SO, "Đang loại trừ khảo sát"]];
+  const dsKtvKv = [...(d.ktvTheoKhuVuc ?? [])].sort((a, b) => KV_DVBH.indexOf(nhanKv(a.khu_vuc)) - KV_DVBH.indexOf(nhanKv(b.khu_vuc)));
+  for (const nhom of dsKtvKv) {
+    const g = new Map<string, { ma: string; ten: string; so: Num; loaiTru: string }>();
+    for (const r of nhom.rows) {
+      const k = khoaCua(r.nhom);
+      const ma = maKtv(r.nhom);
+      const o = g.get(k) ?? { ma: ma ?? "", ten: tenBoMa((ma && d.tenMoiNhat[ma]) || r.nhom), so: {}, loaiTru: "" };
+      congVao(o.so, r);
+      if (r.loai_tru && !o.loaiTru) o.loaiTru = r.loai_tru;
+      g.set(k, o);
+    }
+    for (const o of [...g.values()].sort((a, b) => n(b.so.tong_tiep_nhan) - n(a.so.tong_tiep_nhan))) {
+      congVao(tongKtvKv, o.so);
+      sKtvKv.push([nhanKv(nhom.khu_vuc), o.ma, o.ten, ...chiSo(o.so), o.loaiTru]);
+    }
+  }
+  sKtvKv.push([], ["TỔNG DVBH", "", "", ...chiSo(tongKtvKv), ""]);
+
   const s1: Cell[][] = [
     ["ID KTV", "Tên KTV / Trạm", "Khu vực", "Tỉnh", "Số ca tiếp nhận trong tháng", "% KTV chủ động 120'", "Tỷ lệ % đã gọi hẹn 120'",
       "SL ca KTV không hẹn trong 120' (nghi ngờ)", "SL ca đã gọi khảo sát 120'", "SL ca gọi được & KH xác nhận đã hẹn", "Số ca bị tính lỗi 120'", "Đang loại trừ khảo sát"],
@@ -118,7 +165,12 @@ export async function taiFileHenLich120(d: HenLichPayload) {
     ["B3. QC (KSNB) xét cấp 2: chốt lỗi hoặc bỏ lỗi. Kết quả cuối = cấp 2 nếu QC đã xét, chưa xét thì theo kết luận cấp 1 của CSKH."],
     ["Mỗi ca chỉ lấy lần ghi nhận \"Lỗi 120 phút\" MỚI NHẤT (gọi lại nhiều lần không đếm trùng)."],
     [""],
-    ["3. Giải thích từng cột (sheet \"Theo KTV\")"],
+    ["3. Các sheet số liệu"],
+    ["• Theo khu vực: 6 khu vực DVBH (MB1, MB2, MB3, MN1, MN2, MN3) — mỗi ca tính vào khu vực của CA (cột Khu vực trên CRM/Odoo), đúng như Quản lý khảo sát › Báo cáo nhóm theo khu vực. Dòng TỔNG DVBH = cộng 6 khu vực."],
+    ["• Theo KTV: KTV trong từng khu vực DVBH (giống chọn 1 khu vực + nhóm theo KTV ở Quản lý khảo sát). KTV nhận ca ở 2 khu vực sẽ có 2 dòng. Dòng TỔNG DVBH luôn bằng dòng tổng sheet Theo khu vực."],
+    ["• Số liệu: toàn bộ KTV mọi khu vực (kể cả B2B, KDDV, SCVP...), mỗi KTV 1 dòng, khu vực / tỉnh = nơi KTV nhận nhiều ca nhất."],
+    [""],
+    ["4. Giải thích từng cột"],
     ["• ID KTV / Tên KTV / Trạm: mã tài khoản trong ngoặc của trường \"Kỹ thuật viên\" (Đội ngũ/Trạm) trên CRM/Odoo; tên lấy theo ca mới nhất (KTV đổi tên vẫn gộp 1 dòng)."],
     ["• Khu vực / Tỉnh: khu vực, tỉnh xuất hiện NHIỀU NHẤT trong các ca KTV tiếp nhận tháng này."],
     ["• Số ca tiếp nhận trong tháng (A): số ca giao cho KTV có giờ CSKH tiếp nhận trong tháng."],
@@ -131,18 +183,20 @@ export async function taiFileHenLich120(d: HenLichPayload) {
     [`• Đang loại trừ khảo sát: KTV đang nằm trong danh sách loại trừ khảo sát tại ngày cuối kỳ (${d.mocLoaiTru ?? ""}) — ca của KTV này không bị gọi khảo sát lỗi tương ứng.`],
     ["• Dòng TỔNG CÁC KTV (cuối sheet, nằm ngoài vùng lọc): cộng các dòng KTV rồi tính lại tỷ lệ từ tổng (không lấy trung bình các tỷ lệ)."],
     [""],
-    ["4. Sheet \"Chi tiết ca bị tính lỗi\""],
+    ["5. Sheet \"Chi tiết ca bị tính lỗi\""],
     ["• Trạm xử lý = \"Kỹ thuật viên\" (Đội ngũ/Trạm); KTV tiếp nhận = \"KTV triển khai\" Odoo (người thực sự nhận ca, ca CRM cũ = trạm)."],
     ["• Ngày hẹn = \"Thời gian hẹn xử lý\" hiện tại (lần hẹn gần nhất). Ngày tạo log hẹn đầu tiên = thời điểm tạo lần hẹn đầu tiên trong lịch sử lịch hẹn Odoo — trống nếu ca không có lịch hẹn Odoo (ca CRM cũ) → so với Ngày tiếp nhận để thấy KTV hẹn chậm bao lâu."],
     ["• Người ghi nhận / Ngày ghi nhận = CSKH gọi khảo sát và lúc lưu kết luận; Người chốt / Ngày chốt = QC chốt cấp 2 (trống = chưa chốt)."],
     [""],
-    ["5. Lưu ý"],
+    ["6. Lưu ý"],
     ["• Số liệu thay đổi khi CSKH gọi thêm / QC chốt thêm: tải lại sau khi chốt tháng để có số cuối."],
     ["• Giám sát chỉ thấy khu vực mình phụ trách; Admin / TBP / Viewer thấy toàn bộ theo quốc gia + phạm vi báo cáo đang chọn trên app."],
   ];
 
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s1, [16, 44, 10, 18, 14, 14, 14, 16, 14, 16, 12, 34], 1, 2), "Theo KTV");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, sKv, [14, 14, 14, 14, 16, 14, 16, 12], 1, 2), "Theo khu vực");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, sKtvKv, [10, 16, 44, 14, 14, 14, 16, 14, 16, 12, 34], 1, 2), "Theo KTV");
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, s1, [16, 44, 10, 18, 14, 14, 14, 16, 14, 16, 12, 34], 1, 2), "Số liệu");
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s2, [12, 28, 16, 10, 36, 36, 17, 17, 17, 22, 18, 26, 16, 22, 17, 22, 17, 40]), "Chi tiết ca bị tính lỗi");
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [160], 0), "Hướng dẫn");
   XLSX.writeFile(wb, `bao_cao_hen_lich_120_${d.thang}.xlsx`);

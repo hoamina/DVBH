@@ -15171,5 +15171,6 @@
   "Không tải được báo cáo": ["Could not download the report", "Gagal mengunduh laporan"],
   "Chọn tháng rồi bấm tải. File Excel tính tại thời điểm tải, đúng phạm vi khu vực bạn được xem.": ["Pick a month and download. The Excel file is computed at download time, within the areas you can view.", "Pilih bulan lalu unduh. File Excel dihitung saat diunduh, sesuai area yang boleh Anda lihat."],
   "Tháng báo cáo": ["Report month", "Bulan laporan"],
-  "Tải Excel": ["Download Excel", "Unduh Excel"]
+  "Tải Excel": ["Download Excel", "Unduh Excel"],
+  "Số liệu": ["Data","Data"]
 }

@@ -171,7 +171,8 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   - **Hẹn lịch 120'** (theo tháng tiếp nhận): theo KTV (gộp theo mã, tên mới nhất; khu vực / tỉnh = giá trị gặp nhiều nhất trong ca của KTV) —
     % KTV chủ động = (tiếp nhận − nghi ngờ 120') / tiếp nhận; % đã gọi hẹn = (tiếp nhận − (nghi ngờ − gọi được & "Đã hẹn KH")) / tiếp nhận; ca bị tính
     lỗi = dòng vi phạm "Lỗi 120 phút" mới nhất của ca đã xác nhận (QC chốt lỗi, hoặc QC chưa xét mà CSKH kết luận ≠ Không lỗi). Sheet chi tiết: ngày tạo
-    log hẹn đầu tiên = `ngay_tao` nhỏ nhất trong `lich_hen` Odoo. Sheet hướng dẫn.
+    log hẹn đầu tiên = `ngay_tao` nhỏ nhất trong `lich_hen` Odoo. Sheet hướng dẫn. Thứ tự sheet (v1.692): Theo khu vực (chỉ MB1..MN3 + tổng DVBH) ·
+    Theo KTV (KTV trong từng khu vực DVBH — tính theo khu vực của ca, KTV 2 khu vực có 2 dòng; tổng = tổng sheet khu vực) · Số liệu (mọi KTV) · Chi tiết · Hướng dẫn.
   - **Chỉ số KPI** theo khu vực (cột = khu vực, Toàn bộ = tổng tử / tổng mẫu): SLA + 24h (KRF / B2B = Hãng khác / toàn bộ, cũ + mới) và RTAT từ
     Báo cáo theo ngành; doanh thu LK + DV (điều kiện Báo cáo doanh thu); tỷ lệ lỗi lặp (Ca lặp); hẹn lịch 120' + vi phạm (Quản lý khảo sát); giải trình
     tồn = cộng sổ chốt 17:30 đã/cần, bỏ Chủ nhật + ngày loại trừ. Chi phí lương / hài lòng / khiếu nại / hoàn thành công việc: "Chưa có nguồn".

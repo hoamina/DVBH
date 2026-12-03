@@ -1129,8 +1129,8 @@ async function docSurveyBaoCao(c: Context<{ Bindings: Env }>) {
 
 /** "Báo cáo tháng" (routes/baoCaoThang.ts, 2026-12-02): CUNG ham + CUNG khoa cache voi tab Bao cao cua Quan ly khao sat khi chi chon
  * thang (khong loc gi them) -> so trong file Excel khop 100% man hinh. dim = khu_vuc | ky_thuat_vien. */
-export function docSurveyBaoCaoThang(db: D1Database, dim: "khu_vuc" | "ky_thuat_vien", thang: string, scope: string[] | null) {
-  const params: SurveyKhuVucParams = { dim, thang };
+export function docSurveyBaoCaoThang(db: D1Database, dim: "khu_vuc" | "ky_thuat_vien", thang: string, scope: string[] | null, khuVuc?: string) {
+  const params: SurveyKhuVucParams = { dim, thang, khu_vuc: khuVuc };
   const key = buildReportKey("survey/bao-cao-khu-vuc-v9", params, scope);
   return cachedReport(db, key, [...SURVEY_REPORT_DOMAINS, "khao_sat_loai_tru"], () => computeSurveyKhuVucReport(db, params, scope));
 }
