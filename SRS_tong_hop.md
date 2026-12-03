@@ -368,6 +368,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   người đặt = người bấm, người nhận = KTV triển khai (không có thì Trạm), chỉ lõi đã xác nhận (dây / cút đặt ngoài), lõi đã có đơn không đặt lại.
 - v1.572: đặt hàng loạt theo bộ lọc danh sách đang xem; GS có ca ngoài khu vực phụ trách được hỏi có đặt cả khu vực khác không (Không =
   chỉ khu vực mình); bảng lõi dự kiến đặt nhóm theo KTV (mã, số ca, tổng SL, dự kiến tự duyệt / thiếu hàng / bị chặn).
+- **SVIP** (v1.705, chủ hệ thống 03/12/2026): KH mua trong 2 tháng (tháng lịch) tính đến ngày tiếp nhận ca, cộng thêm nhóm KH có "SVIP" từ CRM/Odoo; không
+  có ngày mua → không SVIP. Tab Danh sách: cột SVIP + Ngày mua, lọc kiểu Excel + nút lọc nhanh. Tab Báo cáo: ô chọn Tất cả KH / SVIP / Không SVIP, cột "Ca SVIP".
 - Tab **Báo cáo**: theo khu vực / KTV (`ky_thuat_vien`): tổng ca, đã hoàn thành, tỷ lệ 24h, tỷ lệ SLA (cùng công thức Tổng quát — trên ca
   tính KPI), đã đặt lõi, không thay lõi, chưa đặt lõi, chưa đánh giá lõi; bấm số → mở Danh sách đã lọc đúng nhóm.
 

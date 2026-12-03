@@ -54,6 +54,11 @@ export const TT_LOI_LOC_EXPR = `(CASE WHEN n.thay_loi = 1 THEN 'thay' WHEN n.tha
 // Trang thai don: co don > khong can (khong thay / tu dong khong thay) > khong ap dung (GS chon, hoac ca truoc NSKX_DONG_BO_TU_NGAY) > chua.
 export const TT_DON_EXPR = `(CASE WHEN d.co_don = 1 THEN 'da_len_don' WHEN ${TT_LOI_LOC_EXPR} IN ('khong_thay', 'tu_dong_khong_thay') THEN 'khong_can'
   WHEN n.thay_loi = 2 OR c.thoi_gian_cskh_tiep_nhan < '${NSKX_DONG_BO_TU_NGAY}' THEN 'khong_ap_dung' ELSE 'chua_len_don' END)`;
+// SVIP cua QL NSKX (v1.705, chu he thong 2026-12-03: "bổ sung thêm logic SVIP là khách hàng mua trong 2 tháng tính đến ngày tiếp nhận ca"; chot:
+// 2 thang LICH - ngay mua >= cung ngay 2 thang truoc ngay CSKH tiep nhan; KHONG co ngay mua -> khong phai SVIP; CONG THEM nhom KH CRM/Odoo co "SVIP").
+// 'co' | 'khong'. Chi tinh tren cot cua dong da doc (khong them dong quet D1).
+export const SVIP_EXPR = `(CASE WHEN (COALESCE(c.ngay_mua, '') <> '' AND substr(c.ngay_mua, 1, 10) >= date(substr(c.thoi_gian_cskh_tiep_nhan, 1, 10), '-2 months'))
+  OR COALESCE(c.nhom_kh, '') LIKE '%SVIP%' THEN 'co' ELSE 'khong' END)`;
 const TRANG_THAI_EXPR = "(CASE WHEN c.thoi_gian_hoan_thanh IS NULL THEN 'Đang xử lý' ELSE 'Đã hoàn thành' END)";
 
 /** Cot loc/sap xep cua QL NSKX (alias c = case, n = nskx_loi_loc, d = nskx_don_lk). */
@@ -82,6 +87,8 @@ const COT_NSKX: Record<string, { expr: string; kieu: Kieu }> = {
   tt_loi_loc: { expr: TT_LOI_LOC_EXPR, kieu: "list" },
   tt_don: { expr: TT_DON_EXPR, kieu: "list" },
   loi_da_thay: { expr: "n.ds_loi", kieu: "text" },
+  svip: { expr: SVIP_EXPR, kieu: "list" },
+  ngay_mua: { expr: "c.ngay_mua", kieu: "date" },
   nguoi_xac_nhan: { expr: "n.nguoi_xac_nhan", kieu: "list" },
 };
 
@@ -148,7 +155,7 @@ const COT_DS = `c.id, c.khach_hang, c.khu_vuc, c.ky_thuat_vien, c.ktv_trien_khai
   c.nganh, c.nhom_kh, c.doi_tac, c.nhom_yeu_cau, c.loai_yeu_cau, c.mo_ta_loi, c.noi_dung_xu_ly, c.tien_do_hoan_thanh, c.dung_han,
   c.xu_ly_24h_bucket, c.thoi_gian_cskh_tiep_nhan, c.thoi_gian_hoan_thanh, c.linh_kien_loi,
   ${COT_NSKX.tuoi_ton.expr} AS tuoi_ton, ${TRANG_THAI_EXPR} AS trang_thai, ${DE_XUAT_LOI_EXPR} AS de_xuat_loi,
-  ${TT_LOI_LOC_EXPR} AS tt_loi_loc, ${TT_DON_EXPR} AS tt_don,
+  ${TT_LOI_LOC_EXPR} AS tt_loi_loc, ${TT_DON_EXPR} AS tt_don, ${SVIP_EXPR} AS svip, c.ngay_mua,
   n.thay_loi, n.ds_loi, n.ghi_chu AS ghi_chu_loi, n.nguoi_xac_nhan, n.ngay_xac_nhan, d.don AS don_loi, d.ngay_dong_bo`;
 
 /** WHERE cua danh sach theo DUNG bo loc dang xem (thang / khu vuc / ID / loc cot kieu Excel, ke ca tim tu khoa khong dau) -
@@ -390,6 +397,9 @@ qlNskx.get("/bao-cao", async (c) => {
   const thang = thangBounds(c.req.query("thang"));
   const goc = whereGoc(c, scope, thang);
   const dim = c.req.query("dim") === "ktv" ? "c.ky_thuat_vien" : "c.khu_vuc";
+  // v1.705: loc SVIP (co | khong; rong = tat ca) + cot ca_svip.
+  const svip = c.req.query("svip");
+  const locSvip = svip === "co" || svip === "khong" ? { sql: ` AND ${SVIP_EXPR} = ?`, binds: [svip] } : { sql: "", binds: [] as string[] };
   const { results } = await c.env.DB.prepare(
     `SELECT ${dim} AS nhom, ${dim === "c.ky_thuat_vien" ? "MAX(c.khu_vuc)" : "NULL"} AS khu_vuc,
        COUNT(*) AS tong_ca,
@@ -409,10 +419,11 @@ qlNskx.get("/bao-cao", async (c) => {
        SUM(CASE WHEN ${TT_DON_EXPR} = 'khong_can' THEN 1 ELSE 0 END) AS khong_thay_loi,
        SUM(CASE WHEN ${TT_DON_EXPR} = 'chua_len_don' THEN 1 ELSE 0 END) AS chua_dat_loi,
        SUM(CASE WHEN ${TT_DON_EXPR} = 'khong_ap_dung' THEN 1 ELSE 0 END) AS khong_ap_dung,
-       SUM(CASE WHEN ${TT_LOI_LOC_EXPR} = 'chua_danh_gia' THEN 1 ELSE 0 END) AS chua_danh_gia
-     ${FROM_NSKX} ${goc.sql} GROUP BY 1 ORDER BY tong_ca DESC, 1`,
+       SUM(CASE WHEN ${TT_LOI_LOC_EXPR} = 'chua_danh_gia' THEN 1 ELSE 0 END) AS chua_danh_gia,
+       SUM(CASE WHEN ${SVIP_EXPR} = 'co' THEN 1 ELSE 0 END) AS ca_svip
+     ${FROM_NSKX} ${goc.sql}${locSvip.sql} GROUP BY 1 ORDER BY tong_ca DESC, 1`,
   )
-    .bind(...goc.binds)
+    .bind(...goc.binds, ...locSvip.binds)
     .all();
   return c.json({ rows: results });
 });

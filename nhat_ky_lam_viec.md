@@ -7061,3 +7061,18 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   (`laCaQlNskx`) xét cả mô tả. Migration 0185 chỉ mục một phần `idx_case_mota_nskx`; `GET /ql-nskx/thang` thêm nhánh UNION ALL thứ 3 (bỏ ca đã thuộc 2 nhánh
   trên). Bản lưu file chất lượng TG đổi khoá "-v3" (tập ca tháng cũ đổi).
 - Kiểm thử: typecheck 2 phía + build; EXPLAIN local + production: 3 nhánh đều đi qua chỉ mục; local /ql-nskx/thang = danh sách (T07 851 ca).
+
+## 2026-12-03 (12) — v1.705: QL NSKX — tiêu chí SVIP (mua trong 2 tháng), bộ lọc tab Danh sách + Báo cáo
+
+- Yêu cầu (nguyên văn, chuyển từ phiên "Báo cáo tháng 11"): "trong menu QL NSKX. bổ sung thêm logic SVIP là khách hàng mua trong 2 tháng tính đến ngày tiếp
+  nhận ca. => thêm bộ lọc ở tab chi tiết và lọc ở tab báo cáo".
+- Chủ hệ thống chốt (03/12/2026): 2 tháng LỊCH (ngày mua ≥ cùng ngày 2 tháng trước ngày CSKH tiếp nhận); không có ngày mua → không phải SVIP; CỘNG THÊM nhóm
+  KH CRM/Odoo có chữ "SVIP"; tab Báo cáo thêm cột "Ca SVIP".
+- Số liệu production trước khi làm (SELECT chỉ đọc): ~96% ca NSKX có ngày mua; theo ngày mua T10 104 ca, T11 143 ca (tháng lịch vs 60 ngày lệch 1 ca); nhóm KH
+  SVIP T10 46, T11 76.
+- Đã làm: `SVIP_EXPR` (qlNskx.ts, 'co' | 'khong') — cột `svip` + `ngay_mua` trong danh sách và bộ lọc cột kiểu Excel (COT_NSKX); nút lọc nhanh "SVIP" trên tab
+  Danh sách; cột SVIP (huy hiệu tím) + cột "Ngày mua" (lọc khoảng ngày); `GET /ql-nskx/bao-cao?svip=co|khong` + cột `ca_svip`; tab Báo cáo có ô chọn
+  Tất cả KH / SVIP / Không SVIP (bộ lọc 2 giá trị đối lập nên chọn 1), cột "Ca SVIP", bấm số → Danh sách đã lọc (mang theo lọc SVIP đang chọn); Excel có cột
+  Ca SVIP. Không thêm dòng quét D1 (biểu thức trên dòng đã đọc).
+- Kiểm thử: typecheck 2 phía + i18n (4 câu mới); local tháng 07/2026: danh sách lọc SVIP 36 ca, giá trị cột svip co 36 / khong 815 (= 851); báo cáo Tất cả 851
+  (ca_svip 36), SVIP 36, Không SVIP 815; bấm số → Danh sách gắn lọc "SVIP : SVIP".

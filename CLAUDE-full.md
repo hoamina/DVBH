@@ -839,6 +839,8 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   không dấu (ĐHKK: "dieu hoa" trừ "quat dieu hoa"); "hết 1 năm" ≥ 365 ngày. Đối chiếu file NSKX T10+T11: T11 khớp 100% cột so được.
 - v1.704: `DK_NSKX` thêm `c.mo_ta_loi LIKE '%nskx%'`; migration 0185 partial index `idx_case_mota_nskx`; /ql-nskx/thang 3 nhánh UNION ALL (mỗi nhánh loại
   ca của nhánh trước); `laCaQlNskx` xét mo_ta_loi; PHIEN_BAN_FILE chat-luong-tg "-v3".
+- v1.705 (QL NSKX): `SVIP_EXPR` export ở routes/qlNskx.ts — ngày mua ≥ date(tiếp nhận, '-2 months') OR nhom_kh LIKE '%SVIP%'; COT_NSKX `svip` (list) +
+  `ngay_mua` (date); /bao-cao `?svip=` + cột `ca_svip`; frontend QlNskxModule cột SVIP, lọc nhanh, BaoCaoTab ô chọn SVIP + drill mang lọc svip.
 - Định dạng (v1.693): file Báo cáo tháng dùng `xlsx-js-style` (import động qua `napXlsx()` — gói CommonJS, lấy `default` khi cần), cell `.s` style;
   `sheet(XLSX, rows, widths, { hangTieuDe, boCuoi, cotTyLe, cotLoi, cotKhop, cotTong })` tô màu chung. Các file xuất khác vẫn `xlsx` (không style).
 - Đổi công thức ở màn gốc → file tự theo (dùng chung hàm). Thêm chỉ số KPI: thêm 1 phần tử vào `danhSachChiSo()` + bộ đếm trong `taiFileKpi`.

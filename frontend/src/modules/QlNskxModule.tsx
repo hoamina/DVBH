@@ -19,7 +19,7 @@ import { KhuVucFilterControl } from "../components/KhuVucFilterControl";
 import { LocCotPopover, locCotDangBat, tomTatLoc, GIA_TRI_TRONG, type GiaTriLoc, type KieuLocCot, type LocCot } from "../components/ui/LocCotPopover";
 import { PaginatedTable, type Column } from "../components/ui/PaginatedTable";
 import { api, buildQuery, ApiError } from "../api/client";
-import { fmtDateTime } from "../types";
+import { fmtDate, fmtDateTime } from "../types";
 import { exportRowsToExcel } from "../lib/exportExcel";
 import { useExportRunner } from "../hooks/useExportRunner";
 import { useAuth } from "../auth/AuthContext";
@@ -42,6 +42,8 @@ interface DonLoi {
   trang_thai_hien_tai: string | null;
   ngay_tao: string;
 }
+const nhanSvip = (v: string) => (v === "co" ? "SVIP" : v === "khong" ? tr("Không SVIP") : v);
+
 interface NskxRow {
   id: string;
   khach_hang: string | null;
@@ -69,6 +71,9 @@ interface NskxRow {
   de_xuat_loi: "co" | "khong";
   tt_loi_loc: string;
   tt_don: string;
+  /** v1.705: "co" | "khong" - SVIP cua QL NSKX (mua trong 2 thang lich toi ngay tiep nhan, hoac nhom KH CRM co "SVIP"). */
+  svip: string;
+  ngay_mua: string | null;
   thay_loi: number | null;
   ds_loi: string | null;
   ghi_chu_loi: string | null;
@@ -100,6 +105,7 @@ interface BaoCaoRow {
   chua_dat_loi: number;
   khong_ap_dung: number;
   chua_danh_gia: number;
+  ca_svip: number;
 }
 
 const DE_XUAT: Record<string, string> = { co: tr("Có đề xuất lõi"), khong: tr("Không có") };
@@ -161,13 +167,16 @@ export function QlNskxModule({ openCase, headerExtra }: { openCase: (id: string,
     }
   }
 
-  function drill(nhom: string | null, dim: "khu_vuc" | "ktv", ttDon?: string) {
+  // svip (v1.705): loc SVIP dang chon o tab Bao cao ("co" | "khong" | "") - mang sang danh sach.
+  function drill(nhom: string | null, dim: "khu_vuc" | "ktv", ttDon?: string, svip?: string) {
     const next: Record<string, LocCot> = {};
     // khu_vuc: dong da gop gui "ma goc 1,ma goc 2" (gopTheoKhuVuc) -> loc theo moi ma goc.
     if (nhom !== null) next[dim === "ktv" ? "ky_thuat_vien" : "khu_vuc"] = { in: nhom === "" ? [GIA_TRI_TRONG] : dim === "ktv" ? [nhom] : nhom.split(",") };
     if (ttDon === "da_hoan_thanh") next.trang_thai = { in: ["Đã hoàn thành"] };
     else if (ttDon === "chua_danh_gia") next.tt_loi_loc = { in: ["chua_danh_gia"] };
+    else if (ttDon === "svip") next.svip = { in: ["co"] };
     else if (ttDon) next.tt_don = { in: [ttDon] };
+    if (svip && ttDon !== "svip") next.svip = { in: [svip] };
     setLocDs(next);
     setView("danh-sach");
   }
@@ -291,6 +300,7 @@ function DanhSachNskx({
     { key: "tt_loi_loc", label: tr("Đánh giá lõi"), kieu: "list", nhanGiaTri: nhanTt(TT_LOI_LOC) },
     { key: "tt_don", label: tr("Đơn lõi lọc"), kieu: "list", nhanGiaTri: nhanTt(TT_DON) },
     { key: "de_xuat_loi", label: tr("Đề xuất lõi"), kieu: "list", nhanGiaTri: (v) => DE_XUAT[v] ?? v },
+    { key: "svip", label: "SVIP", kieu: "list", nhanGiaTri: nhanSvip },
     { key: "tinh", label: NHAN_CAP_1[dgMode], kieu: "list" },
     { key: "ky_thuat_vien", label: "KTV", kieu: "list" },
     { key: "nhom_san_pham", label: "Model", kieu: "list" },
@@ -301,6 +311,22 @@ function DanhSachNskx({
     { key: "hoan_thanh", label: tr("Ngày hoàn thành"), kieu: "date" },
   ];
 
+  // v1.705: SVIP = mua trong 2 thang lich toi ngay tiep nhan (hoac nhom KH CRM co "SVIP").
+  const cotSvip: Column<NskxRow> = {
+    key: "svip",
+    header: "SVIP",
+    sortKey: "svip",
+    filter: "list",
+    filterValueLabel: nhanSvip,
+    render: (r) =>
+      r.svip === "co" ? (
+        <span title={tr("Mua trong 2 tháng tính đến ngày tiếp nhận, hoặc nhóm KH có SVIP")}>
+          <Badge tone="violet">SVIP</Badge>
+        </span>
+      ) : (
+        "—"
+      ),
+  };
   const cotTtLoi: Column<NskxRow> = {
     key: "tt_loi_loc",
     header: tr("Đánh giá lõi"),
@@ -374,6 +400,8 @@ function DanhSachNskx({
     { key: "khu_vuc", header: tr("Khu vực"), sortKey: "khu_vuc", filter: "list", filterValueLabel: shortKhuVuc, render: (r) => shortKhuVuc(r.khu_vuc) },
     { key: "ky_thuat_vien", header: "KTV", sortKey: "ky_thuat_vien", filter: "list", render: (r) => r.ktv_trien_khai ?? r.ky_thuat_vien ?? "—" },
     { key: "tiep_nhan", header: tr("Tiếp nhận"), sortKey: "tiep_nhan", filter: "date", render: (r) => fmtDateTime(r.thoi_gian_cskh_tiep_nhan) },
+    cotSvip,
+    { key: "ngay_mua", header: tr("Ngày mua"), sortKey: "ngay_mua", filter: "date", render: (r) => (r.ngay_mua ? fmtDate(r.ngay_mua) : "—") },
     ...(cheDo === "danh-gia"
       ? [cotLinhKien, cotTtLoi, cotTtDon]
       : [
@@ -568,14 +596,16 @@ function DanhSachNskx({
   );
 }
 
-type CotBaoCao = "nhom" | "tong_ca" | "da_hoan_thanh" | "ty_24h" | "ty_sla" | "da_dat_loi" | "khong_thay_loi" | "chua_dat_loi" | "khong_ap_dung" | "chua_danh_gia";
+type CotBaoCao = "nhom" | "tong_ca" | "da_hoan_thanh" | "ty_24h" | "ty_sla" | "da_dat_loi" | "khong_thay_loi" | "chua_dat_loi" | "khong_ap_dung" | "chua_danh_gia" | "ca_svip";
 
-function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; onDrill: (nhom: string | null, dim: "khu_vuc" | "ktv", tt?: string) => void }) {
+function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; onDrill: (nhom: string | null, dim: "khu_vuc" | "ktv", tt?: string, svip?: string) => void }) {
   const [dim, setDim] = useLocalStorageState<"khu_vuc" | "ktv">("filters:ql-nskx-bao-cao-dim", "khu_vuc");
+  // v1.705: loc SVIP - bo loc 2 gia tri doi lap (SVIP / Khong SVIP, rong = tat ca) nen dung o chon 1.
+  const [svip, setSvip] = useLocalStorageState<string>("filters:ql-nskx-bao-cao-svip", "");
   const [sapXep, setSapXep] = useState<{ cot: CotBaoCao; chieu: "asc" | "desc" }>({ cot: "nhom", chieu: "asc" });
   const [timNhom, setTimNhom] = useState("");
   const sla = useSlaCheDo(thang);
-  const params = { thang, khu_vuc: khuVuc || undefined, dim };
+  const params = { thang, khu_vuc: khuVuc || undefined, dim, svip: svip || undefined };
   const { data, isLoading, isError } = useQuery({
     queryKey: ["ql-nskx", "bao-cao", params],
     queryFn: () => api.get<{ rows: BaoCaoRow[] }>(`/ql-nskx/bao-cao${buildQuery(params)}`),
@@ -606,7 +636,7 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
     });
   }, [data, timNhom, sapXep, sla.apDung, dim]);
   const tong = useMemo(() => {
-    const t: BaoCaoRow = { nhom: null, khu_vuc: null, tong_ca: 0, da_hoan_thanh: 0, duoi_24h: 0, co_tinh_24h: 0, dung_han: 0, co_tinh_sla: 0, da_dat_loi: 0, khong_thay_loi: 0, chua_dat_loi: 0, khong_ap_dung: 0, chua_danh_gia: 0 };
+    const t: BaoCaoRow = { nhom: null, khu_vuc: null, tong_ca: 0, da_hoan_thanh: 0, duoi_24h: 0, co_tinh_24h: 0, dung_han: 0, co_tinh_sla: 0, da_dat_loi: 0, khong_thay_loi: 0, chua_dat_loi: 0, khong_ap_dung: 0, chua_danh_gia: 0, ca_svip: 0 };
     for (const r of rows) for (const k of Object.keys(t) as (keyof BaoCaoRow)[]) if (typeof r[k] === "number") (t[k] as number) += r[k] as number;
     return t;
   }, [rows]);
@@ -621,13 +651,14 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
     { cot: "chua_dat_loi", label: tr("Chưa đặt lõi"), tt: "chua_len_don" },
     { cot: "khong_ap_dung", label: tr("Không áp dụng"), tt: "khong_ap_dung" },
     { cot: "chua_danh_gia", label: tr("Chưa đánh giá lõi"), tt: "chua_danh_gia" },
+    { cot: "ca_svip", label: tr("Ca SVIP"), tt: "svip" },
   ];
   const o = (r: BaoCaoRow, c: (typeof COTS)[number], laTong: boolean) => {
     if (c.cot === "ty_24h") return pct(r.duoi_24h, r.co_tinh_24h);
     if (c.cot === "ty_sla") return pct(r.dung_han, r.co_tinh_sla);
     const v = r[c.cot as keyof BaoCaoRow] as number;
     return (
-      <button type="button" className="hover:underline text-[var(--ocean-700)]" onClick={() => onDrill(laTong ? null : ((r as { _kv?: string })._kv ?? r.nhom ?? ""), dim, c.cot === "tong_ca" ? undefined : c.tt)}>
+      <button type="button" className="hover:underline text-[var(--ocean-700)]" onClick={() => onDrill(laTong ? null : ((r as { _kv?: string })._kv ?? r.nhom ?? ""), dim, c.cot === "tong_ca" ? undefined : c.tt, svip)}>
         {v}
       </button>
     );
@@ -648,10 +679,11 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
         chua_dat_loi: r.chua_dat_loi,
         khong_ap_dung: r.khong_ap_dung,
         chua_danh_gia: r.chua_danh_gia,
+        ca_svip: r.ca_svip,
       })),
-      `bao_cao_nskx_${thang}${sla.apDung === "moi" ? "_sla_moi" : ""}.xlsx`,
+      `bao_cao_nskx_${thang}${svip ? `_svip_${svip}` : ""}${sla.apDung === "moi" ? "_sla_moi" : ""}.xlsx`,
       "Data",
-      { nhom: dim === "khu_vuc" ? "Khu vực" : "KTV", tong_ca: "Tổng ca", da_hoan_thanh: "Đã hoàn thành", ty_24h: sla.apDung === "moi" ? "Tỷ lệ 24h (SLA mới)" : "Tỷ lệ 24h", ty_sla: sla.apDung === "moi" ? "Tỷ lệ SLA mới (không loại trừ)" : "Tỷ lệ SLA", da_dat_loi: "Đã đặt lõi", khong_thay_loi: "Không thay lõi", chua_dat_loi: "Chưa đặt lõi", khong_ap_dung: "Không áp dụng", chua_danh_gia: "Chưa đánh giá lõi" },
+      { nhom: dim === "khu_vuc" ? "Khu vực" : "KTV", tong_ca: "Tổng ca", da_hoan_thanh: "Đã hoàn thành", ty_24h: sla.apDung === "moi" ? "Tỷ lệ 24h (SLA mới)" : "Tỷ lệ 24h", ty_sla: sla.apDung === "moi" ? "Tỷ lệ SLA mới (không loại trừ)" : "Tỷ lệ SLA", da_dat_loi: "Đã đặt lõi", khong_thay_loi: "Không thay lõi", chua_dat_loi: "Chưa đặt lõi", khong_ap_dung: "Không áp dụng", chua_danh_gia: "Chưa đánh giá lõi", ca_svip: "Ca SVIP" },
       { skipColumnPicker: true },
     );
   }
@@ -673,6 +705,15 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
           onChange={(e) => setTimNhom(e.target.value)}
           placeholder={dim === "ktv" ? tr("Lọc KTV…") : tr("Lọc khu vực…")}
           className="focus-ring w-44 border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm"
+        />
+        <Select
+          value={svip}
+          onChange={setSvip}
+          options={[
+            { value: "", label: tr("Tất cả KH") },
+            { value: "co", label: "SVIP" },
+            { value: "khong", label: tr("Không SVIP") },
+          ]}
         />
         <SlaCheDoToggle value={sla.cheDo} onChange={sla.setCheDo} khoa={sla.khoa} />
         <span className="text-xs text-[var(--ink-500)]">

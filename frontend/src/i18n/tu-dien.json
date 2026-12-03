@@ -15188,5 +15188,9 @@
   "Chỉ tính lại khi vừa có dữ liệu mới cần đưa vào (vd QC vừa chốt lỗi, vừa import ca). Tính lại sẽ thay số cho mọi người tải sau đó.": ["Only recalculate when new data must be included (e.g. QC just confirmed errors, cases just imported). Recalculating replaces the figures for everyone downloading afterwards.", "Hitung ulang hanya bila ada data baru yang harus dimasukkan (mis. QC baru mengonfirmasi kesalahan, kasus baru diimpor). Hitung ulang mengganti angka untuk semua yang mengunduh sesudahnya."],
   "BC chất lượng kênh trả góp": ["Installment channel quality report", "Laporan kualitas kanal cicilan"],
   "Ca NSKX + Minh Thành hoàn thành trong tháng: thông tin ca, lõi đã thay, tình trạng đặt lõi, phân loại 1 năm, tuần, lỗi sản xuất / lắp đặt / khách quan, nguồn chịu phí.": ["NSKX + Minh Thanh cases completed in the month: case details, replaced cores, core order status, 1-year classification, week, manufacturing / installation / external errors, cost bearer.", "Kasus NSKX + Minh Thanh yang selesai dalam bulan: detail kasus, inti yang diganti, status pesanan inti, klasifikasi 1 tahun, minggu, kesalahan produksi / pemasangan / eksternal, penanggung biaya."],
-  "Tổng hợp": ["Summary", "Ringkasan"]
+  "Tổng hợp": ["Summary", "Ringkasan"],
+  "Không SVIP": ["Not SVIP", "Bukan SVIP"],
+  "Mua trong 2 tháng tính đến ngày tiếp nhận, hoặc nhóm KH có SVIP": ["Bought within 2 months before the case was received, or customer group contains SVIP", "Dibeli dalam 2 bulan sebelum kasus diterima, atau grup pelanggan berisi SVIP"],
+  "Ca SVIP": ["SVIP cases", "Kasus SVIP"],
+  "Tất cả KH": ["All customers", "Semua pelanggan"]
 }

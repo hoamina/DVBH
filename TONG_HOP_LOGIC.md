@@ -95,6 +95,8 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
 - **Ca NSKX** (menu QL NSKX, đặt lõi, BC chất lượng kênh TG — v1.701, v1.704): đối tác NSKX / [NSKX] HOẶC tên KH HOẶC mô tả có "nskx" (không phân biệt
   hoa thường, vd mô tả "NSKX báo ca: …"), chỉ VN.
   Nút "Phạm vi báo cáo: NSKX" vẫn chỉ theo đối tác.
+  **SVIP (QL NSKX, v1.705)**: ngày mua ≥ cùng ngày 2 tháng LỊCH trước ngày CSKH tiếp nhận, HOẶC nhóm KH CRM/Odoo có "SVIP"; không có ngày mua (và không
+  thuộc nhóm SVIP) → không SVIP. Lọc ở tab Danh sách (cột / lọc nhanh) và tab Báo cáo (ô chọn + cột "Ca SVIP").
 - **Thiếu linh kiện**: tồn kho MB / MN / KTV kéo từ app Đặt linh kiện (mỗi giờ 8h–18h T2–T7, 1 phiên bản), tình trạng từng mã
   (kho có hàng → KTV giữ → hết hàng chưa / trễ / chờ PO), hồ sơ linh kiện.
 - **PO đặt hàng**: nhận từ app EO mua hàng (mỗi dòng EO = 1 PO).
