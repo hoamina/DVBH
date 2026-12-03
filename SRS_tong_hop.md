@@ -508,6 +508,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Quyết định đã chốt: ca bị tính lỗi = vi phạm đã xác nhận; KH B2B = ngoài nhóm đối tác KRF; SLA / 24h / RTAT có cả bản cũ và mới.
 - Số liệu (v1.694, chủ hệ thống: "2 báo cáo này là số cố định, chỉ cần tính 1 lần 1 ngày, tính lại nếu bấm tính lại"): mỗi ngày tính 1 lần, giữ
   cố định cả ngày; mỗi thẻ có nút "↻ Tính lại"; file ghi thời điểm tính.
+- v1.697 (nguyên văn "Các tháng cũ không tính lại tự động, chỉ tính lại tháng cũ nếu có người bấm"): tháng đã qua giữ số đã tính, không tự tính lại
+  khi sang ngày mới; chỉ "↻ Tính lại" mới tính lại. Tháng hiện tại vẫn 1 lần / ngày.
 - v1.695 (nguyên văn "thêm thời gian tạo báo cáo gần nhất để người dùng hạn chế bấm lại"): mỗi thẻ luôn hiện "Báo cáo gần nhất: giờ ngày · người
   tạo" (xanh lá = của hôm nay, tải sẽ dùng lại; xám = ngày trước / chưa có). Bấm Tính lại khi đã có số hôm nay → hộp xác nhận "Vẫn tính lại" / "Huỷ".
 - Định dạng file (v1.693): tiêu đề bảng xanh chữ trắng, viền mọi ô, dòng tổng nền xanh nhạt; tỷ lệ 120' tô theo mục tiêu 90% (≥ 90% xanh lá,

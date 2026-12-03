@@ -287,7 +287,7 @@ export async function taiFileHenLich120(goc: HenLichPayload) {
     [""],
     ["1. Báo cáo này là gì?"],
     ["Đo việc KTV/CTV/Trạm có gọi hẹn lịch với khách hàng trong vòng 120 phút (2 giờ) kể từ khi nhận ca hay không. Số liệu lấy từ menu Quản lý khảo sát › Báo cáo (nhóm theo KTV), cùng công thức, cùng dữ liệu."],
-    [`Số liệu tính lúc ${lucTinh} — mỗi ngày tính 1 lần (lần tải đầu tiên trong ngày), cả ngày tải lại vẫn ra đúng số này; muốn số mới bấm "Tính lại" trên app.`],
+    [`Số liệu tính lúc ${lucTinh}. Tháng hiện tại: mỗi ngày tính 1 lần (lần tải đầu tiên), cả ngày giữ cố định. Tháng đã qua: giữ cố định, chỉ tính lại khi có người bấm "Tính lại" trên app.`],
     [`Kỳ báo cáo: các ca có "Thời gian CSKH tiếp nhận" trong tháng ${tv} (theo giờ Việt Nam), không tính ca đã huỷ / lưu trữ và các khu vực ẩn khỏi báo cáo (KRF bán lẻ, ĐMX CSKH...).`],
     [""],
     ["2. Ghi nhận ra sao?"],
@@ -511,7 +511,7 @@ export async function taiFileKpi(d: KpiPayload) {
   const s3: Cell[][] = [
     [`GIẢI THÍCH CÁCH TÍNH CHỈ SỐ KPI — THÁNG ${tv}`],
     ["Đối chiếu file mẫu \"Bộ KPI của TBP, TNGS và doanh thu\". Mỗi khu vực (MB1…MN3, B2B, KDDV…) = 1 cột như mẫu; cột Toàn bộ = cộng tử số và mẫu số các khu vực rồi chia (không lấy trung bình tỷ lệ). Số cố định trong ngày; sau khi chốt tháng bấm Tính lại để lấy số cuối."],
-    [d.tinh_luc ? `Số liệu tính lúc ${d.tinh_luc.slice(11, 16)} ngày ${d.tinh_luc.slice(8, 10)}/${d.tinh_luc.slice(5, 7)}/${d.tinh_luc.slice(0, 4)} — mỗi ngày tính 1 lần, cả ngày giữ cố định; muốn số mới bấm "Tính lại" trên app.` : ""],
+    [d.tinh_luc ? `Số liệu tính lúc ${d.tinh_luc.slice(11, 16)} ngày ${d.tinh_luc.slice(8, 10)}/${d.tinh_luc.slice(5, 7)}/${d.tinh_luc.slice(0, 4)}. Tháng hiện tại: mỗi ngày tính 1 lần, cả ngày giữ cố định. Tháng đã qua: giữ cố định, chỉ tính lại khi có người bấm "Tính lại" trên app.` : ""],
     ["Độ khớp: Khớp = cùng định nghĩa với mẫu · Gần đúng = app có số gần nghĩa, xem cột Lưu ý · Chưa có nguồn = app không có dữ liệu, cần lấy ngoài app."],
     ["Khu vực gộp như mọi báo cáo của app (2 mã B2B cũ/mới gộp 1; tài khoản CTV/TEST về khu vực chuẩn); ẩn KRF bán lẻ / ĐMX CSKH. Giám sát chỉ thấy khu vực phụ trách."],
     [""],

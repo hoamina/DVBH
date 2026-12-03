@@ -6947,3 +6947,16 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: nhãn menu + tiêu đề màn + tên module ở Quản lý User (`navConfig.ts` NAV_GROUPS + MODULE_TITLES), bản dịch EN "Monthly KPI reports" /
   ID "Laporan KPI bulanan". Mã module `bao-cao-thang`, đường API `/api/bao-cao-thang/*` và quyền đã cấp giữ nguyên.
 - Kiểm thử: typecheck frontend + i18n + build.
+
+## 2026-12-03 (6) — v1.697: BC KPIs tháng — tháng đã qua giữ số cố định, chỉ tính lại khi bấm
+
+- Yêu cầu (nguyên văn): "Các tháng cũ không tính lại tự động, chỉ tính lại tháng cũ nếu có người bấm".
+- Đã làm (`routes/baoCaoThang.ts`):
+  - `laThangCu(thang)` = tháng trước tháng hiện tại (giờ VN). Tháng đã qua: bản đã lưu dùng lại mãi (kể cả sang ngày mới), chỉ tính lại khi bấm
+    "Tính lại". Tháng hiện tại: như cũ, 1 lần / ngày. Chưa có bản lưu thì lần tải đầu vẫn tính.
+  - Khoá lưu đổi `rpt:bao-cao-thang/file-*` → `bct:bao-cao-thang/file-*`: khoá "rpt:%" bị dọn sau 7 ngày (`donRacCacheBaoCao`), bản tháng cũ phải
+    giữ lâu. Bản lưu cũ theo khoá rpt: tự bị dọn; lần tải đầu sau khi deploy sẽ tính lại 1 lần.
+  - `/trang-thai` trả thêm `thang_cu`, `dung_lai`. Màn: tháng đã qua có bản lưu → ô xanh "Tháng đã qua — số giữ cố định, bấm Tải Excel dùng lại số
+    này; chỉ tính lại khi bấm Tính lại"; bấm Tính lại luôn hỏi xác nhận khi đang có số dùng lại. File Excel ghi rõ quy tắc tháng hiện tại / tháng đã qua.
+- Kiểm thử: typecheck 2 phía + i18n; local giả lập bản lưu ngày 20/11: tháng 06 tải lại giữ bản cũ, tháng 12 tự tính mới, trang-thai đúng
+  (06: thang_cu + dung_lai; 12: la_hom_nay), tháng 06 bấm Tính lại thì tính mới; màn hình hiện đúng câu tháng đã qua.

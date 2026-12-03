@@ -819,6 +819,8 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   (precomputed_cache, khoá `rpt:bao-cao-thang/file-*`, ngày VN, `?tinh_lai=1`, chặn 2 phút) và `thuLaiKhiQuaTai()` (overloaded → 3s/6s).
 - v1.695: `GET /trang-thai?thang=` → `{ "hen-lich-120" | "kpi": { tinh_luc, tinh_boi, la_hom_nay } | null }` (json_extract 2 dòng cache theo khoá
   `khoaFile()`); `soTrongNgay(..., nguoi, ...)` lưu `tinh_boi`. Màn: query `bao-cao-thang-trang-thai`, refetch sau mỗi lần tải; hộp xác nhận Tính lại.
+- v1.697: khoá bản lưu `bct:bao-cao-thang/file-<loại>|thang=…|scope=…` (không "rpt:" để khỏi bị `donRacCacheBaoCao` xoá sau 7 ngày); `laThangCu()` →
+  tháng đã qua dùng lại bản lưu bất kể ngày, chỉ `?tinh_lai=1` tính lại; `/trang-thai` thêm `thang_cu`, `dung_lai`.
 - Định dạng (v1.693): file Báo cáo tháng dùng `xlsx-js-style` (import động qua `napXlsx()` — gói CommonJS, lấy `default` khi cần), cell `.s` style;
   `sheet(XLSX, rows, widths, { hangTieuDe, boCuoi, cotTyLe, cotLoi, cotKhop, cotTong })` tô màu chung. Các file xuất khác vẫn `xlsx` (không style).
 - Đổi công thức ở màn gốc → file tự theo (dùng chung hàm). Thêm chỉ số KPI: thêm 1 phần tử vào `danhSachChiSo()` + bộ đếm trong `taiFileKpi`.

@@ -47,6 +47,10 @@ interface TrangThaiFile {
   tinh_luc: string;
   tinh_boi: string | null;
   la_hom_nay: boolean;
+  /** v1.697: thang da qua - so giu co dinh. */
+  thang_cu?: boolean;
+  /** Bam Tai Excel se dung lai ban nay (hom nay, hoac thang da qua). */
+  dung_lai?: boolean;
 }
 const gioNgay = (luc: string) => `${luc.slice(11, 16)} ${luc.slice(8, 10)}/${luc.slice(5, 7)}/${luc.slice(0, 4)}`;
 
@@ -88,7 +92,7 @@ export function BaoCaoThangModule() {
     <div className="max-w-[1100px] mx-auto space-y-4">
       <Card className="p-5 flex flex-wrap items-center gap-4">
         <div className="flex-1 min-w-[240px]">
-          <div className="text-[14px] text-[var(--ink-600)]">{tr("Chọn tháng rồi bấm tải. Số liệu tính 1 lần mỗi ngày (lần tải đầu tiên) và giữ cố định cả ngày; bấm Tính lại để lấy số mới nhất. Đúng phạm vi khu vực bạn được xem.")}</div>
+          <div className="text-[14px] text-[var(--ink-600)]">{tr("Chọn tháng rồi bấm tải. Tháng hiện tại: số tính 1 lần mỗi ngày (lần tải đầu tiên), giữ cố định cả ngày. Tháng đã qua: số giữ cố định, chỉ tính lại khi có người bấm Tính lại. Đúng phạm vi khu vực bạn được xem.")}</div>
         </div>
         <div className="w-56">
           <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-400)] mb-1">{tr("Tháng báo cáo")}</div>
@@ -108,6 +112,7 @@ export function BaoCaoThangModule() {
       <div className="grid gap-4 md:grid-cols-2">
         {MUC.map((m) => {
           const st = trangThai?.[m.key] ?? null;
+          const dungLai = !!(st?.dung_lai ?? st?.la_hom_nay);
           return (
             <Card key={m.key} className="p-5 flex flex-col gap-3">
               <div className="flex items-start gap-3">
@@ -126,33 +131,35 @@ export function BaoCaoThangModule() {
               </div>
               {/* Lan tao bao cao gan nhat - hom nay: xanh la (tai se dung lai so nay); ngay truoc / chua co: xam (lan tai se tinh moi). */}
               <div
-                className={`rounded-xl px-3 py-2 text-[12.5px] leading-snug ${st?.la_hom_nay ? "bg-[var(--teal-100,#e2f6e7)] text-[var(--teal-600,#1d8a3c)]" : "bg-[var(--surface-100,#f5f5f7)] text-[var(--ink-600)]"}`}
+                className={`rounded-xl px-3 py-2 text-[12.5px] leading-snug ${dungLai ? "bg-[var(--teal-100,#e2f6e7)] text-[var(--teal-600,#1d8a3c)]" : "bg-[var(--surface-100,#f5f5f7)] text-[var(--ink-600)]"}`}
               >
                 {st ? (
                   <>
                     <div className="font-semibold tabular-nums">
-                      {st.la_hom_nay ? "✓ " : ""}
+                      {dungLai ? "✓ " : ""}
                       {tr("Báo cáo gần nhất")}: {gioNgay(st.tinh_luc)}
                       {st.tinh_boi ? ` · ${tr("người tạo")} ${st.tinh_boi}` : ""}
                     </div>
                     <div className="opacity-90">
-                      {st.la_hom_nay
-                        ? tr("Đã có số hôm nay — bấm Tải Excel dùng lại số này, không cần Tính lại.")
-                        : tr("Số của ngày trước — lần tải hôm nay sẽ tự tính mới.")}
+                      {st.thang_cu
+                        ? tr("Tháng đã qua — số giữ cố định, bấm Tải Excel dùng lại số này; chỉ tính lại khi bấm Tính lại.")
+                        : st.la_hom_nay
+                          ? tr("Đã có số hôm nay — bấm Tải Excel dùng lại số này, không cần Tính lại.")
+                          : tr("Số của ngày trước — lần tải hôm nay sẽ tự tính mới.")}
                     </div>
                   </>
                 ) : (
                   <div>{tr("Chưa có báo cáo tháng này — lần tải đầu sẽ tính mới (mất vài giây).")}</div>
                 )}
               </div>
-              {hoiTinhLai === m.key && st?.la_hom_nay && (
+              {hoiTinhLai === m.key && st && dungLai && (
                 <div className="rounded-xl bg-[var(--amber-100,#fff1dc)] text-[var(--amber-700,#9c4f00)] px-3 py-2.5 text-[12.5px] leading-snug">
                   <div className="font-semibold">
-                    {tr("Số hôm nay đã được tính lúc")} {gioNgay(st.tinh_luc)}
+                    {tr("Số đang dùng được tính lúc")} {gioNgay(st.tinh_luc)}
                     {st.tinh_boi ? ` (${st.tinh_boi})` : ""}.
                   </div>
                   <div className="mt-0.5">
-                    {tr("Chỉ tính lại khi vừa có dữ liệu mới cần đưa vào (vd QC vừa chốt lỗi, vừa import ca). Tính lại sẽ thay số cho mọi người tải trong hôm nay.")}
+                    {tr("Chỉ tính lại khi vừa có dữ liệu mới cần đưa vào (vd QC vừa chốt lỗi, vừa import ca). Tính lại sẽ thay số cho mọi người tải sau đó.")}
                   </div>
                   <div className="mt-2 flex gap-2">
                     <Btn size="sm" className="rounded-full" onClick={() => tai(m.key, true)}>
@@ -171,7 +178,7 @@ export function BaoCaoThangModule() {
                 <Btn
                   variant="ghost"
                   className="rounded-full"
-                  onClick={() => (st?.la_hom_nay ? setHoiTinhLai(m.key) : tai(m.key, true))}
+                  onClick={() => (dungLai ? setHoiTinhLai(m.key) : tai(m.key, true))}
                   loading={dangTai === `${m.key}:tinh-lai`}
                   disabled={!!dangTai && dangTai !== `${m.key}:tinh-lai`}
                   title={tr("Bỏ số đã tính trong ngày, tính lại từ dữ liệu mới nhất rồi tải file")}
