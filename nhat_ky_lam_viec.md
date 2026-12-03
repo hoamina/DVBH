@@ -6927,3 +6927,16 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck 2 phía + i18n; local: tải lần 1 tính + lưu, lần 2 trả đúng bản đã lưu, "Tính lại" < 2 phút trả bản cũ, > 2 phút tính mới, bản
   lưu ngày hôm qua tự tính lại; file dựng lại: 5 khu vực DVBH khớp bản v1.692 (MB2 28 · MB3 41 · MN1 33 · MN2 17 · MN3 4, tổng 123 = tổng sheet
   Theo KTV), Số liệu 129 như cũ. Chưa kiểm được trên production (cần tài khoản đăng nhập) — nhờ chủ hệ thống bấm thử.
+
+## 2026-12-03 (4) — v1.695: Báo cáo tháng hiện "Báo cáo gần nhất" + xác nhận trước khi Tính lại
+
+- Yêu cầu (nguyên văn): "thêm thời gian tạo báo cáo gần nhất để người dùng hạn chế bấm lại".
+- Đã làm:
+  - `GET /api/bao-cao-thang/trang-thai?thang=` → lần tính gần nhất của 2 file (tháng + phạm vi đang xem): giờ tính, người tạo, có phải hôm nay
+    (đọc 2 dòng `precomputed_cache` theo khoá, chỉ lấy vài trường JSON). Bản lưu ghi thêm `tinh_boi` = tên gọi / tên / email người bấm.
+  - Mỗi thẻ hiện ô "Báo cáo gần nhất: HH:MM dd/mm/yyyy · người tạo …": xanh lá nếu là hôm nay ("bấm Tải Excel dùng lại số này, không cần Tính lại"),
+    xám nếu là ngày trước ("lần tải hôm nay sẽ tự tính mới") hoặc chưa có. Tải / tính lại xong tự cập nhật ô này.
+  - Bấm "↻ Tính lại" khi số hôm nay đã có → hiện hộp cam xác nhận (đã tính lúc …, bởi …; chỉ tính lại khi có dữ liệu mới; tính lại thay số cho mọi
+    người tải hôm nay) với nút "Vẫn tính lại" / "Huỷ". Chưa có số hôm nay thì tính luôn.
+- Kiểm thử: typecheck 2 phía + i18n (8 câu mới); local: ô hiện "✓ Báo cáo gần nhất: 08:23 03/12/2026", bấm Tính lại ra hộp xác nhận, "Vẫn tính lại"
+  → ô đổi thành "08:34 03/12/2026 · người tạo Test Admin"; thẻ KPI chưa có số hiện "Chưa có báo cáo tháng này".

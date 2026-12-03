@@ -15176,5 +15176,13 @@
   "Chọn tháng rồi bấm tải. Số liệu tính 1 lần mỗi ngày (lần tải đầu tiên) và giữ cố định cả ngày; bấm Tính lại để lấy số mới nhất. Đúng phạm vi khu vực bạn được xem.": ["Pick a month and download. Figures are computed once a day (first download) and stay fixed all day; press Recalculate for the latest figures. Limited to the areas you can view.", "Pilih bulan lalu unduh. Angka dihitung sekali sehari (unduhan pertama) dan tetap sepanjang hari; tekan Hitung ulang untuk angka terbaru. Sesuai area yang boleh Anda lihat."],
   "Bỏ số đã tính trong ngày, tính lại từ dữ liệu mới nhất rồi tải file": ["Discard today's figures, recalculate from the latest data and download", "Buang angka hari ini, hitung ulang dari data terbaru lalu unduh"],
   "Tính lại": ["Recalculate", "Hitung ulang"],
-  "Số tính lúc": ["Computed at", "Dihitung pada"]
+  "Số tính lúc": ["Computed at", "Dihitung pada"],
+  "Báo cáo gần nhất": ["Latest report", "Laporan terakhir"],
+  "người tạo": ["created by", "dibuat oleh"],
+  "Đã có số hôm nay — bấm Tải Excel dùng lại số này, không cần Tính lại.": ["Today's figures exist — Download Excel reuses them, no need to recalculate.", "Angka hari ini sudah ada — Unduh Excel memakai angka ini, tidak perlu hitung ulang."],
+  "Số của ngày trước — lần tải hôm nay sẽ tự tính mới.": ["Figures from an earlier day — today's first download recalculates automatically.", "Angka dari hari sebelumnya — unduhan pertama hari ini akan menghitung ulang otomatis."],
+  "Chưa có báo cáo tháng này — lần tải đầu sẽ tính mới (mất vài giây).": ["No report for this month yet — the first download computes it (takes a few seconds).", "Belum ada laporan bulan ini — unduhan pertama akan menghitungnya (beberapa detik)."],
+  "Số hôm nay đã được tính lúc": ["Today's figures were computed at", "Angka hari ini dihitung pada"],
+  "Chỉ tính lại khi vừa có dữ liệu mới cần đưa vào (vd QC vừa chốt lỗi, vừa import ca). Tính lại sẽ thay số cho mọi người tải trong hôm nay.": ["Only recalculate when new data must be included (e.g. QC just confirmed errors, cases just imported). Recalculating replaces the figures for everyone downloading today.", "Hitung ulang hanya bila ada data baru yang harus dimasukkan (mis. QC baru mengonfirmasi kesalahan, kasus baru diimpor). Hitung ulang mengganti angka untuk semua yang mengunduh hari ini."],
+  "Vẫn tính lại": ["Recalculate anyway", "Tetap hitung ulang"]
 }

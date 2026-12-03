@@ -65,21 +65,22 @@ const DOMAINS_120 = ["cases", "vi_pham", "ket_qua_goi", "khao_sat_loai_tru"] as 
 // ban da luu (khong doc D1 tinh lai, ke ca khi co import moi); ?tinh_lai=1 -> tinh moi + ghi de. Chan bam lien: ban vua tinh < 2 phut thi tra
 // ban do. Khoa "rpt:..." -> tu don sau 7 ngay nhu moi cache bao cao.
 const CHAN_TINH_LAI_MS = 2 * 60 * 1000;
-async function soTrongNgay<T>(db: D1Database, loai: string, thang: string, scope: string[] | null, tinhLai: boolean, tinh: () => Promise<T>) {
-  const key = buildReportKey(`bao-cao-thang/file-${loai}`, { thang }, scope);
+const khoaFile = (loai: string, thang: string, scope: string[] | null) => buildReportKey(`bao-cao-thang/file-${loai}`, { thang }, scope);
+async function soTrongNgay<T>(db: D1Database, loai: string, thang: string, scope: string[] | null, tinhLai: boolean, nguoi: string, tinh: () => Promise<T>) {
+  const key = khoaFile(loai, thang, scope);
   const homNay = nowVN().slice(0, 10);
   const row = await db.prepare("SELECT payload FROM precomputed_cache WHERE key = ?").bind(key).first<{ payload: string }>();
   if (row) {
     try {
-      const cu = JSON.parse(row.payload) as { ngay: string; tinh_luc: string; tinh_ms: number; data: T };
+      const cu = JSON.parse(row.payload) as { ngay: string; tinh_luc: string; tinh_ms: number; tinh_boi?: string; data: T };
       const vuaTinh = Date.now() - (cu.tinh_ms || 0) < CHAN_TINH_LAI_MS;
-      if (cu.ngay === homNay && (!tinhLai || vuaTinh)) return { ...cu.data, tinh_luc: cu.tinh_luc };
+      if (cu.ngay === homNay && (!tinhLai || vuaTinh)) return { ...cu.data, tinh_luc: cu.tinh_luc, tinh_boi: cu.tinh_boi ?? null };
     } catch {
       /* ban luu hong -> tinh lai */
     }
   }
   const data = await tinh();
-  const goi = { ngay: homNay, tinh_luc: nowVN(), tinh_ms: Date.now(), data };
+  const goi = { ngay: homNay, tinh_luc: nowVN(), tinh_ms: Date.now(), tinh_boi: nguoi, data };
   await db
     .prepare(
       `INSERT INTO precomputed_cache (key, payload, updated_at) VALUES (?, ?, datetime('now'))
@@ -87,7 +88,7 @@ async function soTrongNgay<T>(db: D1Database, loai: string, thang: string, scope
     )
     .bind(key, JSON.stringify(goi))
     .run();
-  return { ...data, tinh_luc: goi.tinh_luc };
+  return { ...data, tinh_luc: goi.tinh_luc, tinh_boi: nguoi };
 }
 
 /** Chi giu cac cot file 120' dung (tranh luu ~60 cot x hang nghin dong KTV vao 1 dong cache). */
@@ -118,13 +119,37 @@ function ngayTaoHenDauTien(raw: unknown): string | null {
   }
 }
 
+const tenNguoi = (c: Context<{ Bindings: Env }>) => {
+  const u = c.get("user");
+  return u.ten_goi || u.ten || u.email;
+};
+
+// GET /api/bao-cao-thang/trang-thai?thang=YYYY-MM (v1.695, chu he thong "thêm thời gian tạo báo cáo gần nhất để người dùng hạn chế bấm lại"):
+// thoi diem + nguoi tinh ban da luu gan nhat cua 2 file (thang + pham vi dang xem) - 2 dong precomputed_cache theo PK, chi lay vai truong JSON.
+// la_hom_nay = ban do se duoc dung lai khi bam Tai Excel hom nay.
+baoCaoThang.get("/trang-thai", async (c) => {
+  const ky = kyThang(c.req.query("thang"));
+  if (!ky) return c.json({ error: "INVALID_THANG" }, 400);
+  const scope = scopeByKhuVuc(c);
+  const homNay = nowVN().slice(0, 10);
+  const out: Record<string, { tinh_luc: string; tinh_boi: string | null; la_hom_nay: boolean } | null> = {};
+  for (const loai of ["hen-lich-120", "kpi"]) {
+    const r = await c.env.DB
+      .prepare("SELECT json_extract(payload, '$.ngay') AS ngay, json_extract(payload, '$.tinh_luc') AS luc, json_extract(payload, '$.tinh_boi') AS boi FROM precomputed_cache WHERE key = ?")
+      .bind(khoaFile(loai, ky.thang, scope))
+      .first<{ ngay: string | null; luc: string | null; boi: string | null }>();
+    out[loai] = r?.luc ? { tinh_luc: r.luc, tinh_boi: r.boi, la_hom_nay: r.ngay === homNay } : null;
+  }
+  return c.json(out);
+});
+
 // GET /api/bao-cao-thang/hen-lich-120?thang=YYYY-MM - so lieu file "Báo cáo tỷ lệ KTV hẹn lịch 120'".
 baoCaoThang.get("/hen-lich-120", async (c) => {
   const ky = kyThang(c.req.query("thang"));
   if (!ky) return c.json({ error: "INVALID_THANG" }, 400);
   const db = c.env.DB;
   const scope = scopeByKhuVuc(c);
-  const goi = await soTrongNgay(db, "hen-lich-120", ky.thang, scope, c.req.query("tinh_lai") === "1", async () => {
+  const goi = await soTrongNgay(db, "hen-lich-120", ky.thang, scope, c.req.query("tinh_lai") === "1", tenNguoi(c), async () => {
 
     // (1) Chi so 120' theo (khu vuc x KTV) - 1 LAN tinh duy nhat bang dung ham cua Quan ly khao sat (dim "khu_vuc_ktv"). Trinh duyet cong ra
     // 3 sheet: theo khu vuc, KTV trong tung khu vuc DVBH, KTV toan bo. SUA v1.694: v1.692 goi 8 lan tinh rieng (KTV, khu vuc, 6 khu vuc) noi
@@ -195,7 +220,7 @@ baoCaoThang.get("/kpi", async (c: Context<{ Bindings: Env }>) => {
   if (!ky) return c.json({ error: "INVALID_THANG" }, 400);
   const db = c.env.DB;
   const scope = scopeByKhuVuc(c);
-  const goi = await soTrongNgay(db, "kpi", ky.thang, scope, c.req.query("tinh_lai") === "1", async () => {
+  const goi = await soTrongNgay(db, "kpi", ky.thang, scope, c.req.query("tinh_lai") === "1", tenNguoi(c), async () => {
 
     // SLA / 24h / RTAT / so ca dong (theo ngay hoan thanh) - cung khoa cache voi "Báo cáo đúng hạn theo ngành".
     const nganh = await thuLaiKhiQuaTai(() => cachedReport(db, buildReportKey("dashboard/bao-cao-nganh-v2", { tu_ngay: ky.start, den_ngay: ky.end }, scope), ["cases"], () =>

@@ -43,39 +43,44 @@ const MUC: MucBaoCao[] = [
   },
 ];
 
+interface TrangThaiFile {
+  tinh_luc: string;
+  tinh_boi: string | null;
+  la_hom_nay: boolean;
+}
+const gioNgay = (luc: string) => `${luc.slice(11, 16)} ${luc.slice(8, 10)}/${luc.slice(5, 7)}/${luc.slice(0, 4)}`;
+
 export function BaoCaoThangModule() {
   const [thang, setThang] = useState(thangTruoc);
   const [dangTai, setDangTai] = useState<string | null>(null);
   const [loi, setLoi] = useState<string | null>(null);
-  // "Số tính lúc" tung file theo thang (server tra tinh_luc - so co dinh trong ngay, v1.694).
-  const [tinhLuc, setTinhLuc] = useState<Record<string, string>>({});
+  // The dang hoi xac nhan "Tính lại" (khi so hom nay da co) - v1.695.
+  const [hoiTinhLai, setHoiTinhLai] = useState<MucBaoCao["key"] | null>(null);
   const { data: monthData } = useQuery({ queryKey: ["dashboard-months"], queryFn: () => api.get<{ months: string[] }>("/dashboard/months") });
   const thangOptions = useMemo(() => {
     const ds = new Set<string>([thangTruoc(), ...(monthData?.months ?? []).filter((m) => /^\d{4}-\d{2}$/.test(m))]);
     return [...ds].sort().reverse().map((m) => ({ value: m, label: `${tr("Tháng")} ${m.slice(5, 7)}/${m.slice(0, 4)}` }));
   }, [monthData]);
+  // Lan tinh gan nhat cua 2 file (thang + pham vi dang xem) - v1.695 "thêm thời gian tạo báo cáo gần nhất để người dùng hạn chế bấm lại".
+  const { data: trangThai, refetch: taiLaiTrangThai } = useQuery({
+    queryKey: ["bao-cao-thang-trang-thai", thang],
+    queryFn: () => api.get<Record<MucBaoCao["key"], TrangThaiFile | null>>(`/bao-cao-thang/trang-thai${buildQuery({ thang })}`),
+  });
 
   // tinhLai = nut "Tính lại": server bo so da luu trong ngay, tinh moi roi tai file.
   async function tai(key: MucBaoCao["key"], tinhLai = false) {
+    setHoiTinhLai(null);
     setDangTai(tinhLai ? `${key}:tinh-lai` : key);
     setLoi(null);
     try {
       const q = buildQuery({ thang, tinh_lai: tinhLai ? "1" : undefined });
-      let luc: string | undefined;
-      if (key === "hen-lich-120") {
-        const d = await api.get<HenLichPayload>(`/bao-cao-thang/hen-lich-120${q}`);
-        luc = d.tinh_luc;
-        await taiFileHenLich120(d);
-      } else {
-        const d = await api.get<KpiPayload>(`/bao-cao-thang/kpi${q}`);
-        luc = d.tinh_luc;
-        await taiFileKpi(d);
-      }
-      if (luc) setTinhLuc((x) => ({ ...x, [`${key}|${thang}`]: luc! }));
+      if (key === "hen-lich-120") await taiFileHenLich120(await api.get<HenLichPayload>(`/bao-cao-thang/hen-lich-120${q}`));
+      else await taiFileKpi(await api.get<KpiPayload>(`/bao-cao-thang/kpi${q}`));
     } catch (e) {
       setLoi(e instanceof ApiError ? `${tr("Không tải được báo cáo")}: ${e.detail ?? e.code ?? e.status}` : tr("Không tải được báo cáo"));
     } finally {
       setDangTai(null);
+      void taiLaiTrangThai();
     }
   }
 
@@ -87,51 +92,96 @@ export function BaoCaoThangModule() {
         </div>
         <div className="w-56">
           <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-400)] mb-1">{tr("Tháng báo cáo")}</div>
-          <Select value={thang} onChange={setThang} options={thangOptions} />
+          <Select
+            value={thang}
+            onChange={(v) => {
+              setThang(v);
+              setHoiTinhLai(null);
+            }}
+            options={thangOptions}
+          />
         </div>
       </Card>
 
       {loi && <div className="rounded-xl bg-[var(--coral-100)] text-[var(--coral-600)] text-sm font-medium px-4 py-3">{loi}</div>}
 
       <div className="grid gap-4 md:grid-cols-2">
-        {MUC.map((m) => (
-          <Card key={m.key} className="p-5 flex flex-col gap-3">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 shrink-0 rounded-[11px] bg-[var(--ocean-100)] flex items-center justify-center text-lg">{m.icon}</div>
-              <div>
-                <div className="text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink-900)] leading-snug">{m.ten}</div>
-                <div className="text-[13px] text-[var(--ink-500)] mt-1">{m.moTa}</div>
+        {MUC.map((m) => {
+          const st = trangThai?.[m.key] ?? null;
+          return (
+            <Card key={m.key} className="p-5 flex flex-col gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 shrink-0 rounded-[11px] bg-[var(--ocean-100)] flex items-center justify-center text-lg">{m.icon}</div>
+                <div>
+                  <div className="text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink-900)] leading-snug">{m.ten}</div>
+                  <div className="text-[13px] text-[var(--ink-500)] mt-1">{m.moTa}</div>
+                </div>
               </div>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {m.sheets.map((s, i) => (
-                <span key={s} className="rounded-full bg-[var(--surface-100,#f5f5f7)] px-2.5 py-1 text-[12px] text-[var(--ink-600)]">
-                  {i + 1}. {s}
-                </span>
-              ))}
-            </div>
-            <div className="mt-auto pt-1 flex flex-wrap items-center gap-2">
-              <Btn className="rounded-full" onClick={() => tai(m.key)} loading={dangTai === m.key} disabled={!!dangTai && dangTai !== m.key}>
-                ↓ {tr("Tải Excel")}
-              </Btn>
-              <Btn
-                variant="ghost"
-                className="rounded-full"
-                onClick={() => tai(m.key, true)}
-                loading={dangTai === `${m.key}:tinh-lai`}
-                disabled={!!dangTai && dangTai !== `${m.key}:tinh-lai`}
-                title={tr("Bỏ số đã tính trong ngày, tính lại từ dữ liệu mới nhất rồi tải file")}
+              <div className="flex flex-wrap gap-1.5">
+                {m.sheets.map((s, i) => (
+                  <span key={s} className="rounded-full bg-[var(--surface-100,#f5f5f7)] px-2.5 py-1 text-[12px] text-[var(--ink-600)]">
+                    {i + 1}. {s}
+                  </span>
+                ))}
+              </div>
+              {/* Lan tao bao cao gan nhat - hom nay: xanh la (tai se dung lai so nay); ngay truoc / chua co: xam (lan tai se tinh moi). */}
+              <div
+                className={`rounded-xl px-3 py-2 text-[12.5px] leading-snug ${st?.la_hom_nay ? "bg-[var(--teal-100,#e2f6e7)] text-[var(--teal-600,#1d8a3c)]" : "bg-[var(--surface-100,#f5f5f7)] text-[var(--ink-600)]"}`}
               >
-                ↻ {tr("Tính lại")}
-              </Btn>
-              {tinhLuc[`${m.key}|${thang}`] && (
-                <span className="text-[12px] text-[var(--ink-500)] tabular-nums">
-                  {tr("Số tính lúc")} {tinhLuc[`${m.key}|${thang}`].slice(11, 16)} {tinhLuc[`${m.key}|${thang}`].slice(8, 10)}/{tinhLuc[`${m.key}|${thang}`].slice(5, 7)}
-                </span>
+                {st ? (
+                  <>
+                    <div className="font-semibold tabular-nums">
+                      {st.la_hom_nay ? "✓ " : ""}
+                      {tr("Báo cáo gần nhất")}: {gioNgay(st.tinh_luc)}
+                      {st.tinh_boi ? ` · ${tr("người tạo")} ${st.tinh_boi}` : ""}
+                    </div>
+                    <div className="opacity-90">
+                      {st.la_hom_nay
+                        ? tr("Đã có số hôm nay — bấm Tải Excel dùng lại số này, không cần Tính lại.")
+                        : tr("Số của ngày trước — lần tải hôm nay sẽ tự tính mới.")}
+                    </div>
+                  </>
+                ) : (
+                  <div>{tr("Chưa có báo cáo tháng này — lần tải đầu sẽ tính mới (mất vài giây).")}</div>
+                )}
+              </div>
+              {hoiTinhLai === m.key && st?.la_hom_nay && (
+                <div className="rounded-xl bg-[var(--amber-100,#fff1dc)] text-[var(--amber-700,#9c4f00)] px-3 py-2.5 text-[12.5px] leading-snug">
+                  <div className="font-semibold">
+                    {tr("Số hôm nay đã được tính lúc")} {gioNgay(st.tinh_luc)}
+                    {st.tinh_boi ? ` (${st.tinh_boi})` : ""}.
+                  </div>
+                  <div className="mt-0.5">
+                    {tr("Chỉ tính lại khi vừa có dữ liệu mới cần đưa vào (vd QC vừa chốt lỗi, vừa import ca). Tính lại sẽ thay số cho mọi người tải trong hôm nay.")}
+                  </div>
+                  <div className="mt-2 flex gap-2">
+                    <Btn size="sm" className="rounded-full" onClick={() => tai(m.key, true)}>
+                      {tr("Vẫn tính lại")}
+                    </Btn>
+                    <Btn size="sm" variant="ghost" className="rounded-full" onClick={() => setHoiTinhLai(null)}>
+                      {tr("Huỷ")}
+                    </Btn>
+                  </div>
+                </div>
               )}
-            </div>
-          </Card>
-        ))}
+              <div className="mt-auto pt-1 flex flex-wrap items-center gap-2">
+                <Btn className="rounded-full" onClick={() => tai(m.key)} loading={dangTai === m.key} disabled={!!dangTai && dangTai !== m.key}>
+                  ↓ {tr("Tải Excel")}
+                </Btn>
+                <Btn
+                  variant="ghost"
+                  className="rounded-full"
+                  onClick={() => (st?.la_hom_nay ? setHoiTinhLai(m.key) : tai(m.key, true))}
+                  loading={dangTai === `${m.key}:tinh-lai`}
+                  disabled={!!dangTai && dangTai !== `${m.key}:tinh-lai`}
+                  title={tr("Bỏ số đã tính trong ngày, tính lại từ dữ liệu mới nhất rồi tải file")}
+                >
+                  ↻ {tr("Tính lại")}
+                </Btn>
+              </div>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );

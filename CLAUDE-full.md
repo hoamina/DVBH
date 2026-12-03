@@ -817,6 +817,8 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - v1.694: `/hen-lich-120` trả `{ ktvKv (dim khu_vuc_ktv, chỉ 7 cột 120' + nhom + loai_tru), viTri, loi, tenMoiNhat, mocLoaiTru, tinh_luc }` — bỏ
   ktv / khuVuc / ktvTheoKhuVuc riêng (8 lần tính → "D1 DB is overloaded"); frontend `tachKtvKv()` cộng ra. Cả 2 route bọc `soTrongNgay()`
   (precomputed_cache, khoá `rpt:bao-cao-thang/file-*`, ngày VN, `?tinh_lai=1`, chặn 2 phút) và `thuLaiKhiQuaTai()` (overloaded → 3s/6s).
+- v1.695: `GET /trang-thai?thang=` → `{ "hen-lich-120" | "kpi": { tinh_luc, tinh_boi, la_hom_nay } | null }` (json_extract 2 dòng cache theo khoá
+  `khoaFile()`); `soTrongNgay(..., nguoi, ...)` lưu `tinh_boi`. Màn: query `bao-cao-thang-trang-thai`, refetch sau mỗi lần tải; hộp xác nhận Tính lại.
 - Định dạng (v1.693): file Báo cáo tháng dùng `xlsx-js-style` (import động qua `napXlsx()` — gói CommonJS, lấy `default` khi cần), cell `.s` style;
   `sheet(XLSX, rows, widths, { hangTieuDe, boCuoi, cotTyLe, cotLoi, cotKhop, cotTong })` tô màu chung. Các file xuất khác vẫn `xlsx` (không style).
 - Đổi công thức ở màn gốc → file tự theo (dùng chung hàm). Thêm chỉ số KPI: thêm 1 phần tử vào `danhSachChiSo()` + bộ đếm trong `taiFileKpi`.
