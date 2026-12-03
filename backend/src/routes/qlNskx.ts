@@ -118,14 +118,16 @@ function whereGoc(c: { req: { query: (k: string) => string | undefined } }, scop
 qlNskx.get("/thang", async (c) => {
   const scope = scopeByKhuVuc(c);
   const sc = khuVucWhereClause(scope, "c.khu_vuc");
-  // v1.701: DK_NSKX co "OR ten KH LIKE" -> viet 2 nhanh UNION (theo id) de moi nhanh dung 1 chi muc (idx_case_doi_tac / idx_case_kh_nskx);
-  // dang "A OR B" planner quet ca bang case_dvbh moi lan mo menu.
+  // v1.701: DK_NSKX co "OR ten KH LIKE" -> 2 nhanh, moi nhanh 1 chi muc (idx_case_doi_tac / idx_case_kh_nskx); dang "A OR B" quet ca bang.
+  // v1.702: UNION ALL + nhanh 2 bo ca doi tac NSKX (khong trung) - "UNION" (khu trung) tren production bi planner doi sang quet ca bang theo
+  // khoa chinh (EXPLAIN tren D1 that: SCAN case_dvbh USING INDEX sqlite_autoindex); UNION ALL: 2 nhanh deu SEARCH theo chi muc (~25k dong).
   const VN = "COALESCE(c.quoc_gia, 'VN') = 'VN' AND c.thoi_gian_cskh_tiep_nhan IS NOT NULL";
   const { results } = await c.env.DB.prepare(
     `SELECT substr(t, 1, 7) AS thang, COUNT(*) AS n FROM (
-       SELECT c.id, c.thoi_gian_cskh_tiep_nhan AS t FROM case_hieu_luc c WHERE c.doi_tac IN ('NSKX', '[NSKX]') AND ${VN}${sc.sql}
-       UNION
-       SELECT c.id, c.thoi_gian_cskh_tiep_nhan FROM case_hieu_luc c WHERE c.khach_hang LIKE '%nskx%' AND ${VN}${sc.sql}
+       SELECT c.thoi_gian_cskh_tiep_nhan AS t FROM case_hieu_luc c WHERE c.doi_tac IN ('NSKX', '[NSKX]') AND ${VN}${sc.sql}
+       UNION ALL
+       SELECT c.thoi_gian_cskh_tiep_nhan FROM case_hieu_luc c
+       WHERE c.khach_hang LIKE '%nskx%' AND COALESCE(c.doi_tac, '') NOT IN ('NSKX', '[NSKX]') AND ${VN}${sc.sql}
      ) GROUP BY 1 ORDER BY 1 DESC`,
   )
     .bind(...sc.binds, ...sc.binds)

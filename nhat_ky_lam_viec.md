@@ -7028,3 +7028,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   - Chi tiết ca: tab "NSKX" hiện cho cả ca tên KH có "nskx" (`laCaQlNskx`, NskxPanel.tsx).
 - Kiểm thử: typecheck 2 phía + build; EXPLAIN QUERY PLAN local: 2 nhánh dùng idx_case_doi_tac / idx_case_kh_nskx; local /ql-nskx/thang, danh sách, báo cáo TG
   (tháng 07: +10 ca KAROFI "[CRM NSKX]" xếp NSKX); production tháng 10: 1.219 ca, ca chỉ có trong mẫu 15 → 7.
+
+## 2026-12-03 (9) — v1.702: Sửa gấp GET /ql-nskx/thang quét cả bảng trên production
+
+- Phát hiện khi kiểm tra sau deploy v1.701 (EXPLAIN QUERY PLAN trên D1 production): nhánh "tên KH có nskx" của câu UNION bị planner chuyển sang
+  `SCAN case_dvbh USING INDEX sqlite_autoindex` (gộp khử trùng theo khoá chính) thay vì dùng chỉ mục một phần `idx_case_kh_nskx` — mỗi lần mở QL NSKX đọc
+  cả bảng (local thì dùng chỉ mục nên không lộ).
+- Sửa: `UNION ALL`, nhánh 2 bỏ ca đối tác NSKX / [NSKX] (không trùng nên không cần khử trùng). EXPLAIN trên production: 2 nhánh đều SEARCH theo chỉ mục;
+  chạy thử đọc 24.959 dòng (ngang mức lọc theo đối tác trước đây). Kết quả đếm tháng không đổi.
