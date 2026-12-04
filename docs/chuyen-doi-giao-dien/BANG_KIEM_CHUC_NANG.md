@@ -282,6 +282,7 @@ Giao diện mới phải ẩn / hiện nút ở thanh đáy theo **đúng các c
 ## 7. Giới hạn của bảng kiểm này
 
 - Kiểm kê lấy từ **mã nguồn** (mọi chức năng đang có), chưa đo được **tần suất** người dùng bấm từng chức năng — app chưa ghi lượt dùng.
-  Coi mọi chức năng là đang dùng cho tới khi có số liệu.
+  **Chủ hệ thống chốt 04/12/2026: "Không, giữ 100%"** — không thêm ghi lượt dùng; mọi chức năng trong bảng này coi là đang dùng và phải còn
+  đủ sau khi chuyển (chỉ bỏ khi được duyệt riêng ở mục 6).
 - Nút chỉ có icon không nhãn / nhãn ghép động (`{t.label}`) được đếm ở mục "Tab / lựa chọn" chứ không ở "Nút".
 - Kiểm kê máy bắt cùng-chuỗi; đổi chữ trên nút (vd "Xuất Excel" → "↓ Excel") sẽ bị báo thiếu — khi đó ghi cặp tên cũ → mới vào mục 6.

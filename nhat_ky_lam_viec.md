@@ -7086,4 +7086,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   sau khi chuyển. Bảng kiểm nghiệp vụ tay `docs/chuyen-doi-giao-dien/BANG_KIEM_CHUC_NANG.md` (~150 dòng mã CHUNG/TON/TC/KS/…, ma trận vai trò, hành vi ngầm, mục bỏ/đổi cần duyệt).
 - Số gốc v1.705: 301 lệnh API · 266 nút có nhãn · 336 tab/lựa chọn · 25 popup có tiêu đề; ~90 khoá bộ lọc lưu trên máy (`filters:*`, `col-config:*`, `col-widths:*`).
 - Kiểm thử: chạy kiểm kê 0 file chưa gắn module; `--so-sanh` trên chính mã hiện tại = 0 mục mất.
-- Còn dở: chưa có số liệu tần suất dùng thật từng chức năng (app chưa ghi lượt dùng); chưa chốt 4 điểm Giai đoạn 0 (màu cột 1, router, bảng server, cờ bản cũ / màn gam màu).
+- Chủ hệ thống chốt "Không, giữ 100%": không thêm ghi lượt dùng, mọi chức năng phải còn đủ.
+- Còn dở: chưa chốt 4 điểm Giai đoạn 0 (màu cột 1, router, bảng server, cờ bản cũ / màn gam màu).
