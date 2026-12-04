@@ -7212,3 +7212,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử (local): từng tab của 5 màn — tab vừa khít, dải 2 + thanh đáy đúng, không nút Excel trùng ở bảng chính, không lỗi JS; 390px 5 màn không tràn; bản cũ: Import /
   Excel / Đồng bộ tại chỗ, không thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: GAS-01, 03, LAP-01…04, DST-01, 02, SDT-01, 03.
 - Còn dở: GĐ3 tiếp — Tổng quan / báo cáo (Tổng quát, BC doanh thu, lũy kế, vi phạm, KPIs tháng), Hệ thống (Import, Settings, User, Cài đặt cá nhân).
+- **Đã lên bản thật** 04/12/2026 · v1.713 · commit `cb5033b`; 5 đường dẫn nhóm Vận hành trả 200.
