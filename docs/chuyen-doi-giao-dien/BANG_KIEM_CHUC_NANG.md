@@ -209,10 +209,10 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 ### 3.17 Quản lý User `users` — Admin
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| USR-01 | Chờ duyệt · Đã duyệt chưa vai trò · Đã duyệt / khác · Lịch sử đăng nhập | Cột 2 / Trên | [ ] |
+| USR-01 | Chờ duyệt · Đã duyệt chưa vai trò · Đã duyệt / khác · Lịch sử đăng nhập | Cột 2 / Trên | [x] |
 | USR-02 | **Duyệt / Từ chối / Mở khóa**, gán vai trò | Đáy | [ ] |
 | USR-03 | **Phân quyền** (popup, chọn module theo nhóm), Lưu khu vực phụ trách, Lưu quốc gia, Toàn bộ | Tấm | [ ] |
-| USR-04 | Xuất Excel | Trên | [ ] |
+| USR-04 | Xuất Excel | Trên | [x] |
 
 ### 3.18 Cài đặt cá nhân `giao-dien`
 | Mã | Chức năng | Chỗ mới | Đạt |

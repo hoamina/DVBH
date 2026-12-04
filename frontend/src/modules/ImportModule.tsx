@@ -1,3 +1,5 @@
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card } from "../components/ui/Card";
@@ -356,6 +358,16 @@ export function ImportModule({ openCase }: { openCase?: (id: string) => void } =
 
   return (
     <div className="anim-in">
+      {/* GĐ3 (v1.716, khung mới): 2 thao tác hệ thống (Làm mới báo cáo, Tự vá) ở thanh việc đáy; thẻ giải thích giữ lại, ẩn nút trùng */}
+      {KHUNG_MOI && isAdmin && (
+        <ThanhViec
+          buoc={tr("Import data")}
+          vaiTro="Admin"
+          moTa={tr("Import CRM hằng ngày, cập nhật cột, hủy ca, import dữ liệu cũ")}
+          chinh={{ label: refreshReportsMutation.isPending ? tr("Đang làm mới…") : tr("🔄 Làm mới báo cáo"), onClick: () => refreshReportsMutation.mutate(), tat: refreshReportsMutation.isPending }}
+          phu={[{ label: selfHealMutation.isPending ? tr("Đang kiểm tra…") : tr("🩹 Tự vá ngay"), onClick: () => selfHealMutation.mutate() }]}
+        />
+      )}
       {isAdmin && (
         <Card className="p-4 mb-5 flex items-center justify-between flex-wrap gap-3">
           <div>
@@ -363,9 +375,11 @@ export function ImportModule({ openCase }: { openCase?: (id: string) => void } =
             <div className="text-xs text-[var(--ink-600)] mt-0.5">
               {tr("Kiểm tra và ghi lại dữ liệu ca đã đóng theo ngày (nguồn của Danh sách tổng theo tháng) cho những ngày bị sót. Hệ thống tự chạy mỗi giờ từ 8h đến 18h; bấm khi cần cập nhật ngay.")}</div>
           </div>
+          {!KHUNG_MOI && (
           <Btn variant="ghost" size="sm" onClick={() => selfHealMutation.mutate()} disabled={selfHealMutation.isPending}>
             {selfHealMutation.isPending ? tr("Đang kiểm tra…") : tr("🩹 Tự vá ngay")}
           </Btn>
+          )}
         </Card>
       )}
       {isAdmin && (
@@ -375,11 +389,14 @@ export function ImportModule({ openCase }: { openCase?: (id: string) => void } =
             <div className="text-xs text-[var(--ink-600)] mt-0.5">
               {tr("Ép tính lại toàn bộ số liệu dashboard (KPI, xu hướng SLA, doanh thu, ca lặp...) ngay lập tức — dùng khi thấy số liệu có vẻ \"đứng im\" sai dù dữ liệu thật đã đổi. Đồng thời tính lại luôn \"Báo cáo ngày 08:00\" (banner Tổng quát) thay vì đợi đến 08:00 sáng hôm sau. Không cần đợi import mới.")}</div>
           </div>
+          {!KHUNG_MOI && (
           <Btn variant="ghost" size="sm" onClick={() => refreshReportsMutation.mutate()} disabled={refreshReportsMutation.isPending}>
             {refreshReportsMutation.isPending ? tr("Đang làm mới…") : tr("🔄 Làm mới báo cáo")}
           </Btn>
+          )}
         </Card>
       )}
+      {/* 7 tab tên dài: không vừa thanh trên (thiếu ~185px ở 1440px) -> giữ hàng tab trong trang, như Settings */}
       <Tabs tabs={TABS} active={tab} onChange={setTab} />
 
       {syncErrors && (

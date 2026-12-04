@@ -1,3 +1,4 @@
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Tabs } from "../components/ui/Tabs";
@@ -314,6 +315,8 @@ export function UsersModule() {
 
   return (
     <div className="anim-in">
+      {/* GĐ3 (v1.716, khung mới): tab lên thanh trên; ô tìm + vai trò + màn hình + Xuất Excel lên dải công cụ bảng */}
+      {!KHUNG_MOI && (
       <div className="flex items-center justify-between mb-1">
         <div />
         {tab !== "login-log" && (
@@ -321,7 +324,8 @@ export function UsersModule() {
             {tr("⬇ Xuất Excel")}</Btn>
         )}
       </div>
-      {tab !== "login-log" && (
+      )}
+      {!KHUNG_MOI && tab !== "login-log" && (
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <input
             value={searchText}
@@ -359,6 +363,7 @@ export function UsersModule() {
           setFilterVaiTro("");
           setFilterModule("");
         }}
+        lenTren
         tabs={[
           { key: "cho-duyet", label: tr("Chờ duyệt") },
           { key: "da-duyet", label: tr("Đã duyệt / khác") },
@@ -407,6 +412,15 @@ export function UsersModule() {
           rowKey={(u) => u.email}
           emptyText={tr("Không có người dùng nào.")}
           storageKey="users-list"
+          tieuDe={tr("Người dùng")}
+          locTren={KHUNG_MOI ? (
+            <>
+              <input value={searchText} onChange={(e) => { setSearchText(e.target.value); setPage(1); }} placeholder={tr("Tìm theo email hoặc tên…")} className="focus-ring border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm w-56" />
+              <Select value={filterVaiTro} onChange={(v) => { setFilterVaiTro(v); setPage(1); }} options={[{ value: "", label: tr("Tất cả vai trò") }, ...ROLES.map((r) => ({ value: r, label: r }))]} />
+              <Select value={filterModule} onChange={(v) => { setFilterModule(v); setPage(1); }} options={[{ value: "", label: tr("Tất cả màn hình") }, ...Object.entries(MODULE_TITLES).map(([k, v]) => ({ value: k, label: v }))]} />
+            </>
+          ) : undefined}
+          congCuTren={KHUNG_MOI ? <Btn variant="ghost" size="sm" onClick={() => exportRowsToExcel(visibleRows, "quan_ly_user.xlsx", "Data", USER_EXPORT_LABELS)}>{tr("⬇ Xuất Excel")}</Btn> : undefined}
         />
       )}
       {editUser && (

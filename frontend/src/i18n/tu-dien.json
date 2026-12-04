@@ -15242,5 +15242,7 @@
   "Ca đánh giá nạp gas": ["Gas recharge assessment cases","Kasus penilaian isi ulang gas"],
   "Serial trong danh sách bị loại khỏi phát hiện ca lặp": ["Serials in this list are excluded from repeat-case detection","Serial dalam daftar ini dikecualikan dari deteksi kasus berulang"],
   "⟳ Đồng bộ đơn lõi lọc": ["⟳ Sync filter-core orders","⟳ Sinkronkan pesanan inti filter"],
-  "Blacklist serial": ["Serial blacklist","Daftar hitam serial"]
+  "Blacklist serial": ["Serial blacklist","Daftar hitam serial"],
+  "Import CRM hằng ngày, cập nhật cột, hủy ca, import dữ liệu cũ": ["Daily CRM import, column updates, case cancellation, legacy data import","Impor CRM harian, pembaruan kolom, pembatalan kasus, impor data lama"],
+  "Import data": ["Import data","Impor data"]
 }

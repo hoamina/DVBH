@@ -308,6 +308,11 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   Đa chiều · Điểm thẻ · Tất cả vi phạm) — tab lên thanh trên. BC vi phạm: bộ lọc chung (khu vực, KTV, nhóm KH, nguồn CRM, tháng) lên dải 2 (module nhận headerExtra);
   tab Tất cả vi phạm: ô Trạng thái + ⬇ Xuất Excel lên dải công cụ bảng; nút Chốt / Bỏ từng dòng giữ trong bảng. BC doanh thu (không có tab, Excel theo từng thẻ) và
   BC KPIs tháng (1 thẻ chọn tháng + Tải Excel / Tính lại — chính là nội dung màn) giữ nguyên bố cục trong khung mới. "Nhập RTAT" (lũy kế) là nút từng dòng, giữ tại chỗ.
+- **Nhóm Hệ thống (v1.716)**: Import data — thanh việc đáy "🔄 Làm mới báo cáo" (chính) + "🩹 Tự vá ngay" (Admin; 2 thẻ giải thích giữ lại), 7 tab tên dài giữ trong
+  trang (không vừa thanh trên); Quản lý User — 5 tab lên thanh trên, ô tìm email / tên + vai trò + màn hình + ⬇ Xuất Excel lên dải công cụ bảng, Duyệt / Từ chối /
+  Phân quyền giữ trên từng dòng; Settings — ~27 tab giữ trong trang (tự xuống dòng), nút thêm / Excel của từng mục cấu hình giữ trong mục; Cài đặt cá nhân — không đổi.
+- **Tình trạng GĐ3 (v1.716)**: mọi màn trên menu đã chạy trong khung mới theo khuôn trên; còn Đặt mua LK / Đơn trả hàng (tạm ẩn toàn hệ thống — chuyển khi bật lại).
+  Gỡ bản cũ (GĐ4) chỉ khi bảng kiểm `docs/chuyen-doi-giao-dien/BANG_KIEM_CHUC_NANG.md` tick đủ (kiểm tay từng chức năng nghiệp vụ trên khung mới).
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 

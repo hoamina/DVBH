@@ -7238,3 +7238,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn dở: GĐ3 nhóm Hệ thống (Import data, Settings, Quản lý User, Cài đặt cá nhân).
 - Ghi chú: trong lúc làm đợt này, một phiên khác commit `819cec3` (v1.714, BC chất lượng kênh TG) cùng nhánh — không đụng file của đợt này; đợt này lấy số v1.715.
 - **Đã lên bản thật** 04/12/2026 · v1.715 · commit `6876c44` (gồm cả `819cec3` của phiên khác); 5 đường dẫn nhóm Tổng quan trả 200.
+
+## 2026-12-04 (12) — v1.716: GĐ3 đợt 8 (cuối) — nhóm Hệ thống sang khung Apple
+
+- Yêu cầu (nguyên văn): "Làm Hệ thống".
+- Đã làm (chỉ khi `KHUNG_MOI`): `ImportModule.tsx` — ThanhViec "Làm mới báo cáo" + "Tự vá ngay" (Admin), ẩn 2 nút trùng trong thẻ; giữ tab trong trang (7 tab dài,
+  thiếu ~185px nếu đưa lên thanh trên ở 1440px). `UsersModule.tsx` — `Tabs lenTren`; ô tìm + vai trò + màn hình (`locTren`) + Excel (`congCuTren`) của bảng
+  `users-list` (tên "Người dùng"), ẩn hàng cũ. Settings (~27 tab), Cài đặt cá nhân: giữ bố cục. 2 câu dịch mới. Bản cũ giữ nguyên.
+- Kiểm thử (local): Import — 7 tab trong trang, thanh đáy đúng; User — 5 tab vừa khít, tìm "zzzkhongco" → 0, xoá → 5; Settings / Cài đặt cá nhân chạy; 4 màn không lỗi JS,
+  390px không tràn; bản cũ: Tự vá / Làm mới / ô tìm / Excel tại chỗ, không thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: USR-01, 04.
+- **Kết thúc GĐ3**: mọi màn đang bật trên menu đã sang khung mới (tab trên thanh trên khi vừa, bộ lọc + Excel dải 2, thao tác thanh việc đáy). Bảng kiểm: 54 mục đã tick
+  qua kiểm thử, ~85 mục còn lại cần kiểm tay nghiệp vụ trên khung mới trước khi GĐ4 gỡ bản cũ. Chưa chuyển: Đặt mua LK / Đơn trả hàng (đang ẩn).
