@@ -852,3 +852,6 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   → phải "Đủ 100%"; mục cố ý bỏ / đổi tên ghi mục 6 của bảng kiểm. KHÔNG chạy lại chế độ không tham số (ghi đè gốc) trừ khi chủ ý chụp gốc mới.
 - Script nhận module từ `App.tsx` (`active === "<key>" && <Comp`) + `navConfig.ts`; gắn file con theo đồ thị import (cả `lazy(import())`), dừng ở file module khác.
 - Giữ nguyên tên khoá localStorage `filters:*`, `col-config:*`, `col-widths:*` khi đổi bảng / bộ lọc (người dùng mất bộ lọc đã lưu nếu đổi khoá).
+- **Quyết định 04/12/2026**: cột icon xanh Apple sáng `#4aa0f6 → #2275d6`; thêm `react-router-dom`; cờ Giao diện mới / cũ lưu theo máy; gam màu cá nhân chỉ cho bản cũ.
+- **Demo duyệt**: `docs/demo/dvbh-apple/dvbh-khung-apple.html` — SINH bởi `node docs/demo/dvbh-apple/tao-demo.mjs` (đọc demo EO gốc trong skill `giao-dien-apple`
+  theo số dòng, có kiểm mốc dòng; sửa nội dung ở `noi-dung-dvbh.js`, không sửa tay file html). Công cụ bảng chính: ≥ 1400px chung hàng tiêu đề, < 1400px dải 2 dưới thanh trên.

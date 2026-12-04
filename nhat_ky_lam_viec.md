@@ -7088,3 +7088,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: chạy kiểm kê 0 file chưa gắn module; `--so-sanh` trên chính mã hiện tại = 0 mục mất.
 - Chủ hệ thống chốt "Không, giữ 100%": không thêm ghi lượt dùng, mọi chức năng phải còn đủ.
 - Còn dở: chưa chốt 4 điểm Giai đoạn 0 (màu cột 1, router, bảng server, cờ bản cũ / màn gam màu).
+
+## 2026-12-04 (2) — chưa đổi phiên bản: Chốt 4 điểm + demo khung Apple DVBH để Giám đốc duyệt
+
+- Yêu cầu (nguyên văn): "triển khai" (sau bảng kiểm chức năng). Chủ hệ thống chốt 4 điểm Giai đoạn 0: cột icon **xanh Apple sáng**; **thêm router**
+  (đường dẫn riêng từng màn / ca); **có cờ Giao diện mới / cũ**; gam màu cá nhân **chỉ áp cho bản cũ**. Ghi ở mục 0 `docs/chuyen-doi-giao-dien/BANG_KIEM_CHUC_NANG.md`.
+- Đã làm (chỉ demo + tài liệu, KHÔNG đổi mã app, KHÔNG deploy): `docs/demo/dvbh-apple/tao-demo.mjs` ghép CSS + bộ máy demo EO Mua hàng (bản đã duyệt, skill
+  `giao-dien-apple`) với `noi-dung-dvbh.js` (dữ liệu giả DVBH) → `dvbh-khung-apple.html`. Đổi tông vàng → xanh; áp luật 03–04/12 (thẻ số gọn; tên bảng + số dòng +
+  Bộ lọc / Cột / Excel lên thanh trên ở ≥ 1400px, dải 2 dưới thanh trên khi hẹp hơn; chip lọc ở lại trên bảng). Màn dựng đủ: Tổng quát · Quản lý tồn (danh sách,
+  báo cáo, ca đã đóng, 6 nhóm cảnh báo) · Chi tiết ca (luồng 8 bước + 7 tab + nhật ký) · Tranh chấp · Khảo sát (chế độ gọi); màn khác hiện mã chức năng phải giữ.
+- Kiểm thử (trình duyệt trong app): 41 mục menu + 7 tab chi tiết ca + mọi công cụ chạy không lỗi JS; 1024 / 1280 / 1440px không chồng chữ thanh trên; 390px không tràn
+  ngang, bảng → thẻ, thanh đáy luôn sát đáy khi cuộn; tick nhiều dòng → thanh đáy đổi "Giải trình N ca".
+- Còn dở: chờ Giám đốc duyệt demo; sau đó Giai đoạn 1 (khung React + router + cờ mới/cũ, mặc định bản cũ tới khi duyệt).

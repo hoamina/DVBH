@@ -4,6 +4,18 @@
 > Mục tiêu: chuyển giao diện xong phải còn **100%** chức năng người dùng đang có. Chức năng nào ở bảng này chưa được tick
 > "Đạt" thì **không được bỏ cờ giao diện cũ** của module đó.
 
+## 0. Quyết định đã chốt (chủ hệ thống, 04/12/2026)
+
+| Điểm | Chốt |
+|---|---|
+| Màu cột 1 (thanh icon) | **Xanh Apple sáng** `#4aa0f6 → #2275d6`, icon + chữ trắng (như app Đối soát B2B) |
+| Điều hướng | **Thêm router** (`react-router-dom`): mỗi màn / mỗi ca có đường dẫn riêng, nút Back trình duyệt dùng được — cách mở ca hiện tại (`openCase`, chồng ca) vẫn phải chạy |
+| Bản cũ | **Có cờ Mới / Cũ** lưu theo máy; gỡ bản cũ khi bảng kiểm này đạt 100% |
+| Gam màu cá nhân (15 preset, phông) | **Chỉ áp cho bản cũ**; giao diện mới luôn chuẩn Apple; gỡ cùng bản cũ |
+| Bảng lớn | Giữ **phân trang / lọc / sắp phía server** (ngân sách D1) |
+| Ghi lượt dùng | **Không** — giữ 100% chức năng |
+| Làn | **Đầy đủ** — Giám đốc duyệt demo trước khi bản mới thành mặc định trên bản thật |
+
 ## 1. Ba lớp kiểm — phải qua cả ba
 
 | Lớp | Kiểm cái gì | Cách kiểm | Điều kiện đạt |
