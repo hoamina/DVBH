@@ -7076,3 +7076,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Ca SVIP. Không thêm dòng quét D1 (biểu thức trên dòng đã đọc).
 - Kiểm thử: typecheck 2 phía + i18n (4 câu mới); local tháng 07/2026: danh sách lọc SVIP 36 ca, giá trị cột svip co 36 / khong 815 (= 851); báo cáo Tất cả 851
   (ca_svip 36), SVIP 36, Không SVIP 815; bấm số → Danh sách gắn lọc "SVIP : SVIP".
+
+## 2026-12-04 (1) — chưa đổi phiên bản: Kiểm kê chức năng trước khi chuyển giao diện Apple
+
+- Yêu cầu (nguyên văn): "tôi cần chuyển toàn bộ giao diện web dvbh sang giao diện skill apple đang có => phân tích rủi ro và vấn đề trước chuyển đổi" ·
+  "xác định các tính năng các chức năng người dùng đang sử dụng => đảm bảo 100% chuyển đổi xong phải có chức năng đó".
+- Đã làm (chỉ tài liệu + công cụ, KHÔNG đổi mã app): `frontend/scripts/kiem-ke-chuc-nang.mjs` đọc mã nguồn, gom theo 23 khối (21 menu + Chi tiết ca + Khung app)
+  mọi lệnh gọi API / nút / tab / popup / cờ chức năng / cờ quyền → `docs/chuyen-doi-giao-dien/kiem-ke-goc.json` + `PHU_LUC_KIEM_KE.md`; chế độ `--so-sanh` báo thứ bị mất
+  sau khi chuyển. Bảng kiểm nghiệp vụ tay `docs/chuyen-doi-giao-dien/BANG_KIEM_CHUC_NANG.md` (~150 dòng mã CHUNG/TON/TC/KS/…, ma trận vai trò, hành vi ngầm, mục bỏ/đổi cần duyệt).
+- Số gốc v1.705: 301 lệnh API · 266 nút có nhãn · 336 tab/lựa chọn · 25 popup có tiêu đề; ~90 khoá bộ lọc lưu trên máy (`filters:*`, `col-config:*`, `col-widths:*`).
+- Kiểm thử: chạy kiểm kê 0 file chưa gắn module; `--so-sanh` trên chính mã hiện tại = 0 mục mất.
+- Còn dở: chưa có số liệu tần suất dùng thật từng chức năng (app chưa ghi lượt dùng); chưa chốt 4 điểm Giai đoạn 0 (màu cột 1, router, bảng server, cờ bản cũ / màn gam màu).

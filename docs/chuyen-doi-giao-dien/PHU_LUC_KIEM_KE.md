@@ -1,0 +1,836 @@
+# Phụ lục — kiểm kê máy (tự sinh, không sửa tay)
+
+Sinh bởi `node frontend/scripts/kiem-ke-chuc-nang.mjs` lúc 2026-12-04T01:27:36.925Z. Tổng: 301 lệnh gọi API · 266 nút · 336 tab/lựa chọn · 25 popup có tiêu đề.
+
+Sau khi chuyển giao diện chạy `node frontend/scripts/kiem-ke-chuc-nang.mjs --so-sanh` → phải ra "Đủ 100%".
+
+## Tổng quát `dashboard`
+
+- **File (35)**: `auth/AuthContext.tsx`, `components/BaoCaoNganhCard.tsx`, `components/ExportColumnPicker.tsx`, `components/FilterBar.tsx`, `components/KhuVucFilterControl.tsx`, `components/MultiSelectFilter.tsx`, `components/SlaCheDoToggle.tsx`, `components/SoSanhSlaCard.tsx`, `components/chart/ChartCanvas.tsx`, `components/ui/Badge.tsx`, `components/ui/BaoCaoDangTai.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `constants.ts`, `hooks/useLocalStorageState.ts`, `lib/banDichDuLieu.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/formatSnapshotTime.ts`, `lib/isoWeek.ts`, `lib/khuVucShortLabel.ts`, `lib/odooBoSung.ts`, `lib/phReportGroups.ts`, `lib/phamVi.ts`, `modules/BaoCaoNganhModule.tsx`, `modules/DashboardModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Biểu đồ · Lọc cột / chọn nhiều · Nhớ cài đặt trên máy · Xuất Excel
+- **Kiểm quyền trong mã**: canEdit, canKhaoSat, Viewer
+- **Tab / lựa chọn (11)**: Báo cáo theo ngành · Đối tác · Form tồn · Hãng · Khu vực · KTV · Mẫu tính báo cáo · Mẫu tính lương · Nhóm yêu cầu · Tỉnh · Tổng quát
+- **Popup (0)**: —
+- **Nút (16)**: ← Khu vực của tôi · ⬇ Xuất Excel · Bỏ chọn tất cả · Bỏ hết · Chọn hết · Hủy · Khôi phục mặc định · SLA cũ (có loại trừ) · Tải mặc định · Tải theo lựa chọn · Tháng · Theo tháng · Thử lại · Tuần này · Xem tất cả khu vực hệ thống → · Xoá lọc
+- **API (11)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /dashboard/bao-cao-nganh:p)}`
+  - `GET /dashboard/filters`
+  - `GET /dashboard/man-tong-quat:p)}`
+  - `GET /dashboard/months`
+  - `GET /dashboard/pivot:p)}`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+
+## Báo cáo doanh thu `revenue`
+
+- **File (27)**: `auth/AuthContext.tsx`, `components/ExportColumnPicker.tsx`, `components/FilterBar.tsx`, `components/KhuVucFilterControl.tsx`, `components/MultiSelectFilter.tsx`, `components/chart/ChartCanvas.tsx`, `components/ui/Badge.tsx`, `components/ui/BaoCaoDangTai.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `constants.ts`, `hooks/useLocalStorageState.ts`, `lib/banDichDuLieu.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/odooBoSung.ts`, `lib/phamVi.ts`, `modules/RevenueModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Biểu đồ · Lọc cột / chọn nhiều · Nhớ cài đặt trên máy · Xuất Excel
+- **Kiểm quyền trong mã**: canEdit, Viewer
+- **Tab / lựa chọn (3)**: Form tồn · Mẫu tính báo cáo · Mẫu tính lương
+- **Popup (0)**: —
+- **Nút (11)**: ← Khu vực của tôi · ⬇ Xuất Excel · Bỏ chọn tất cả · Bỏ hết · Chọn hết · Hủy · Khôi phục mặc định · Tải mặc định · Tải theo lựa chọn · Thử lại · Xem tất cả khu vực hệ thống →
+- **API (9)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /dashboard/filters`
+  - `GET /dashboard/months`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /revenue:p)}`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+
+## Báo cáo lũy kế `luy-ke`
+
+- **File (38)**: `auth/AuthContext.tsx`, `components/ExportColumnPicker.tsx`, `components/ImportUploader.tsx`, `components/LuyKeTocDoMien.tsx`, `components/MultiSelectFilter.tsx`, `components/chart/ChartCanvas.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/LoadingCard.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `constants.ts`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `hooks/useLuyKeChunked.ts`, `lib/banDichDuLieu.ts`, `lib/closedDataCache.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/loadingPhrases.ts`, `lib/locCotClient.ts`, `lib/odooBoSung.ts`, `lib/phamVi.ts`, `modules/LuyKeModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Biểu đồ · Ghi dữ liệu · Lọc cột / chọn nhiều · Nhớ cài đặt trên máy · Tải file lên / import · Xuất Excel
+- **Kiểm quyền trong mã**: Admin, canEdit, canImport, TBP DVBH, Viewer
+- **Tab / lựa chọn (24)**: % Dưới 24h · % SLA (đúng hạn) · 96h · Đối tượng · Đúng hạn · Form tồn · Hãng · KH VIP · Khu vực · Mẫu tính báo cáo · Mẫu tính lương · Năm · Ngành · Nguồn CRM · Nhập dữ liệu · Phân loại · Tháng · Tốc độ · Tốc độ 24h cuối tuần (%) · Tốc độ SLA cuối tuần (%) · Tốc độ theo miền · Tổng quan · Tổng RTAT Miền Bắc (ngày) · Tổng RTAT Miền Nam (ngày)
+- **Popup (1)**: Modal: Nhập số liệu — {0}
+- **Nút (18)**: ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · ⬇ Xuất Excel · 3 tháng gần nhất · Áp dụng · Bỏ chọn ({0}) · Bỏ chọn tất cả · Bỏ hết · Chọn hết · Cùng kỳ · Đang import… · Hủy · Khôi phục mặc định · Tải mặc định · Tải theo lựa chọn · Thử lại · Xóa lọc
+- **API (13)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /luy-ke/manifest`
+  - `GET /luy-ke/toc-do-mien`
+  - `POST /luy-ke/chunks`
+  - `POST /luy-ke/import/commit`
+  - `POST /luy-ke/import/preview`
+  - `PUT /luy-ke/toc-do-mien/:p`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+  - `URL /api/luy-ke/template`
+
+## Quản lý tồn `backlog`
+
+- **File (70)**: `auth/AuthContext.tsx`, `components/ExplanationReasonReport.tsx`, `components/ExportColumnPicker.tsx`, `components/HoSoLinhKien.tsx`, `components/HoSoLinhKienProvider.tsx`, `components/IdSerialSearchInput.tsx`, `components/KhuVucFilterControl.tsx`, `components/LkTuongDuong.tsx`, `components/LyDoGiaiTrinhCharts.tsx`, `components/MoAppLink.tsx`, `components/MultiSelectFilter.tsx`, `components/SuaSoGiaiTrinhModal.tsx`, `components/TonKhoLk.tsx`, `components/chart/ChartCanvas.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/HeroStat.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/MucDoBadge.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Pill.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `constants.ts`, `hooks/useBacklogAgeReport.ts`, `hooks/useDaDongChunked.ts`, `hooks/useExportRunner.ts`, `hooks/useHuyBoIds.ts`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `hooks/usePurchaseWarrantyData.ts`, `lib/banDichDuLieu.ts`, `lib/caseFieldLabels.ts`, `lib/closedDataCache.ts`, `lib/daDongChunkFetch.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/formatSnapshotTime.ts`, `lib/guiBhCa.ts`, `lib/hanBaoHanh.ts`, `lib/khuVucShortLabel.ts`, `lib/linhKienTimeline.ts`, `lib/loadingPhrases.ts`, `lib/ngayHangVeTheoKv.ts`, `lib/odooBoSung.ts`, `lib/personDisplay.ts`, `lib/phReportGroups.ts`, `lib/phamVi.ts`, `lib/poDatHangEo.ts`, `lib/purchaseWarrantyMatch.ts`, `lib/purchaseWarrantySync.ts`, `lib/quocGia.ts`, `lib/staticListCache.ts`, `lib/suaChuaTimeline.ts`, `lib/tranhChapShared.ts`, `lib/tsvParser.ts`, `lib/vipHighlight.tsx`, `modules/BacklogModule.tsx`, `modules/TonTheoKtvCard.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Biểu đồ · Ghi dữ liệu · Hộp xác nhận · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Xuất Excel
+- **Kiểm quyền trong mã**: Admin, canCauHinh, canConfirmAiTranhChap, canEdit, canEditTienTrinhMeta, canGiaiTrinh, canGiaiTrinhLuyKe, canWriteCskhPhase, canWriteTranhChap, CSKH, Giam sat, laAdmin, QC, TBP CSKH, TBP DVBH, TN CSKH, Viewer
+- **Tab / lựa chọn (99)**: — B2B >1 ngày · — Cần tái giải trình · — CEO cần giải trình (cảnh báo cấp 2) · — Chưa giải trình >3 (ĐMX) · — Chưa giải trình >5 ngày (ưu tiên xử lý) · — Điều hòa >1 ngày · — Lọc tổng >1 ngày · — Lỡ kế hoạch · — NSKX >=2 ngày · — VIP/S.VIP chưa GT >=24h · —— Chưa GT >3 ngày (ĐMX) · —— Lỡ kế hoạch (ĐMX) · —— Lỡ kế hoạch >14 ngày · —— Lỡ kế hoạch, ĐMX >5 ngày · —— Tái giải trình (ĐMX) · —— Tái giải trình >14 ngày · —— Tái giải trình, ĐMX >5 ngày · ≥14 ngày · ≥3 ngày · ≥5 ngày · ≥7 ngày · 1-3 ngày · 10-14 ngày · 3-5 ngày · 5-7 ngày · 7-10 ngày · B2B · Báo cáo · Bình thường · Ca đã đóng · Cảnh báo tồn — Cấp 1: Lọc tổng tồn ≥3 ngày · Cảnh báo tồn — Cấp 1: Luồng đổi trả ≥7 ngày · Cảnh báo tồn — Cấp 1: Tồn ≥14 ngày · Cảnh báo tồn — Cấp 1: Tranh chấp/KN ≥3 ngày · Cảnh báo tồn — Cấp 1: VIP/S.VIP tồn ≥3 ngày · Cảnh báo tồn — Cấp 2: Lọc tổng tồn ≥5 ngày · Cảnh báo tồn — Cấp 2: Luồng đổi trả ≥10 ngày · Cảnh báo tồn — Cấp 2: Tồn >20 ngày · Cảnh báo tồn — Cấp 2: Tranh chấp/KN ≥5 ngày · Cảnh báo tồn — Cấp 2: VIP/S.VIP tồn ≥4 ngày · Cảnh báo tồn · Cấp 1 (TP DVBH) · Cảnh báo tồn · Cấp 2 (CEO) · Cao · Cần giải trình (tổng) · Cấp tồn · Chưa GT >3 ngày · Chưa GT >5 ngày · Danh sách chi tiết · Dưới 1 ngày · Đã giải trình · Đã giải trình trong ngày · Đang tính MB/MN · Điều hòa · Đối tác · Form tồn · Hài lòng · Hãng · Kho công ty + kho chưa khớp KTV · Không hài lòng · Không xác định · Khu vực · KTV · Loại yêu cầu · Lọc tổng · Lỡ kế hoạch · Lý do giải trình theo tháng · Mẫu tính báo cáo · Mẫu tính lương · Model · Ngành · Ngày tiếp nhận · Nhóm KH · Nhóm tồn · Nhóm yêu cầu · NSKX · Quá hạn · Quá hạn cập nhật (≥3 ngày) · Rất hài lòng · Rất nghiêm trọng · Sắp đến hạn (≤1 ngày) · Tái giải trình · Tất cả · Tất cả (gồm kho KTV) · Theo khu vực · Theo nhóm PH · Theo trạm · Tỉnh · Tồn kho MB · Tồn kho MN · Tổng tồn hiện tại · Trên 1 ngày · Trên 14 ngày · Trên 3 ngày · Trên 5 ngày · Trên 7 ngày · Tuổi tồn (ngày) · Tuổi tồn TB · Tùy chọn · VIP/SVIP >=24h
+- **Popup (2)**: Modal: Hồ sơ linh kiện {0}{1} · Modal: Sửa số đã giải trình · {0} · {1}
+- **Nút (38)**: (đã GT · {0} ca · {0} mã tương đương · ← Khu vực của tôi · ← Quay lại {0} · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · ⊘ Loại trừ ngày này · ⏳ Đang đồng bộ… · ⏳ Đang xuất… · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc · ✕ Xóa tất cả lọc cột · ⤒ Hồ sơ gốc {0} · ⬇ Tải khoảng ngày · ⬇ Xuất Excel · 14 ngày · 7 ngày · 90 ngày · Áp dụng · Bỏ chọn ({0}) · Bỏ chọn tất cả · Bỏ hết · Chọn hết · Đã GT hôm nay: {0} · Đã kết thúc: {1} · Hiện tại còn: {2} · Đang đồng bộ… · Đang tính… · Huỷ · Hủy · Khôi phục mặc định · Lưu · Mở CRM · Mở hồ sơ linh kiện {0} · Số ca · Tải mặc định · Tải theo lựa chọn · Thử lại · Xem tất cả khu vực hệ thống → · Xem tồn kho / hồ sơ linh kiện
+- **API (43)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /auth/nguoi-directory`
+  - `GET /backlog-age-report/data:p)}`
+  - `GET /backlog-age-report/manifest`
+  - `GET /cases:p`
+  - `GET /cases:p)}`
+  - `GET /cases/:p/don-lk-goi-y`
+  - `GET /cases/:p/linh-kien-timeline`
+  - `GET /cases/:p/sua-chua-timeline`
+  - `GET /cases/backlog-by-khu-vuc:p)}`
+  - `GET /cases/canh-bao-ton-daily-trend:p)}`
+  - `GET /cases/canh-bao-ton:p)}`
+  - `GET /cases/da-dong-manifest`
+  - `GET /cases/giai-trinh-daily-trend:p)}`
+  - `GET /cases/giai-trinh-ly-do-thang:p)}`
+  - `GET /cases/giai-trinh-tam-tinh:p)}`
+  - `GET /cases/huy-bo/ids`
+  - `GET /cases/man-quan-ly-ton:p)}`
+  - `GET /cases/ton-ktv:p)}`
+  - `GET /cases/ton-trend:p)}`
+  - `GET /dashboard/filters`
+  - `GET /dashboard/months`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /missing-parts`
+  - `GET /po-dat-hang:p`
+  - `GET /quoc-gia`
+  - `GET /ton-kho-lk/kho`
+  - `GET /ton-kho-lk/ma/:p`
+  - `GET /ton-kho-lk/ma/:p/lich-su`
+  - `GET /ton-kho-lk/ma/:p/tuong-duong`
+  - `GET /ton-kho-lk/meta`
+  - `GET /ton-kho-lk/tong-hop`
+  - `POST /cases/da-dong-chunks`
+  - `POST /cases/don-lk-gan-nhat/dong-bo`
+  - `POST /settings/giai-trinh-exclude-ngay`
+  - `POST /ton-kho-lk/lk-thay-the/sync`
+  - `POST /ton-kho-lk/sync:p`
+  - `PUT /cases/giai-trinh-daily-log`
+  - `PUT /ton-kho-lk/kho/:p`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+
+## Ca thiếu linh kiện `missing-parts`
+
+- **File (53)**: `auth/AuthContext.tsx`, `components/ExportColumnPicker.tsx`, `components/HoSoLinhKien.tsx`, `components/HoSoLinhKienProvider.tsx`, `components/IdSerialSearchInput.tsx`, `components/KhuVucFilterControl.tsx`, `components/LkTuongDuong.tsx`, `components/MoAppLink.tsx`, `components/TonKhoLk.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/HeroStat.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Pill.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `constants.ts`, `hooks/useHuyBoIds.ts`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `hooks/useMissingPartsDaDongChunked.ts`, `hooks/usePurchaseWarrantyData.ts`, `lib/banDichDuLieu.ts`, `lib/caseFieldLabels.ts`, `lib/closedDataCache.ts`, `lib/daDongChunkFetch.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/linhKienTimeline.ts`, `lib/loadingPhrases.ts`, `lib/ngayHangVeTheoKv.ts`, `lib/odooBoSung.ts`, `lib/phamVi.ts`, `lib/poDatHangEo.ts`, `lib/purchaseWarrantyMatch.ts`, `lib/purchaseWarrantySync.ts`, `lib/suaChuaTimeline.ts`, `lib/tsvParser.ts`, `lib/vipHighlight.tsx`, `modules/MissingPartsModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Ghi dữ liệu · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Xuất Excel
+- **Kiểm quyền trong mã**: canCauHinh, canEdit, Viewer
+- **Tab / lựa chọn (33)**: Báo cáo · Cấu hình kho · Danh sách chi tiết · Đã đóng · Đang tính MB/MN · Đang tồn · Đối tác · Form tồn · Hãng · Kho công ty + kho chưa khớp KTV · Khu vực · Linh kiện thiếu · Mẫu tính báo cáo · Mẫu tính lương · Model · Ngành · Nhóm KH · Sắp xếp: ca chờ lâu nhất · Sắp xếp: nhiều ca nhất · Sắp xếp: ưu tiên (tổng ngày chờ) · Tất cả (gồm kho KTV) · Tỉnh · Tồn kho MB · Tồn kho MN · Tồn trên 1 ngày · Tồn trên 3 ngày · Tồn trên 5 ngày · Tồn trên 7 ngày · Trên 14 ngày · Trên 3 ngày · Trên 5 ngày · Trên 7 ngày · Tùy chỉnh…
+- **Popup (1)**: Modal: Hồ sơ linh kiện {0}{1}
+- **Nút (21)**: {0} mã tương đương · ← Khu vực của tôi · ← Quay lại {0} · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · ⏳ Đang đồng bộ… · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · ⤒ Hồ sơ gốc {0} · ⬇ Xuất Excel · Áp dụng · Bỏ chọn ({0}) · Bỏ hết · Chọn hết · Đang đồng bộ… · Hủy · Khôi phục mặc định · Mở hồ sơ linh kiện {0} · Tải mặc định · Tải theo lựa chọn · Xem tất cả khu vực hệ thống → · Xem tồn kho / hồ sơ linh kiện
+- **API (28)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /cases/:p/don-lk-goi-y`
+  - `GET /cases/:p/linh-kien-timeline`
+  - `GET /cases/:p/sua-chua-timeline`
+  - `GET /cases/huy-bo/ids`
+  - `GET /dashboard/months`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /missing-parts`
+  - `GET /missing-parts:p)}`
+  - `GET /missing-parts/by-khu-vuc:p)}`
+  - `GET /missing-parts/da-dong-manifest`
+  - `GET /missing-parts/linh-kien-thieu:p)}`
+  - `GET /missing-parts/ten-linh-kien:p)}`
+  - `GET /po-dat-hang:p`
+  - `GET /ton-kho-lk/kho`
+  - `GET /ton-kho-lk/ma/:p`
+  - `GET /ton-kho-lk/ma/:p/lich-su`
+  - `GET /ton-kho-lk/ma/:p/tuong-duong`
+  - `GET /ton-kho-lk/meta`
+  - `GET /ton-kho-lk/tong-hop`
+  - `POST /cases/da-dong-chunks`
+  - `POST /ton-kho-lk/lk-thay-the/sync`
+  - `POST /ton-kho-lk/sync:p`
+  - `PUT /ton-kho-lk/kho/:p`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+
+## Tranh chấp, KN `tranh-chap`
+
+- **File (40)**: `auth/AuthContext.tsx`, `components/ExportColumnPicker.tsx`, `components/IdSerialSearchInput.tsx`, `components/ImportUploader.tsx`, `components/KhuVucFilterControl.tsx`, `components/LuongMailPanel.tsx`, `components/MultiSelectFilter.tsx`, `components/TienTrinhPanel.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/Field.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `constants.ts`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `lib/banDichDuLieu.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/loadingPhrases.ts`, `lib/odooBoSung.ts`, `lib/personDisplay.ts`, `lib/phamVi.ts`, `lib/tranhChapShared.ts`, `lib/vipHighlight.tsx`, `modules/TranhChapModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Ghi dữ liệu · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Tải file lên / import · Xuất Excel
+- **Kiểm quyền trong mã**: Admin, canConfirmAiTranhChap, canEdit, canEditMeta, canEditTienTrinhMeta, canImportTranhChap, canKetQua, canLyDoTon, canWrite, canWriteCskhPhase, canWriteLogCon, canWriteTranhChap, CSKH, Giam sat, QC, TBP CSKH, TBP DVBH, TN CSKH, Viewer
+- **Tab / lựa chọn (25)**: Bình thường · Cao · Chờ xác nhận AI · Chờ xử lý · Chuyển lại giám sát xử lý · Đã kết thúc · Đang mở · Được nhắc tên xử lý · Form tồn · Hài lòng · Không hài lòng · Không xác định · KN đổi máy · Luồng duyệt đổi trả · Mẫu tính báo cáo · Mẫu tính lương · Quá hạn · Quá hạn cập nhật (≥3 ngày) · Quản lý tiến trình · Rất hài lòng · Rất nghiêm trọng · Sắp đến hạn (≤1 ngày) · Theo dõi đổi trả · Tranh chấp bỏ qua · Xử lý chưa xong
+- **Popup (4)**: Modal: Kết thúc luồng đổi trả? · Modal: Mail đổi trả ({0} thư) · Modal: Sửa phân loại / mức độ · Modal: Tiếp nhận xử lý tranh chấp — {0}
+- **Nút (47)**: ‹ Thư trước · ← Khu vực của tôi · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · + Thêm log · + Thêm log con · ▴ Thu gọn · ✉ Đọc mail ( · ✎ Sửa · ✓ Kết thúc luồng · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · 📥 Đang tải... · Áp dụng · Bỏ chọn ({0}) · Bỏ chọn tất cả · Bỏ gán / nhập lại · Bỏ hết · Bỏ qua · Bỏ xác nhận · Chọn ca này · Chọn hết · Chưa đánh giá · Của tôi · Đã xác nhận · Đang import… · Đang lưu… · Đóng import · Đúng là tranh chấp · Gán ca đổi · Hủy · Kết thúc luồng · Khôi phục mặc định · Không có ca mới · Không phải tranh chấp · Mở lại luồng · Nội dung đề xuất đổi · Sửa (còn · Tải mặc định · Tải theo lựa chọn · Thư sau › · Tiếp nhận · Tiếp nhận xử lý · Xác nhận đổi trả · Xem bản gọn · Xem ca sự vụ ( · Xem tất cả khu vực hệ thống → · Xem tiến trình
+- **API (37)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /auth/nguoi-directory`
+  - `GET /cases/:p/mail-timeline`
+  - `GET /dashboard/months`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /settings/ket-qua-xu-ly-tranh-chap`
+  - `GET /settings/ly-do-ton-tranh-chap`
+  - `GET /settings/phan-loai-tranh-chap`
+  - `GET /tranh-chap/bao-cao-khu-vuc:p)}`
+  - `GET /tranh-chap/bo-qua:p)}`
+  - `GET /tranh-chap/cho-xac-nhan-ai:p)}`
+  - `GET /tranh-chap/cho-xac-nhan-ai/count`
+  - `GET /tranh-chap/cho-xu-ly:p)}`
+  - `GET /tranh-chap/doi-may/theo-khu-vuc`
+  - `GET /tranh-chap/handling-users`
+  - `GET /tranh-chap/luong-doi-tra:p)}`
+  - `GET /tranh-chap/tai-khoan-ton:p)}`
+  - `GET /tranh-chap/theo-doi-doi-tra/cho-danh-gia:p)}`
+  - `GET /tranh-chap/theo-doi-doi-tra/cho-danh-gia/count`
+  - `GET /tranh-chap/theo-doi-doi-tra/da-xac-nhan:p)}`
+  - `GET /tranh-chap/theo-doi-doi-tra/da-xac-nhan/thang-list`
+  - `GET /tranh-chap/tien-trinh:p)}`
+  - `GET /tranh-chap/tien-trinh/stats`
+  - `GET /tranh-chap/tien-trinh/stats:p)}`
+  - `PATCH /tranh-chap/log/:p`
+  - `PATCH /tranh-chap/tien-trinh/:p`
+  - `POST /cases/:p/doi-tra/:p`
+  - `POST /tranh-chap/:p/tiep-nhan`
+  - `POST /tranh-chap/:p/xac-nhan-ai`
+  - `POST /tranh-chap/:p/xac-nhan-doi-tra`
+  - `POST /tranh-chap/log/:p/log-con`
+  - `POST /tranh-chap/tien-trinh/:p/log`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+  - `URL /api/tranh-chap/import/template`
+
+## Đánh giá nạp gas `nap-gas`
+
+- **File (32)**: `auth/AuthContext.tsx`, `components/ExportColumnPicker.tsx`, `components/IdSerialSearchInput.tsx`, `components/KhuVucFilterControl.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `constants.ts`, `hooks/useLocalStorageState.ts`, `lib/banDichDuLieu.ts`, `lib/caseFieldLabels.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/loadingPhrases.ts`, `lib/odooBoSung.ts`, `lib/personDisplay.ts`, `lib/phamVi.ts`, `lib/thangHopLe.ts`, `modules/NapGasModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Xuất Excel
+- **Kiểm quyền trong mã**: canEdit, Viewer
+- **Tab / lựa chọn (14)**: Chưa đánh giá · Danh sách chi tiết · Đã đánh giá · Đối tác · Form tồn · Hãng · Khu vực · Mẫu tính báo cáo · Mẫu tính lương · Model · Ngành · Nhóm KH · Tỉnh · Tổng quan
+- **Popup (0)**: —
+- **Nút (14)**: ← Khu vực của tôi · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · ⬇ Xuất Excel · Áp dụng · Bỏ chọn ({0}) · Bỏ hết · Chọn hết · Hủy · Khôi phục mặc định · Tải mặc định · Tải theo lựa chọn · Xem tất cả khu vực hệ thống →
+- **API (11)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /auth/nguoi-directory`
+  - `GET /dashboard/filters`
+  - `GET /dashboard/months`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /nap-gas:p)}`
+  - `GET /nap-gas/by-khu-vuc:p)}`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+
+## Quản lý khảo sát `survey`
+
+- **File (47)**: `auth/AuthContext.tsx`, `components/ExportColumnPicker.tsx`, `components/ImportUploader.tsx`, `components/KhaoSatLoaiTru.tsx`, `components/KhaoSatTheoDoiLoaiTru.tsx`, `components/KhuVucFilterControl.tsx`, `components/KtvNameWithPhone.tsx`, `components/TinhHuyenFilterControl.tsx`, `components/chart/ChartCanvas.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/LoadingCard.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/ThInfo.tsx`, `components/ui/Toast.tsx`, `constants.ts`, `hooks/useExportRunner.ts`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `hooks/useSurveyCandidates.ts`, `lib/banDichDuLieu.ts`, `lib/caseFieldLabels.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/ktvPhone.ts`, `lib/loadingPhrases.ts`, `lib/odooBoSung.ts`, `lib/personDisplay.ts`, `lib/phamVi.ts`, `lib/staticListCache.ts`, `lib/thangHopLe.ts`, `modules/SurveyCallWorkspace.tsx`, `modules/SurveyModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Biểu đồ · Ghi dữ liệu · Hộp xác nhận · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Sao chép · Tải file lên / import · Xuất Excel
+- **Kiểm quyền trong mã**: Admin, canEdit, canGoiLai, canImportViPham, canKhaoSat, canKhaoSatAll, canKhaoSatQuery, canKhaoSatRows, canLoaiTru, canSurvey, canViewDanhSach, CSKH, QC, TBP CSKH, TN CSKH, Viewer
+- **Tab / lựa chọn (34)**: ⏱ Mặc định · ✅ Liên hệ thành công · ➖ Không cần khảo sát · 👤 Theo KTV · 📅 Ngày tạo · 📵 Không nghe máy · 🚫 Số sai / không liên lạc được · Báo cáo · Cần gọi · Chờ gọi lại · Chờ QC chốt cấp 2 · Chưa gọi lần nào · Chưa hẹn KH · Còn lỗi chưa gọi · CRM 3T · CRM KRF · Danh sách chi tiết · Danh sách loại trừ · Đã hẹn KH · Đã xử lý xong · Đang hiệu lực · Form tồn · Không xác định · Khu vực · KTV · Lịch sử khảo sát · Mẫu tính báo cáo · Mẫu tính lương · Nhập Excel · Quá hạn khảo sát · Tất cả (gồm đã hết hạn ≤120 ngày) · Theo dõi KTV loại trừ · Tỉnh · Vi phạm đã chốt
+- **Popup (3)**: Modal: Gán CSKH hàng loạt · Modal: Phân công khảo sát — Ca {0} · Modal: Số điện thoại kỹ thuật viên
+- **Nút (47)**: ← Khu vực của tôi · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · ↻ Làm mới hàng đợi · ⇄ Gán CSKH hàng loạt · ⏳ Đang cập nhật... · ⏳ Đang xuất… · ◀ Ca trước · ☎ Báo cáo cuộc gọi · ✕ Bỏ lọc · ✕ Thoát chế độ gọi · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · ✖ Xóa lọc ngày · ⬇ Tải danh sách hiện tại · ⬇ Tải file mẫu · ⬇ Xuất Excel · 🎧 Vào chế độ gọi khảo sát · 📂 Chọn file… · 📞 Gọi bổ sung · 🔓 Gọi thêm ca chưa gán · 🗑 Xóa · Áp dụng · Bỏ · Bỏ chọn ({0}) · Bỏ hết · Bỏ qua ⏭ · Chọn hết · Chốt · Đang cập nhật… · Đang import… · Đang lưu… · Đang xóa… · Hủy · Khôi phục mặc định · Không lỗi · Lỗi · Phân công · Quay lại hàng đợi · Tải mặc định · Tải theo lựa chọn · Xác nhận phân công · Xem chi tiết · Xem hồ sơ · Xem hồ sơ đầy đủ · Xem tất cả khu vực hệ thống → · Xóa bộ lọc · Xóa lọc nhanh
+- **API (31)**:
+  - `DELETE /settings/ktv-lien-he/:p`
+  - `DELETE /survey/loai-tru/:p`
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /auth/nguoi-directory`
+  - `GET /cases/:p`
+  - `GET /cases/search`
+  - `GET /dashboard/filters`
+  - `GET /dashboard/months`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /settings/loai-vi-pham`
+  - `GET /survey:p)}`
+  - `GET /survey/call-history-by-case:p)}`
+  - `GET /survey/call-history:p)}`
+  - `GET /survey/candidates:p)}`
+  - `GET /survey/counts:p)}`
+  - `GET /survey/cskh-list`
+  - `GET /survey/loai-tru`
+  - `GET /survey/loai-tru/theo-doi:p)}`
+  - `GET /survey/man-bao-cao:p)}`
+  - `PATCH /vi-pham/:p/cap2`
+  - `POST /settings/ktv-lien-he`
+  - `POST /survey/assign`
+  - `POST /survey/assign-bulk/commit`
+  - `POST /survey/assign-bulk/preview`
+  - `POST /survey/calls`
+  - `POST /survey/loai-tru`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+  - `URL /api/import/vi-pham/template`
+
+## Báo cáo vi phạm `bao-cao-vi-pham`
+
+- **File (30)**: `auth/AuthContext.tsx`, `components/ExportColumnPicker.tsx`, `components/KhuVucFilterControl.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `constants.ts`, `hooks/useExportRunner.ts`, `hooks/useLocalStorageState.ts`, `lib/banDichDuLieu.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/loadingPhrases.ts`, `lib/odooBoSung.ts`, `lib/phamVi.ts`, `modules/BaoCaoViPhamModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Ghi dữ liệu · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Xuất Excel
+- **Kiểm quyền trong mã**: Admin, canEdit, QC, Viewer
+- **Tab / lựa chọn (18)**: Chờ KTV/GS giải trình · Chờ QC chốt · CRM 3T · CRM KRF · Đa chiều · Điểm thẻ · Form tồn · Khu vực · Kỹ thuật viên · Loại lỗi · Mẫu tính báo cáo · Mẫu tính lương · Nguồn CRM · Nhóm KH · QC đã bỏ · QC đã chốt · Tất cả vi phạm · Tổng quan
+- **Popup (0)**: —
+- **Nút (17)**: ← Khu vực của tôi · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · ⏳ Đang xuất… · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · ⬇ Xuất Excel · Áp dụng · Bỏ · Bỏ chọn ({0}) · Bỏ hết · Chọn hết · Chốt · Hủy · Khôi phục mặc định · Tải mặc định · Tải theo lựa chọn · Xem tất cả khu vực hệ thống →
+- **API (11)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /bao-cao-vi-pham/da-chieu:p)}`
+  - `GET /bao-cao-vi-pham/danh-sach:p)}`
+  - `GET /bao-cao-vi-pham/diem-the:p`
+  - `GET /bao-cao-vi-pham/man:p)}`
+  - `GET /dashboard/months`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+
+## BC KPIs tháng `bao-cao-thang`
+
+- **File (7)**: `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/Select.tsx`, `constants.ts`, `lib/baoCaoThangExcel.ts`, `lib/khuVucShortLabel.ts`, `modules/BaoCaoThangModule.tsx`
+- **Cờ chức năng**: Xuất Excel
+- **Tab / lựa chọn (0)**: —
+- **Popup (0)**: —
+- **Nút (4)**: Huỷ · Tải Excel · Tính lại · Vẫn tính lại
+- **API (5)**:
+  - `GET /bao-cao-thang/chat-luong-tg:p`
+  - `GET /bao-cao-thang/hen-lich-120:p`
+  - `GET /bao-cao-thang/kpi:p`
+  - `GET /bao-cao-thang/trang-thai:p)}`
+  - `GET /dashboard/months`
+
+## Ca lặp `ca-lap`
+
+- **File (43)**: `auth/AuthContext.tsx`, `components/ExportColumnPicker.tsx`, `components/IdSerialSearchInput.tsx`, `components/ImportGiaiTrinhLapModal.tsx`, `components/ImportUploader.tsx`, `components/KhuVucFilterControl.tsx`, `components/chart/ChartCanvas.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `components/ui/ToggleSwitch.tsx`, `constants.ts`, `hooks/useExportRunner.ts`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `lib/banDichDuLieu.ts`, `lib/caLapStatus.ts`, `lib/caseFieldLabels.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/loadingPhrases.ts`, `lib/odooBoSung.ts`, `lib/personDisplay.ts`, `lib/phamVi.ts`, `lib/staticListCache.ts`, `lib/thangHopLe.ts`, `lib/vipHighlight.tsx`, `modules/CaLapModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Biểu đồ · Ghi dữ liệu · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Tải file lên / import · Xuất Excel
+- **Kiểm quyền trong mã**: Admin, canEdit, canImportGtl, Giam sat, QC, Viewer
+- **Tab / lựa chọn (10)**: Blacklist serial · Cần đánh giá · Chờ QC · Danh sách ca lặp · Đã chốt · Form tồn · Mẫu tính báo cáo · Mẫu tính lương · Quá hạn lặp · Tổng quan
+- **Popup (1)**: Modal: Import giải trình lặp nhanh
+- **Nút (21)**: ← Khu vực của tôi · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · + Thêm serial · ⏳ Đang xuất… · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · ⬆ Import giải trình lặp · ⬇ Xuất Excel · 🗑 Xoá · Áp dụng · Bỏ chọn ({0}) · Bỏ hết · Chọn hết · Đang import… · Đang xoá… · Hủy · Khôi phục mặc định · Tải mặc định · Tải theo lựa chọn · Thêm · Xem tất cả khu vực hệ thống →
+- **API (18)**:
+  - `DELETE /ca-lap/blacklist/:p`
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /auth/nguoi-directory`
+  - `GET /ca-lap/blacklist`
+  - `GET /ca-lap/danh-sach:p)}`
+  - `GET /ca-lap/danh-sach/status:p)}`
+  - `GET /ca-lap/tong-quan:p)}`
+  - `GET /dashboard/filters`
+  - `GET /dashboard/months`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `PATCH /ca-lap/blacklist/:p`
+  - `POST /ca-lap/blacklist`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+  - `URL /api/ca-lap/blacklist/template`
+  - `URL /api/import/giai-trinh-lap-nhanh/template`
+
+## Danh sách tổng `danh-sach-tong`
+
+- **File (41)**: `auth/AuthContext.tsx`, `components/ExportColumnPicker.tsx`, `components/IdSerialSearchInput.tsx`, `components/KhuVucFilterControl.tsx`, `components/KtvNameWithPhone.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `constants.ts`, `hooks/useDaDongChunked.ts`, `hooks/useExportRunner.ts`, `hooks/useHuyBoIds.ts`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `lib/banDichDuLieu.ts`, `lib/caseFieldLabels.ts`, `lib/closedDataCache.ts`, `lib/daDongChunkFetch.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/ktvPhone.ts`, `lib/loadingPhrases.ts`, `lib/odooBoSung.ts`, `lib/personDisplay.ts`, `lib/phamVi.ts`, `lib/staticListCache.ts`, `modules/DanhSachTongModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Ghi dữ liệu · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Sao chép · Xuất Excel
+- **Kiểm quyền trong mã**: Admin, canEdit, isAdmin, Viewer
+- **Tab / lựa chọn (5)**: Ca đang tồn · Form tồn · Mẫu tính báo cáo · Mẫu tính lương · Theo tháng
+- **Popup (1)**: Modal: Số điện thoại kỹ thuật viên
+- **Nút (16)**: ← Khu vực của tôi · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · ⏳ Đang xuất… · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · Áp dụng · Bỏ chọn ({0}) · Bỏ hết · Chọn hết · Đang lưu… · Đang xóa… · Hủy · Khôi phục mặc định · Tải mặc định · Tải theo lựa chọn · Xem tất cả khu vực hệ thống →
+- **API (15)**:
+  - `DELETE /settings/ktv-lien-he/:p`
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /auth/nguoi-directory`
+  - `GET /cases/da-dong-manifest`
+  - `GET /cases/huy-bo/ids`
+  - `GET /cases/tong-hop:p)}`
+  - `GET /dashboard/filters`
+  - `GET /dashboard/months`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `POST /cases/da-dong-chunks`
+  - `POST /settings/ktv-lien-he`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+
+## QL NSKX `ql-nskx`
+
+- **File (55)**: `auth/AuthContext.tsx`, `components/DatLoiNskxModal.tsx`, `components/ExportColumnPicker.tsx`, `components/HoSoLinhKien.tsx`, `components/HoSoLinhKienProvider.tsx`, `components/IdSerialSearchInput.tsx`, `components/KhuVucFilterControl.tsx`, `components/LkTuongDuong.tsx`, `components/LoiLinhKienPanel.tsx`, `components/LuongMailPanel.tsx`, `components/MoAppLink.tsx`, `components/NskxPanel.tsx`, `components/SlaCheDoToggle.tsx`, `components/TonKhoLk.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/Field.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `hooks/useExportRunner.ts`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `hooks/usePurchaseWarrantyData.ts`, `lib/banDichDuLieu.ts`, `lib/closedDataCache.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/linhKienTimeline.ts`, `lib/loadingPhrases.ts`, `lib/ngayHangVeTheoKv.ts`, `lib/odooBoSung.ts`, `lib/personDisplay.ts`, `lib/phamVi.ts`, `lib/poDatHangEo.ts`, `lib/purchaseWarrantyMatch.ts`, `lib/purchaseWarrantySync.ts`, `lib/staticListCache.ts`, `lib/suaChuaTimeline.ts`, `lib/tranhChapShared.ts`, `lib/tsvParser.ts`, `modules/QlNskxModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Ghi dữ liệu · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Xuất Excel
+- **Kiểm quyền trong mã**: Admin, canCauHinh, canConfirmAiTranhChap, canEdit, canEditTienTrinhMeta, canWrite, canWriteCskhPhase, canWriteTranhChap, CSKH, Giam sat, QC, TBP CSKH, TBP DVBH, TN CSKH, Viewer
+- **Tab / lựa chọn (36)**: Báo cáo · Bình thường · Cao · Danh sách · Đang tính MB/MN · Đánh giá lõi · Đánh giá lõi lọc · Đề xuất lõi · Đơn lõi lọc · Form tồn · Hài lòng · Kho công ty + kho chưa khớp KTV · Không hài lòng · Không SVIP · Không xác định · KTV · Loại yêu cầu · Mẫu tính báo cáo · Mẫu tính lương · Model · Ngày hoàn thành · Ngày tiếp nhận · Quá hạn · Quá hạn cập nhật (≥3 ngày) · Rất hài lòng · Rất nghiêm trọng · Sắp đến hạn (≤1 ngày) · SLA · SVIP · Tất cả (gồm kho KTV) · Theo khu vực · Theo KTV · Tồn kho MB · Tồn kho MN · Trạng thái ca · Xử lý 24h
+- **Popup (4)**: Modal: Đơn bảo hành {0} · Modal: Hồ sơ linh kiện {0}{1} · Modal: Kết thúc luồng đổi trả? · Modal: Mail đổi trả ({0} thư)
+- **Nút (51)**: ‹ Thư trước · {0} mã tương đương · ← Khu vực của tôi · ← Quay lại {0} · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · + Thêm · ⏳ Đang đồng bộ… · ⏳ Đang xuất… · ▴ Thu gọn · ✉ Đọc mail ( · ✓ Kết thúc luồng · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc · ✕ Xóa tất cả lọc cột · ⟳ Đồng bộ đơn lõi lọc từ linh-kien-app (ca từ 11/2026) · ⤒ Hồ sơ gốc {0} · ⬇ Xuất Excel · 🛒 Đặt lõi còn thiếu · 🛒 Đặt lõi hàng loạt theo bộ lọc · Áp dụng · Bỏ chọn ({0}) · Bỏ gán / nhập lại · Bỏ hết · Bỏ xác nhận · Chọn ca này · Chọn hết · Có — đặt cả khu vực khác ({0} ca) · Đã lưu trữ · Đang đồng bộ… · Đóng · Gán ca đổi · Huỷ · Hủy · Kết thúc luồng · Khôi phục mặc định · Không — chỉ khu vực tôi phụ trách ({0} ca) · Không có ca mới · Lưu xác nhận · Mở hồ sơ linh kiện {0} · Mở lại luồng · Nội dung đề xuất đổi · SLA cũ (có loại trừ) · Tải mặc định · Tải theo lựa chọn · Thư sau › · Tiếp tục ({0} ca) · Xác nhận · Xác nhận đặt · Xem bản gọn · Xem tất cả khu vực hệ thống → · Xem tồn kho / hồ sơ linh kiện
+- **API (33)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /auth/nguoi-directory`
+  - `GET /cases/:p/don-lk-goi-y`
+  - `GET /cases/:p/linh-kien-timeline`
+  - `GET /cases/:p/mail-timeline`
+  - `GET /cases/:p/sua-chua-timeline`
+  - `GET /dashboard/filters`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /missing-parts`
+  - `GET /po-dat-hang:p`
+  - `GET /ql-nskx/bao-cao:p`
+  - `GET /ql-nskx/ca/:p`
+  - `GET /ql-nskx/danh-sach:p`
+  - `GET /ql-nskx/danh-sach:p)}`
+  - `GET /ql-nskx/dat-loi/ung-vien:p`
+  - `GET /ql-nskx/thang`
+  - `GET /ton-kho-lk/kho`
+  - `GET /ton-kho-lk/ma/:p`
+  - `GET /ton-kho-lk/ma/:p/lich-su`
+  - `GET /ton-kho-lk/ma/:p/tuong-duong`
+  - `GET /ton-kho-lk/meta`
+  - `GET /ton-kho-lk/tong-hop`
+  - `POST /cases/:p/doi-tra/:p`
+  - `POST /ql-nskx/dat-loi/tao`
+  - `POST /ql-nskx/dong-bo-don`
+  - `POST /ton-kho-lk/lk-thay-the/sync`
+  - `POST /ton-kho-lk/sync:p`
+  - `PUT /ql-nskx/:p/loi-loc`
+  - `PUT /ton-kho-lk/kho/:p`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+
+## Sửa DT · HĐ · BH `sua-doanh-thu`
+
+- **File (29)**: `components/ExportColumnPicker.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `lib/banDichDuLieu.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/hanBaoHanh.ts`, `lib/khuVucShortLabel.ts`, `lib/loadingPhrases.ts`, `lib/locCotClient.ts`, `lib/odooBoSung.ts`, `lib/phamVi.ts`, `modules/SuaDoanhThuModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Ghi dữ liệu · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Tải file lên / import · Xuất Excel
+- **Kiểm quyền trong mã**: canEdit
+- **Tab / lựa chọn (6)**: Ca đã sửa doanh thu · Đơn xuất hóa đơn · Form tồn · Hạn bảo hành · Mẫu tính báo cáo · Mẫu tính lương
+- **Popup (1)**: Modal: Import Excel sửa doanh thu / xuất HĐ / bảo hành
+- **Nút (26)**: ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · ⇩ Import Excel sửa DT / HĐ / BH · ＋ Đánh giá BH thủ công · ＋ Sửa DT thủ công · ＋ Thêm HĐ thủ công · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · ⟳ Đồng bộ đơn hóa đơn từ app linh kiện · ⬇ Tải file mẫu · ⬇ Xuất Excel · Áp dụng · Bỏ chọn ({0}) · Bỏ hết · Chọn file Excel… · Chọn hết · Ghi {0} thay đổi · Huỷ · Hủy · Khôi phục mặc định · Khôi phục theo CRM · Lưu · Sửa · Tải mặc định · Tải theo lựa chọn · Thử lại · Tìm
+- **API (10)**:
+  - `FETCH /api/ban-dich`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /sua-doanh-thu/bao-hanh`
+  - `GET /sua-doanh-thu/ca/:p`
+  - `GET /sua-doanh-thu/doanh-thu`
+  - `GET /sua-doanh-thu/hoa-don`
+  - `POST /sua-doanh-thu/hoa-don/dong-bo`
+  - `POST /sua-doanh-thu/import`
+  - `URL /api/ban-dich`
+
+## Import data `import`
+
+- **File (24)**: `auth/AuthContext.tsx`, `components/ExportColumnPicker.tsx`, `components/ImportUploader.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `hooks/useExportRunner.ts`, `lib/banDichDuLieu.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/odooBoSung.ts`, `lib/personDisplay.ts`, `lib/phamVi.ts`, `modules/ImportModule.tsx`, `types.ts`
+- **Cờ chức năng**: Ghi dữ liệu · Nhớ cài đặt trên máy · Tải file lên / import · Xuất Excel
+- **Kiểm quyền trong mã**: Admin, canEdit, isAdmin, Viewer
+- **Tab / lựa chọn (10)**: Cập nhật 1 cột theo ID · Form tồn · Hủy ca hàng loạt · Import CRM hàng ngày · Import đánh giá nạp gas cũ · Import giải trình cũ · Import giải trình lặp cũ · Import khảo sát cũ · Mẫu tính báo cáo · Mẫu tính lương
+- **Popup (0)**: —
+- **Nút (12)**: ⏳ Đang xuất… · Bỏ hết · Chọn hết · Đang đồng bộ… · Đang import… · Đang kiểm tra… · Đang làm mới… · Đóng · Hủy · Khôi phục mặc định · Tải mặc định · Tải theo lựa chọn
+- **API (25)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /auth/nguoi-directory`
+  - `GET /cases/huy-bo:p)}`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /import/column-map`
+  - `GET /import/history:p)}`
+  - `GET /settings/sheet-urls`
+  - `POST /import/giai-trinh-lap/sync-sheet`
+  - `POST /import/giai-trinh/sync-sheet`
+  - `POST /import/khao-sat/sync-sheet`
+  - `POST /import/nap-gas/sync-sheet`
+  - `POST /import/refresh-reports`
+  - `POST /import/self-heal-da-dong`
+  - `POST /import/sync-sheet`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+  - `URL /api/cases/huy-bulk/template`
+  - `URL /api/import/giai-trinh-lap/template`
+  - `URL /api/import/giai-trinh/template`
+  - `URL /api/import/khao-sat/template`
+  - `URL /api/import/nap-gas/template`
+  - `URL /api/import/template`
+  - `URL /api/import/update-column/template`
+
+## Settings `settings`
+
+- **File (40)**: `components/BanDichCell.tsx`, `components/ExportColumnPicker.tsx`, `components/ImportUploader.tsx`, `components/MultiSelectFilter.tsx`, `components/PhReportGroupSettings.tsx`, `components/QuocGiaSettings.tsx`, `components/TinhQuyDoiSettings.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `components/ui/ToggleSwitch.tsx`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `lib/banDichDuLieu.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/ktvPhone.ts`, `lib/loadingPhrases.ts`, `lib/odooBoSung.ts`, `lib/personDisplay.ts`, `lib/phReportGroups.ts`, `lib/phamVi.ts`, `lib/quocGia.ts`, `lib/staticListCache.ts`, `modules/SettingsModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Ghi dữ liệu · Hộp xác nhận · Lọc cột / chọn nhiều · Nhớ cài đặt trên máy · Sao chép · Tải file lên / import · Xuất Excel
+- **Kiểm quyền trong mã**: canEdit
+- **Tab / lựa chọn (27)**: API đối tác · Bỏ qua đánh giá lặp · CTV · Danh sách KTV · Đồng bộ giải trình B2B (ETX) · Form tồn · Google Drive · Kết quả xử lý tranh chấp · KTV · Link đồng bộ Google Sheet · Loại đề xuất · Loại lỗi vi phạm · Lời chào · Lý do chậm · Lý do chậm (Đặt mua LK) · Lý do tồn tranh chấp · Mẫu tính báo cáo · Mẫu tính lương · Mua hàng · Ngày loại trừ giải trình · Nhóm trạm PH (cục bộ) · Phân loại tranh chấp · Quốc gia · Quy đổi tỉnh · Theo dõi đổi trả · Trạm · Vệ tinh
+- **Popup (0)**: —
+- **Nút (49)**: ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · + Cấp key mới · + Option · + Thêm / cập nhật · + Thêm giá trị · + Thêm GIF · + Thêm kết quả · + Thêm loại lỗi · + Thêm loại yêu cầu · + Thêm lời chào · + Thêm lý do · + Thêm ngày loại trừ · + Thêm nhóm · + Thêm phân loại · + Thêm SĐT · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · ⬇ Xuất Excel · 🔄 Kết nối lại (đổi tài khoản khác) · Áp dụng · Bỏ chọn ({0}) · Bỏ chọn tất cả · Bỏ hết · Chọn hết · Đang cập nhật… · Đang cấp... · Đang chạy… · Đang import… · Đóng · Hủy · Kết nối tài khoản Google Drive · Khôi phục mặc định · Loại yêu cầu · Lưu · Lưu ý lỗi linh kiện · Sao chép · Sửa · Sửa nhóm · Tải mặc định · Tải theo lựa chọn · Tạo key · Thêm · Thêm / sửa quốc gia · Thêm mẫu · Thêm nhóm · Thu hồi · Thử · Xóa · Xóa nhóm
+- **API (74)**:
+  - `DELETE /dia-gioi/quy-doi`
+  - `DELETE /quoc-gia/mau-id`
+  - `DELETE /settings/giai-trinh-exclude-ngay/:p`
+  - `DELETE /settings/ktv-lien-he/:p`
+  - `DELETE /settings/loai-de-xuat/:p`
+  - `FETCH /api/ban-dich`
+  - `GET /auth/nguoi-directory`
+  - `GET /dashboard/filters`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /quoc-gia`
+  - `GET /quoc-gia/thu`
+  - `GET /settings/etx-giai-trinh-sync-log`
+  - `GET /settings/giai-trinh-exclude-ngay`
+  - `GET /settings/google-drive/status`
+  - `GET /settings/greeting-gif`
+  - `GET /settings/greeting-message`
+  - `GET /settings/ket-qua-xu-ly-tranh-chap`
+  - `GET /settings/loai-de-xuat`
+  - `GET /settings/loai-de-xuat/nhom`
+  - `GET /settings/loai-vi-pham`
+  - `GET /settings/loai-yeu-cau-bo-qua-lap`
+  - `GET /settings/loai-yeu-cau-bo-qua-lap/goi-y`
+  - `GET /settings/loai-yeu-cau-doi-tra`
+  - `GET /settings/loai-yeu-cau-doi-tra/goi-y`
+  - `GET /settings/luu-y-loi-linh-kien-doi-tra`
+  - `GET /settings/luu-y-loi-linh-kien-doi-tra/goi-y`
+  - `GET /settings/ly-do-cham`
+  - `GET /settings/ly-do-ton-tranh-chap`
+  - `GET /settings/partner-keys`
+  - `GET /settings/phan-loai-tranh-chap`
+  - `GET /settings/sheet-urls`
+  - `PATCH /settings/greeting-gif/:p`
+  - `PATCH /settings/greeting-message/:p`
+  - `PATCH /settings/ket-qua-xu-ly-tranh-chap/:p`
+  - `PATCH /settings/ktv-lien-he/:p/dat-mua-lk`
+  - `PATCH /settings/loai-de-xuat/:p`
+  - `PATCH /settings/loai-de-xuat/nhom/:p`
+  - `PATCH /settings/loai-vi-pham/:p`
+  - `PATCH /settings/loai-yeu-cau-bo-qua-lap/:p`
+  - `PATCH /settings/loai-yeu-cau-doi-tra/:p`
+  - `PATCH /settings/luu-y-loi-linh-kien-doi-tra/:p`
+  - `PATCH /settings/ly-do-cham/:p`
+  - `PATCH /settings/ly-do-ton-tranh-chap/:p`
+  - `PATCH /settings/ly-do/:p`
+  - `PATCH /settings/partner-keys/:p`
+  - `PATCH /settings/phan-loai-tranh-chap/:p`
+  - `PATCH /settings/sheet-urls/:p`
+  - `POST /settings/etx-giai-trinh-sync-log/chay-ngay`
+  - `POST /settings/giai-trinh-exclude-ngay`
+  - `POST /settings/giai-trinh-exclude-ngay/ngay-le-tu-dong`
+  - `POST /settings/greeting-gif`
+  - `POST /settings/greeting-message`
+  - `POST /settings/ket-qua-xu-ly-tranh-chap`
+  - `POST /settings/ktv-lien-he`
+  - `POST /settings/ktv-lien-he/backfill-users`
+  - `POST /settings/loai-de-xuat`
+  - `POST /settings/loai-de-xuat/nhom`
+  - `POST /settings/loai-vi-pham`
+  - `POST /settings/loai-yeu-cau-bo-qua-lap`
+  - `POST /settings/loai-yeu-cau-doi-tra`
+  - `POST /settings/luu-y-loi-linh-kien-doi-tra`
+  - `POST /settings/ly-do`
+  - `POST /settings/ly-do-cham`
+  - `POST /settings/ly-do-ton-tranh-chap`
+  - `POST /settings/partner-keys`
+  - `POST /settings/phan-loai-tranh-chap`
+  - `PUT /ban-dich`
+  - `PUT /dia-gioi/quy-doi`
+  - `PUT /quoc-gia/mau-id`
+  - `PUT /quoc-gia/nuoc`
+  - `URL /api/ban-dich`
+  - `URL /api/settings/google-drive/authorize`
+  - `URL /api/settings/ktv-lien-he/template`
+
+## Quản lý User `users`
+
+- **File (31)**: `auth/AuthContext.tsx`, `components/ExportColumnPicker.tsx`, `components/PhamViQuocGiaEditor.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `constants.ts`, `hooks/useLockBodyScroll.ts`, `layout/navConfig.ts`, `lib/banDichDuLieu.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/loadingPhrases.ts`, `lib/odooBoSung.ts`, `lib/phamVi.ts`, `lib/quocGia.ts`, `modules/UsersModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Ghi dữ liệu · Lọc cột / chọn nhiều · Nhớ cài đặt trên máy · Xuất Excel
+- **Kiểm quyền trong mã**: Admin, canEdit, canGiaiTrinh, Giam sat, TBP DVBH, Viewer
+- **Tab / lựa chọn (33)**: Báo cáo doanh thu · Báo cáo lũy kế · Báo cáo vi phạm · BC KPIs tháng · Ca lặp · Cá nhân · Ca thiếu linh kiện · Cài đặt cá nhân · Chờ duyệt · Danh mục linh kiện · Danh sách tổng · Đã duyệt / khác · Đã duyệt chưa vai trò · Đánh giá nạp gas · Đặt mua linh kiện · Đơn trả hàng · Form tồn · Hệ thống · Hệ thống mua hàng · Import data · Lịch sử đăng nhập · Mẫu tính báo cáo · Mẫu tính lương · QL NSKX · Quản lý khảo sát · Quản lý tồn · Quản lý User · Settings · Sửa DT · HĐ · BH · Tổng quan · Tổng quát · Tranh chấp, KN · Vận hành
+- **Popup (1)**: Modal: Phân quyền — {0}
+- **Nút (20)**: ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · ⬇ Xuất Excel · Áp dụng · Bỏ chọn ({0}) · Bỏ hết · Chọn hết · Duyệt · Hủy · Khôi phục mặc định · Lưu · Lưu khu vực phụ trách · Lưu quốc gia · Mở khóa · Phân quyền · Tải mặc định · Tải theo lựa chọn · Toàn bộ · Từ chối
+- **API (14)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /dashboard/filters`
+  - `GET /dat-mua-lk/phu-trach-gs`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /quoc-gia`
+  - `GET /users`
+  - `GET /users/khu-vuc-theo-nuoc`
+  - `GET /users/login-log:p)}`
+  - `PATCH /users/:p`
+  - `PUT /dat-mua-lk/phu-trach-gs`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+
+## Cài đặt cá nhân `giao-dien`
+
+- **File (14)**: `auth/AuthContext.tsx`, `components/PersonalInfoPanel.tsx`, `components/PetSettingsPanel.tsx`, `components/ThemeSettingsPanel.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/Toast.tsx`, `components/ui/ToggleSwitch.tsx`, `lib/banDichDuLieu.ts`, `lib/closedDataCache.ts`, `lib/customFont.ts`, `lib/pet3t.ts`, `lib/phamVi.ts`, `modules/ThemeModule.tsx`
+- **Cờ chức năng**: Ghi dữ liệu · Nhớ cài đặt trên máy · Tải file lên / import
+- **Kiểm quyền trong mã**: Admin, Viewer
+- **Tab / lựa chọn (10)**: Chữ · Menu trái (dưới) · Menu trái (trên) · Nam · Nền trang · Nút bấm · Nữ · Thanh top · Thẻ · Viền
+- **Popup (0)**: —
+- **Nút (8)**: Aa Bb · Đang lưu… · Đang tải… · Lưu gam màu tùy chỉnh · Màu menu trái · Ngẫu nhiên · Tùy chỉnh… · Xoá, dùng mặc định
+- **API (6)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `PATCH /auth/me`
+  - `PATCH /auth/pet-3t-he-thong`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+
+## Đặt mua linh kiện `dat-mua-lk`
+
+- **File (37)**: `auth/AuthContext.tsx`, `components/ImportUploader.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/Drawer.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `lib/banDichDuLieu.ts`, `lib/khuVucShortLabel.ts`, `lib/linhKienCache.ts`, `lib/loadingPhrases.ts`, `lib/loaiDeXuatCache.ts`, `lib/phamVi.ts`, `modules/DatMuaLinhKienModule.tsx`, `modules/datMuaLinhKien/BaoCaoTab.tsx`, `modules/datMuaLinhKien/DonCuaToiTab.tsx`, `modules/datMuaLinhKien/LinhKienPicker.tsx`, `modules/datMuaLinhKien/MaYeuCauSuCoCheck.tsx`, `modules/datMuaLinhKien/PhieuXuatKhoTab.tsx`, `modules/datMuaLinhKien/PipelineFlow.tsx`, `modules/datMuaLinhKien/SharedUi.tsx`, `modules/datMuaLinhKien/TaoDonTab.tsx`, `modules/datMuaLinhKien/ThieuLkTab.tsx`, `modules/datMuaLinhKien/TraHangTab.tsx`, `modules/datMuaLinhKien/constants.ts`, `modules/datMuaLinhKien/helpers.ts`, `modules/datMuaLinhKien/types.ts`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Ghi dữ liệu · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Tải file lên / import
+- **Kiểm quyền trong mã**: Admin, canActAsTram, canBulkTram, canCreateDon, canCreatePhieuDat, canDatHo, canDo, canEdit, canEditDanhMuc, canEditFull, canEditTn, canKeToan, canKho, canNoRequired, canQC, canQuanLy, canQuanLyDonHo, canScrollRight, canSubmit, canTacNghiep, canTPDvbhXacNhan, canTraHangView, canXemChiTietCa, canXuLy, isAdmin, Viewer
+- **Tab / lựa chọn (37)**: Báo cáo · Chờ hàng · Chờ kế toán · Chờ kế toán duyệt mềm · Chờ kế toán xác nhận nhập kho · Chờ kho xác nhận · Chờ kho xác nhận nhập kho · Chờ kho xử lý · Chờ QC xác nhận · Chờ TBP DVBH xác nhận · Chờ TN duyệt · Chờ TN duyệt tổng · Chờ Trạm duyệt · Công nợ · Đã chốt xong đơn xuất · Đã hoàn thành · Đã huỷ · Đã hủy · Đã huỷ bỏ · Đã kết thúc · Đang gửi KTV · Đang tạo phiếu · Đơn của tôi / Danh sách · Hàng đã về · Hàng trừ kho · Kế toán huỷ · Kho đã kết thúc · Kho đã tiếp nhận · Kho từ chối (sai TT) · KTV đã nhận · Mua hàng · Phiếu xuất kho · Thiếu linh kiện · TN đã duyệt · TN từ chối · Trả hàng · Từ chối
+- **Popup (8)**: Drawer: Đơn hàng {0} · Drawer: Phiếu xuất kho {0} · Modal: 🔍 Chi tiết linh kiện · Modal: 🧾 Tạo đơn đặt linh kiện · Modal: Chuyển sang: {0} · Modal: Đẩy lùi 1 bước · Modal: Tạo phiếu xuất kho · Modal: Từ chối dòng {0} — TN duyệt tổng
+- **Nút (46)**: ‹ Trước · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · ＋ Tạo đơn · + Tạo phiếu xuất kho · + Thêm dòng · + Thông tin bổ sung (Hóa đơn/Chính sách/TT khách hàng…) ▾ · ▲ Ẩn bộ lọc · ▲ Ẩn Import · ✎ Sửa · ✎ Sửa thông tin · ✕ Xóa dòng · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · Áp dụng · Bỏ chọn ({0}) · Chi tiết · Chờ hàng · Dòng · Duyệt · Duyệt bằng chứng · Đã chuyển · Đang import… · Đang tạo... · Đẩy lùi · Đóng · Gõ để tìm… · hay đặt (30 ngày) · Huỷ · Hủy · khác… · Lưu · Lưu thay đổi · Sau › · Tạo · Từ chối · Từ chối tất cả · Ưu tiên · Việc của tôi: · Xác nhận · Xác nhận chờ hàng · Xác nhận huỷ · Xác nhận hủy · Xác nhận từ chối · Xem toàn bộ quy trình ({0}) ▾ · Xoá tất cả bộ lọc · Yêu cầu chuyển
+- **API (41)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /dat-mua-lk/bao-cao-tong-the`
+  - `GET /dat-mua-lk/don-hang`
+  - `GET /dat-mua-lk/don-hang/:p`
+  - `GET /dat-mua-lk/loai-don-counts`
+  - `GET /dat-mua-lk/luong-quy-trinh`
+  - `GET /dat-mua-lk/ly-do-cham`
+  - `GET /dat-mua-lk/nguoi-nhan-hang-kha-dung`
+  - `GET /dat-mua-lk/thieu-lk`
+  - `GET /dat-mua-lk/ve-tinh-cua-toi`
+  - `GET /dat-mua-lk/xep-hang-linh-kien`
+  - `GET /lk-settings/nhom-thay-the`
+  - `GET /lk-settings/thay-the/:p`
+  - `GET /phieu-xuat-kho`
+  - `GET /phieu-xuat-kho/:p`
+  - `GET /phieu-xuat-kho/don-hang-kha-dung`
+  - `GET /settings/loai-de-xuat`
+  - `GET /tra-hang`
+  - `PATCH /dat-mua-lk/don-hang/:p`
+  - `PATCH /lk-settings/danh-muc/:p`
+  - `PATCH /lk-settings/nhom-thay-the/:p`
+  - `PATCH /phieu-xuat-kho/:p/chuyen-tien`
+  - `PATCH /phieu-xuat-kho/:p/ma-misa`
+  - `PATCH /phieu-xuat-kho/:p/ma-xuat-kho`
+  - `POST /dat-mua-lk/don-hang/:p/log`
+  - `POST /dat-mua-lk/don-hang/bulk-log`
+  - `POST /dat-mua-lk/phieu-dat`
+  - `POST /dat-mua-lk/thieu-lk/:p/log`
+  - `POST /dat-mua-lk/thieu-lk/bulk-log`
+  - `POST /phieu-xuat-kho`
+  - `POST /phieu-xuat-kho/:p/chuyen-tien`
+  - `POST /phieu-xuat-kho/:p/log`
+  - `POST /tra-hang/:p/log`
+  - `POST /tra-hang/:p/log-lui`
+  - `POST /tra-hang/bulk-log`
+  - `POST(file) /phieu-xuat-kho/:p/anh-bien-ban`
+  - `POST(file) /phieu-xuat-kho/:p/bang-chung-chuyen-tien`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+  - `URL /api/dat-mua-lk/don-hang/import/template`
+
+## Đơn trả hàng `tra-hang`
+
+- **File (37)**: `auth/AuthContext.tsx`, `components/ImportUploader.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/Drawer.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `hooks/useLocalStorageState.ts`, `hooks/useLockBodyScroll.ts`, `lib/banDichDuLieu.ts`, `lib/khuVucShortLabel.ts`, `lib/linhKienCache.ts`, `lib/loadingPhrases.ts`, `lib/loaiDeXuatCache.ts`, `lib/phamVi.ts`, `modules/DatMuaLinhKienModule.tsx`, `modules/datMuaLinhKien/BaoCaoTab.tsx`, `modules/datMuaLinhKien/DonCuaToiTab.tsx`, `modules/datMuaLinhKien/LinhKienPicker.tsx`, `modules/datMuaLinhKien/MaYeuCauSuCoCheck.tsx`, `modules/datMuaLinhKien/PhieuXuatKhoTab.tsx`, `modules/datMuaLinhKien/PipelineFlow.tsx`, `modules/datMuaLinhKien/SharedUi.tsx`, `modules/datMuaLinhKien/TaoDonTab.tsx`, `modules/datMuaLinhKien/ThieuLkTab.tsx`, `modules/datMuaLinhKien/TraHangTab.tsx`, `modules/datMuaLinhKien/constants.ts`, `modules/datMuaLinhKien/helpers.ts`, `modules/datMuaLinhKien/types.ts`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Ghi dữ liệu · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Tải file lên / import
+- **Kiểm quyền trong mã**: Admin, canActAsTram, canBulkTram, canCreateDon, canCreatePhieuDat, canDatHo, canDo, canEdit, canEditDanhMuc, canEditFull, canEditTn, canKeToan, canKho, canNoRequired, canQC, canQuanLy, canQuanLyDonHo, canScrollRight, canSubmit, canTacNghiep, canTPDvbhXacNhan, canTraHangView, canXemChiTietCa, canXuLy, isAdmin, Viewer
+- **Tab / lựa chọn (37)**: Báo cáo · Chờ hàng · Chờ kế toán · Chờ kế toán duyệt mềm · Chờ kế toán xác nhận nhập kho · Chờ kho xác nhận · Chờ kho xác nhận nhập kho · Chờ kho xử lý · Chờ QC xác nhận · Chờ TBP DVBH xác nhận · Chờ TN duyệt · Chờ TN duyệt tổng · Chờ Trạm duyệt · Công nợ · Đã chốt xong đơn xuất · Đã hoàn thành · Đã huỷ · Đã hủy · Đã huỷ bỏ · Đã kết thúc · Đang gửi KTV · Đang tạo phiếu · Đơn của tôi / Danh sách · Hàng đã về · Hàng trừ kho · Kế toán huỷ · Kho đã kết thúc · Kho đã tiếp nhận · Kho từ chối (sai TT) · KTV đã nhận · Mua hàng · Phiếu xuất kho · Thiếu linh kiện · TN đã duyệt · TN từ chối · Trả hàng · Từ chối
+- **Popup (8)**: Drawer: Đơn hàng {0} · Drawer: Phiếu xuất kho {0} · Modal: 🔍 Chi tiết linh kiện · Modal: 🧾 Tạo đơn đặt linh kiện · Modal: Chuyển sang: {0} · Modal: Đẩy lùi 1 bước · Modal: Tạo phiếu xuất kho · Modal: Từ chối dòng {0} — TN duyệt tổng
+- **Nút (46)**: ‹ Trước · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · ＋ Tạo đơn · + Tạo phiếu xuất kho · + Thêm dòng · + Thông tin bổ sung (Hóa đơn/Chính sách/TT khách hàng…) ▾ · ▲ Ẩn bộ lọc · ▲ Ẩn Import · ✎ Sửa · ✎ Sửa thông tin · ✕ Xóa dòng · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · Áp dụng · Bỏ chọn ({0}) · Chi tiết · Chờ hàng · Dòng · Duyệt · Duyệt bằng chứng · Đã chuyển · Đang import… · Đang tạo... · Đẩy lùi · Đóng · Gõ để tìm… · hay đặt (30 ngày) · Huỷ · Hủy · khác… · Lưu · Lưu thay đổi · Sau › · Tạo · Từ chối · Từ chối tất cả · Ưu tiên · Việc của tôi: · Xác nhận · Xác nhận chờ hàng · Xác nhận huỷ · Xác nhận hủy · Xác nhận từ chối · Xem toàn bộ quy trình ({0}) ▾ · Xoá tất cả bộ lọc · Yêu cầu chuyển
+- **API (41)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /dat-mua-lk/bao-cao-tong-the`
+  - `GET /dat-mua-lk/don-hang`
+  - `GET /dat-mua-lk/don-hang/:p`
+  - `GET /dat-mua-lk/loai-don-counts`
+  - `GET /dat-mua-lk/luong-quy-trinh`
+  - `GET /dat-mua-lk/ly-do-cham`
+  - `GET /dat-mua-lk/nguoi-nhan-hang-kha-dung`
+  - `GET /dat-mua-lk/thieu-lk`
+  - `GET /dat-mua-lk/ve-tinh-cua-toi`
+  - `GET /dat-mua-lk/xep-hang-linh-kien`
+  - `GET /lk-settings/nhom-thay-the`
+  - `GET /lk-settings/thay-the/:p`
+  - `GET /phieu-xuat-kho`
+  - `GET /phieu-xuat-kho/:p`
+  - `GET /phieu-xuat-kho/don-hang-kha-dung`
+  - `GET /settings/loai-de-xuat`
+  - `GET /tra-hang`
+  - `PATCH /dat-mua-lk/don-hang/:p`
+  - `PATCH /lk-settings/danh-muc/:p`
+  - `PATCH /lk-settings/nhom-thay-the/:p`
+  - `PATCH /phieu-xuat-kho/:p/chuyen-tien`
+  - `PATCH /phieu-xuat-kho/:p/ma-misa`
+  - `PATCH /phieu-xuat-kho/:p/ma-xuat-kho`
+  - `POST /dat-mua-lk/don-hang/:p/log`
+  - `POST /dat-mua-lk/don-hang/bulk-log`
+  - `POST /dat-mua-lk/phieu-dat`
+  - `POST /dat-mua-lk/thieu-lk/:p/log`
+  - `POST /dat-mua-lk/thieu-lk/bulk-log`
+  - `POST /phieu-xuat-kho`
+  - `POST /phieu-xuat-kho/:p/chuyen-tien`
+  - `POST /phieu-xuat-kho/:p/log`
+  - `POST /tra-hang/:p/log`
+  - `POST /tra-hang/:p/log-lui`
+  - `POST /tra-hang/bulk-log`
+  - `POST(file) /phieu-xuat-kho/:p/anh-bien-ban`
+  - `POST(file) /phieu-xuat-kho/:p/bang-chung-chuyen-tien`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+  - `URL /api/dat-mua-lk/don-hang/import/template`
+
+## Danh mục linh kiện `danh-muc-lk`
+
+- **File (44)**: `components/ExportColumnPicker.tsx`, `components/HoSoLinhKien.tsx`, `components/HoSoLinhKienProvider.tsx`, `components/IdSerialSearchInput.tsx`, `components/LkTuongDuong.tsx`, `components/MoAppLink.tsx`, `components/TonKhoLk.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/LocCotPopover.tsx`, `components/ui/Modal.tsx`, `components/ui/PaginatedTable.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Toast.tsx`, `components/ui/ToggleSwitch.tsx`, `hooks/useLockBodyScroll.ts`, `hooks/usePurchaseWarrantyData.ts`, `lib/banDichDuLieu.ts`, `lib/closedDataCache.ts`, `lib/diaGioi.ts`, `lib/excelChung.ts`, `lib/exportExcel.ts`, `lib/exportMauFormTon.ts`, `lib/exportMauTinhBaoCao.ts`, `lib/exportMauTinhLuong.ts`, `lib/exportTemplate.ts`, `lib/khuVucShortLabel.ts`, `lib/linhKienTimeline.ts`, `lib/loadingPhrases.ts`, `lib/ngayHangVeTheoKv.ts`, `lib/odooBoSung.ts`, `lib/personDisplay.ts`, `lib/phamVi.ts`, `lib/poDatHangEo.ts`, `lib/purchaseWarrantyMatch.ts`, `lib/purchaseWarrantySync.ts`, `lib/staticListCache.ts`, `lib/suaChuaTimeline.ts`, `lib/tsvParser.ts`, `modules/DanhMucLinhKienModule.tsx`, `types.ts`
+- **Cờ chức năng**: Bảng phân trang (PaginatedTable) · Ghi dữ liệu · Lọc cột / chọn nhiều · Mở chi tiết ca · Nhớ cài đặt trên máy · Tải file lên / import · Xuất Excel
+- **Kiểm quyền trong mã**: canCauHinh, canEdit
+- **Tab / lựa chọn (10)**: Có · Đang tính MB/MN · Form tồn · Kho công ty + kho chưa khớp KTV · Không · Mẫu tính báo cáo · Mẫu tính lương · Tất cả (gồm kho KTV) · Tồn kho MB · Tồn kho MN
+- **Popup (1)**: Modal: Hồ sơ linh kiện {0}{1}
+- **Nút (29)**: {0} mã tương đương · ← Quay lại {0} · ↑ Sắp xếp tăng dần (A→Z, cũ→mới) · + Thêm linh kiện · ⏳ Đang đồng bộ… · ✕ Xóa lọc cột này · ✕ Xóa tất cả lọc cột · ⤒ Hồ sơ gốc {0} · ⬇ Xuất Excel · 📥 Nhập ảnh demo hàng loạt · 🔄 Đồng bộ lại ảnh · Áp dụng · Bỏ chọn ({0}) · Bỏ hết · Chọn hết · Đang đồng bộ… · Đóng · Hủy · Khôi phục mặc định · Lưu · Mở ảnh gốc trên Google Drive ↗ · Mở hồ sơ linh kiện {0} · Sửa · Sửa thông tin · Tải mặc định · Tải theo lựa chọn · Thêm · Xem chi tiết · Xem tồn kho / hồ sơ linh kiện
+- **API (24)**:
+  - `FETCH /api/ban-dich`
+  - `GET /auth/nguoi-directory`
+  - `GET /cases/:p/don-lk-goi-y`
+  - `GET /cases/:p/linh-kien-timeline`
+  - `GET /cases/:p/sua-chua-timeline`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /missing-parts`
+  - `GET /po-dat-hang:p`
+  - `GET /ton-kho-lk/kho`
+  - `GET /ton-kho-lk/ma/:p`
+  - `GET /ton-kho-lk/ma/:p/lich-su`
+  - `GET /ton-kho-lk/ma/:p/tuong-duong`
+  - `GET /ton-kho-lk/meta`
+  - `GET /ton-kho-lk/tong-hop`
+  - `PATCH /settings/linh-kien/:p`
+  - `POST /settings/linh-kien`
+  - `POST /settings/linh-kien/bulk-import-anh`
+  - `POST /settings/linh-kien/sync-sheet`
+  - `POST /ton-kho-lk/lk-thay-the/sync`
+  - `POST /ton-kho-lk/sync:p`
+  - `POST(file) /settings/linh-kien/:p/anh`
+  - `PUT /ton-kho-lk/kho/:p`
+  - `URL /api/ban-dich`
+
+## Khung app: thanh trên, menu, đăng nhập, thông báo, cửa sổ thông tin `_khung`
+
+- **File (55)**: `App.tsx`, `auth/AuthContext.tsx`, `bootstrap.tsx`, `components/CachThucXuLyLine.tsx`, `components/CuaSoThongTin.tsx`, `components/DiaGioiToggle.tsx`, `components/Greeting.tsx`, `components/GreetingPopup.tsx`, `components/HoSoLinhKien.tsx`, `components/HoSoLinhKienProvider.tsx`, `components/IdSerialSearchInput.tsx`, `components/LkTuongDuong.tsx`, `components/MoAppLink.tsx`, `components/NgonNguSwitcher.tsx`, `components/PhamViToggle.tsx`, `components/QuocGiaToggle.tsx`, `components/SearchResultsPopup.tsx`, `components/TonKhoLk.tsx`, `components/TonKhoSearch.tsx`, `components/TranhChapMentionPopup.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/Card.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/Modal.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Toast.tsx`, `hooks/useLockBodyScroll.ts`, `hooks/useMediaQuery.ts`, `hooks/usePurchaseWarrantyData.ts`, `hooks/usePwaInstall.ts`, `layout/InstallAppButton.tsx`, `layout/Sidebar.tsx`, `layout/TopBar.tsx`, `layout/navConfig.ts`, `lib/banDichDuLieu.ts`, `lib/closedDataCache.ts`, `lib/diaGioi.ts`, `lib/formatSnapshotTime.ts`, `lib/khuVucShortLabel.ts`, `lib/linhKienTimeline.ts`, `lib/loadingPhrases.ts`, `lib/ngayHangVeTheoKv.ts`, `lib/pet3t.ts`, `lib/phamVi.ts`, `lib/poDatHangEo.ts`, `lib/purchaseWarrantyMatch.ts`, `lib/purchaseWarrantySync.ts`, `lib/quocGia.ts`, `lib/suaChuaTimeline.ts`, `lib/tsvParser.ts`, `login/LoginScreen.tsx`, `types.ts`, `version.ts`
+- **Cờ chức năng**: Ghi dữ liệu · Mở chi tiết ca · Nhớ cài đặt trên máy
+- **Kiểm quyền trong mã**: Admin, canCauHinh, canEdit, canGiaiTrinh, canGoBack, canGsLap, canHuyCa, canKhaoSat, canNapGas, canQcLap, hasModule, Viewer
+- **Tab / lựa chọn (30)**: Báo cáo doanh thu · Báo cáo lũy kế · Báo cáo vi phạm · BC KPIs tháng · Ca lặp · Cá nhân · Ca thiếu linh kiện · Cài đặt cá nhân · Danh mục linh kiện · Danh sách tổng · Đang tính MB/MN · Đánh giá nạp gas · Đặt mua linh kiện · Đơn trả hàng · Hệ thống · Import data · Kho công ty + kho chưa khớp KTV · QL NSKX · Quản lý khảo sát · Quản lý tồn · Quản lý User · Settings · Sửa DT · HĐ · BH · Tất cả (gồm kho KTV) · Tồn kho MB · Tồn kho MN · Tổng quan · Tổng quát · Tranh chấp, KN · Vận hành
+- **Popup (2)**: Modal: {0} ca cùng serial \ · Modal: Hồ sơ linh kiện {0}{1}
+- **Nút (10)**: {0} mã tương đương · ← Quay lại {0} · ⏳ Đang đồng bộ… · ⤒ Hồ sơ gốc {0} · 🔗 CRM · Đang bận để tý nữa! · Đang đồng bộ… · Để ta xem đó là kẻ nào! · Mở hồ sơ linh kiện {0} · Xem tồn kho / hồ sơ linh kiện
+- **API (37)**:
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `FETCH /api/cua-so`
+  - `GET /cases/:p/don-lk-goi-y`
+  - `GET /cases/:p/linh-kien-timeline`
+  - `GET /cases/:p/sua-chua-timeline`
+  - `GET /cases/search`
+  - `GET /dashboard/daily-report`
+  - `GET /dashboard/sync-status`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /greeting`
+  - `GET /greeting/ai`
+  - `GET /missing-parts`
+  - `GET /notifications/count`
+  - `GET /po-dat-hang:p`
+  - `GET /quoc-gia`
+  - `GET /settings/greeting-gif`
+  - `GET /settings/greeting-message`
+  - `GET /ton-kho-lk/kho`
+  - `GET /ton-kho-lk/ma/:p`
+  - `GET /ton-kho-lk/ma/:p/lich-su`
+  - `GET /ton-kho-lk/ma/:p/tuong-duong`
+  - `GET /ton-kho-lk/meta`
+  - `GET /ton-kho-lk/tim`
+  - `GET /ton-kho-lk/tong-hop`
+  - `GET /tranh-chap/tien-trinh`
+  - `PATCH /auth/me`
+  - `POST /auth/logout`
+  - `POST /ton-kho-lk/lk-thay-the/sync`
+  - `POST /ton-kho-lk/sync:p`
+  - `PUT /ton-kho-lk/kho/:p`
+  - `URL /api/auth/dev-login`
+  - `URL /api/auth/login`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+  - `URL /api/cua-so`
+
+## Chi tiết ca (popup mở từ mọi màn) `_chi-tiet-ca`
+
+- **File (71)**: `auth/AuthContext.tsx`, `components/CaLapEvalModal.tsx`, `components/CachThucXuLyLine.tsx`, `components/CancelRequestPanel.tsx`, `components/CaseImageGallery.tsx`, `components/CaseInfoFieldSettings.tsx`, `components/DatLoiNskxModal.tsx`, `components/DtHdBhPanel.tsx`, `components/GiaiTrinhLichSu.tsx`, `components/HoSoLinhKien.tsx`, `components/HoSoLinhKienProvider.tsx`, `components/IdSerialSearchInput.tsx`, `components/KtvNameWithPhone.tsx`, `components/LadaPanel.tsx`, `components/LichHenPanel.tsx`, `components/LkTuongDuong.tsx`, `components/LoiLinhKienPanel.tsx`, `components/LuongMailPanel.tsx`, `components/LuongTamBuoc.tsx`, `components/MoAppLink.tsx`, `components/MuaHangPanel.tsx`, `components/NskxPanel.tsx`, `components/OdooBoSungParts.tsx`, `components/OdooMediaTile.tsx`, `components/PoDatHangPanel.tsx`, `components/SuaChuaPanel.tsx`, `components/ThieuHangPanel.tsx`, `components/TienTrinhChung.tsx`, `components/TienTrinhPanel.tsx`, `components/TonKhoLk.tsx`, `components/ui/Badge.tsx`, `components/ui/Btn.tsx`, `components/ui/CacheBanner.tsx`, `components/ui/Card.tsx`, `components/ui/ChoiceSelect.tsx`, `components/ui/Field.tsx`, `components/ui/LoadingInline.tsx`, `components/ui/Modal.tsx`, `components/ui/MucDoBadge.tsx`, `components/ui/Select.tsx`, `components/ui/StatCard.tsx`, `components/ui/Tabs.tsx`, `components/ui/Toast.tsx`, `hooks/useLockBodyScroll.ts`, `hooks/usePurchaseWarrantyData.ts`, `lib/banDichDuLieu.ts`, `lib/buocQuyTrinh.ts`, `lib/caLapStatus.ts`, `lib/caseTickers.ts`, `lib/closedDataCache.ts`, `lib/diaGioi.ts`, `lib/gioLamViec.ts`, `lib/hanBaoHanh.ts`, `lib/khuVucShortLabel.ts`, `lib/ktvPhone.ts`, `lib/linhKienTimeline.ts`, `lib/loadingPhrases.ts`, `lib/ngayHangVeTheoKv.ts`, `lib/odooBoSung.ts`, `lib/personDisplay.ts`, `lib/phamVi.ts`, `lib/poDatHangEo.ts`, `lib/purchaseWarrantyMatch.ts`, `lib/purchaseWarrantySync.ts`, `lib/staticListCache.ts`, `lib/suaChuaTimeline.ts`, `lib/tranhChapShared.ts`, `lib/tsvParser.ts`, `modules/CaseDetail.tsx`, `modules/chiTietCaV2/ChiTietCaV2.tsx`, `types.ts`
+- **Cờ chức năng**: Ghi dữ liệu · Mở chi tiết ca · Nhớ cài đặt trên máy · Sao chép · Tải file lên / import
+- **Kiểm quyền trong mã**: Admin, canCauHinh, canChotCap2ViPham, canConfirmAiForCase, canConfirmAiTranhChap, canEdit, canEditKtvPhone, canEditMeta, canEditTienTrinhMeta, canEvalThisRow, canGiaiTrinh, canGiaiTrinhViPham, canGoBack, canGsLap, canHuyCa, canKetQua, canLyDoTon, canNapGas, canQcLap, canTaoViPhamThuCong, canTiepNhanTranhChapMoi, canWrite, canWriteCskhPhase, canWriteLogCon, canWriteTranhChap, canWriteTranhChapForCase, CSKH, Giam sat, isAdmin, QC, TBP CSKH, TBP DVBH, TN CSKH, Viewer
+- **Tab / lựa chọn (50)**: Bảo hành · Biên bản họp · Bình thường · Bổ sung · Ca · Ca lặp · Cao · Chuyển lại giám sát xử lý · Cơ bản · Đang tính MB/MN · Đổi trả · GT tồn · Gửi BH · Hài lòng · Hàng về · Khác · Khảo sát · Kho công ty + kho chưa khớp KTV · Không có lỗi · Không hài lòng · Không xác định · Lịch hẹn · Lỗi · Mua hàng · Mua hàng · Xuất kho · Nạp gas · Nội dung · NSKX · PO đặt hàng · QC thực tế · Quá hạn · Quá hạn cập nhật (≥3 ngày) · Rất hài lòng · Rất nghiêm trọng · Sắp đến hạn (≤1 ngày) · Tạo đơn · Tạo phiếu trả · Tạo yêu cầu · Tất cả (gồm kho KTV) · Thiếu hàng · Thông tin · Thông tin case · Tiến trình chung · Tồn kho MB · Tồn kho MN · Tranh chấp · Vi phạm · Vi phạm · Khảo sát · Xin hủy · Xử lý
+- **Popup (9)**: Modal: Đơn bảo hành {0} · Modal: Đơn Lada {0} · Modal: Giải trình / Chốt lặp — Ca {0} · Modal: Hồ sơ linh kiện {0}{1} · Modal: Kết thúc luồng đổi trả? · Modal: Mail đổi trả ({0} thư) · Modal: Số điện thoại kỹ thuật viên · Modal: Sửa phân loại / mức độ · Modal: Tiếp nhận xử lý tranh chấp — {0}
+- **Nút (84)**: ‹ Thư trước · {0} ghi chú · {0} log · {0} mã tương đương · ← Quay lại · ← Quay lại {0} · + PO · + Tạo vi phạm thủ công · + Tạo yêu cầu giải quyết tranh chấp, khiếu nại · + Thêm · + Thêm giải trình · + Thêm log · + Thêm log con · ⏮ Về ca · ⏳ Đang đồng bộ… · ▴ Thu gọn · ▾ Ẩn nhật ký · ✉ Đọc mail ( · ✎ Sửa · ✓ Kết thúc luồng · ➕ Blacklist · ⤒ Hồ sơ gốc {0} · 🔍 Xem đầy đủ · 🔒 Đánh giá lặp · 🔒 Xử lý ca lặp · 🔗 CRM · 🛒 Đặt lõi còn thiếu · 100% · Ảnh báo cáo {0} · Ẩn {0} · Bấm để xem · Bỏ gán / nhập lại · Bỏ lỗi · Bỏ qua · Bỏ xác nhận · Check-in {0} lần · Chọn ca này · Chốt lỗi · DK {0} · đã kết thúc · Đã lưu trữ · Đang bỏ hủy… · Đang đồng bộ… · Đang hủy… · Đang khôi phục… · Đang lưu… · Đang thêm… · Đang xóa… · Đầy đủ · Đóng · Đúng là tranh chấp · Gán ca đổi · Giải trình thay · Gộp lý do giống nhau · Gửi bảo hành · Hiện tất cả · Huỷ · Hủy · Hủy bỏ · Hủy ca · Kết thúc luồng · Khôi phục theo CRM · Không có ca mới · Không phải tranh chấp · Kiểu · Lưu · Lưu xác nhận · Mở hồ sơ linh kiện {0} · Mở lại luồng · Mở rộng · Ngắn gọn · Nội dung đề xuất đổi · Rút gọn · Sửa (còn · Sửa doanh thu · Thu gọn ▲ · Thư sau › · Tiếp nhận · Xác nhận đặt · Xem bản gọn · Xem ca sự vụ ( · Xem các ca trùng serial này · Xem thông tin đơn Lada · Xem tồn kho / hồ sơ linh kiện
+- **API (64)**:
+  - `DELETE /cases/:p/khu-vuc`
+  - `DELETE /settings/ktv-lien-he/:p`
+  - `DELETE /sua-doanh-thu/ca/:p/doanh-thu`
+  - `FETCH /api/auth/me`
+  - `FETCH /api/ban-dich`
+  - `GET /auth/nguoi-directory`
+  - `GET /ca-lap/:p/detection`
+  - `GET /cases/:p`
+  - `GET /cases/:p/don-lk-goi-y`
+  - `GET /cases/:p/lada/:p`
+  - `GET /cases/:p/linh-kien-timeline`
+  - `GET /cases/:p/mail-timeline`
+  - `GET /cases/:p/sua-chua-timeline`
+  - `GET /cases/detail-version`
+  - `GET /dashboard/filters`
+  - `GET /dia-gioi/quy-doi`
+  - `GET /dia-gioi/to-hop`
+  - `GET /missing-parts`
+  - `GET /po-dat-hang:p`
+  - `GET /ql-nskx/ca/:p`
+  - `GET /settings/giai-trinh-exclude-ngay`
+  - `GET /settings/ket-qua-xu-ly-tranh-chap`
+  - `GET /settings/loai-vi-pham`
+  - `GET /settings/ly-do-ton-tranh-chap`
+  - `GET /settings/phan-loai-tranh-chap`
+  - `GET /sua-doanh-thu/ca/:p`
+  - `GET /ton-kho-lk/kho`
+  - `GET /ton-kho-lk/ma/:p`
+  - `GET /ton-kho-lk/ma/:p/lich-su`
+  - `GET /ton-kho-lk/ma/:p/tuong-duong`
+  - `GET /ton-kho-lk/meta`
+  - `GET /ton-kho-lk/tong-hop`
+  - `GET /tranh-chap/handling-users`
+  - `GET /tranh-chap/tien-trinh:p)}`
+  - `PATCH /cases/:p/khu-vuc`
+  - `PATCH /nap-gas/:p/danh-gia`
+  - `PATCH /tranh-chap/log/:p`
+  - `PATCH /tranh-chap/tien-trinh/:p`
+  - `PATCH /vi-pham/:p/cap2`
+  - `POST /ca-lap/:p/gs`
+  - `POST /ca-lap/:p/qc`
+  - `POST /ca-lap/blacklist`
+  - `POST /cases/:p/bien-ban-hop`
+  - `POST /cases/:p/bo-huy`
+  - `POST /cases/:p/doi-tra/:p`
+  - `POST /cases/:p/giai-trinh`
+  - `POST /cases/:p/huy`
+  - `POST /ql-nskx/dat-loi/tao`
+  - `POST /settings/ktv-lien-he`
+  - `POST /ton-kho-lk/lk-thay-the/sync`
+  - `POST /ton-kho-lk/sync:p`
+  - `POST /tranh-chap/:p/tiep-nhan`
+  - `POST /tranh-chap/:p/xac-nhan-ai`
+  - `POST /tranh-chap/log/:p/log-con`
+  - `POST /tranh-chap/tien-trinh/:p/log`
+  - `POST /vi-pham/:p/giai-trinh`
+  - `POST /vi-pham/case/:p`
+  - `POST(file) /vi-pham/:p/giai-trinh/anh`
+  - `PUT /ql-nskx/:p/loi-loc`
+  - `PUT /sua-doanh-thu/ca/:p/:p`
+  - `PUT /sua-doanh-thu/ca/:p/doanh-thu`
+  - `PUT /ton-kho-lk/kho/:p`
+  - `URL /api/auth/me`
+  - `URL /api/ban-dich`
+

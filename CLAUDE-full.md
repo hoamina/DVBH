@@ -844,3 +844,11 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - Định dạng (v1.693): file Báo cáo tháng dùng `xlsx-js-style` (import động qua `napXlsx()` — gói CommonJS, lấy `default` khi cần), cell `.s` style;
   `sheet(XLSX, rows, widths, { hangTieuDe, boCuoi, cotTyLe, cotLoi, cotKhop, cotTong })` tô màu chung. Các file xuất khác vẫn `xlsx` (không style).
 - Đổi công thức ở màn gốc → file tự theo (dùng chung hàm). Thêm chỉ số KPI: thêm 1 phần tử vào `danhSachChiSo()` + bộ đếm trong `taiFileKpi`.
+
+## Chuyển giao diện Apple — kiểm kê chức năng (2026-12-04, chưa đổi mã app)
+
+- Trước khi chuyển bất kỳ màn nào sang khung Apple 3 cột (skill `giao-dien-apple` + `khung-giao-dien-3t`): đọc `docs/chuyen-doi-giao-dien/BANG_KIEM_CHUC_NANG.md`.
+- Gốc kiểm kê máy: `docs/chuyen-doi-giao-dien/kiem-ke-goc.json` (chụp ở v1.705). Sau mỗi đợt chuyển chạy `node frontend/scripts/kiem-ke-chuc-nang.mjs --so-sanh`
+  → phải "Đủ 100%"; mục cố ý bỏ / đổi tên ghi mục 6 của bảng kiểm. KHÔNG chạy lại chế độ không tham số (ghi đè gốc) trừ khi chủ ý chụp gốc mới.
+- Script nhận module từ `App.tsx` (`active === "<key>" && <Comp`) + `navConfig.ts`; gắn file con theo đồ thị import (cả `lazy(import())`), dừng ở file module khác.
+- Giữ nguyên tên khoá localStorage `filters:*`, `col-config:*`, `col-widths:*` khi đổi bảng / bộ lọc (người dùng mất bộ lọc đã lưu nếu đổi khoá).
