@@ -841,6 +841,8 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   ca của nhánh trước); `laCaQlNskx` xét mo_ta_loi; PHIEN_BAN_FILE chat-luong-tg "-v3".
 - v1.705 (QL NSKX): `SVIP_EXPR` export ở routes/qlNskx.ts — ngày mua ≥ date(tiếp nhận, '-2 months') OR nhom_kh LIKE '%SVIP%'; COT_NSKX `svip` (list) +
   `ngay_mua` (date); /bao-cao `?svip=` + cột `ca_svip`; frontend QlNskxModule cột SVIP, lọc nhanh, BaoCaoTab ô chọn SVIP + drill mang lọc svip.
+- v1.714: chat-luong-tg đọc `don_bh` = json_group_array đơn `don_bao_hanh_odoo` theo case_id (mọi đơn, kể cả huỷ / lưu trữ); `lk_sua`, `lk_gui_bh`
+  (TT_DON_BH = nhãn DON_BH_TRANG_THAI frontend); PHIEN_BAN_FILE chat-luong-tg "-v4".
 - Định dạng (v1.693): file Báo cáo tháng dùng `xlsx-js-style` (import động qua `napXlsx()` — gói CommonJS, lấy `default` khi cần), cell `.s` style;
   `sheet(XLSX, rows, widths, { hangTieuDe, boCuoi, cotTyLe, cotLoi, cotKhop, cotTong })` tô màu chung. Các file xuất khác vẫn `xlsx` (không style).
 - Đổi công thức ở màn gốc → file tự theo (dùng chung hàm). Thêm chỉ số KPI: thêm 1 phần tử vào `danhSachChiSo()` + bộ đếm trong `taiFileKpi`.

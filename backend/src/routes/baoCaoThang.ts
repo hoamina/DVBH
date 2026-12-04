@@ -71,7 +71,8 @@ const CHAN_TINH_LAI_MS = 2 * 60 * 1000;
 // Phien ban ban luu tung file: TANG khi sua LOI cach tinh (ban thang cu giu co dinh se khong tu tinh lai) -> ban cu bi bo, lan tai sau tinh lai.
 // chat-luong-tg v2 (v1.703): sua nhan dien "điều hòa" (ĐH/LN) bo sot cach viet "hòa".
 // chat-luong-tg v3 (v1.704): them ca co "nskx" trong mo ta (DK_NSKX) - tap ca thang cu doi.
-const PHIEN_BAN_FILE: Record<string, string> = { "chat-luong-tg": "-v3" };
+// chat-luong-tg v4 (v1.714): them cot LK sua + Linh kien gui BH - ban thang cu chua co 2 cot nay.
+const PHIEN_BAN_FILE: Record<string, string> = { "chat-luong-tg": "-v4" };
 const khoaFile = (loai: string, thang: string, scope: string[] | null) =>
   `bct:${buildReportKey(`bao-cao-thang/file-${loai}${PHIEN_BAN_FILE[loai] ?? ""}`, { thang }, scope).slice(4)}`;
 /** Bo dau tieng Viet (đ -> d) + chu thuong - so khop chu khong phu thuoc cach bo dau ("hòa" / "hoà") hay dung san / to hop. */
@@ -331,6 +332,15 @@ const NHAN_LOI_LOC: Record<string, string> = {
   chua_danh_gia: "Chưa đánh giá",
 };
 const NHAN_DON: Record<string, string> = { da_len_don: "Đã đặt lõi", khong_can: "Không cần", khong_ap_dung: "Không áp dụng", chua_len_don: "Chưa đặt lõi" };
+// Nhan trang thai don bao hanh Odoo - giong frontend components/LoiLinhKienPanel.tsx DON_BH_TRANG_THAI.
+const TT_DON_BH: Record<string, string> = {
+  new: "Chưa tiếp nhận",
+  repairing: "Đang sửa chữa",
+  repaired: "Đã sửa xong",
+  done: "Hoàn thành",
+  cancelled: "Hủy đơn bảo hành",
+  rejected: "Từ chối bảo hành",
+};
 const NHOM_NGUON_GOC: Record<string, "sx" | "ld" | "kq"> = {
   "lỗi sản xuất": "sx",
   "lỗi nhà máy": "sx",
@@ -395,7 +405,7 @@ function tinhDongTg(r: DongTgTho) {
   const phanLoaiTg = tuoi === null ? "Không có ngày lắp / SX" : tuoi >= 365 ? "Trên 1 năm" : "Dưới 1 năm";
   const nguon = `${laNskx ? "NSKX" : "MT"}${tuoi !== null && tuoi >= 365 ? " - hết 1 năm" : ""}`;
   // Linh kien loi Odoo: nguyen nhan + nguon goc tung linh kien.
-  let lk: { nguon_goc_loi?: string; nguyen_nhan_loi?: string; mo_ta_nguyen_nhan?: string }[] = [];
+  let lk: { ma_linh_kien?: string; ten_linh_kien?: string; nguon_goc_loi?: string; nguyen_nhan_loi?: string; mo_ta_nguyen_nhan?: string }[] = [];
   try {
     const p = r.linh_kien_loi ? JSON.parse(r.linh_kien_loi) : [];
     if (Array.isArray(p)) lk = p;
@@ -405,6 +415,24 @@ function tinhDongTg(r: DongTgTho) {
   const khac = (xs: (string | undefined)[]) => [...new Set(xs.map((x) => (x ?? "").trim()).filter(Boolean))];
   const nguyenNhan = khac(lk.map((x) => (x.nguyen_nhan_loi === "Khác" && x.mo_ta_nguyen_nhan ? `Khác: ${x.mo_ta_nguyen_nhan}` : x.nguyen_nhan_loi))).join("; ");
   const nguonGoc = khac(lk.map((x) => x.nguon_goc_loi));
+  // v1.714 (chu he thong "cột lk sửa (ghép các linh kiện sửa)"; chot: TAT CA linh kien loi KTV khai tren Odoo): "Mã - Tên", bo trung, "; ".
+  const lkSua = khac(lk.map((x) => [x.ma_linh_kien, x.ten_linh_kien].map((v) => (v ?? "").trim()).filter(Boolean).join(" - "))).join("; ");
+  // v1.714 ("cột Linh kiện gửi bh (ghép các linh kiện tạo bảo hành)"; chot: MOI don bao hanh Odoo cua ca, kem trang thai): "Mã - Tên ×SL (trạng thái)".
+  let donBh: { ma?: string; ten?: string; sl?: number; tt?: string; hl?: number }[] = [];
+  try {
+    const p = typeof r.don_bh === "string" ? JSON.parse(r.don_bh) : [];
+    if (Array.isArray(p)) donBh = p;
+  } catch {
+    /* bo qua */
+  }
+  const lkGuiBh = donBh
+    .map((d) => {
+      const ten = [d.ma, d.ten].map((v) => (v ?? "").trim()).filter(Boolean).join(" - ");
+      const tt = [TT_DON_BH[d.tt ?? ""] ?? d.tt ?? "", d.hl === 0 ? "đã lưu trữ" : ""].filter(Boolean).join(", ");
+      return `${ten}${d.sl ? ` ×${d.sl}` : ""}${tt ? ` (${tt})` : ""}`;
+    })
+    .filter(Boolean)
+    .join("; ");
   const nhom = new Set(nguonGoc.map((g) => NHOM_NGUON_GOC[g.toLowerCase()]).filter(Boolean));
   const loiSx = nhom.has("sx") ? "Lỗi sản xuất" : "";
   const loiLd = nhom.has("ld") ? "Lỗi lắp đặt" : "";
@@ -430,11 +458,13 @@ function tinhDongTg(r: DongTgTho) {
     /* bo qua */
   }
   const ht = r.thoi_gian_hoan_thanh ?? "";
-  const { linh_kien_loi: _lk, ds_loi: _ds, co_nskx: _n, tt_loi_loc, tt_don, muc_do: _md, ...goc } = r;
+  const { linh_kien_loi: _lk, ds_loi: _ds, co_nskx: _n, tt_loi_loc, tt_don, muc_do: _md, don_bh: _bh, ...goc } = r;
   return {
     ...goc,
     vip,
     nguyen_nhan_loi: nguyenNhan,
+    lk_sua: lkSua,
+    lk_gui_bh: lkGuiBh,
     nguon_goc_loi: nguonGoc.join("; "),
     ngay_lap: ngayLap,
     phan_loai_tg: phanLoaiTg,
@@ -474,6 +504,9 @@ baoCaoThang.get("/chat-luong-tg", async (c) => {
              c.ktv_trien_khai, c.hinh_thuc_bao_hanh, c.tien_do_hoan_thanh, c.thoi_gian_hoan_thanh, c.cach_thuc_xu_ly, c.luu_y_loi_linh_kien,
              c.ly_do_qua_han, c.ngay_mua, c.ngay_san_xuat, c.noi_dung_xu_ly, c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu, c.khu_vuc, c.linh_kien_loi,
              n.ds_loi, ${TT_LOI_LOC_EXPR} AS tt_loi_loc, ${TT_DON_EXPR} AS tt_don,
+             -- v1.714: moi don bao hanh Odoo cua ca (chi muc idx_don_bao_hanh_odoo_case, tra theo case_id) - JSON de Worker ghep + doi nhan trang thai.
+             (SELECT json_group_array(json_object('ma', b.ma_linh_kien, 'ten', b.ten_linh_kien, 'sl', b.so_luong, 'tt', b.trang_thai, 'hl', b.con_hieu_luc))
+                FROM don_bao_hanh_odoo b WHERE b.case_id = c.id) AS don_bh,
              CASE WHEN ${DK_NSKX} THEN 1 ELSE 0 END AS co_nskx
            FROM case_hieu_luc c LEFT JOIN nskx_loi_loc n ON n.case_id = c.id LEFT JOIN nskx_don_lk d ON d.case_id = c.id
            WHERE c.thoi_gian_hoan_thanh >= ? AND c.thoi_gian_hoan_thanh < ? AND c.tien_do_hoan_thanh = 'Hoàn thành XLSC'

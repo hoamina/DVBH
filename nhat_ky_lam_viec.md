@@ -7213,3 +7213,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Excel / Đồng bộ tại chỗ, không thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: GAS-01, 03, LAP-01…04, DST-01, 02, SDT-01, 03.
 - Còn dở: GĐ3 tiếp — Tổng quan / báo cáo (Tổng quát, BC doanh thu, lũy kế, vi phạm, KPIs tháng), Hệ thống (Import, Settings, User, Cài đặt cá nhân).
 - **Đã lên bản thật** 04/12/2026 · v1.713 · commit `cb5033b`; 5 đường dẫn nhóm Vận hành trả 200.
+
+## 2026-12-04 — v1.714: BC chất lượng kênh trả góp thêm cột "LK sửa" + "Linh kiện gửi BH"
+
+- Yêu cầu (nguyên văn, chuyển từ phiên "Báo cáo tháng 11"): "báo cáo này bổ sung thêm cột Hình thức bảo hành + cột lk sửa (ghép các linh kiện sửa)+ cột Linh
+  kiện gửi bh (ghép các linh kiện tạo bảo hành)".
+- Hình thức bảo hành: sheet DATA ĐÃ CÓ (cột 15); production T10 1.231 ca / T11 1.266 ca — không ca nào trống.
+- Chủ hệ thống chốt (04/12/2026): LK sửa = TẤT CẢ linh kiện lỗi KTV khai trên Odoo; Linh kiện gửi BH = MỌI đơn bảo hành Odoo của ca, kèm trạng thái.
+- Đã làm: route `/bao-cao-thang/chat-luong-tg` đọc thêm đơn bảo hành Odoo theo ca (subquery `don_bao_hanh_odoo` theo chỉ mục case_id, trả JSON);
+  `tinhDongTg` ghép `lk_sua` ("Mã - Tên", bỏ trùng, "; ") và `lk_gui_bh` ("Mã - Tên ×SL (trạng thái đơn[, đã lưu trữ])"); 2 cột mới đứng sau "Lưu ý thông tin
+  lỗi linh kiện"; sheet Hướng dẫn thêm giải thích. Bản lưu file đổi khoá "-v4" → tháng cũ tự tính lại 1 lần để có cột mới (không cần bấm Tính lại).
+- Kiểm thử: typecheck 2 phía + build; production T11 (SELECT chỉ đọc, đọc 26.543 dòng) tính bằng đúng hàm app: 1.057 ca có LK sửa, 706 ca có LK gửi BH
+  (trạng thái: Chưa tiếp nhận 1.331 dòng LK, Hủy 5, Từ chối 2); file dựng 45 cột, đúng vị trí.
