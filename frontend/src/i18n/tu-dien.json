@@ -15236,5 +15236,11 @@
   "Bấm 1 dòng để mở Hồ sơ linh kiện": ["Click a row to open the parts profile","Klik satu baris untuk membuka profil suku cadang"],
   "Bấm 1 dòng để xem chi tiết / sửa linh kiện": ["Click a row to view / edit the part","Klik satu baris untuk melihat / mengubah suku cadang"],
   "Linh kiện đang thiếu": ["Parts currently short","Suku cadang yang kurang"],
-  "PO đồng bộ lúc {0}": ["PO synced at {0}","PO disinkronkan pada {0}"]
+  "PO đồng bộ lúc {0}": ["PO synced at {0}","PO disinkronkan pada {0}"],
+  "Bấm 1 dòng để mở ca": ["Click a row to open the case","Klik satu baris untuk membuka kasus"],
+  "Bấm 1 dòng để mở ca và đánh giá lặp": ["Click a row to open the case and assess the repeat","Klik satu baris untuk membuka kasus dan menilai pengulangan"],
+  "Ca đánh giá nạp gas": ["Gas recharge assessment cases","Kasus penilaian isi ulang gas"],
+  "Serial trong danh sách bị loại khỏi phát hiện ca lặp": ["Serials in this list are excluded from repeat-case detection","Serial dalam daftar ini dikecualikan dari deteksi kasus berulang"],
+  "⟳ Đồng bộ đơn lõi lọc": ["⟳ Sync filter-core orders","⟳ Sinkronkan pesanan inti filter"],
+  "Blacklist serial": ["Serial blacklist","Daftar hitam serial"]
 }

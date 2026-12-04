@@ -298,6 +298,11 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
 - **Danh mục linh kiện (v1.712)**: ô tìm mã / tên + bộ lọc Đặc thù / Only sửa chữa / Hiển thị + ⬇ Xuất Excel lên dải công cụ bảng; khi danh mục KHÔNG khoá:
   thanh việc đáy "+ Thêm linh kiện" (chính), "🔄 Đồng bộ từ Google Sheet", "📥 Nhập ảnh demo hàng loạt" (phụ). Hiện danh mục đang khoá (đồng bộ từ app Đặt mua LK)
   nên không có thanh việc. Đặt mua LK / Đơn trả hàng đang tạm ẩn cho mọi người — chưa chuyển.
+- **Nhóm Vận hành (v1.713)** — tab chính của cả 5 màn lên thanh trên; Excel của bảng chính lên dải công cụ bảng (Excel của thẻ báo cáo giữ cạnh thẻ):
+  Nạp gas (bảng "Ca đánh giá nạp gas"); Ca lặp (bảng "Danh sách ca lặp"; thanh việc "⬆ Import giải trình lặp" — người có quyền; tab Blacklist: "+ Thêm serial");
+  QL NSKX (thanh việc "⟳ Đồng bộ đơn lõi lọc" + lần đồng bộ gần nhất — người được xác nhận; "🛒 Đặt lõi hàng loạt" giữ cạnh bảng vì có hộp hỏi riêng);
+  Danh sách tổng (2 bảng "Ca đang tồn" / "Theo tháng"); Sửa DT · HĐ · BH (thanh việc "⇩ Import Excel sửa DT / HĐ / BH"; chọn tháng ngay dưới tab; nút
+  "＋ … thủ công" / Đồng bộ đơn hóa đơn giữ trong từng tab).
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 

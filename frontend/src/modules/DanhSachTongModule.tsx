@@ -1,3 +1,5 @@
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -218,12 +220,16 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
           setPage(1);
         }}
         tabs={TABS}
+        lenTren
       />
+      {/* GĐ3 (v1.713): khung mới -> Xuất Excel ở dải công cụ bảng */}
+      {!KHUNG_MOI && (
       <div className="flex justify-end mb-2 mt-4">
         <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>
           {exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}
         </Btn>
       </div>
+      )}
       {tab === "thang" && monthThrottled.length > 0 && (
         <div className="text-xs text-[var(--ink-400)] italic mb-2">
           {monthThrottled.length}  {tr("ngày đang chờ đồng bộ (đã đạt giới hạn tải, tự thử lại sau ít phút) — vẫn hiển thị dữ liệu đã lưu gần nhất.")}</div>
@@ -243,6 +249,8 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
           rowKey={(r) => r.id}
           emptyText={tr("Không có ca đang tồn.")}
           storageKey="danh-sach-tong"
+          tieuDe={tr("Ca đang tồn")}
+          congCuTren={KHUNG_MOI ? <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>{exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}</Btn> : undefined}
         />
       ) : (
         <PaginatedTable
@@ -259,6 +267,8 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
           rowKey={(r) => r.id}
           emptyText={tr("Không có ca nào trong tháng này.")}
           storageKey="danh-sach-tong-thang"
+          tieuDe={tr("Theo tháng")}
+          congCuTren={KHUNG_MOI ? <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>{exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}</Btn> : undefined}
         />
       )}
     </div>

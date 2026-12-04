@@ -1,3 +1,5 @@
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 // Menu "QL NSKX" (2026-11-11) - moi ca doi tac NSKX (VN) theo thang tiep nhan. 3 tab:
 //  - Danh sach: loc/sap xep kieu Excel tren tieu de cot (server-side, backend routes/qlNskx.ts GET /danh-sach).
 //  - Danh gia loi loc: GS khu vuc xac nhan co thay / khong thay loi, thay loi gi (de xuat tu linh kien sua chua co chu "lõi",
@@ -198,10 +200,18 @@ export function QlNskxModule({ openCase, headerExtra }: { openCase: (id: string,
     <div className="anim-in">
       {headerExtra ? createPortal(filterControl, headerExtra) : <div className="mb-2">{filterControl}</div>}
       <div className="flex items-center gap-2 flex-wrap mb-2 text-xs text-[var(--ink-500)]">
-        {duocXacNhan && (
+        {/* GĐ3 (v1.713): khung mới -> nút đồng bộ ở thanh việc đáy (dòng trạng thái giữ tại chỗ) */}
+        {!KHUNG_MOI && duocXacNhan && (
           <Btn variant="subtle" size="sm" onClick={dongBo} loading={dangDongBo}>
             {tr("⟳ Đồng bộ đơn lõi lọc từ linh-kien-app (ca từ 11/2026)")}
           </Btn>
+        )}
+        {KHUNG_MOI && duocXacNhan && (
+          <ThanhViec
+            buoc={tr("QL NSKX")}
+            moTa={db?.luc ? tr("Lần đồng bộ gần nhất: {0} — {1} ca, {2} đã lên đơn, {3} chưa lên đơn", fmtDateTime(db.luc), db.so_ca, db.da_len_don, db.chua_len_don) : tr("Chưa đồng bộ đơn lõi lọc lần nào.")}
+            chinh={{ label: dangDongBo ? tr("Đang đồng bộ…") : tr("⟳ Đồng bộ đơn lõi lọc"), onClick: () => void dongBo(), tat: dangDongBo, title: tr("⟳ Đồng bộ đơn lõi lọc từ linh-kien-app (ca từ 11/2026)") }}
+          />
         )}
         {db?.luc ? (
           <span>
@@ -212,7 +222,7 @@ export function QlNskxModule({ openCase, headerExtra }: { openCase: (id: string,
           <span>{tr("Chưa đồng bộ đơn lõi lọc lần nào.")}</span>
         )}
       </div>
-      <Tabs active={view} onChange={setView} tabs={VIEWS} />
+      <Tabs active={view} onChange={setView} tabs={VIEWS} lenTren />
       {view === "bao-cao" ? (
         <BaoCaoTab thang={thang} khuVuc={khuVuc} onDrill={drill} />
       ) : view === "danh-gia" ? (
@@ -517,9 +527,11 @@ function DanhSachNskx({
         )}
         <div className="ml-auto flex items-center gap-2">
           {duocXacNhan && <DatLoiHangLoatNut params={{ ...params, page: undefined, pageSize: undefined, sortBy: undefined, sortDir: undefined }} />}
+          {!KHUNG_MOI && (
           <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>
             {exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}
           </Btn>
+          )}
         </div>
       </div>
       <div className="flex items-center gap-1.5 flex-wrap mb-2 text-xs">
@@ -587,6 +599,7 @@ function DanhSachNskx({
           setPage(1);
         }}
         storageKey={`ql-nskx-${cheDo}`}
+        congCuTren={KHUNG_MOI ? <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>{exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}</Btn> : undefined}
         colFilters={locCot}
         onColFiltersChange={setLocCot}
         loadFilterValues={layGiaTriCot}

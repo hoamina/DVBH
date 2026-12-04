@@ -1,3 +1,5 @@
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 import { useMemo, useState } from "react";
 import { useThangHopLe } from "../lib/thangHopLe";
 import { coNhomDvbh, hauToPhamVi, useKhuVucHieuLuc } from "../lib/phamVi";
@@ -482,7 +484,7 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
 
   return (
     <div className="anim-in">
-      <Tabs active={view} onChange={setView} tabs={VIEWS} />
+      <Tabs active={view} onChange={setView} tabs={VIEWS} lenTren />
 
       {view === "tong-quan" && (
         <div className="mt-4">
@@ -737,6 +739,15 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
             <StatCard label={tr("Quá hạn lặp (loại khỏi thống kê)")} value={kpi?.quaHanLap ?? 0} tone="gray" />
           </div>
 
+          {/* GĐ3 (v1.713): khung mới -> Import giải trình lặp ở thanh việc đáy, Xuất Excel ở dải công cụ bảng */}
+          {KHUNG_MOI && canImportGtl && (
+            <ThanhViec
+              buoc={tr("Danh sách ca lặp")}
+              moTa={tr("Bấm 1 dòng để mở ca và đánh giá lặp")}
+              chinh={{ label: tr("⬆ Import giải trình lặp"), onClick: () => setImportGtlOpen(true) }}
+            />
+          )}
+          {!KHUNG_MOI && (
           <div className="flex items-center justify-between mb-1">
             <div />
             <div className="flex items-center gap-2">
@@ -749,6 +760,7 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
               </Btn>
             </div>
           </div>
+          )}
           <Tabs
             active={trangThai}
             onChange={(k) => {
@@ -779,6 +791,8 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
               setPage(1);
             }}
             storageKey="ca-lap-list"
+            tieuDe={tr("Danh sách ca lặp")}
+            congCuTren={KHUNG_MOI ? <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>{exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}</Btn> : undefined}
           />
         </div>
       )}
@@ -787,9 +801,14 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
         <div className="mt-4">
           <div className="flex items-center justify-between mb-3">
             <div className="text-sm text-[var(--ink-600)]">{tr("Serial trong danh sách này sẽ bị loại khỏi phát hiện ca lặp (vd: hàng demo, hàng cho mượn quay vòng nhiều khách).")}</div>
+            {!KHUNG_MOI && (
             <Btn size="sm" onClick={() => setAddBlacklistOpen(true)}>
               {tr("+ Thêm serial")}</Btn>
+            )}
           </div>
+          {KHUNG_MOI && (
+            <ThanhViec buoc={tr("Blacklist serial")} moTa={tr("Serial trong danh sách bị loại khỏi phát hiện ca lặp")} chinh={{ label: tr("+ Thêm serial"), onClick: () => setAddBlacklistOpen(true) }} />
+          )}
           <ImportUploader<BlacklistImportSummary>
             description={
               <>

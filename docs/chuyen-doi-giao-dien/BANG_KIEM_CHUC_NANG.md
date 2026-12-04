@@ -126,9 +126,9 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 ### 3.7 Đánh giá nạp gas `nap-gas`
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| GAS-01 | Tổng quan · Danh sách chi tiết; Chưa đánh giá / Đã đánh giá; drill-down từ báo cáo | Trên | [ ] |
+| GAS-01 | Tổng quan · Danh sách chi tiết; Chưa đánh giá / Đã đánh giá; drill-down từ báo cáo | Trên | [x] |
 | GAS-02 | Lọc khu vực / tỉnh / hãng / ngành / model / đối tác / nhóm KH / tháng | Trên | [ ] |
-| GAS-03 | Xuất Excel; mở ca | Trên / Bảng | [ ] |
+| GAS-03 | Xuất Excel; mở ca | Trên / Bảng | [x] |
 
 ### 3.8 Quản lý khảo sát `survey` (+ chế độ gọi `SurveyCallWorkspace`)
 | Mã | Chức năng | Chỗ mới | Đạt |
@@ -160,16 +160,16 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 ### 3.11 Ca lặp `ca-lap`
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| LAP-01 | Tổng quan · Danh sách ca lặp · Blacklist serial; Cần đánh giá / Chờ QC / Đã chốt / Quá hạn lặp | Trên + Cột 2 | [ ] |
-| LAP-02 | **Import giải trình lặp nhanh** | Đáy | [ ] |
-| LAP-03 | Blacklist: Thêm serial / Xoá | Đáy | [ ] |
-| LAP-04 | Lọc khu vực / tháng / trạng thái; Xuất Excel | Trên | [ ] |
+| LAP-01 | Tổng quan · Danh sách ca lặp · Blacklist serial; Cần đánh giá / Chờ QC / Đã chốt / Quá hạn lặp | Trên + Cột 2 | [x] |
+| LAP-02 | **Import giải trình lặp nhanh** | Đáy | [x] |
+| LAP-03 | Blacklist: Thêm serial / Xoá | Đáy | [x] |
+| LAP-04 | Lọc khu vực / tháng / trạng thái; Xuất Excel | Trên | [x] |
 
 ### 3.12 Danh sách tổng `danh-sach-tong`
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| DST-01 | Ca đang tồn · Theo tháng; lọc hãng / khu vực / tháng | Trên | [ ] |
-| DST-02 | Số điện thoại KTV (popup), sao chép; Xuất Excel; mở ca | Tấm / Trên | [ ] |
+| DST-01 | Ca đang tồn · Theo tháng; lọc hãng / khu vực / tháng | Trên | [x] |
+| DST-02 | Số điện thoại KTV (popup), sao chép; Xuất Excel; mở ca | Tấm / Trên | [x] |
 
 ### 3.13 QL NSKX `ql-nskx`
 | Mã | Chức năng | Chỗ mới | Đạt |
@@ -184,9 +184,9 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 ### 3.14 Sửa DT · HĐ · BH `sua-doanh-thu`
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| SDT-01 | Ca đã sửa doanh thu · Đơn xuất hóa đơn · Hạn bảo hành | Trên | [ ] |
+| SDT-01 | Ca đã sửa doanh thu · Đơn xuất hóa đơn · Hạn bảo hành | Trên | [x] |
 | SDT-02 | **Sửa DT thủ công**, **Thêm HĐ thủ công**, **Đánh giá BH thủ công**, Sửa / Lưu / Khôi phục theo CRM | Đáy | [ ] |
-| SDT-03 | **Import Excel** sửa DT / HĐ / BH (tải mẫu, xem trước, "Ghi N thay đổi") | ⋯ | [ ] |
+| SDT-03 | **Import Excel** sửa DT / HĐ / BH (tải mẫu, xem trước, "Ghi N thay đổi") | ⋯ | [x] |
 | SDT-04 | Đồng bộ đơn hóa đơn từ app linh kiện; Tìm; Xuất Excel | Trên / ⋯ | [ ] |
 
 ### 3.15 Import data `import` — Admin

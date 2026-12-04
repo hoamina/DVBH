@@ -1,3 +1,5 @@
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 // Module "Sửa DT · HĐ · BH" (2026-11-14, migration 0170, backend routes/suaDoanhThu.ts). 3 tab:
 //  - Ca đã sửa doanh thu: DT CRM gốc vs DT chuẩn, chênh lệch, người sửa, lý do.
 //  - Đơn xuất hóa đơn: đơn có yêu cầu HĐ từ app Đặt mua linh kiện (đẩy khi Kế toán chốt + nút Đồng bộ) + ca GS đánh giá tay.
@@ -115,10 +117,19 @@ export function SuaDoanhThuModule({ openCase }: { openCase: OpenCase }) {
   const [moImport, setMoImport] = useState(false);
   return (
     <div className="anim-in">
+      {/* GĐ3 (v1.713): khung mới -> tab lên thanh trên, Import ở thanh việc đáy (chọn tháng giữ ngay dưới) */}
+      {KHUNG_MOI && (
+        <ThanhViec
+          buoc={VIEWS.find((v) => v.key === view)?.label ?? tr("Sửa DT · HĐ · BH")}
+          moTa={tr("Bấm 1 dòng để mở ca")}
+          chinh={{ label: tr("⇩ Import Excel sửa DT / HĐ / BH"), onClick: () => setMoImport(true) }}
+        />
+      )}
       <Tabs
         active={view}
         onChange={setView}
         tabs={VIEWS}
+        lenTren
         extra={
           <div className="flex items-center gap-2">
             <Select
@@ -126,9 +137,11 @@ export function SuaDoanhThuModule({ openCase }: { openCase: OpenCase }) {
               onChange={setThang}
               options={dsThang().map((t) => ({ value: t, label: `${tr(NHAN_THANG[view] ?? "Tháng sửa")} ${t.slice(5)}/${t.slice(0, 4)}` }))}
             />
+            {!KHUNG_MOI && (
             <Btn size="sm" variant="subtle" onClick={() => setMoImport(true)}>
               {tr("⇩ Import Excel sửa DT / HĐ / BH")}
             </Btn>
+            )}
           </div>
         }
       />

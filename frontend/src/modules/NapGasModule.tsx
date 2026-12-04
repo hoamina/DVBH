@@ -1,3 +1,5 @@
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
 import { useThangHopLe } from "../lib/thangHopLe";
 import { useState } from "react";
@@ -259,7 +261,7 @@ export function NapGasModule({ openCase }: { openCase: (id: string, tab?: string
       <div className="text-sm text-[var(--ink-600)] mb-4">
         {tr("Danh sách ca được import đánh dấu")} <b>{tr("\"Nghi ngờ nạp gas\"")}</b>  {tr("— cố định theo lần import gần nhất (không tự đổi cho đến khi có import mới). Chỉ tính ca đã")} <b>{tr("\"Hoàn thành XLSC\"")}</b>  {tr("(nguồn dữ liệu này chỉ được điền khi CRM đóng ca) — quản lý theo khu vực + tháng đóng, giống module Ca lặp. Đánh giá nạp gas được chốt trong popup chi tiết ca (tab \"Đánh giá nạp gas\").")}</div>
 
-      <Tabs active={view} onChange={setView} tabs={VIEWS} />
+      <Tabs active={view} onChange={setView} tabs={VIEWS} lenTren />
 
       {view === "tong-quan" ? (
         <div className="mt-4">
@@ -377,11 +379,14 @@ export function NapGasModule({ openCase }: { openCase: (id: string, tab?: string
             />
           </div>
 
+          {/* GĐ3 (v1.713): khung mới -> Xuất Excel ở dải công cụ bảng */}
+          {!KHUNG_MOI && (
           <div className="flex items-center justify-between mb-1">
             <div />
             <Btn variant="ghost" size="sm" onClick={handleExport}>
               {tr("⬇ Xuất Excel")}</Btn>
           </div>
+          )}
 
           <div className="flex flex-wrap gap-3 mb-4">
             <StatCard label={tr("Ca nghi ngờ nạp gas trong tháng")} value={data?.total ?? 0} tone="amber" />
@@ -402,6 +407,8 @@ export function NapGasModule({ openCase }: { openCase: (id: string, tab?: string
             rowKey={(c) => c.id}
             emptyText={tr("Không có ca nghi ngờ nạp gas trong tháng này.")}
             storageKey="nap-gas-list"
+            tieuDe={tr("Ca đánh giá nạp gas")}
+            congCuTren={KHUNG_MOI ? <Btn variant="ghost" size="sm" onClick={handleExport}>{tr("⬇ Xuất Excel")}</Btn> : undefined}
           />
         </div>
       )}

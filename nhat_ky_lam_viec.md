@@ -7202,3 +7202,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   (nhánh không khoá chỉ kiểm qua typecheck); 390px không tràn; bản cũ: nút / ô tìm tại chỗ, không thanh đáy. Build; `--so-sanh` = Đủ 100%. Bảng kiểm: TLK-01, 06, DML-03.
 - Còn dở: GĐ3 tiếp — Vận hành (Nạp gas, Ca lặp, QL NSKX, Danh sách tổng, Sửa DT), Tổng quan / báo cáo, Hệ thống.
 - **Đã lên bản thật** 04/12/2026 · v1.712 · commit `852e8ec`; `/missing-parts`, `/danh-muc-lk` trả 200.
+
+## 2026-12-04 (10) — v1.713: GĐ3 đợt 6 — nhóm Vận hành sang khung Apple (Nạp gas, Ca lặp, QL NSKX, Danh sách tổng, Sửa DT · HĐ · BH)
+
+- Yêu cầu (nguyên văn): "Làm Vận hành".
+- Đã làm (chỉ khi `KHUNG_MOI`, bản cũ giữ nguyên): `Tabs lenTren` cho tab chính 5 màn; Excel bảng chính → `congCuTren` + `tieuDe` (nap-gas-list, ca-lap-list,
+  ql-nskx-*, danh-sach-tong, danh-sach-tong-thang); ThanhViec: Ca lặp (Import giải trình lặp; Blacklist: + Thêm serial), QL NSKX (Đồng bộ đơn lõi lọc + trạng thái),
+  Sửa DT (Import Excel). Giữ tại chỗ: Excel thẻ báo cáo, "Đặt lõi hàng loạt" (khối nút + hộp hỏi riêng), nút thủ công / đồng bộ trong từng tab Sửa DT. 6 câu dịch mới.
+- Kiểm thử (local): từng tab của 5 màn — tab vừa khít, dải 2 + thanh đáy đúng, không nút Excel trùng ở bảng chính, không lỗi JS; 390px 5 màn không tràn; bản cũ: Import /
+  Excel / Đồng bộ tại chỗ, không thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: GAS-01, 03, LAP-01…04, DST-01, 02, SDT-01, 03.
+- Còn dở: GĐ3 tiếp — Tổng quan / báo cáo (Tổng quát, BC doanh thu, lũy kế, vi phạm, KPIs tháng), Hệ thống (Import, Settings, User, Cài đặt cá nhân).
