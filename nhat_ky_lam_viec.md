@@ -7133,3 +7133,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Máy kiểm bảng kiểm `--so-sanh` = Đủ 100%. Chưa kiểm tay: kéo đổi độ rộng / vị trí cột ở khung mới (logic dùng chung với bản cũ).
 - Còn dở: GĐ3 chuyển từng module (công cụ tác động xuống thanh việc đáy, nút Excel / bộ lọc riêng lên thanh trên, `<table>` thô → bảng chung, tên bảng
   `tieuDe` thay "Danh sách").
+- **Đã lên bản thật** 04/12/2026 · v1.707 · commit `663dca3` · Worker version `5b3b2c7a`; `/backlog`, `/users` trả 200.
