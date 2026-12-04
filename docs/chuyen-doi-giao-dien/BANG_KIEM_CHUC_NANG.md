@@ -71,13 +71,13 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 ### 3.2 Báo cáo doanh thu `revenue`
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| REV-01 | Bảng / biểu đồ doanh thu theo kỳ, khu vực | Trang | [ ] |
-| REV-02 | Xuất Excel (Form tồn / mẫu tính báo cáo / lương) | Trên | [ ] |
+| REV-01 | Bảng / biểu đồ doanh thu theo kỳ, khu vực | Trang | [x] |
+| REV-02 | Xuất Excel (Form tồn / mẫu tính báo cáo / lương) | Trên | [x] |
 
 ### 3.3 Báo cáo lũy kế `luy-ke`
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| LK-01 | Tab Tổng quan · Tốc độ · Tốc độ theo miền · Nhập dữ liệu | Trên (tab chữ) | [ ] |
+| LK-01 | Tab Tổng quan · Tốc độ · Tốc độ theo miền · Nhập dữ liệu | Trên (tab chữ) | [x] |
 | LK-02 | Chỉ số % SLA, % dưới 24h, 96h, RTAT miền Bắc / Nam, tốc độ cuối tuần; theo Tháng / Năm / Cùng kỳ / 3 tháng gần nhất | Trang | [ ] |
 | LK-03 | Lọc Hãng / Ngành / Khu vực / Đối tượng / Phân loại / KH VIP / Nguồn CRM | Trên | [ ] |
 | LK-04 | **Nhập RTAT / tốc độ cuối tuần** (popup "Nhập số liệu"), import — chỉ Admin / TBP DVBH | Đáy | [ ] |
@@ -147,15 +147,15 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 ### 3.9 Báo cáo vi phạm `bao-cao-vi-pham`
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| VP-01 | Tổng quan · Đa chiều · Điểm thẻ · Tất cả vi phạm | Trên | [ ] |
-| VP-02 | Trạng thái: Chờ KTV/GS giải trình · Chờ QC chốt · QC đã chốt · QC đã bỏ | Cột 2 | [ ] |
-| VP-03 | QC **Chốt / Bỏ** | Đáy | [ ] |
-| VP-04 | Lọc khu vực / KTV / loại lỗi / nguồn CRM / nhóm KH; Xuất Excel | Trên | [ ] |
+| VP-01 | Tổng quan · Đa chiều · Điểm thẻ · Tất cả vi phạm | Trên | [x] |
+| VP-02 | Trạng thái: Chờ KTV/GS giải trình · Chờ QC chốt · QC đã chốt · QC đã bỏ | Cột 2 | [x] |
+| VP-03 | QC **Chốt / Bỏ** | Đáy | [x] |
+| VP-04 | Lọc khu vực / KTV / loại lỗi / nguồn CRM / nhóm KH; Xuất Excel | Trên | [x] |
 
 ### 3.10 BC KPIs tháng `bao-cao-thang`
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| KPI-01 | Tải Excel báo cáo tháng; **tính lại** (bỏ số đã tính trong ngày) có xác nhận | Đáy | [ ] |
+| KPI-01 | Tải Excel báo cáo tháng; **tính lại** (bỏ số đã tính trong ngày) có xác nhận | Đáy | [x] |
 
 ### 3.11 Ca lặp `ca-lap`
 | Mã | Chức năng | Chỗ mới | Đạt |

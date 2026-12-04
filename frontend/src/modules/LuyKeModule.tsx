@@ -479,6 +479,7 @@ export function LuyKeModule() {
           { key: "toc-do-mien", label: tr("Tốc độ theo miền") },
           ...(canImport ? [{ key: "import", label: tr("Nhập dữ liệu") }] : []),
         ]}
+        lenTren
         active={tab}
         onChange={(k) => setTab(k as "dashboard" | "toc-do-mien" | "import")}
       />

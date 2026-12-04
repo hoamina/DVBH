@@ -7225,3 +7225,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   lỗi linh kiện"; sheet Hướng dẫn thêm giải thích. Bản lưu file đổi khoá "-v4" → tháng cũ tự tính lại 1 lần để có cột mới (không cần bấm Tính lại).
 - Kiểm thử: typecheck 2 phía + build; production T11 (SELECT chỉ đọc, đọc 26.543 dòng) tính bằng đúng hàm app: 1.057 ca có LK sửa, 706 ca có LK gửi BH
   (trạng thái: Chưa tiếp nhận 1.331 dòng LK, Hủy 5, Từ chối 2); file dựng 45 cột, đúng vị trí.
+
+## 2026-12-04 (11) — v1.715: GĐ3 đợt 7 — nhóm Tổng quan / báo cáo sang khung Apple
+
+- Yêu cầu (nguyên văn): "Làm Tổng quan".
+- Đã làm (chỉ khi `KHUNG_MOI`): `Tabs lenTren` cho Tổng quát, BC lũy kế, BC vi phạm; BC vi phạm nhận `headerExtra` (App.tsx) → bộ lọc chung lên dải 2, bảng
+  `bao-cao-vi-pham-danh-sach` nhận `locTren` (Trạng thái) + `congCuTren` (Excel), ẩn hàng cũ. BC doanh thu / BC KPIs tháng: không đổi bố cục (báo cáo dạng thẻ,
+  Excel theo thẻ; KPIs tháng là 1 thẻ tải file). Không câu dịch mới. Bản cũ giữ nguyên.
+- Kiểm thử (local): tab 3 màn trên thanh trên, không bị khuất; BC vi phạm dải 2 = 5 ô lọc, tab Tất cả vi phạm dải công cụ "TẤT CẢ VI PHẠM · x dòng · Trạng thái · Xuất
+  Excel · Cột", không nút trùng; 5 màn không lỗi JS; 390px không tràn; bản cũ: bộ lọc / Trạng thái / Excel tại chỗ. Build; `--so-sanh` = Đủ 100%.
+  Bảng kiểm: LK-01, VP-01…04, REV-01, 02, KPI-01. Ghi chú kiểm: khung xem trước lần này chỉ cho mở lại tab đã có (cổng 5173) — kiểm trên tab đó.
+- Còn dở: GĐ3 nhóm Hệ thống (Import data, Settings, Quản lý User, Cài đặt cá nhân).
+- Ghi chú: trong lúc làm đợt này, một phiên khác commit `819cec3` (v1.714, BC chất lượng kênh TG) cùng nhánh — không đụng file của đợt này; đợt này lấy số v1.715.

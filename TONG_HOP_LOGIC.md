@@ -304,6 +304,10 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   QL NSKX (thanh việc "⟳ Đồng bộ đơn lõi lọc" + lần đồng bộ gần nhất — người được xác nhận; "🛒 Đặt lõi hàng loạt" giữ cạnh bảng vì có hộp hỏi riêng);
   Danh sách tổng (2 bảng "Ca đang tồn" / "Theo tháng"); Sửa DT · HĐ · BH (thanh việc "⇩ Import Excel sửa DT / HĐ / BH"; chọn tháng ngay dưới tab; nút
   "＋ … thủ công" / Đồng bộ đơn hóa đơn giữ trong từng tab).
+- **Nhóm Tổng quan / báo cáo (v1.715)**: Tổng quát (Tổng quát · Báo cáo theo ngành), BC lũy kế (Tổng quan · Tốc độ theo miền · Nhập dữ liệu), BC vi phạm (Tổng quan ·
+  Đa chiều · Điểm thẻ · Tất cả vi phạm) — tab lên thanh trên. BC vi phạm: bộ lọc chung (khu vực, KTV, nhóm KH, nguồn CRM, tháng) lên dải 2 (module nhận headerExtra);
+  tab Tất cả vi phạm: ô Trạng thái + ⬇ Xuất Excel lên dải công cụ bảng; nút Chốt / Bỏ từng dòng giữ trong bảng. BC doanh thu (không có tab, Excel theo từng thẻ) và
+  BC KPIs tháng (1 thẻ chọn tháng + Tải Excel / Tính lại — chính là nội dung màn) giữ nguyên bố cục trong khung mới. "Nhập RTAT" (lũy kế) là nút từng dòng, giữ tại chỗ.
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 

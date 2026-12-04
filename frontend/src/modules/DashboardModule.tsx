@@ -130,6 +130,7 @@ export function DashboardModule({ onNavigate }: { onNavigate?: (module: string) 
         ]}
         active={tab}
         onChange={(k) => setTab(k as "tong-quat" | "nganh")}
+        lenTren
       />
       {tab === "nganh" ? <BaoCaoNganhModule /> : <DashboardTongQuat onNavigate={onNavigate} />}
     </div>

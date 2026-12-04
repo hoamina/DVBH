@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -265,7 +267,7 @@ function danhSachColumns(isQC: boolean, chotMutation: { isPending: boolean; muta
   return cols;
 }
 
-export function BaoCaoViPhamModule({ openCase }: { openCase: (id: string, tab?: string) => void }) {
+export function BaoCaoViPhamModule({ openCase, headerExtra }: { openCase: (id: string, tab?: string) => void; headerExtra?: HTMLElement | null }) {
   const auth = useAuth();
   const myAreas = auth.status === "authenticated" ? auth.user.khu_vuc_phu_trach : [];
   const role = auth.status === "authenticated" ? auth.user.vai_tro : null;
@@ -433,6 +435,9 @@ export function BaoCaoViPhamModule({ openCase }: { openCase: (id: string, tab?: 
 
   return (
     <div className="anim-in">
+      {/* GĐ3 (v1.714, khung mới): bộ lọc chung của báo cáo lên dải 2 (headerExtra) */}
+      {(() => {
+        const boLoc = (
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <KhuVucFilterControl value={khuVucHienThi} onChange={(v) => setFilters({ ...filters, khu_vuc: v })} options={khuVucOptions} myAreas={myAreas} />
         <Select value={filters.ky_thuat_vien} onChange={(v) => setFilters({ ...filters, ky_thuat_vien: v })} options={ktvOptions} />
@@ -440,6 +445,9 @@ export function BaoCaoViPhamModule({ openCase }: { openCase: (id: string, tab?: 
         <Select value={filters.nguon_crm} onChange={(v) => setFilters({ ...filters, nguon_crm: v })} options={[ALL_NGUON_CRM, { value: "crm_3t", label: "CRM 3T" }, { value: "crm_krf", label: "CRM KRF" }]} />
         <Select value={filters.thang} onChange={(v) => setFilters({ ...filters, thang: v })} options={thangOptions} />
       </div>
+        );
+        return KHUNG_MOI && headerExtra ? createPortal(<div className="flex flex-wrap items-center gap-2">{boLoc.props.children}</div>, headerExtra) : boLoc;
+      })()}
 
       <Tabs
         tabs={[
@@ -448,6 +456,7 @@ export function BaoCaoViPhamModule({ openCase }: { openCase: (id: string, tab?: 
           { key: "diem-the", label: tr("Điểm thẻ") },
           { key: "danh-sach", label: tr("Tất cả vi phạm") },
         ]}
+        lenTren
         active={tab}
         onChange={(k) => setTab(k as typeof tab)}
       />
@@ -610,6 +619,7 @@ export function BaoCaoViPhamModule({ openCase }: { openCase: (id: string, tab?: 
 
       {tab === "danh-sach" && (
         <Card className="p-4">
+          {!KHUNG_MOI && (
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-[var(--ink-600)]">{tr("Trạng thái:")}</span>
@@ -622,6 +632,7 @@ export function BaoCaoViPhamModule({ openCase }: { openCase: (id: string, tab?: 
               </Btn>
             </div>
           </div>
+          )}
           {(danhSach?.rows.length ?? 0) >= DANH_SACH_SCREEN_LIMIT && (
             <div className="text-xs text-[var(--amber-600)] bg-[var(--amber-50)] border border-[var(--amber-200)] rounded-lg px-3 py-1.5 mb-2">
               {tr("Đang hiển thị")} {DANH_SACH_SCREEN_LIMIT}  {tr("dòng gần nhất — có thể còn nhiều dòng khớp bộ lọc hơn. Bấm")} <b>{tr("⬇ Xuất Excel")}</b>  {tr("để tải đầy đủ (tối đa 5000 dòng).")}</div>
@@ -639,6 +650,9 @@ export function BaoCaoViPhamModule({ openCase }: { openCase: (id: string, tab?: 
             rowKey={(r) => r.id}
             emptyText={tr("Không có dữ liệu.")}
             storageKey="bao-cao-vi-pham-danh-sach"
+            tieuDe={tr("Tất cả vi phạm")}
+            locTren={KHUNG_MOI ? <span className="flex items-center gap-2"><span className="text-xs font-semibold text-[var(--ink-600)]">{tr("Trạng thái:")}</span><Select value={trangThai} onChange={setTrangThai} options={TRANG_THAI_OPTIONS} /></span> : undefined}
+            congCuTren={KHUNG_MOI ? <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExportDanhSach)} disabled={exportRunner.busy}>{exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}</Btn> : undefined}
             columnSettingsContainer={colSettingsSlot}
           />
         </Card>
