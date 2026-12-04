@@ -869,3 +869,12 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   `node frontend/scripts/i18n-them.mjs file.json`; (5) tick bảng kiểm + `--so-sanh`. headerExtra của module tự nằm ở dải 2.
 - **Chi tiết ca GĐ3 (v1.709)**: popup giữ nguyên; khung mới thêm lớp `.gd` vào gốc popup + `ThanhViec trong z={70}` ở đáy (lớp > popup z-50 để tấm ⋯ nổi trên).
   Thêm nút thao tác mới cho chi tiết ca → thêm vào `phu` của ThanhViec này (chỉ khi `KHUNG_MOI`) và giữ bản cũ ở chỗ cũ.
+
+## Odoo public media links in case detail (v1.717, 2026-12-05)
+
+`anh_video_odoo` items may carry `share_url` (auto-qs `ODOO_SEND_MEDIA_SHARE`): `https://ocrm.happinno.com/share/media/<code>/<token>.<ts>.<sig>`, opens without
+OCRM login (303 -> prodktv signed ~15 min -> file). Signature is server-side, re-signed on every Odoo read, cannot be built from `/ts/media/<token>`. Lifetime: partner
+says ~2 months; a case closed 2026-09-30 still opened on 2026-12-05, so likely counted from signing. Frontend only (`ratchet.ts` stores the array verbatim via
+`normalizeLichHen`): `parseAnhVideoOdoo` keeps `share_url` only if https (it goes into href/src); `OdooMediaTile` renders `<img loading=lazy referrerPolicy=no-referrer>`
+from `share_url` for images, `onError` -> illustration + href `/ts/media`; `OdooMediaLinks` keeps one `TrangThaiShare` per case ("chua_ro"/"con_han"/"het_han", any
+image loaded => con_han) so videos (never preloaded) link to `share_url` only when con_han. Caption switches by state (1 new i18n key).

@@ -7250,3 +7250,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - **Kết thúc GĐ3**: mọi màn đang bật trên menu đã sang khung mới (tab trên thanh trên khi vừa, bộ lọc + Excel dải 2, thao tác thanh việc đáy). Bảng kiểm: 54 mục đã tick
   qua kiểm thử, ~85 mục còn lại cần kiểm tay nghiệp vụ trên khung mới trước khi GĐ4 gỡ bản cũ. Chưa chuyển: Đặt mua LK / Đơn trả hàng (đang ẩn).
 - **Đã lên bản thật** 04/12/2026 · v1.716 · commit `fdd9467`; 4 đường dẫn nhóm Hệ thống trả 200.
+
+## 2026-12-05 (1) — v1.717: Chi tiết ca — ảnh Odoo xem trước bằng link công khai
+
+- Yêu cầu (nguyên văn): "nếu chuyển sang phương án từ bh tải cả link được share link. rồi gộp 2 link đó vào trên app dvbh. khi người dùng mở UI lên, sẽ load thử ảnh
+  share (trong 2 tháng), nếu quá 2 tháng sẽ show ảnh ts/media (bt sẽ ẩn- nhưng vẫn cho hiện nếu ấn vào)" → "tiếp bên dvbh" → "làm full luồng rồi test thực tế".
+- Đã làm: `types.ts` thêm `share_url?` vào `AnhVideoOdooItem`; `parseAnhVideoOdoo` chỉ nhận `share_url` https; `OdooMediaTile` tải ảnh thật khi có link, lỗi → minh hoạ
+  + `/ts/media/`; `OdooMediaLinks` giữ trạng thái còn hạn / hết hạn của cả ca (video mở link công khai khi còn hạn), chú thích đổi theo trạng thái. 1 câu dịch mới.
+  Backend không đổi (import lưu nguyên mảng JSON). Phía pipeline: repo auto-qs commit `ece6160` (cờ `ODOO_SEND_MEDIA_SHARE`).
+- Kiểm thử (local, dữ liệu Odoo thật ca TSC2612010011 — 11 ảnh, 3 video): dữ liệu qua đúng hàm pipeline → `POST /api/external-import/commit` (GHI_DE 1) → D1 giữ đủ 14/14
+  `share_url`; chi tiết ca: 11 ô hiện ảnh thật, 14 ô bấm mở link công khai; đẩy lại với chữ ký hỏng → 14 ô về minh hoạ + link `/ts/media/`, chú thích "cần đăng nhập
+  OCRM". Odoo thật: link ca đóng 30/09 (quá 2 tháng) vẫn mở được — hạn nhiều khả năng tính từ lúc ký. Typecheck frontend + build.
+- Còn dở: ảnh gốc 150–450 KB / ô (tải lười); ca gửi trước khi bật cờ chỉ có link khi ca đổi lại.

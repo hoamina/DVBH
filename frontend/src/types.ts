@@ -772,6 +772,9 @@ export interface AnhVideoOdooItem {
   dung_luong: number | null; // byte
   url: string;
   ngay_tao: string | null; // gio VN
+  // Link CONG KHAI co han (2026-12-05, auto-qs co ODOO_SEND_MEDIA_SHARE): /share/media/<ma ca>/<token>.<thoi diem>.<chu ky>,
+  // mo KHONG can dang nhap OCRM, doi tac bao song ~2 thang sau dong ca. Co -> o anh tai anh that lam xem truoc; loi -> minh hoa + url.
+  share_url?: string | null;
 }
 
 // Don bao hanh linh kien tu Odoo (bang don_bao_hanh_odoo, migration 0122).

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AnhVideoOdooItem, SoLuongAnh } from "../types";
 import { tr } from "../i18n/tr";
-import { OdooMediaTile, THU_TU_MINH_HOA, loaiMinhHoa, type LoaiMinhHoa } from "./OdooMediaTile";
+import { OdooMediaTile, THU_TU_MINH_HOA, loaiMinhHoa, type LoaiMinhHoa, type TrangThaiShare } from "./OdooMediaTile";
 
 
 // Loc trung URL ngay tai day (nguon dung chung cho ca tieu de dem so anh lan gallery ben duoi) -
@@ -406,7 +406,12 @@ export function parseAnhVideoOdoo(raw: string | null | undefined): AnhVideoOdooI
     if (!Array.isArray(arr)) return [];
     return arr
       .filter((p) => p && typeof p.url === "string" && /^https?:\/\//i.test(p.url))
-      .map((p, i) => ({ ...p, stt: Number(p.stt) || i + 1 }));
+      .map((p, i) => ({
+        ...p,
+        stt: Number(p.stt) || i + 1,
+        // link cong khai (2026-12-05): chi nhan https (gan vao href/src)
+        share_url: typeof p.share_url === "string" && /^https:\/\//i.test(p.share_url) ? p.share_url : null,
+      }));
   } catch {
     return [];
   }
@@ -458,8 +463,14 @@ function ngayGioNgan(s: string | null): string {
 
 // 2026-11-13 (chu he thong): NHOM theo loai ("Ảnh bên ngoài (4)", "Ảnh bên trong (4)"...) + moi o 1 hinh minh hoa rieng theo loai
 // (components/OdooMediaTile.tsx), nhan "<loai> (n)" danh so trong nhom, so thu tu toan phieu o goc - de phan biet nhanh loai anh.
+// 2026-12-05: phan tu co share_url (link cong khai co han) -> o anh hien anh that (OdooMediaTile). 1 anh tai duoc = ca phieu
+// "con_han" (moi link 1 phieu ky cung luc) -> video cung mo link cong khai; anh loi het -> "het_han", moi o quay ve /ts/media.
 export function OdooMediaLinks({ items }: { items: AnhVideoOdooItem[] }) {
+  const [trangThaiShare, setTrangThaiShare] = useState<TrangThaiShare>("chua_ro");
+  const onShare = (conHan: boolean) =>
+    setTrangThaiShare((s) => (conHan ? "con_han" : s === "con_han" ? s : "het_han"));
   if (items.length === 0) return null;
+  const coShare = items.some((m) => m.share_url);
   const nhom = new Map<string, { loai: LoaiMinhHoa; nhan: string; ds: AnhVideoOdooItem[] }>();
   for (const m of [...items].sort((a, b) => a.stt - b.stt)) {
     const loai = loaiMinhHoa(m.kind, m.loai_file);
@@ -471,7 +482,11 @@ export function OdooMediaLinks({ items }: { items: AnhVideoOdooItem[] }) {
   const dsNhom = [...nhom.entries()].sort(([a], [b]) => Number(a.split("|")[0]) - Number(b.split("|")[0]) || a.localeCompare(b)).map(([, g]) => g);
   return (
     <div className="mt-3 space-y-3">
-      <div className="text-xs text-[var(--ink-500)]">{tr("Ảnh & video Odoo — bấm để mở ở tab mới (cần đăng nhập OCRM)")}</div>
+      <div className="text-xs text-[var(--ink-500)]">
+        {coShare && trangThaiShare !== "het_han"
+          ? tr("Ảnh & video Odoo — bấm để xem ảnh gốc ở tab mới")
+          : tr("Ảnh & video Odoo — bấm để mở ở tab mới (cần đăng nhập OCRM)")}
+      </div>
       {dsNhom.map((g) => (
         <div key={g.nhan}>
           <div className="text-xs font-bold text-[var(--ink-700)] mb-1.5">
@@ -482,6 +497,9 @@ export function OdooMediaLinks({ items }: { items: AnhVideoOdooItem[] }) {
               <OdooMediaTile
                 key={`${m.url}-${i}`}
                 url={m.url}
+                shareUrl={m.share_url}
+                trangThaiShare={trangThaiShare}
+                onShare={onShare}
                 loai={g.loai}
                 so={m.stt}
                 nhan={`${g.nhan.replace(/^Ảnh (.)/, (_m, c: string) => c.toUpperCase())} (${i + 1})`}

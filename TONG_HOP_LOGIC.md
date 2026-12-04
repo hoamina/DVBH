@@ -247,6 +247,11 @@ App Đặt linh kiện (tra ca cho đơn, tồn kho, lịch sử LK, đơn theo 
 `GET /api/partner/case-lookup` trả kèm `preview.lich_hen` = log hẹn lịch Odoo đã chuẩn hoá (tạo lúc, hẹn lúc, lý do = KTV hẹn / KH hẹn lại lịch, trạng thái,
 ghi chú, ảnh), sắp theo thời điểm tạo — app Vi phạm hiện "Lịch sử hẹn lịch" cho KTV khi giải trình (v1.685).
 
+**Ảnh & video Odoo trong chi tiết ca** (`anh_video_odoo`, v1.717): mỗi file có `url` = link `/ts/media/` cố định (phải đăng nhập OCRM) và, khi pipeline
+bật `ODOO_SEND_MEDIA_SHARE`, `share_url` = link công khai có hạn (Odoo ký, mở không cần đăng nhập). Có `share_url` → ô ảnh tải ảnh thật làm xem trước, bấm mở ảnh gốc
+công khai; ảnh tải lỗi (hết hạn) → hình minh hoạ theo loại + bấm mở `/ts/media/`. Video không tải trước: mở link công khai khi ít nhất 1 ảnh cùng ca tải được (cả ca
+ký cùng lúc), ngược lại mở `/ts/media/`. Ca chưa có `share_url` hiện như cũ. Import lưu nguyên mảng JSON (không đổi backend).
+
 ## 10. Quy ước bắt buộc
 
 Mọi thời gian lưu giờ Việt Nam (`nowVN()`), không dựa vào DEFAULT UTC của schema. D1: ≤ 100 tham số / câu, ≤ 100 cột / bảng, tính phí theo

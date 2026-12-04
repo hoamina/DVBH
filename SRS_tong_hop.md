@@ -602,3 +602,11 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Giai đoạn sau: bảng dùng chung kiểu kit (vẫn phân trang / lọc phía server), rồi chuyển từng module (Quản lý tồn → Chi tiết ca → Khảo sát → Tranh chấp …),
   cuối cùng gỡ bản cũ + cờ khi bảng kiểm đạt 100%.
 
+## 23. Ảnh xem trước Odoo trong chi tiết ca (chốt 2026-12-05, v1.717)
+
+- Yêu cầu (nguyên văn): "khi người dùng mở UI lên, sẽ load thử ảnh share (trong 2 tháng), nếu quá 2 tháng sẽ show ảnh ts/media (bt sẽ ẩn- nhưng vẫn cho hiện nếu ấn vào)".
+- Mục "Hình ảnh báo cáo công việc": ô ảnh Odoo có link công khai → hiện ảnh thật; bấm mở ảnh gốc ở tab mới (không cần đăng nhập OCRM).
+- Link hết hạn / không có link → hình minh hoạ theo loại như trước, bấm mở link OCRM `/ts/media/` (cần đăng nhập OCRM). Không tự tính "quá 2 tháng": trình duyệt
+  thử tải, lỗi thì quay về.
+- Video không tải trước (nặng); bấm mở link công khai nếu ảnh cùng ca còn hạn.
+- Dòng chú thích đổi theo trạng thái: "bấm để xem ảnh gốc ở tab mới" / "bấm để mở ở tab mới (cần đăng nhập OCRM)".

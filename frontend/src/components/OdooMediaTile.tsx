@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { tr } from "../i18n/tr";
 import anhBenNgoai from "../assets/odoo-demo/ben_ngoai.jpg";
 import anhBenTrong from "../assets/odoo-demo/ben_trong.jpg";
@@ -137,9 +137,18 @@ function MinhHoa({ loai }: { loai: LoaiMinhHoa }): ReactNode {
   }
 }
 
-/** O 1 anh/video: hinh minh hoa theo loai + so thu tu goc phai + nhan "<loai> (n)", la link mo tab moi. */
+/** Trang thai link cong khai cua 1 phieu: moi link cua phieu do Odoo ky CUNG LUC (cung han) -> 1 anh tai duoc = ca phieu con han. */
+export type TrangThaiShare = "chua_ro" | "con_han" | "het_han";
+
+/** O 1 anh/video: hinh minh hoa theo loai + so thu tu goc phai + nhan "<loai> (n)", la link mo tab moi.
+ * 2026-12-05: co shareUrl (link cong khai, ~2 thang sau dong ca) -> ANH tai anh that lam xem truoc, bam mo anh goc cong khai;
+ * tai loi (het han) -> quay ve minh hoa + mo url /ts/media (can dang nhap OCRM). VIDEO khong tai truoc (nang) - mo link
+ * cong khai khi phieu "con_han" (1 anh cung phieu da tai duoc), con lai mo url. */
 export function OdooMediaTile({
   url,
+  shareUrl,
+  trangThaiShare = "chua_ro",
+  onShare,
   loai,
   so,
   nhan,
@@ -147,22 +156,47 @@ export function OdooMediaTile({
   title,
 }: {
   url: string;
+  shareUrl?: string | null;
+  trangThaiShare?: TrangThaiShare;
+  onShare?: (conHan: boolean) => void;
   loai: LoaiMinhHoa;
   so: number;
   nhan: string;
   phu?: string;
   title?: string;
 }) {
+  const [anhLoi, setAnhLoi] = useState(false);
+  const [anhXong, setAnhXong] = useState(false);
+  const laVideo = loai === "video";
+  const xemTruoc = !!shareUrl && !laVideo && !anhLoi;
+  const moShare = !!shareUrl && (laVideo ? trangThaiShare === "con_han" : anhXong);
   return (
     <a
-      href={url}
+      href={moShare ? shareUrl! : url}
       target="_blank"
       rel="noopener noreferrer"
       title={title}
       className="focus-ring group block rounded-lg border border-[var(--line)] bg-white hover:border-[var(--ocean-500)] hover:shadow-sm transition-colors overflow-hidden"
     >
       <div className="relative aspect-square" style={{ background: NEN[loai] }}>
-        {ANH_MAU[loai] ? (
+        {xemTruoc ? (
+          <img
+            src={shareUrl!}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover"
+            onLoad={() => {
+              setAnhXong(true);
+              onShare?.(true);
+            }}
+            onError={() => {
+              setAnhLoi(true);
+              onShare?.(false);
+            }}
+          />
+        ) : ANH_MAU[loai] ? (
           <img src={ANH_MAU[loai]} alt="" loading="lazy" className="w-full h-full object-cover" />
         ) : (
           <svg viewBox="0 0 100 100" className="w-full h-full" aria-hidden>
