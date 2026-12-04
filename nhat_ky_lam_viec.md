@@ -7116,3 +7116,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Bảng kiểm: tick CHUNG-01…08, 11…13, NGAM-06.
 - Phát hiện: `kiem-ke-goc.json` bị ghi lại lúc 02:08 ngoài phiên này (có thể phiên khác chạy chế độ chụp gốc) → đã trả về bản gốc v1.705 đã commit.
 - Còn dở: Giai đoạn 2 (bảng dùng chung kiểu kit, giữ phân trang server), Giai đoạn 3 (chuyển từng module: thanh việc đáy, công cụ bảng lên thanh trên).
+- **Đã lên bản thật** 04/12/2026 (giờ VN) · v1.706 · commit `593ec34` · Worker version `9ee18b81`. Kiểm sau deploy: `/backlog`, `/survey?ca=…` trả trang app (200),
+  `/api/*` vẫn do Worker xử lý.
