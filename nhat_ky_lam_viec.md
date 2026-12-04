@@ -7189,3 +7189,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   không thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: TC-01, 06, 07.
 - Còn dở: GĐ3 tiếp — Ca thiếu linh kiện, Ca lặp, QL NSKX, Danh sách tổng, Sửa DT, Nạp gas, báo cáo, Hệ thống…
 - **Đã lên bản thật** 04/12/2026 · v1.711 · commit `e840ea1`; `/tranh-chap` trả 200.
+
+## 2026-12-04 (9) — v1.712: GĐ3 đợt 5 — Ca thiếu linh kiện + Danh mục linh kiện sang khung Apple
+
+- Yêu cầu (nguyên văn): "Làm Linh kiện".
+- Đã làm (chỉ khi `KHUNG_MOI`): `MissingPartsModule.tsx` — `Tabs lenTren`; Excel danh sách → `congCuTren` bảng `missing-parts-list` (tên "Ca thiếu linh kiện");
+  `LinhKienThieuTab`: "Đồng bộ PO" → ThanhViec (mô tả = giờ đồng bộ PO). `DanhMucLinhKienModule.tsx` — ô tìm + 3 bộ lọc (`locDanhMuc`) + Excel (`nutExcelDm`) →
+  `locTren` / `congCuTren` bảng `danh-muc-lk`; ThanhViec "+ Thêm linh kiện" / Đồng bộ Google Sheet / Nhập ảnh demo (chỉ khi `!DANH_MUC_LOCKED`). 4 câu dịch mới.
+  Đặt mua LK / Đơn trả hàng: đang tạm ẩn toàn hệ thống — chưa chuyển. Bản cũ giữ nguyên.
+- Kiểm thử (local): Ca thiếu LK — 4 tab trên thanh trên, dải 2 "tuổi tồn … · CA THIẾU LINH KIỆN · x dòng · ⬇ Xuất Excel · Cột", Linh kiện thiếu có thanh đáy
+  "🔄 Đồng bộ PO", không nút trùng; Danh mục LK — dải 2 đủ ô tìm + 3 bộ lọc + Excel, tìm "040-079" → 1 dòng, xoá → 5813; danh mục đang khoá nên không thanh đáy
+  (nhánh không khoá chỉ kiểm qua typecheck); 390px không tràn; bản cũ: nút / ô tìm tại chỗ, không thanh đáy. Build; `--so-sanh` = Đủ 100%. Bảng kiểm: TLK-01, 06, DML-03.
+- Còn dở: GĐ3 tiếp — Vận hành (Nạp gas, Ca lặp, QL NSKX, Danh sách tổng, Sửa DT), Tổng quan / báo cáo, Hệ thống.

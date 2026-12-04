@@ -103,12 +103,12 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 ### 3.5 Ca thiếu linh kiện `missing-parts`
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| TLK-01 | Danh sách chi tiết · Báo cáo · Linh kiện thiếu · Cấu hình kho (quyền `canCauHinh`) | Trên | [ ] |
+| TLK-01 | Danh sách chi tiết · Báo cáo · Linh kiện thiếu · Cấu hình kho (quyền `canCauHinh`) | Trên | [x] |
 | TLK-02 | Đang tồn / Đã đóng; tồn trên 1/3/5/7/14 ngày, tùy chỉnh | Trên / Cột 2 | [ ] |
 | TLK-03 | Sắp xếp: ưu tiên (tổng ngày chờ) / nhiều ca nhất / ca chờ lâu nhất | Trên | [ ] |
 | TLK-04 | Lọc khu vực / tỉnh / hãng / ngành / model / đối tác / nhóm KH; tồn kho MB / MN | Trên | [ ] |
 | TLK-05 | Hồ sơ linh kiện, mã tương đương, mở ca | Tấm | [ ] |
-| TLK-06 | Xuất Excel | Trên | [ ] |
+| TLK-06 | Xuất Excel | Trên | [x] |
 
 ### 3.6 Tranh chấp, KN `tranh-chap`
 | Mã | Chức năng | Chỗ mới | Đạt |
@@ -236,7 +236,7 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 |---|---|---|---|
 | DML-01 | Danh sách, thêm / sửa linh kiện, xem chi tiết | Đáy + Tấm | [ ] |
 | DML-02 | Ảnh: **Nhập ảnh demo hàng loạt**, **Đồng bộ lại ảnh**, mở ảnh gốc Google Drive | ⋯ | [ ] |
-| DML-03 | Tồn kho MB / MN, mã tương đương, hồ sơ linh kiện; Xuất Excel | Trên / Tấm | [ ] |
+| DML-03 | Tồn kho MB / MN, mã tương đương, hồ sơ linh kiện; Xuất Excel | Trên / Tấm | [x] |
 
 ### 3.21 Chi tiết ca (`CaseDetail` v1 + `ChiTietCaV2` 8 bước) — mở từ mọi màn
 | Mã | Chức năng | Chỗ mới | Đạt |

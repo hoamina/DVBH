@@ -1,3 +1,5 @@
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
 import { useMemo, useState } from "react";
 import { dl } from "../lib/banDichDuLieu";
@@ -381,9 +383,19 @@ function LinhKienThieuTab({ rows, isLoading }: { rows: LinhKienThieuRow[]; isLoa
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {/* GĐ3 (v1.712): khung mới -> "Đồng bộ PO" ở thanh việc đáy */}
+          {!KHUNG_MOI && (
           <Btn size="sm" variant="ghost" onClick={dongBoPo} disabled={syncingPo || isSyncing}>
             {syncingPo ? tr("⏳ Đang đồng bộ…") : tr("🔄 Đồng bộ PO")}
           </Btn>
+          )}
+          {KHUNG_MOI && (
+            <ThanhViec
+              buoc={tr("Linh kiện đang thiếu")}
+              moTa={poSyncedAt ? tr("PO đồng bộ lúc {0}", fmtDateTime(poSyncedAt)) : tr("Bấm 1 dòng để mở Hồ sơ linh kiện")}
+              chinh={{ label: syncingPo ? tr("⏳ Đang đồng bộ…") : tr("🔄 Đồng bộ PO"), onClick: () => void dongBoPo(), tat: syncingPo || isSyncing }}
+            />
+          )}
           <IdSerialSearchInput value={search} onChange={setSearch} placeholder={tr("Tìm theo mã/tên linh kiện…")} />
           <Select
             value={sapXep}
@@ -910,7 +922,7 @@ export function MissingPartsModule({
         );
       })()}
 
-      <Tabs active={view} onChange={setView} tabs={VIEWS} />
+      <Tabs active={view} onChange={setView} tabs={VIEWS} lenTren />
 
       {view === "cau-hinh-kho" ? (
         <TonKhoCauHinhTab />
@@ -1043,8 +1055,11 @@ export function MissingPartsModule({
                   setPage(1);
                 }}
               />
+              {/* GĐ3 (v1.712): khung mới -> nút này ở dải công cụ bảng (congCuTren) */}
+              {!KHUNG_MOI && (
               <Btn variant="ghost" size="sm" className="ml-auto" onClick={handleExport}>
                 {tr("⬇ Xuất Excel")}</Btn>
+              )}
             </div>
           )}
           <Tabs
@@ -1076,6 +1091,11 @@ export function MissingPartsModule({
               rowClassName={(c) => (isVipKh(c.nhom_kh) ? vipRowClassName(c.nhom_kh) : (c.tuoi_ton ?? 0) > 7 ? "bg-[var(--coral-100)]" : "")}
               emptyText={tr("Không có ca thiếu linh kiện.")}
               storageKey="missing-parts-list"
+              tieuDe={tr("Ca thiếu linh kiện")}
+              congCuTren={KHUNG_MOI ? (
+                <Btn variant="ghost" size="sm" onClick={handleExport}>
+                  {tr("⬇ Xuất Excel")}</Btn>
+              ) : undefined}
             />
           )}
         </div>

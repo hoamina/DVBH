@@ -1,3 +1,5 @@
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Btn } from "../components/ui/Btn";
@@ -489,6 +491,63 @@ export function DanhMucLinhKienModule() {
         ]),
   ];
 
+  // GĐ3: dùng chung cho thanh việc đáy / dải công cụ bảng (khung mới)
+  const moThem = () => {
+    setForm({ ma_linh_kien: "", ten_linh_kien: "", gia_ban: "", gia_tham_chieu: "", don_vi: "", ghi_chu: "", dac_thu: false, chi_sua_chua: false });
+    setAddOpen(true);
+  };
+  const moNhapAnh = () => {
+    setBulkImportOpen(true);
+    setBulkImportSummary(null);
+    setBulkImportFailDetails([]);
+    setBulkImportTotal(0);
+    setBulkImportProcessed(0);
+  };
+  const nutExcelDm = (
+    <Btn
+      variant="ghost"
+      size="sm"
+      onClick={() =>
+        exportRowsToExcel(filteredRows, "danh_muc_linh_kien.xlsx", "Data", {
+          ma_linh_kien: "Mã",
+          ten_linh_kien: "Tên linh kiện",
+          gia_ban: "Giá bán",
+          gia_tham_chieu: "Giá tham chiếu",
+          don_vi: "Đơn vị",
+          ghi_chu: "Ghi chú",
+          dac_thu: "Đặc thù",
+          chi_sua_chua: "Only sửa chữa",
+          bat_tat: "Hiển thị",
+          nguoi_cap_nhat: "Người cập nhật",
+          ngay_cap_nhat: "Ngày cập nhật",
+        })
+      }
+    >
+      {tr("⬇ Xuất Excel")}</Btn>
+  );
+  const locDanhMuc = (
+    <>
+      <input
+        value={search}
+        onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+        placeholder={tr("Tìm theo mã hoặc tên linh kiện...")}
+        className="focus-ring w-56 bg-white border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm"
+      />
+      <span className="flex items-center gap-1 text-xs text-[var(--ink-500)]">
+        <span>{tr("Đặc thù:")}</span>
+        <Select value={filterDacThu} onChange={(v) => { setFilterDacThu(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
+      </span>
+      <span className="flex items-center gap-1 text-xs text-[var(--ink-500)]">
+        <span>{tr("Only sửa chữa:")}</span>
+        <Select value={filterChiSuaChua} onChange={(v) => { setFilterChiSuaChua(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
+      </span>
+      <span className="flex items-center gap-1 text-xs text-[var(--ink-500)]">
+        <span>{tr("Hiển thị:")}</span>
+        <Select value={filterBatTat} onChange={(v) => { setFilterBatTat(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
+      </span>
+    </>
+  );
+
   return (
     <div className="anim-in">
       <div className="flex items-center justify-between mb-3">
@@ -498,6 +557,7 @@ export function DanhMucLinhKienModule() {
               {tr("🔒 Đã khoá chỉnh sửa — danh mục nay được đồng bộ tự động (hàng giờ) từ hệ thống \"Đặt mua linh kiện\" độc lập. Chỉ xem/xuất Excel tại đây.")}</div>
           )}
         </div>
+        {!KHUNG_MOI && (
         <div className="flex gap-2 shrink-0">
           <Btn
             variant="ghost"
@@ -549,8 +609,22 @@ export function DanhMucLinhKienModule() {
             {tr("+ Thêm linh kiện")}</Btn>
           )}
         </div>
+        )}
       </div>
 
+      {/* GĐ3 (v1.712, khung mới): ô tìm + 3 bộ lọc + Xuất Excel lên dải công cụ bảng; Thêm / Đồng bộ / Nhập ảnh ở thanh việc đáy */}
+      {KHUNG_MOI && !DANH_MUC_LOCKED && (
+        <ThanhViec
+          buoc={tr("Danh mục linh kiện")}
+          moTa={tr("Bấm 1 dòng để xem chi tiết / sửa linh kiện")}
+          chinh={{ label: tr("+ Thêm linh kiện"), onClick: moThem }}
+          phu={[
+            { label: syncSheetMutation.isPending ? tr("Đang đồng bộ…") : tr("🔄 Đồng bộ từ Google Sheet"), onClick: () => syncSheetMutation.mutate() },
+            { label: tr("📥 Nhập ảnh demo hàng loạt"), onClick: moNhapAnh },
+          ]}
+        />
+      )}
+      {!KHUNG_MOI && (
       <div className="flex items-center gap-2 flex-wrap mb-3">
         <input
           value={search}
@@ -571,6 +645,7 @@ export function DanhMucLinhKienModule() {
           <Select value={filterBatTat} onChange={(v) => { setFilterBatTat(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
         </div>
       </div>
+      )}
 
       <PaginatedTable
         columns={columns}
@@ -585,6 +660,9 @@ export function DanhMucLinhKienModule() {
         rowKey={(p) => p.ma_linh_kien}
         emptyText={tr("Không có linh kiện phù hợp.")}
         storageKey="danh-muc-lk"
+        tieuDe={tr("Danh mục linh kiện")}
+        locTren={KHUNG_MOI ? locDanhMuc : undefined}
+        congCuTren={KHUNG_MOI ? nutExcelDm : undefined}
       />
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title={tr("Thêm linh kiện mới")}>

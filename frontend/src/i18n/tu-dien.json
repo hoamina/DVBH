@@ -15232,5 +15232,9 @@
   "✓ Đã đóng ca": ["✓ Case closed","✓ Kasus ditutup"],
   "Gọi lần lượt theo hàng đợi — ghi kết quả ngay sau mỗi cuộc": ["Call through the queue in order — record the result right after each call","Telepon berurutan sesuai antrean — catat hasil setelah setiap panggilan"],
   "🎧 Vào chế độ gọi": ["🎧 Start calling","🎧 Mulai menelepon"],
-  "Bấm 1 dòng để tiếp nhận xử lý tranh chấp": ["Click a row to take over the dispute","Klik satu baris untuk menerima penanganan sengketa"]
+  "Bấm 1 dòng để tiếp nhận xử lý tranh chấp": ["Click a row to take over the dispute","Klik satu baris untuk menerima penanganan sengketa"],
+  "Bấm 1 dòng để mở Hồ sơ linh kiện": ["Click a row to open the parts profile","Klik satu baris untuk membuka profil suku cadang"],
+  "Bấm 1 dòng để xem chi tiết / sửa linh kiện": ["Click a row to view / edit the part","Klik satu baris untuk melihat / mengubah suku cadang"],
+  "Linh kiện đang thiếu": ["Parts currently short","Suku cadang yang kurang"],
+  "PO đồng bộ lúc {0}": ["PO synced at {0}","PO disinkronkan pada {0}"]
 }

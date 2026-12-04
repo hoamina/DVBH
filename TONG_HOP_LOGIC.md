@@ -293,6 +293,11 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
 - **Tranh chấp, KN (v1.711)**: 7 tab lên thanh trên; bộ chọn tháng dùng chung ở dải 2 (như trước, headerExtra); tab "Chờ xử lý": khu vực / tỉnh / nhóm KH / tìm
   ID + "📥 Tải danh sách chi tiết" lên dải công cụ bảng, "📥 Import tranh chấp theo ID" (người có quyền import) ở thanh việc đáy. Tab Quản lý tiến trình và các tab
   khác giữ hàng lọc / thẻ số trong trang. Dải 2 nhiều bộ lọc tự xuống dòng (không bóp chữ).
+- **Ca thiếu linh kiện (v1.712)**: 4 tab (Báo cáo · Danh sách chi tiết · Linh kiện thiếu · Cấu hình kho) lên thanh trên; bộ lọc chung (tuổi tồn…) ở dải 2 như trước;
+  Danh sách: ⬇ Xuất Excel lên dải công cụ bảng; Linh kiện thiếu: "🔄 Đồng bộ PO" + giờ đồng bộ ở thanh việc đáy. Excel của thẻ báo cáo / bảng linh kiện giữ cạnh thẻ.
+- **Danh mục linh kiện (v1.712)**: ô tìm mã / tên + bộ lọc Đặc thù / Only sửa chữa / Hiển thị + ⬇ Xuất Excel lên dải công cụ bảng; khi danh mục KHÔNG khoá:
+  thanh việc đáy "+ Thêm linh kiện" (chính), "🔄 Đồng bộ từ Google Sheet", "📥 Nhập ảnh demo hàng loạt" (phụ). Hiện danh mục đang khoá (đồng bộ từ app Đặt mua LK)
+  nên không có thanh việc. Đặt mua LK / Đơn trả hàng đang tạm ẩn cho mọi người — chưa chuyển.
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 
