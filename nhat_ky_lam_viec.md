@@ -7149,3 +7149,17 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   tại chỗ, không thanh đáy; 18 màn khác không lỗi JS / không tràn / không chồng (Sửa DT: tên dài cắt "…"). `--so-sanh` = Đủ 100%. Bảng kiểm: TON-01, 08, 11, 12, 13.
 - Còn dở: GĐ3 các màn tiếp theo (Chi tiết ca → Khảo sát → Tranh chấp → …).
 - **Đã lên bản thật** 04/12/2026 · v1.708 · commit `24733e2` · Worker version `114b3d56`; `/backlog`, `/survey` trả 200.
+
+## 2026-12-04 (6) — v1.709: GĐ3 đợt 2 — Chi tiết ca sang khung Apple (thanh tiêu đề kính mờ, thao tác gom xuống thanh việc đáy popup)
+
+- Yêu cầu (nguyên văn): "Làm Chi tiết ca".
+- Quyết định: GIỮ dạng popup (chuyển thành trang riêng = viết lại ~3.800 dòng, rủi ro cao; router đã có `?ca=`). Áp khung Apple vào vỏ popup.
+- Đã làm: `components/ThanhViec.tsx` thêm `trong` (thanh nằm trong khung chứa, CSS `.dock.dock-trong`) + `z` (lớp tấm ⋯ / bottom-sheet). `CaseDetail.tsx` (chỉ khi
+  `KHUNG_MOI`): popup thêm lớp `.gd`, thanh tiêu đề `.ct-dau` kính mờ; bỏ Link CRM / Hủy ca / Bỏ hủy / Đồng bộ lại khỏi tiêu đề, bỏ nút "+ Thêm giải trình" trong
+  thẻ tóm tắt v2 + hàng "Lịch sử giải trình"; thêm ThanhViec `trong z=70` ở đáy popup (bước hiện tại `buocHienTai` / "✓ Đã đóng ca", vai trò `ai`, `tomTat`, nút chính
+  "+ Thêm giải trình", phụ: Tạo vi phạm thủ công, Link CRM, Đồng bộ lại, Hủy / Bỏ hủy ca). 2 câu dịch mới. Bản cũ giữ nguyên.
+- Kiểm thử (local, dữ liệu thật, ca T23453): v2 Mở rộng: thanh đáy "Bước 3 · Đặt LK · KTV / Giám sát · …"; ⋯ mở tấm nổi TRÊN popup (Tạo vi phạm thủ công · Link CRM
+  · Hủy ca đỏ); "+ Thêm giải trình" mở modal nổi trên popup; v1 + Ngắn gọn có thanh đáy (900/900), không còn nút trùng trong nội dung; 390px: 1 nút chính + ⋯, không
+  tràn; bản cũ: nút ở chỗ cũ, không thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: CT-01, 03, 05, 07, CHUNG-11.
+  Lưu ý kiểm: khung xem trước bị ẩn thì hiệu ứng mở tấm không chạy (tấm nằm ngoài màn) — hiện khung xem trước thì tấm trượt ra bình thường.
+- Còn dở: GĐ3 tiếp — Khảo sát → Tranh chấp → …

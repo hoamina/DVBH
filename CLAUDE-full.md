@@ -865,3 +865,5 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **GĐ3 (từ v1.708)**: chuyển 1 màn = (1) `<Tabs … lenTren />` cho tab chính; (2) bộ lọc / ⬇ Excel của bảng chính → `PaginatedTable locTren / congCuTren` (chỉ khi
   `KHUNG_MOI`; bản cũ giữ JSX cũ); (3) thao tác → `<ThanhViec buoc vaiTro moTa chinh phu />` khi `KHUNG_MOI`, ẩn nút trùng tại chỗ; (4) câu mới →
   `node frontend/scripts/i18n-them.mjs file.json`; (5) tick bảng kiểm + `--so-sanh`. headerExtra của module tự nằm ở dải 2.
+- **Chi tiết ca GĐ3 (v1.709)**: popup giữ nguyên; khung mới thêm lớp `.gd` vào gốc popup + `ThanhViec trong z={70}` ở đáy (lớp > popup z-50 để tấm ⋯ nổi trên).
+  Thêm nút thao tác mới cho chi tiết ca → thêm vào `phu` của ThanhViec này (chỉ khi `KHUNG_MOI`) và giữ bản cũ ở chỗ cũ.

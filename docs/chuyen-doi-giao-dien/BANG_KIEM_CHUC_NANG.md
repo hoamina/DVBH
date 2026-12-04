@@ -241,13 +241,13 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 ### 3.21 Chi tiết ca (`CaseDetail` v1 + `ChiTietCaV2` 8 bước) — mở từ mọi màn
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| CT-01 | Bản v1 / v2 (8 bước quy trình, SLA từng bước), nút đổi v1/v2 nhớ theo máy; gọn / đầy đủ / 100% | Trên | [ ] |
+| CT-01 | Bản v1 / v2 (8 bước quy trình, SLA từng bước), nút đổi v1/v2 nhớ theo máy; gọn / đầy đủ / 100% | Trên | [x] |
 | CT-02 | Tab: Thông tin case · Tiến trình chung · Xử lý · GT tồn · Vi phạm · Khảo sát · Tranh chấp · Ca lặp · NSKX · Nạp gas · Lịch hẹn · Mua hàng · Xuất kho · PO đặt hàng · Thiếu hàng · Hàng về · Gửi BH · Đổi trả · Xin hủy · Biên bản họp | Trên (tab chữ) | [ ] |
-| CT-03 | **Giải trình**: thêm giải trình, giải trình thay, gộp lý do giống nhau, sửa / xoá, lịch sử giải trình | Đáy | [ ] |
+| CT-03 | **Giải trình**: thêm giải trình, giải trình thay, gộp lý do giống nhau, sửa / xoá, lịch sử giải trình | Đáy | [x] |
 | CT-04 | **Giải trình / Chốt lặp**, Đánh giá lặp, Xử lý ca lặp, ➕ Blacklist | Đáy | [ ] |
-| CT-05 | **Vi phạm**: tạo vi phạm thủ công, chốt lỗi / bỏ lỗi | Đáy | [ ] |
+| CT-05 | **Vi phạm**: tạo vi phạm thủ công, chốt lỗi / bỏ lỗi | Đáy | [x] |
 | CT-06 | **Tranh chấp**: tạo yêu cầu giải quyết TC/KN, tiếp nhận, log / log con, sửa phân loại, xác nhận AI, gán ca đổi, kết thúc / mở lại luồng, đọc mail | Đáy + Tấm | [ ] |
-| CT-07 | **Hủy ca / Xin hủy / Bỏ hủy**, khôi phục theo CRM, sửa doanh thu | ⋯ | [ ] |
+| CT-07 | **Hủy ca / Xin hủy / Bỏ hủy**, khôi phục theo CRM, sửa doanh thu | ⋯ | [x] |
 | CT-08 | Đặt mua / tạo đơn / tạo phiếu trả / tạo yêu cầu, + PO, đặt lõi còn thiếu, gửi bảo hành, đơn Lada, đơn bảo hành | Đáy + Tấm | [ ] |
 | CT-09 | Ảnh báo cáo (thư viện ảnh), check-in, lịch hẹn, KTV + số điện thoại, xem ca trùng serial, Về ca gốc, 🔗 CRM | Trang | [ ] |
 | CT-10 | Cài đặt trường hiển thị thông tin ca (`CaseInfoFieldSettings`), ẩn / hiện nhật ký | Trên | [ ] |

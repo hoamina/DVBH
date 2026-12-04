@@ -15227,5 +15227,7 @@
   "Báo cáo tồn": ["Backlog report","Laporan tunggakan"],
   "Bấm 1 dòng để mở ca và giải trình": ["Click a row to open the case and explain","Klik satu baris untuk membuka kasus dan memberi penjelasan"],
   "Bấm 1 ô số để lọc thẳng xuống danh sách chi tiết.": ["Click a number to filter straight down to the detailed list.","Klik satu angka untuk langsung memfilter ke daftar rinci."],
-  "Đã tạm tính tỷ lệ giải trình hôm nay — số chính thức chốt lúc 17:30": ["Today's explanation rate is a provisional estimate — the official figure is locked at 17:30","Rasio penjelasan hari ini masih sementara — angka resmi dikunci pukul 17:30"]
+  "Đã tạm tính tỷ lệ giải trình hôm nay — số chính thức chốt lúc 17:30": ["Today's explanation rate is a provisional estimate — the official figure is locked at 17:30","Rasio penjelasan hari ini masih sementara — angka resmi dikunci pukul 17:30"],
+  "Bước {0} · {1}": ["Step {0} · {1}","Langkah {0} · {1}"],
+  "✓ Đã đóng ca": ["✓ Case closed","✓ Kasus ditutup"]
 }

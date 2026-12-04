@@ -11,7 +11,7 @@ import { tr } from "../i18n/tr";
  * position fixed (CSS demo), left = var(--dl) cua .app. Trang co thanh viec: .main bo class nodock (khung tu chua day 110px).
  */
 export interface ViecPhu { label: ReactNode; onClick: () => void; nguyHiem?: boolean; title?: string }
-export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, buocXanh }: {
+export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, buocXanh, trong, z }: {
   buoc: ReactNode; vaiTro?: ReactNode; moTa?: ReactNode;
   chinh?: { label: ReactNode; onClick: () => void; title?: string; tat?: boolean } | null;
   phu?: ViecPhu[];
@@ -19,12 +19,16 @@ export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, bu
   hienPhu?: number;
   /** buoc dang chon nhieu dong (demo stepCls 'blue': nen muc chu vang) */
   buocXanh?: boolean;
+  /** DVBH GĐ3: thanh nằm TRONG khung chứa (vd đáy popup Chi tiết ca) thay vì cố định đáy màn hình */
+  trong?: boolean;
+  /** DVBH GĐ3: lớp (z-index) cho tấm ⋯ khi thanh nằm trong popup lớp cao */
+  z?: number;
 }) {
   useDangKyDock();
   const [mo, setMo] = useState<null | "may" | "dt">(null);
   const chay = (x: ViecPhu) => { setMo(null); x.onClick(); };
   return (
-    <div className="dock gd-p" role="region" aria-label={tr("Việc cần làm")}>
+    <div className={`dock gd-p${trong ? " dock-trong" : ""}`} role="region" aria-label={tr("Việc cần làm")}>
       <div className="dinfo">
         <div className="drow"><span className={`stepp${buocXanh ? " blue" : ""}`}>{buoc}</span>{vaiTro && <span className="role">{vaiTro}</span>}</div>
         {moTa && <span className="msg">{moTa}</span>}
@@ -37,13 +41,13 @@ export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, bu
       </div>
       {phu.length > 0 && <button className="more" aria-label={tr("Thao tác khác")} onClick={() => setMo("dt")}>⋯</button>}
       {mo === "may" && (
-        <TamTruot tieuDe={<>{buoc} — {tr("thao tác khác")}</>} onClose={() => setMo(null)}>
+        <TamTruot tieuDe={<>{buoc} — {tr("thao tác khác")}</>} onClose={() => setMo(null)} z={z}>
           <div className="alist">{phu.map((x, i) => <button key={i} className={`btn${x.nguyHiem ? " warn-o" : ""}`} onClick={() => chay(x)}>{x.label}</button>)}</div>
         </TamTruot>
       )}
       {mo === "dt" && createPortal(<>
-        <div className="scrim open" onClick={() => setMo(null)} />
-        <div className="sheet gd-p open" role="dialog" aria-label={tr("Thao tác khác")}><div className="grab" /><h5>{buoc} — {tr("thao tác khác")}</h5>
+        <div className="scrim open" onClick={() => setMo(null)} style={z ? { zIndex: z - 1 } : undefined} />
+        <div className="sheet gd-p open" style={z ? { zIndex: z } : undefined} role="dialog" aria-label={tr("Thao tác khác")}><div className="grab" /><h5>{buoc} — {tr("thao tác khác")}</h5>
           <div className="alist">
             {phu.map((x, i) => <button key={i} className={`btn${x.nguyHiem ? " warn-o" : ""}`} onClick={() => chay(x)}>{x.label}</button>)}
             <button className="btn" style={{ fontWeight: 600, marginTop: 4 }} onClick={() => setMo(null)}>{tr("Huỷ")}</button>

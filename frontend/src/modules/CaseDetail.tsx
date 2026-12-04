@@ -11,6 +11,8 @@ import { ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { Btn } from "../components/ui/Btn";
 import { Tabs, type TabItem } from "../components/ui/Tabs";
 import { Modal } from "../components/ui/Modal";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 import { useLockBodyScroll } from "../hooks/useLockBodyScroll";
 import { CacheBanner } from "../components/ui/CacheBanner";
 import { MuaHangDonList, mocCuaDon, donBiHuy } from "../components/MuaHangPanel";
@@ -2116,7 +2118,7 @@ export function CaseDetail({
       {/* 2026-11-13: nut "+ Thêm giải trình" nam tren hang tieu de "Lịch sử giải trình" (GiaiTrinhLichSu nutThem), khong con 1 hang rieng. */}
       <GiaiTrinhLichSu
         nutThem={
-          canGiaiTrinh ? (
+          canGiaiTrinh && !KHUNG_MOI ? (
             <Btn size="sm" onClick={openGiaiTrinhModal}>
               {tr("+ Thêm giải trình")}
             </Btn>
@@ -3141,7 +3143,7 @@ export function CaseDetail({
   // nay rat rong, con "compact" da co CacheBanner day du trong noi dung nen khong lap lai o day).
   const headerBar = (
     // Dien thoai: cum nut phai (v1/v2 + dong) ghim goc tren phai -> tieu de + nut dong cung 1 dong (2026-11-28).
-    <div className="relative flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4 border-b border-[var(--line)] shrink-0 flex-wrap">
+    <div className={`relative flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4 border-b border-[var(--line)] shrink-0 flex-wrap${KHUNG_MOI ? " ct-dau" : ""}`}>
       <div className="flex items-center gap-2 min-w-0 flex-wrap">
         {canGoBack && (
           <>
@@ -3167,14 +3169,16 @@ export function CaseDetail({
             {t.label}
           </Badge>
         ))}
-        {c?.link_crm && (
+        {/* GĐ3 (v1.709): khung mới -> Link CRM / Hủy ca / Đồng bộ lại nằm ở thanh việc đáy popup */}
+        {!KHUNG_MOI && c?.link_crm && (
           <a href={c.link_crm} target="_blank" rel="noreferrer">
             <Btn size="sm" variant="subtle" type="button">
               🔗 Link CRM
             </Btn>
           </a>
         )}
-        {c &&
+        {!KHUNG_MOI &&
+          c &&
           canHuyCa &&
           (c.huy_bo_at ? (
             <Btn size="sm" variant="ghost" onClick={() => boHuyCa.mutate()} disabled={boHuyCa.isPending}>
@@ -3186,7 +3190,7 @@ export function CaseDetail({
           ))}
       </div>
 
-      {viewMode === "expanded" && isFromCache && entry && (
+      {!KHUNG_MOI && viewMode === "expanded" && isFromCache && entry && (
         <div className="flex items-center gap-2 text-xs text-[var(--ink-400)] shrink-0">
           <span>
             {tr("💾 Dữ liệu khách hàng đã lưu về máy bạn · 🕐")} {fmtDateTime(entry.cachedAt)}
@@ -3213,7 +3217,7 @@ export function CaseDetail({
   );
 
   return (
-    <div className={viewMode === "expanded" ? "fixed inset-0 z-50 flex items-center justify-center bg-[rgba(6,32,51,0.45)] backdrop-blur-[2px]" : "fixed inset-0 z-50"}>
+    <div className={`${viewMode === "expanded" ? "fixed inset-0 z-50 flex items-center justify-center bg-[rgba(6,32,51,0.45)] backdrop-blur-[2px]" : "fixed inset-0 z-50"}${KHUNG_MOI ? " gd" : ""}`}>
       {viewMode === "compact" && <div onClick={onClose} className="absolute inset-0 bg-[rgba(6,32,51,0.45)]"></div>}
 
       <div
@@ -3243,7 +3247,7 @@ export function CaseDetail({
               noiDungTabPhu={noiDungTabPhuV2}
               tabPhuDangChon={v2TabPhu}
               onChonTabPhu={setV2TabPhu}
-              hanhDong={hanhDongV2}
+              hanhDong={KHUNG_MOI ? null : hanhDongV2}
               doiChieu={compareContent || null}
               yeuCauMo={v2YeuCauMo}
             />
@@ -3307,6 +3311,37 @@ export function CaseDetail({
             {tab === "tranh-chap" && tranhChapContent}
             {tab === "luong-mail" && c && <LuongMailPanel caseId={c.id} khuVuc={c.khu_vuc} onOpenCase={onOpenCase} />}
           </div>
+        )}
+        {/* GĐ3 (v1.709, khung Apple mới): THANH VIỆC ĐÁY POPUP - bước hiện tại + người xử lý + tóm tắt, nút chính "+ Thêm giải trình",
+            nút phụ (Tạo vi phạm thủ công, Link CRM, Đồng bộ lại, Hủy / Bỏ hủy ca). Trước nằm rải ở thanh tiêu đề / thẻ tóm tắt v2. */}
+        {KHUNG_MOI && c && (
+          <ThanhViec
+            trong
+            z={70}
+            buoc={
+              quyTrinh8Buoc?.buocHienTai
+                ? tr("Bước {0} · {1}", quyTrinh8Buoc.buocHienTai.so, quyTrinh8Buoc.buocHienTai.tenNgan)
+                : quyTrinh8Buoc?.daDongCa
+                  ? tr("✓ Đã đóng ca")
+                  : tr("Chi tiết ca")
+            }
+            vaiTro={quyTrinh8Buoc?.buocHienTai?.ai}
+            moTa={quyTrinh8Buoc?.tomTat}
+            chinh={canGiaiTrinh ? { label: tr("+ Thêm giải trình"), onClick: openGiaiTrinhModal } : null}
+            hienPhu={2}
+            phu={[
+              ...(canTaoViPhamThuCong ? [{ label: tr("+ Tạo vi phạm thủ công"), onClick: () => setManualViPhamOpen(true) }] : []),
+              ...(c.link_crm ? [{ label: "🔗 Link CRM", onClick: () => window.open(c.link_crm!, "_blank", "noreferrer") }] : []),
+              ...(isFromCache && entry
+                ? [{ label: syncCaseMutation.isPending ? tr("Đang đồng bộ…") : tr("🔄 Đồng bộ lại"), onClick: () => syncCaseMutation.mutate(), title: tr("💾 Dữ liệu khách hàng đã lưu về máy bạn · 🕐") + " " + fmtDateTime(entry.cachedAt) }]
+                : []),
+              ...(canHuyCa
+                ? c.huy_bo_at
+                  ? [{ label: boHuyCa.isPending ? tr("Đang bỏ hủy…") : tr("Bỏ hủy ca"), onClick: () => boHuyCa.mutate() }]
+                  : [{ label: tr("Hủy ca"), onClick: () => setHuyCaConfirmOpen(true), nguyHiem: true }]
+                : []),
+            ]}
+          />
         )}
       </div>
 

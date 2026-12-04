@@ -117,3 +117,11 @@
 /* sửa v1.708: chip lọc cột trên điện thoại (bọc <span>) không được co — trước bị bẻ chữ thành cột dọc (lỗi từ v1.707) */
 .gd-p.bang-moi .mfil>span{flex:none;display:inline-flex}
 .gd-p.bang-moi .mfil button{white-space:nowrap}
+
+/* ===== GĐ3 Chi tiết ca (v1.709): popup trong khung Apple ===== */
+/* thanh việc nằm ở đáy popup (không cố định theo màn hình) */
+.gd .dock.dock-trong{position:relative;left:auto;right:auto;bottom:auto;transform:none;flex:none;z-index:2;border-radius:0}
+/* thanh tiêu đề popup kính mờ */
+.gd .ct-dau{background:rgba(251,251,253,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.07)!important}
+.gd .ct-dau h3{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.gd .ct-hop{border-radius:22px;box-shadow:var(--shadow-lg)}

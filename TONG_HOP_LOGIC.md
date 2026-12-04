@@ -282,6 +282,10 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
 - **Quản lý tồn (v1.708)**: 6 tab lên thanh trên; Danh sách chi tiết: Nhóm / tuổi tồn / ô tìm ID + ⬇ Xuất Excel lên dải 2, "⟳ Đồng bộ trước khi tải" + trạng thái
   đồng bộ ở thanh việc đáy (nhóm "Ca đã đóng" giữ hộp cũ vì không dùng bảng phân trang); Báo cáo: "🔄 Kiểm tra hôm nay" (tạm tính tỷ lệ GT) ở thanh việc đáy.
   Nút Excel của từng thẻ báo cáo giữ cạnh thẻ. Bản cũ không đổi.
+- **Chi tiết ca (v1.709)**: vẫn là popup (Mở rộng 98% / Ngắn gọn trượt phải, v1 tab / v2 8 bước) nhưng ở khung mới: thanh tiêu đề kính mờ (tiêu đề + huy hiệu;
+  v1/v2, Ngắn gọn/Mở rộng, ✕); **thanh việc đáy popup** = "Bước N · tên ngắn" (bước hiện tại của 8 bước, hoặc "✓ Đã đóng ca") + vai trò thường làm bước đó + câu
+  tóm tắt; nút chính "+ Thêm giải trình" (người có quyền giải trình); nút phụ / ⋯: Tạo vi phạm thủ công, 🔗 Link CRM, 🔄 Đồng bộ lại (ca đã đóng, dữ liệu lưu
+  máy), Hủy ca / Bỏ hủy ca (Admin). Các nút này không còn ở thanh tiêu đề / thẻ tóm tắt v2 / hàng "Lịch sử giải trình". Tấm ⋯ lớp 70 (trên popup 50).
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 
