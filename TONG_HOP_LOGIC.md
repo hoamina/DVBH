@@ -257,6 +257,19 @@ Gam **Apple** (v1.671, phong cách sếp chọn — skill `giao-dien-apple`): ng
 `tokens.css` — bảng màu iOS, phông hệ thống kiểu San Francisco (chỉ khi đang để phông mặc định Inter), thẻ trắng bỏ viền thay bằng bóng mềm,
 bo góc lớn hơn, nút chính viên thuốc, thanh trên kính mờ, menu bên sáng. Vòng viền tím của ô nhập giữ nguyên. Gam khác không bị ảnh hưởng.
 
+**Khung giao diện Apple 3 cột (v1.706, Giám đốc duyệt demo 04/12/2026 — giai đoạn 1 chuyển giao diện)**: mặc định mọi máy dùng **khung mới**
+(`layout/KhungMoi.tsx`): cột 1 thanh icon xanh (`#4aa0f6 → #2275d6`) = 7 nhóm (Tổng quan · Quản lý tồn · Tranh chấp · Khảo sát · Linh kiện · Vận hành ·
+Hệ thống — `layout/navMoi.ts`, chỉ xếp lại module sẵn có, quyền module không đổi); cột 2 = module của nhóm kèm số đếm (cùng `/notifications/count` như menu
+cũ); thanh trên = tiêu đề module + chỗ bộ lọc riêng của module (headerExtra) + ô tìm ca ID/Serial + tra tồn LK + ≡ BỘ LỌC (Quốc gia / Phạm vi / Địa giới;
+màn ≥ 1600px hiện thẳng trên thanh); Thông báo, Tài khoản (ngôn ngữ, cài app, đăng xuất, đổi giao diện) là tấm trượt; điện thoại < 980px: thanh ứng dụng
+xanh + tấm lưới chuyển mục. Nội dung 21 module và popup chi tiết ca **giữ nguyên** (chuyển dần ở giai đoạn sau). CSS khung (`gd/demo.css`, `gd/bo-sung.css`
+của kit + `gd/xanh-dvbh.css`) chỉ nạp khi đang ở khung mới.
+**Cờ Giao diện mới / cũ** lưu theo máy (localStorage `dvbh_giao_dien_khung` = `moi` | `cu`, `lib/giaoDienKhung.ts`; đổi ở Tài khoản, menu tài khoản bản cũ,
+Cài đặt cá nhân): ở bản mới **gam màu / phông cá nhân không áp dụng** (luôn gam Apple), bản cũ dùng như trước.
+**Đường dẫn (router, cả 2 bản)**: mỗi module 1 đường dẫn `/<khoá module>` (vd `/backlog`, `/survey`); ca đang mở = `?ca=<ID>` — nút Back trình duyệt quay
+lại ca trước / đóng popup, tải lại trang hoặc gửi link vẫn mở đúng ca; khoá không có quyền → module đã lưu trên máy / module đầu tiên. Worker trả index.html
+cho mọi đường dẫn ngoài `/api/*` (`not_found_handling: single-page-application`).
+
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 
 `GET /api/cua-so` (không cần đăng nhập) → Worker gọi `csApi` eOffice bằng secret `CUA_SO_KHOA`, đệm 60 giây, kèm tranh SVG. Frontend `CuaSoThongTin` hiện mỗi lần mở app (và khi quay lại sau ≥ 10 phút ẩn), nút "Vào app" khoá theo `khoaNutGiay`. Lỗi / chậm / chưa có khoá → không hiện, vào app bình thường. Cùng 1 bộ mã ở mọi app hệ DVBH (bản gốc ở linh-kien-app).

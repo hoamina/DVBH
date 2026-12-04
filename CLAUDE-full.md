@@ -855,3 +855,7 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **Quyết định 04/12/2026**: cột icon xanh Apple sáng `#4aa0f6 → #2275d6`; thêm `react-router-dom`; cờ Giao diện mới / cũ lưu theo máy; gam màu cá nhân chỉ cho bản cũ.
 - **Demo duyệt**: `docs/demo/dvbh-apple/dvbh-khung-apple.html` — SINH bởi `node docs/demo/dvbh-apple/tao-demo.mjs` (đọc demo EO gốc trong skill `giao-dien-apple`
   theo số dòng, có kiểm mốc dòng; sửa nội dung ở `noi-dung-dvbh.js`, không sửa tay file html). Công cụ bảng chính: ≥ 1400px chung hàng tiêu đề, < 1400px dải 2 dưới thanh trên.
+- **GĐ1 (v1.706)**: `layout/KhungMoi.tsx` + `layout/navMoi.ts` (mọi khoá module trong `navConfig.ts` phải có đúng 1 lần — dev console cảnh báo nếu thiếu);
+  CSS kit nạp bằng `?inline` chỉ khi khung mới (không import CSS kit kiểu thường — sẽ rò sang bản cũ). Router: `App.tsx` lấy module từ `location.pathname`,
+  ca từ `?ca=` (effect dựng `caseStack` theo `location.key`; `openCase` đẩy state `{caMo, moi, tab}`, `pushCase` `{caMo}`; đóng / quay lại = lùi đúng số mục
+  lịch sử app đã đẩy). Module mới thêm: khai báo ở `navConfig.ts` + `navMoi.ts`. `BangThongBao` / `GlobalSearch` (TopBar.tsx) dùng chung 2 khung.

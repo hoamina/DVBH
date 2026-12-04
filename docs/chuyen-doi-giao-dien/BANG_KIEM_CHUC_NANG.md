@@ -33,19 +33,19 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 
 | Mã | Chức năng đang có | Chỗ cũ | Chỗ mới | Đạt |
 |---|---|---|---|---|
-| CHUNG-01 | Menu trái 4 nhóm (Tổng quan · Vận hành · Hệ thống · Cá nhân), 24 mục, **số đếm việc** trên mục (tồn, thiếu LK, tranh chấp, nạp gas, khảo sát, ca lặp, đặt mua LK) | Sidebar | Cột 1 + cột 2 | [ ] |
-| CHUNG-02 | Ẩn / hiện mục menu theo vai trò + quyền ghi đè từng người (`users.modules`), Tác nghiệp tự thêm Đặt mua LK / Trả hàng | Sidebar | Cột 1 + 2 | [ ] |
-| CHUNG-03 | Ô tìm **ID / serial** toàn hệ thống → popup kết quả, mở chi tiết ca; popup "N ca cùng serial" | TopBar | Trên | [ ] |
-| CHUNG-04 | Tra **tồn kho / hồ sơ linh kiện** (tìm mã, mã tương đương, hồ sơ gốc, quay lại) | TopBar + nhiều màn | Trên / Tấm | [ ] |
-| CHUNG-05 | Chọn **phạm vi**: khu vực của tôi / toàn hệ thống, quốc gia, địa giới (tỉnh cũ / mới) | TopBar | Trên | [ ] |
-| CHUNG-06 | Đổi **ngôn ngữ** (bản dịch tải từ `/api/ban-dich`) | TopBar | Trên (avatar ⋯) | [ ] |
-| CHUNG-07 | Chuông **thông báo** + nhắc tên tranh chấp (mention popup) | TopBar | Trên | [ ] |
-| CHUNG-08 | Nút **cài app (PWA)**, Web Push | TopBar | Trên (avatar ⋯) | [ ] |
+| CHUNG-01 | Menu trái 4 nhóm (Tổng quan · Vận hành · Hệ thống · Cá nhân), 24 mục, **số đếm việc** trên mục (tồn, thiếu LK, tranh chấp, nạp gas, khảo sát, ca lặp, đặt mua LK) | Sidebar | Cột 1 + cột 2 | [x] |
+| CHUNG-02 | Ẩn / hiện mục menu theo vai trò + quyền ghi đè từng người (`users.modules`), Tác nghiệp tự thêm Đặt mua LK / Trả hàng | Sidebar | Cột 1 + 2 | [x] |
+| CHUNG-03 | Ô tìm **ID / serial** toàn hệ thống → popup kết quả, mở chi tiết ca; popup "N ca cùng serial" | TopBar | Trên | [x] |
+| CHUNG-04 | Tra **tồn kho / hồ sơ linh kiện** (tìm mã, mã tương đương, hồ sơ gốc, quay lại) | TopBar + nhiều màn | Trên / Tấm | [x] |
+| CHUNG-05 | Chọn **phạm vi**: khu vực của tôi / toàn hệ thống, quốc gia, địa giới (tỉnh cũ / mới) | TopBar | Trên | [x] |
+| CHUNG-06 | Đổi **ngôn ngữ** (bản dịch tải từ `/api/ban-dich`) | TopBar | Trên (avatar ⋯) | [x] |
+| CHUNG-07 | Chuông **thông báo** + nhắc tên tranh chấp (mention popup) | TopBar | Trên | [x] |
+| CHUNG-08 | Nút **cài app (PWA)**, Web Push | TopBar | Trên (avatar ⋯) | [x] |
 | CHUNG-09 | **Cửa sổ thông tin eOffice** (popup Giám đốc soạn, hiện mỗi lần mở app, chặn nút Back) | Toàn màn | Giữ nguyên, nằm TRÊN thanh đáy | [ ] |
 | CHUNG-10 | Lời chào / popup chào, thú cưng 3T (pet) | Toàn màn | Giữ | [ ] |
-| CHUNG-11 | **Chi tiết ca** mở chồng nhiều lớp (`caseStack`), nút Quay lại ca trước, chế độ gọn / đầy đủ, điện thoại mặc định gọn | Popup | Tấm / trang chi tiết | [ ] |
-| CHUNG-12 | Vùng nút riêng của module trên tiêu đề (`headerExtra`: Quản lý tồn, Thiếu LK, Tranh chấp, NSKX, Đặt mua LK) | TopBar | Trên / Đáy | [ ] |
-| CHUNG-13 | Đăng nhập Google, trạng thái **Chờ duyệt**, đăng xuất | Trang login | Giữ | [ ] |
+| CHUNG-11 | **Chi tiết ca** mở chồng nhiều lớp (`caseStack`), nút Quay lại ca trước, chế độ gọn / đầy đủ, điện thoại mặc định gọn | Popup | Tấm / trang chi tiết | [x] |
+| CHUNG-12 | Vùng nút riêng của module trên tiêu đề (`headerExtra`: Quản lý tồn, Thiếu LK, Tranh chấp, NSKX, Đặt mua LK) | TopBar | Trên / Đáy | [x] |
+| CHUNG-13 | Đăng nhập Google, trạng thái **Chờ duyệt**, đăng xuất | Trang login | Giữ | [x] |
 | CHUNG-14 | Bảng chung `PaginatedTable`: **phân trang phía server**, lọc từng cột (chữ / chọn nhiều / số / ngày), sắp xếp, đổi độ rộng cột, ẩn / hiện / sắp lại cột (↑ ↓, Khôi phục mặc định), "x / y dòng", xoá lọc 1 cột / tất cả | Trên đầu bảng | Trên + Bảng | [ ] |
 | CHUNG-15 | **Xuất Excel**: chọn cột (Tải mặc định / Tải theo lựa chọn, mẫu lưu trên máy), mẫu **Form tồn**, **Mẫu tính báo cáo**, **Mẫu tính lương** | Nút ⬇ | Trên (↓ Excel) | [ ] |
 | CHUNG-16 | Bộ lọc **chọn nhiều** (khu vực, tỉnh / huyện, hãng, ngành, model, đối tác, nhóm KH…) | Thanh lọc | Trên (≡ BỘ LỌC) | [ ] |
@@ -261,7 +261,7 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 | NGAM-03 | Khoá bộ lọc / cột đã lưu (CHUNG-17) đọc lại đúng sau khi đổi giao diện | [ ] |
 | NGAM-04 | Khoá cuộn nền khi mở popup (`useLockBodyScroll`), điện thoại dùng chế độ gọn | [ ] |
 | NGAM-05 | `history.pushState` của Cửa sổ thông tin (nút Back không thoát app) | [ ] |
-| NGAM-06 | Không có đường dẫn sâu (URL) tới ca / module — nếu giao diện mới thêm router thì là chức năng MỚI, không được làm gãy cách mở hiện tại | [ ] |
+| NGAM-06 | Không có đường dẫn sâu (URL) tới ca / module — nếu giao diện mới thêm router thì là chức năng MỚI, không được làm gãy cách mở hiện tại | [x] |
 | NGAM-07 | Thông báo "Đang lưu… / Đang xoá… / Đang import…", hộp `confirm` trước thao tác xoá / tính lại | [ ] |
 
 ## 5. Ma trận vai trò ↔ module (từ `navConfig.ts`, đồng bộ `moduleAccess.ts`)

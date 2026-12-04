@@ -7100,3 +7100,19 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử (trình duyệt trong app): 41 mục menu + 7 tab chi tiết ca + mọi công cụ chạy không lỗi JS; 1024 / 1280 / 1440px không chồng chữ thanh trên; 390px không tràn
   ngang, bảng → thẻ, thanh đáy luôn sát đáy khi cuộn; tick nhiều dòng → thanh đáy đổi "Giải trình N ca".
 - Còn dở: chờ Giám đốc duyệt demo; sau đó Giai đoạn 1 (khung React + router + cờ mới/cũ, mặc định bản cũ tới khi duyệt).
+
+## 2026-12-04 (3) — v1.706: Giai đoạn 1 chuyển giao diện Apple — khung 3 cột + router + cờ mới / cũ
+
+- Yêu cầu (nguyên văn): "Duyệt, làm GĐ1" (Giám đốc duyệt demo `docs/demo/dvbh-apple/dvbh-khung-apple.html`).
+- Đã làm: `react-router-dom` 6; chép kit skill `khung-giao-dien-3t` (`gd/demo.css`, `gd/bo-sung.css`, `gd/ThanhTren.tsx`, `components/ThanhViec.tsx`,
+  `lib/icons.tsx`, chuỗi bọc `tr()`) + `gd/xanh-dvbh.css` (đổi vàng → xanh). `layout/KhungMoi.tsx` (3 cột, thanh trên, tấm Thông báo / Tài khoản /
+  ≡ BỘ LỌC, điện thoại) + `layout/navMoi.ts` (7 nhóm). CSS khung chỉ nạp khi khung mới bật (`?inline` → thẻ style). `App.tsx`: module = đường dẫn `/<khoá>`,
+  ca = `?ca=<ID>` (Back trình duyệt / F5 / link), nội dung module + popup ca dùng chung cho 2 khung. `lib/giaoDienKhung.ts` cờ `dvbh_giao_dien_khung`
+  (mặc định mới); ThemeProvider: bản mới luôn gam Apple. `TopBar.tsx`: tách `BangThongBao`, export `GlobalSearch`, thêm nút "✨ Dùng giao diện mới";
+  Cài đặt cá nhân có ghi chú + nút đổi. 21 câu dịch mới (EN/ID).
+- Kiểm thử (local, worker 8788 + vite, Đăng nhập DEV): typecheck + build xanh; 19 module được phép mở đủ trong khung mới — không lỗi JS, không tràn ngang
+  (1440px); mở ca từ danh sách → `/backlog?ca=…`, Back đóng, Forward mở lại, × đóng, link `/survey?ca=…` mở thẳng, tìm ID trên thanh trên mở ca;
+  390px không tràn, ⊞ chuyển mục, 🔍, ≡ BỘ LỌC, Tài khoản là bottom-sheet; đổi Mới → Cũ → Mới giữ nguyên trang. Máy kiểm bảng kiểm `--so-sanh` = Đủ 100%.
+  Bảng kiểm: tick CHUNG-01…08, 11…13, NGAM-06.
+- Phát hiện: `kiem-ke-goc.json` bị ghi lại lúc 02:08 ngoài phiên này (có thể phiên khác chạy chế độ chụp gốc) → đã trả về bản gốc v1.705 đã commit.
+- Còn dở: Giai đoạn 2 (bảng dùng chung kiểu kit, giữ phân trang server), Giai đoạn 3 (chuyển từng module: thanh việc đáy, công cụ bảng lên thanh trên).

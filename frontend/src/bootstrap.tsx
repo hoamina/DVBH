@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./auth/AuthContext";
 import { ToastProvider } from "./components/ui/Toast";
+import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import "./styles/tokens.css";
 import "./i18n";
@@ -28,7 +29,10 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ToastProvider>
-          <App />
+          {/* Router (04/12/2026, chuyen giao dien Apple GD1): moi module 1 duong dan /<khoa-module>, ca mo bang ?ca=<id> */}
+          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <App />
+          </BrowserRouter>
           <CuaSoThongTin />
         </ToastProvider>
       </AuthProvider>

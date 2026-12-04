@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext";
 import { api } from "./api/client";
 import { fmtVND } from "./types";
@@ -7,6 +8,9 @@ import { useTranslation } from "react-i18next";
 import { LoginScreen } from "./login/LoginScreen";
 import { Sidebar } from "./layout/Sidebar";
 import { TopBar } from "./layout/TopBar";
+import { KhungMoi } from "./layout/KhungMoi";
+import { docKieuKhung } from "./lib/giaoDienKhung";
+import { tr } from "./i18n/tr";
 import { ROLE_MODULES, MODULE_TITLES } from "./layout/navConfig";
 import { CaseDetail } from "./modules/CaseDetail";
 import { DashboardModule } from "./modules/DashboardModule";
@@ -96,10 +100,25 @@ function MainApp({
   // khop dung TAM_TAT_MODULES o backend/src/lib/moduleAccess.ts. Loc SAU CUNG (sau moi buoc cong
   // them o tren) de khong bi "song lai" qua nhanh role-flag. Bat lai: xoa dong filter nay.
   allowedModules = allowedModules.filter((m) => m !== "dat-mua-lk" && m !== "tra-hang");
-  const [active, setActive] = useState(() => {
-    const saved = localStorage.getItem(ACTIVE_MODULE_KEY);
-    return saved && allowedModules.includes(saved) ? saved : allowedModules[0] ?? "dashboard";
-  });
+  // ROUTER (04/12/2026, chuyen giao dien Apple GD1 - chu he thong chot "them router"): module dang mo = duong dan "/<khoa>",
+  // ca dang mo = "?ca=<id>" (nut Back trinh duyet dong ca / quay ve module truoc). Duong dan la / khoa khong duoc phep -> module
+  // da luu tren may (ACTIVE_MODULE_KEY, nhu truoc) hoac module dau tien. Ap cho CA 2 khung (moi / cu).
+  const location = useLocation();
+  const navigate = useNavigate();
+  const khoaUrl = location.pathname.replace(/^\/+|\/+$/g, "");
+  const active = allowedModules.includes(khoaUrl)
+    ? khoaUrl
+    : (() => {
+        const saved = localStorage.getItem(ACTIVE_MODULE_KEY);
+        return saved && allowedModules.includes(saved) ? saved : allowedModules[0] ?? "dashboard";
+      })();
+  useEffect(() => {
+    if (khoaUrl !== active) navigate({ pathname: `/${active}`, search: location.search }, { replace: true, state: location.state });
+  }, [khoaUrl, active]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setActive = (key: string) => {
+    if (key !== active) navigate(`/${key}`);
+  };
+  const kieuKhung = docKieuKhung();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   // Slot dung chung de vai module (Quan ly ton/Ca thieu linh kien) "portal" bo loc rieng cua ho len
@@ -124,10 +143,6 @@ function MainApp({
   // trinh duyet, xem hooks/usePurchaseWarrantyData.ts) ngay sau khi dang nhap - khong cho ket qua o
   // day, CaseDetail.tsx tu doc lai cung query (TanStack Query chia se cache theo key).
   usePurchaseWarrantyData();
-
-  useEffect(() => {
-    if (!allowedModules.includes(active)) setActive(allowedModules[0] ?? "dashboard");
-  }, [role]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     // Tai khoan "chi Dat mua linh kien" khong xem duoc phan he DVBH chinh nen bao cao nay khong lien
@@ -201,27 +216,45 @@ function MainApp({
   // dieu khien nut Quay lai / shortcut ve ca goc / dong han popup.
   // Dien thoai (<768px, 2026-11-07): "Mo rong" chia popup thanh 2 khung cuon nho chong nhau -> tren mobile LUON mo
   // "Ngan gon" (toan man hinh, thong tin la 1 tab), mac dinh vao tab "Thong tin" neu khong chi dinh tab.
+  // ROUTER (04/12/2026): URL "?ca=<id>" la nguon cua ca dang mo. openCase()/pushCase() chi DAY 1 muc lich su (state.caMo, kem
+  // tab / moi); effect ben duoi dung lai caseStack tu URL - nen nut Back trinh duyet = Quay lai ca truoc / dong popup, tai lai
+  // trang (F5) hoac dan link van mo dung ca. Dong / quay lai trong popup di LUI lich su dung so muc da day (khong de lai muc thua).
+  type TrangThaiCa = { caMo?: boolean; moi?: boolean; tab?: string } | null;
+  const caUrl = new URLSearchParams(location.search).get("ca");
+  useEffect(() => {
+    const st = location.state as TrangThaiCa;
+    setCaseStack((s) => {
+      if (!caUrl) return s.length ? [] : s;
+      const vm = isMobile ? "compact" : "expanded";
+      const tabHopLe = (t?: string) => (t && VALID_TABS[vm].includes(t) ? t : undefined);
+      if (st?.moi) return [{ id: caUrl, viewMode: vm, tab: tabHopLe(st.tab) ?? FIRST_TAB[vm] }];
+      const i = s.findIndex((x) => x.id === caUrl);
+      if (i >= 0) return i === s.length - 1 ? s : s.slice(0, i + 1);
+      const top = s.at(-1);
+      const tab = tabHopLe(st?.tab) ?? (top && VALID_TABS[vm].includes(top.tab) ? top.tab : FIRST_TAB[vm]);
+      return [...s, { id: caUrl, viewMode: vm, tab }];
+    });
+  }, [location.key, caUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+  const timCa = (id: string) => `?${new URLSearchParams({ ca: id }).toString()}`;
   function openCase(id: string, tab?: string) {
-    const vm = isMobile ? "compact" : "expanded";
-    const validTab = tab && VALID_TABS[vm].includes(tab) ? tab : FIRST_TAB[vm];
-    setCaseStack([{ id, viewMode: vm, tab: validTab }]);
+    navigate({ search: timCa(id) }, { state: { caMo: true, moi: true, tab } });
   }
   function pushCase(id: string) {
-    setCaseStack((s) => {
-      const top = s.at(-1);
-      const vm = isMobile ? "compact" : "expanded";
-      const tab = top && VALID_TABS[vm].includes(top.tab) ? top.tab : FIRST_TAB[vm];
-      return [...s, { id, viewMode: vm, tab }];
-    });
+    navigate({ search: timCa(id) }, { state: { caMo: true } });
+  }
+  /** lui n muc lich su neu cac muc ca do CHINH app day (state.caMo); mo tu link / F5 thi thay URL tai cho */
+  function luiCa(n: number, thayBang: string | null) {
+    if ((location.state as TrangThaiCa)?.caMo && n > 0 && window.history.length > n) navigate(-n);
+    else navigate({ search: thayBang ? timCa(thayBang) : "" }, { replace: true });
   }
   function popCase() {
-    setCaseStack((s) => s.slice(0, -1));
+    luiCa(1, caseStack.at(-2)?.id ?? null);
   }
   function backToRoot() {
-    setCaseStack((s) => (s.length > 1 ? [s[0]] : s));
+    if (caseStack.length > 1) luiCa(caseStack.length - 1, caseStack[0].id);
   }
   function closeCase() {
-    setCaseStack([]);
+    luiCa(caseStack.length, null);
   }
   function setTopTab(tab: string) {
     setCaseStack((s) => {
@@ -244,9 +277,35 @@ function MainApp({
     else addToast(thongBao ?? i18n.t("app.caseNotFound"));
   }
 
-  return (
-    <HoSoLinhKienProvider enabled={allowedModules.includes("missing-parts")} openCase={openCase}>
-    <div className="flex min-h-screen">
+  // Noi dung 21 module - DUNG CHUNG cho khung moi (KhungMoi) va khung cu (Sidebar + TopBar).
+  const noiDungModule = (
+    <>
+      {active === "dashboard" && <DashboardModule onNavigate={setActive} />}
+      {active === "revenue" && <RevenueModule />}
+      {active === "luy-ke" && <LuyKeModule />}
+      {active === "backlog" && <BacklogModule openCase={openCase} headerExtra={headerExtraEl} />}
+      {active === "missing-parts" && <MissingPartsModule openCase={openCase} headerExtra={headerExtraEl} />}
+      {active === "tranh-chap" && <TranhChapModule openCase={openCase} headerExtra={headerExtraEl} />}
+      {active === "nap-gas" && <NapGasModule openCase={openCase} />}
+      {active === "survey" && <SurveyModule openCase={openCase} />}
+      {active === "bao-cao-vi-pham" && <BaoCaoViPhamModule openCase={openCase} />}
+      {active === "bao-cao-thang" && <BaoCaoThangModule />}
+      {active === "ca-lap" && <CaLapModule openCase={openCase} role={role} />}
+      {active === "danh-sach-tong" && <DanhSachTongModule openCase={openCase} />}
+      {active === "ql-nskx" && <QlNskxModule openCase={openCase} headerExtra={headerExtraEl} />}
+      {active === "sua-doanh-thu" && <SuaDoanhThuModule openCase={openCase} />}
+      {active === "import" && <ImportModule openCase={openCase} />}
+      {active === "settings" && <SettingsModule />}
+      {active === "users" && <UsersModule />}
+      {active === "giao-dien" && <ThemeModule />}
+      {active === "dat-mua-lk" && <DatMuaLinhKienModule openCase={openCase} headerExtra={headerExtraEl} />}
+      {active === "tra-hang" && <DatMuaLinhKienModule forceView="tra-hang" openCase={openCase} headerExtra={headerExtraEl} />}
+      {active === "danh-muc-lk" && <DanhMucLinhKienModule />}
+    </>
+  );
+  // Popup chung (loi chao, nhac ten tranh chap) + popup chi tiet ca - giong nhau o 2 khung.
+  const popupChung = (
+    <>
       {/* Tai khoan "chi Dat mua linh kien" khong nhan loi chao/nhac nho danh cho nhan vien noi bo -
           chot 2026-08-14. */}
       {!laTaiKhoanMuaHangThuanTuy && <GreetingPopup onVisibleChange={setGreetingVisible} />}
@@ -255,6 +314,55 @@ function MainApp({
       {!laTaiKhoanMuaHangThuanTuy && allowedModules.includes("tranh-chap") && (
         <TranhChapMentionPopup userEmail={user.email} stackedBelowGreeting={greetingVisible} onNavigateToTranhChap={() => setActive("tranh-chap")} />
       )}
+    </>
+  );
+  const chiTietCa = (
+    <CaseDetail
+      caseId={caseStack.at(-1)?.id ?? null}
+      viewMode={isMobile ? "compact" : (caseStack.at(-1)?.viewMode ?? "expanded")}
+      tab={caseStack.at(-1)?.tab ?? (isMobile ? FIRST_TAB.compact : FIRST_TAB.expanded)}
+      onTabChange={setTopTab}
+      onViewModeChange={setTopViewMode}
+      rootCaseId={caseStack[0]?.id ?? null}
+      canGoBack={caseStack.length > 1}
+      onBack={popCase}
+      onBackToRoot={backToRoot}
+      onClose={closeCase}
+      onOpenCase={pushCase}
+      canGiaiTrinh={canGiaiTrinh}
+      canGsLap={canGsLap}
+      canQcLap={canQcLap}
+      canNapGas={canNapGas}
+      canHuyCa={canHuyCa}
+      coNskx={allowedModules.includes("ql-nskx")}
+    />
+  );
+
+  // Khung Apple moi (mac dinh, Giam doc duyet 04/12/2026) - co "cu" (lib/giaoDienKhung.ts) quay ve khung cu ben duoi.
+  if (kieuKhung === "moi") {
+    return (
+      <HoSoLinhKienProvider enabled={allowedModules.includes("missing-parts")} openCase={openCase}>
+        {popupChung}
+        <KhungMoi
+          user={user}
+          vaiTro={role ?? tr("Đặt mua linh kiện")}
+          allowedModules={allowedModules}
+          active={active}
+          setActive={setActive}
+          onSearch={handleSearch}
+          setHeaderExtraEl={setHeaderExtraEl}
+        >
+          {noiDungModule}
+        </KhungMoi>
+        {chiTietCa}
+      </HoSoLinhKienProvider>
+    );
+  }
+
+  return (
+    <HoSoLinhKienProvider enabled={allowedModules.includes("missing-parts")} openCase={openCase}>
+    <div className="flex min-h-screen">
+      {popupChung}
       <Sidebar
         active={active}
         setActive={setActive}
@@ -290,48 +398,10 @@ function MainApp({
               <div ref={setHeaderExtraEl} className="flex items-center gap-2 flex-wrap min-w-0" />
             </div>
           </div>
-          {active === "dashboard" && <DashboardModule onNavigate={setActive} />}
-          {active === "revenue" && <RevenueModule />}
-          {active === "luy-ke" && <LuyKeModule />}
-          {active === "backlog" && <BacklogModule openCase={openCase} headerExtra={headerExtraEl} />}
-          {active === "missing-parts" && <MissingPartsModule openCase={openCase} headerExtra={headerExtraEl} />}
-          {active === "tranh-chap" && <TranhChapModule openCase={openCase} headerExtra={headerExtraEl} />}
-          {active === "nap-gas" && <NapGasModule openCase={openCase} />}
-          {active === "survey" && <SurveyModule openCase={openCase} />}
-          {active === "bao-cao-vi-pham" && <BaoCaoViPhamModule openCase={openCase} />}
-          {active === "bao-cao-thang" && <BaoCaoThangModule />}
-          {active === "ca-lap" && <CaLapModule openCase={openCase} role={role} />}
-          {active === "danh-sach-tong" && <DanhSachTongModule openCase={openCase} />}
-          {active === "ql-nskx" && <QlNskxModule openCase={openCase} headerExtra={headerExtraEl} />}
-          {active === "sua-doanh-thu" && <SuaDoanhThuModule openCase={openCase} />}
-          {active === "import" && <ImportModule openCase={openCase} />}
-          {active === "settings" && <SettingsModule />}
-          {active === "users" && <UsersModule />}
-          {active === "giao-dien" && <ThemeModule />}
-          {active === "dat-mua-lk" && <DatMuaLinhKienModule openCase={openCase} headerExtra={headerExtraEl} />}
-          {active === "tra-hang" && <DatMuaLinhKienModule forceView="tra-hang" openCase={openCase} headerExtra={headerExtraEl} />}
-          {active === "danh-muc-lk" && <DanhMucLinhKienModule />}
+          {noiDungModule}
         </main>
       </div>
-      <CaseDetail
-        caseId={caseStack.at(-1)?.id ?? null}
-        viewMode={isMobile ? "compact" : (caseStack.at(-1)?.viewMode ?? "expanded")}
-        tab={caseStack.at(-1)?.tab ?? (isMobile ? FIRST_TAB.compact : FIRST_TAB.expanded)}
-        onTabChange={setTopTab}
-        onViewModeChange={setTopViewMode}
-        rootCaseId={caseStack[0]?.id ?? null}
-        canGoBack={caseStack.length > 1}
-        onBack={popCase}
-        onBackToRoot={backToRoot}
-        onClose={closeCase}
-        onOpenCase={pushCase}
-        canGiaiTrinh={canGiaiTrinh}
-        canGsLap={canGsLap}
-        canQcLap={canQcLap}
-        canNapGas={canNapGas}
-        canHuyCa={canHuyCa}
-        coNskx={allowedModules.includes("ql-nskx")}
-      />
+      {chiTietCa}
     </div>
     </HoSoLinhKienProvider>
   );

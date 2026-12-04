@@ -586,3 +586,13 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   đóng ca / trả xác / xác nhận xác tính từ bước liền trước. Chi tiết mốc: TONG_HOP_LOGIC.
 - Giai đoạn sau (chưa làm, chờ Giám đốc chốt): mã lỗi theo bước, Quản lý tồn theo bước.
 
+## 22. Khung giao diện Apple 3 cột — giai đoạn 1 (chốt 2026-12-04, v1.706)
+
+- Nguồn: chủ hệ thống "tôi cần chuyển toàn bộ giao diện web dvbh sang giao diện skill apple đang có"; chốt 4 điểm: cột icon **xanh Apple sáng**,
+  **thêm router**, **có cờ Giao diện mới / cũ**, gam màu cá nhân **chỉ áp cho bản cũ**; Giám đốc duyệt demo `docs/demo/dvbh-apple/dvbh-khung-apple.html`.
+- Yêu cầu: chuyển xong phải còn **100% chức năng** đang có — bảng kiểm `docs/chuyen-doi-giao-dien/BANG_KIEM_CHUC_NANG.md` + máy kiểm
+  `node frontend/scripts/kiem-ke-chuc-nang.mjs --so-sanh` (phải "Đủ 100%"). Chức năng bỏ / đổi phải được duyệt riêng (mục 6 bảng kiểm).
+- Giai đoạn 1 (v1.706): chỉ thay vỏ (3 cột, thanh trên, tấm trượt, điện thoại) + router + cờ mới / cũ; nội dung module giữ nguyên.
+- Giai đoạn sau: bảng dùng chung kiểu kit (vẫn phân trang / lọc phía server), rồi chuyển từng module (Quản lý tồn → Chi tiết ca → Khảo sát → Tranh chấp …),
+  cuối cùng gỡ bản cũ + cờ khi bảng kiểm đạt 100%.
+

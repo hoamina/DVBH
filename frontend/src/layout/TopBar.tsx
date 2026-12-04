@@ -17,6 +17,7 @@ import { TonKhoSearch } from "../components/TonKhoSearch";
 import { NgonNguSwitcher } from "../components/NgonNguSwitcher";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
+import { doiKieuKhung } from "../lib/giaoDienKhung";
 
 interface DeltaBucket {
   baseline: number;
@@ -47,7 +48,7 @@ function deltaSub(bucket: DeltaBucket): string {
 // "className" tuy chinh do rong/hien-an tu noi goi - dung LAI 1 component cho ca 2 ngu canh: o
 // tim kiem gon trong header desktop/tablet (md+), VA o tim kiem bung rong het chieu ngang khi
 // nguoi dung tren dien thoai bam icon 🔍 rieng de mo (xem TopBar ben duoi).
-function GlobalSearch({
+export function GlobalSearch({
   onFound,
   onSubmitted,
   autoFocus,
@@ -124,6 +125,88 @@ function GlobalSearch({
   );
 }
 
+
+/**
+ * Noi dung bang "Thong bao" (dong bo CRM toi, viec can lam, Bao cao 08:00 + delta) - DUNG CHUNG cho thanh tren cu (TopBar
+ * dropdown) va khung Apple moi (layout/KhungMoi.tsx, tam truot) tu 04/12/2026. Chi goi /dashboard/daily-report khi bang dang mo
+ * (component chi render khi mo).
+ */
+export function BangThongBao({ choQc, goTo }: { choQc: number; goTo: (module: string) => void }) {
+  const { t } = useTranslation();
+  const { data: dailyReport } = useQuery({
+    queryKey: ["daily-report"],
+    queryFn: () => api.get<DailyReport>("/dashboard/daily-report"),
+  });
+  const { data: syncStatus } = useQuery({
+    queryKey: ["sync-status"],
+    queryFn: () => api.get<{ lastSynced: string | null }>("/dashboard/sync-status"),
+    refetchInterval: 5 * 60_000,
+  });
+  const counts = { choQc };
+  return (
+    <>
+      <div className="px-3.5 py-2 text-xs text-[var(--ink-600)] border-b border-[var(--line)] flex items-center gap-1.5" title={t("topbar.syncTitle")}>
+        <span>🔄</span>
+        <span>
+          {t("topbar.syncedTo")} <b className="font-semibold">{syncStatus?.lastSynced ? fmtDateTime(syncStatus.lastSynced) : "—"}</b>
+        </span>
+      </div>
+      <div className="px-3.5 py-2 text-xs font-semibold text-[var(--ink-400)] border-b border-[var(--line)]">{t("topbar.todo")}</div>
+      <button onClick={() => goTo("survey")} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 flex items-center justify-between">
+        <span>{t("topbar.choQc")}</span>
+        <span className="font-semibold text-[var(--coral-500)]">{counts?.choQc ?? 0}</span>
+      </button>
+      <div className="px-3.5 py-2 text-xs font-semibold text-[var(--ink-400)] border-y border-[var(--line)] mt-1">{t("topbar.report0800")}</div>
+      {dailyReport ? (
+        <>
+          <div className="px-3.5 pt-1 pb-1.5 text-[10px] text-[var(--ink-400)]">{t("topbar.updatedAt", { time: fmtGeneratedAt(dailyReport.generatedAt) })}</div>
+          <button onClick={() => goTo("backlog")} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 flex items-center justify-between">
+            <span>{t("topbar.canGiaiTrinh")}</span>
+            <span className="text-right">
+              <span className="font-semibold text-[var(--coral-500)]">{dailyReport.tonCanGiaiTrinh.remaining}</span>
+              <div className="text-[10px] text-[var(--ink-400)] font-normal">{deltaSub(dailyReport.tonCanGiaiTrinh)}</div>
+            </span>
+          </button>
+          <button onClick={() => goTo("missing-parts")} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 flex items-center justify-between">
+            <span>{t("topbar.thieuLk")}</span>
+            <span className="text-right">
+              <span className="font-semibold">{dailyReport.thieuLinhKien.remaining}</span>
+              <div className="text-[10px] text-[var(--ink-400)] font-normal">{deltaSub(dailyReport.thieuLinhKien)}</div>
+            </span>
+          </button>
+          <button onClick={() => goTo("ca-lap")} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 flex items-center justify-between">
+            <span>{t("topbar.caLap")}</span>
+            <span className="text-right">
+              <span className="font-semibold">{dailyReport.caLap.remaining}</span>
+              <div className="text-[10px] text-[var(--ink-400)] font-normal">{deltaSub(dailyReport.caLap)}</div>
+            </span>
+          </button>
+          <button onClick={() => goTo("survey")} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 flex items-center justify-between">
+            <span>{t("topbar.canKhaoSat")}</span>
+            <span className="text-right">
+              <span className="font-semibold">{dailyReport.canKhaoSat.remaining}</span>
+              <div className="text-[10px] text-[var(--ink-400)] font-normal">{deltaSub(dailyReport.canKhaoSat)}</div>
+            </span>
+          </button>
+          {dailyReport.doanhThuThang !== null && (
+            <div className="w-full px-3.5 py-2 text-sm flex items-center justify-between">
+              <span>{t("topbar.doanhThu")}</span>
+              <span className="font-semibold text-[var(--teal-500)]">{fmtVND(dailyReport.doanhThuThang)}</span>
+            </div>
+          )}
+          {dailyReport.scope === "khu_vuc" && dailyReport.khuVucList.length > 0 && (
+            <div className="px-3.5 pb-2 text-[10px] text-[var(--ink-400)]">{t("topbar.khuVuc", { list: dailyReport.khuVucList.map(shortKhuVuc).join(", ") })}</div>
+          )}
+        </>
+      ) : (
+        <div className="px-3.5 py-3">
+          <LoadingInline className="text-sm font-semibold text-[var(--ink-600)]" />
+        </div>
+      )}
+    </>
+  );
+}
+
 export function TopBar({
   role,
   user,
@@ -158,17 +241,6 @@ export function TopBar({
   });
   const notifCount = (counts?.canGiaiTrinh ?? 0) + (counts?.choQc ?? 0);
 
-  const { data: dailyReport } = useQuery({
-    queryKey: ["daily-report"],
-    queryFn: () => api.get<DailyReport>("/dashboard/daily-report"),
-    enabled: notifOpen,
-  });
-
-  const { data: syncStatus } = useQuery({
-    queryKey: ["sync-status"],
-    queryFn: () => api.get<{ lastSynced: string | null }>("/dashboard/sync-status"),
-    refetchInterval: 5 * 60_000,
-  });
 
   useEffect(() => {
     function onClickOutside() {
@@ -253,64 +325,7 @@ export function TopBar({
           </button>
           {notifOpen && (
             <div className="absolute right-0 mt-2 w-80 bg-[var(--surface)] border border-[var(--line)] rounded-xl shadow-lg py-1.5 anim-in">
-              <div className="px-3.5 py-2 text-xs text-[var(--ink-600)] border-b border-[var(--line)] flex items-center gap-1.5" title={t("topbar.syncTitle")}>
-                <span>🔄</span>
-                <span>
-                  {t("topbar.syncedTo")} <b className="font-semibold">{syncStatus?.lastSynced ? fmtDateTime(syncStatus.lastSynced) : "—"}</b>
-                </span>
-              </div>
-              <div className="px-3.5 py-2 text-xs font-semibold text-[var(--ink-400)] border-b border-[var(--line)]">{t("topbar.todo")}</div>
-              <button onClick={() => goTo("survey")} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 flex items-center justify-between">
-                <span>{t("topbar.choQc")}</span>
-                <span className="font-semibold text-[var(--coral-500)]">{counts?.choQc ?? 0}</span>
-              </button>
-              <div className="px-3.5 py-2 text-xs font-semibold text-[var(--ink-400)] border-y border-[var(--line)] mt-1">{t("topbar.report0800")}</div>
-              {dailyReport ? (
-                <>
-                  <div className="px-3.5 pt-1 pb-1.5 text-[10px] text-[var(--ink-400)]">{t("topbar.updatedAt", { time: fmtGeneratedAt(dailyReport.generatedAt) })}</div>
-                  <button onClick={() => goTo("backlog")} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 flex items-center justify-between">
-                    <span>{t("topbar.canGiaiTrinh")}</span>
-                    <span className="text-right">
-                      <span className="font-semibold text-[var(--coral-500)]">{dailyReport.tonCanGiaiTrinh.remaining}</span>
-                      <div className="text-[10px] text-[var(--ink-400)] font-normal">{deltaSub(dailyReport.tonCanGiaiTrinh)}</div>
-                    </span>
-                  </button>
-                  <button onClick={() => goTo("missing-parts")} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 flex items-center justify-between">
-                    <span>{t("topbar.thieuLk")}</span>
-                    <span className="text-right">
-                      <span className="font-semibold">{dailyReport.thieuLinhKien.remaining}</span>
-                      <div className="text-[10px] text-[var(--ink-400)] font-normal">{deltaSub(dailyReport.thieuLinhKien)}</div>
-                    </span>
-                  </button>
-                  <button onClick={() => goTo("ca-lap")} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 flex items-center justify-between">
-                    <span>{t("topbar.caLap")}</span>
-                    <span className="text-right">
-                      <span className="font-semibold">{dailyReport.caLap.remaining}</span>
-                      <div className="text-[10px] text-[var(--ink-400)] font-normal">{deltaSub(dailyReport.caLap)}</div>
-                    </span>
-                  </button>
-                  <button onClick={() => goTo("survey")} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 flex items-center justify-between">
-                    <span>{t("topbar.canKhaoSat")}</span>
-                    <span className="text-right">
-                      <span className="font-semibold">{dailyReport.canKhaoSat.remaining}</span>
-                      <div className="text-[10px] text-[var(--ink-400)] font-normal">{deltaSub(dailyReport.canKhaoSat)}</div>
-                    </span>
-                  </button>
-                  {dailyReport.doanhThuThang !== null && (
-                    <div className="w-full px-3.5 py-2 text-sm flex items-center justify-between">
-                      <span>{t("topbar.doanhThu")}</span>
-                      <span className="font-semibold text-[var(--teal-500)]">{fmtVND(dailyReport.doanhThuThang)}</span>
-                    </div>
-                  )}
-                  {dailyReport.scope === "khu_vuc" && dailyReport.khuVucList.length > 0 && (
-                    <div className="px-3.5 pb-2 text-[10px] text-[var(--ink-400)]">{t("topbar.khuVuc", { list: dailyReport.khuVucList.map(shortKhuVuc).join(", ") })}</div>
-                  )}
-                </>
-              ) : (
-                <div className="px-3.5 py-3">
-                  <LoadingInline className="text-sm font-semibold text-[var(--ink-600)]" />
-                </div>
-              )}
+              <BangThongBao choQc={counts?.choQc ?? 0} goTo={goTo} />
             </div>
           )}
         </div>
@@ -331,6 +346,10 @@ export function TopBar({
                 <span className="text-xs text-[var(--ink-400)]">{t("lang.label")}</span>
                 <NgonNguSwitcher />
               </div>
+              {/* Co giao dien moi / cu (04/12/2026, lib/giaoDienKhung.ts) - ban cu co nut quay lai khung Apple */}
+              <button onClick={() => doiKieuKhung("moi")} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 text-[var(--ocean-600)] font-semibold">
+                {tr("✨ Dùng giao diện mới")}
+              </button>
               <button onClick={logout} className="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-50 text-[var(--coral-500)]">
                 {t("topbar.logout")}
               </button>
