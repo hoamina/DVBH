@@ -7237,3 +7237,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Bảng kiểm: LK-01, VP-01…04, REV-01, 02, KPI-01. Ghi chú kiểm: khung xem trước lần này chỉ cho mở lại tab đã có (cổng 5173) — kiểm trên tab đó.
 - Còn dở: GĐ3 nhóm Hệ thống (Import data, Settings, Quản lý User, Cài đặt cá nhân).
 - Ghi chú: trong lúc làm đợt này, một phiên khác commit `819cec3` (v1.714, BC chất lượng kênh TG) cùng nhánh — không đụng file của đợt này; đợt này lấy số v1.715.
+- **Đã lên bản thật** 04/12/2026 · v1.715 · commit `6876c44` (gồm cả `819cec3` của phiên khác); 5 đường dẫn nhóm Tổng quan trả 200.
