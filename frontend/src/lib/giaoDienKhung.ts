@@ -24,3 +24,6 @@ export function doiKieuKhung(k: KieuKhung) {
   }
   window.location.reload();
 }
+
+/** hằng theo lần tải trang (đổi cờ luôn tải lại trang) — dùng cho component tự chọn cách vẽ (bảng, tab, thanh việc) */
+export const KHUNG_MOI = docKieuKhung() === "moi";

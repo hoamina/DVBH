@@ -86,19 +86,19 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 ### 3.4 Quản lý tồn `backlog` — module dùng nhiều nhất
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| TON-01 | Cách xem: **Danh sách chi tiết · Báo cáo · Ca đã đóng** (nhớ trên máy) | Trên | [ ] |
+| TON-01 | Cách xem: **Danh sách chi tiết · Báo cáo · Ca đã đóng** (nhớ trên máy) | Trên | [x] |
 | TON-02 | Nhóm nhanh / cảnh báo: Cần giải trình (tổng), Chưa GT >3 / >5 ngày (ĐMX), Lỡ kế hoạch (+ >14 ngày), Tái giải trình, VIP/SVIP ≥24h, B2B >1 ngày, Điều hòa >1 ngày, Lọc tổng >1 ngày, NSKX ≥2 ngày, CEO cần giải trình | Cột 2 / Trên | [ ] |
 | TON-03 | **Cảnh báo tồn Cấp 1 (TP DVBH) / Cấp 2 (CEO)**: lọc tổng, luồng đổi trả, tồn ≥14 / >20 ngày, tranh chấp / KN, VIP | Cột 2 | [ ] |
 | TON-04 | Nhóm tuổi tồn (<1, 1-3, 3-5, 5-7, 7-10, 10-14, ≥14 ngày), Tuổi tồn TB, Tổng tồn hiện tại | Trang (dải đếm) | [ ] |
 | TON-05 | Báo cáo theo Khu vực / Trạm / Nhóm PH / Tỉnh / Hãng / Ngành / Model / Nhóm KH / Loại yêu cầu; bấm số → **drill-down** sang danh sách | Trang | [ ] |
 | TON-06 | Đang tính MB / MN, tồn kho MB / MN, kho công ty + kho chưa khớp KTV | Trên | [ ] |
 | TON-07 | **Giải trình** (theo quyền `canGiaiTrinh`), **Sửa số đã giải trình** (popup) | Đáy | [ ] |
-| TON-08 | Đã GT hôm nay / Đã kết thúc / Hiện tại còn; **tính tạm tỷ lệ giải trình** trước giờ chốt 17:30 | Trang + Đáy | [ ] |
+| TON-08 | Đã GT hôm nay / Đã kết thúc / Hiện tại còn; **tính tạm tỷ lệ giải trình** trước giờ chốt 17:30 | Trang + Đáy | [x] |
 | TON-09 | **Loại trừ khu vực / ngày** khỏi lũy kế (ghi lý do) | Đáy / ⋯ | [ ] |
 | TON-10 | Lý do giải trình theo tháng (biểu đồ, bấm lọc), khoảng ngày 7 / 14 / 90, Tải khoảng ngày, xoá khoảng ngày | Trang + Trên | [ ] |
-| TON-11 | Mở chi tiết ca, mở CRM, hồ sơ linh kiện / tồn kho | Bảng | [ ] |
-| TON-12 | Đồng bộ (⏳ Đang đồng bộ…), Thử lại | Trên | [ ] |
-| TON-13 | Xuất Excel (đủ mẫu) | Trên | [ ] |
+| TON-11 | Mở chi tiết ca, mở CRM, hồ sơ linh kiện / tồn kho | Bảng | [x] |
+| TON-12 | Đồng bộ (⏳ Đang đồng bộ…), Thử lại | Trên | [x] |
+| TON-13 | Xuất Excel (đủ mẫu) | Trên | [x] |
 
 ### 3.5 Ca thiếu linh kiện `missing-parts`
 | Mã | Chức năng | Chỗ mới | Đạt |

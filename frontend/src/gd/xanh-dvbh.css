@@ -82,3 +82,38 @@
   .gd-p.bang-moi.xem-bang .mcards{display:none}
   .gd-p.bang-moi .mfil .bang{background:var(--brand-soft);color:var(--brand-dk);font-weight:650}
 }
+
+/* ===== GĐ3: tab chính của màn trên thanh trên + thanh việc đáy ===== */
+.gd .top .tabs-tren{display:contents}
+.gd .top .tabs{min-width:0;flex:0 1 auto}
+/* thanh việc đáy: chữ trên viên xanh luôn trắng (kit vàng dùng chữ mực) */
+.gd .dock .btn.pri{color:#fff}
+/* dải 2 (v1.708): [bộ lọc riêng của module][công cụ bảng chính]; rỗng cả hai thì ẩn */
+.gd .dai2{display:flex;align-items:center;gap:10px;padding:7px 22px;background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.07);position:relative;z-index:4;min-width:0}
+.gd .dai2:not(:has(.tb-module > *)):not(:has(.tb-tren > *)){display:none}
+.gd .dai2 .tb-module{margin:0;flex:0 1 auto}
+.gd .dai2 .tb-tren.hang2{padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;flex:1;min-width:0}
+/* màn có tab chữ trên hàng 1: 2 ô tìm thu thành nút 🔍, bấm mới mở (tạm ẩn tab) */
+@media (min-width:980px){
+  .gd .top:has(.tabs-tren .tabs) .cong-cu-cu{display:none}
+  .gd .top:has(.tabs-tren .tabs) .sbtn{display:grid}
+  .gd .top.searching:has(.tabs-tren .tabs) .cong-cu-cu{display:flex}
+  .gd .top.searching .tabs{display:none}
+}
+@media (max-width:979px){
+  .gd .dai2{padding:6px 12px;flex-wrap:wrap}
+}
+@media (min-width:980px){
+  .gd .top:has(.tabs-tren .tabs) .sbtn{width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.05);place-items:center;color:var(--ink7);margin-bottom:10px;flex:none}
+  .gd .top:has(.tabs-tren .tabs) .sbtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2}
+  .gd .top .tabs{gap:1px}
+  .gd .top .tabs button{padding:6px 7px 12px}
+  .gd .top .tabs button.on::after{left:7px;right:7px}
+}
+/* < 1600px có tab: bỏ tiêu đề hàng 1 (cột 2 + tab đã chỉ rõ màn) để đủ chỗ cho cả hàng tab */
+@media (min-width:980px) and (max-width:1599px){
+  .gd .top:has(.tabs-tren .tabs) .ttl{display:none}
+}
+/* sửa v1.708: chip lọc cột trên điện thoại (bọc <span>) không được co — trước bị bẻ chữ thành cột dọc (lỗi từ v1.707) */
+.gd-p.bang-moi .mfil>span{flex:none;display:inline-flex}
+.gd-p.bang-moi .mfil button{white-space:nowrap}

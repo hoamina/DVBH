@@ -5,11 +5,11 @@ import { Card } from "./Card";
 import { Btn } from "./Btn";
 import { LoadingInline } from "./LoadingInline";
 import { LocCotPopover, locCotDangBat, tomTatLoc, GIA_TRI_TRONG, type GiaTriLoc, type KieuLocCot, type LocCot } from "./LocCotPopover";
-import { docKieuKhung } from "../../lib/giaoDienKhung";
+import { KHUNG_MOI } from "../../lib/giaoDienKhung";
 import { TamTruot, useChiemTb, useMayTinh } from "../../gd/ThanhTren";
 
 /** GĐ2 chuyển giao diện (v1.707): khung Apple mới -> bảng vẽ kiểu kit khung-giao-dien-3t; bản cũ giữ nguyên JSX cũ. Hằng theo lần tải trang. */
-const KHUNG_MOI = docKieuKhung() === "moi";
+
 import { tr } from "../../i18n/tr";
 
 export interface Column<T> {
@@ -126,6 +126,10 @@ interface PaginatedTableProps<T> {
   totalUnfiltered?: number;
   /** Ten bang (khung moi: hien tren dai cong cu bang o thanh tren). Khong truyen = "Danh sách". */
   tieuDe?: ReactNode;
+  /** GĐ3 (khung mới): bộ lọc riêng của màn hiện sau "x / y dòng" trên dải công cụ bảng (thanh trên) — bản cũ bỏ qua. */
+  locTren?: ReactNode;
+  /** GĐ3 (khung mới): nút xem / tải (vd ⬇ Xuất Excel) hiện trước "Cột ▾" trên dải công cụ bảng — bản cũ bỏ qua. */
+  congCuTren?: ReactNode;
 }
 
 export function PaginatedTable<T>({
@@ -154,6 +158,8 @@ export function PaginatedTable<T>({
   loadFilterValues,
   totalUnfiltered,
   tieuDe,
+  locTren,
+  congCuTren,
 }: PaginatedTableProps<T>) {
   const soCotDangLoc = Object.values(colFilters ?? {}).filter(locCotDangBat).length;
   const datLocCot = (key: string, v: LocCot | undefined) => {
@@ -369,8 +375,8 @@ export function PaginatedTable<T>({
       <div className={`gd-p bang-moi${xemBang ? " xem-bang" : ""}`}>
         {/* cong cu bang: may tinh + bang chinh -> dai thanh tren; con lai (bang phu, dien thoai) ngay tren bang */}
         {slotTren
-          ? createPortal(<div className="tb-noi">{ten}<div className="sp" />{nutCot}</div>, slotTren)
-          : <div className="tbar">{ten}<div className="sp" />{nutCot}</div>}
+          ? createPortal(<div className="tb-noi">{ten}{locTren}<div className="sp" />{congCuTren}{nutCot}</div>, slotTren)
+          : <div className="tbar">{ten}{locTren}<div className="sp" />{congCuTren}{nutCot}</div>}
         {dangLoc.length > 0 && (
           <div className="chiprow">
             {dangLoc.map((c) => {

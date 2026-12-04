@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -135,7 +135,10 @@ export function KhungMoi({
     window.location.href = "/";
   }
 
-  const ctx = useMemo(() => ({ datTren: () => {}, q: "", datQ: () => {}, datDock: () => {}, toast: () => {} }), []);
+  // GĐ3: thanh việc đáy (components/ThanhViec) tự đăng ký -> bỏ class nodock để vùng cuộn chừa chỗ dưới đáy
+  const [soDock, setSoDock] = useState(0);
+  const datDock = useCallback((d: number) => setSoDock((x) => x + d), []);
+  const ctx = useMemo(() => ({ datTren: () => {}, q: "", datQ: () => {}, datDock, toast: () => {} }), [datDock]);
   const mucGoc = (n: (typeof dsNhom)[number]) => {
     const Icon = I[n.icon];
     const v = demNhom(n);
@@ -193,12 +196,13 @@ export function KhungMoi({
           </aside>
 
           {/* ---------- cột 3 ---------- */}
-          <main className="main nodock">
+          <main className={`main${soDock > 0 ? "" : " nodock"}`}>
             <header className={`top gd-p${timMo ? " searching" : ""}`}>
               {c2An && !laDt && <button className="icb c2t" onClick={doiC2} title={tr("Mở cột menu")}>»</button>}
               <div className="ttl" title={tieuDe}>{tieuDe}</div>
+              {/* GĐ3: tab chính của màn (Tabs lenTren) vẽ vào đây */}
+              <div className="tabs-tren" id="tabs-tren" />
               {/* chỗ module cũ "portal" bộ lọc / nút riêng cạnh tiêu đề (headerExtra) — giữ nguyên cơ chế cũ */}
-              <div className="tb-module" ref={setHeaderExtraEl} />
               <div className="sp" />
               <div className="cong-cu-cu">
                 <span className="chi-may"><QuocGiaToggle className="flex" /></span>
@@ -214,7 +218,11 @@ export function KhungMoi({
             </header>
             {/* GĐ2 (v1.707): công cụ BẢNG CHÍNH của màn (tên bảng + "x / y dòng" + Cột ▾) — PaginatedTable tự đưa lên đây (useChiemTb, máy tính).
                 Luôn là dải mỏng thứ 2 dưới thanh trên vì hàng 1 của DVBH đã có 2 ô tìm + bộ lọc riêng của module. Rỗng thì ẩn. */}
-            <div className="tb-tren hang2 gd-p" id="tb-tren" />
+            {/* GĐ3 (v1.708): dải 2 = bộ lọc riêng của module (headerExtra, trước ở hàng 1) + công cụ bảng chính — hàng 1 chừa chỗ cho tab chữ */}
+            <div className="dai2 gd-p">
+              <div className="tb-module" ref={setHeaderExtraEl} />
+              <div className="tb-tren hang2" id="tb-tren" />
+            </div>
             <div className="scroll">
               <div className="noi-dung-cu">{children}</div>
             </div>

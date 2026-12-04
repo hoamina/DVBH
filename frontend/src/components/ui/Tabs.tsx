@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { KHUNG_MOI } from "../../lib/giaoDienKhung";
 export interface TabItem {
   key: string;
   label: string;
@@ -6,7 +8,38 @@ export interface TabItem {
 }
 
 /** extra (2026-11-13): noi dung phu nam CUNG HANG ben phai thanh tab (vd "Xem thêm N tab trống") - khong ton 1 hang rieng. */
-export function Tabs({ tabs, active, onChange, extra }: { tabs: TabItem[]; active: string; onChange: (key: string) => void; extra?: ReactNode }) {
+/** GĐ3 (khung mới): ô #tabs-tren trên thanh trên (layout/KhungMoi.tsx) - tìm sau khi gắn DOM (lần vẽ đầu chưa có) */
+function useOTabTren(bat: boolean): HTMLElement | null {
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (bat) setEl(document.getElementById("tabs-tren"));
+  }, [bat]);
+  return el;
+}
+
+/**
+ * lenTren (GĐ3 chuyển giao diện, 04/12/2026): tab CHÍNH của màn - ở khung Apple mới đưa lên thanh trên dạng tab chữ (kit: tab chọn chữ xanh +
+ * gạch dưới, số đếm = viên đỏ). Bản cũ / không có ô trên thanh trên -> vẽ như cũ. extra vẫn vẽ tại chỗ (ngay dưới).
+ */
+export function Tabs({ tabs, active, onChange, extra, lenTren }: { tabs: TabItem[]; active: string; onChange: (key: string) => void; extra?: ReactNode; lenTren?: boolean }) {
+  const oTren = useOTabTren(KHUNG_MOI && !!lenTren);
+  if (oTren)
+    return (
+      <>
+        {createPortal(
+          <div className="tabs">
+            {tabs.map((t) => (
+              <button key={t.key} type="button" className={active === t.key ? "on" : ""} onClick={() => onChange(t.key)}>
+                {t.label}
+                {!!t.count && <span className="c red">{t.count > 99 ? "99+" : t.count}</span>}
+              </button>
+            ))}
+          </div>,
+          oTren,
+        )}
+        {extra && <div className="flex justify-end mb-2">{extra}</div>}
+      </>
+    );
   if (extra)
     return (
       <div className="flex items-end gap-2 border-b border-[var(--line)] mb-4">

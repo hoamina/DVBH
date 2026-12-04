@@ -7134,3 +7134,17 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn dở: GĐ3 chuyển từng module (công cụ tác động xuống thanh việc đáy, nút Excel / bộ lọc riêng lên thanh trên, `<table>` thô → bảng chung, tên bảng
   `tieuDe` thay "Danh sách").
 - **Đã lên bản thật** 04/12/2026 · v1.707 · commit `663dca3` · Worker version `5b3b2c7a`; `/backlog`, `/users` trả 200.
+
+## 2026-12-04 (5) — v1.708: GĐ3 đợt 1 — Quản lý tồn sang khung Apple (tab trên, bộ lọc + Excel dải 2, thao tác thanh việc đáy)
+
+- Yêu cầu (nguyên văn): "Làm GĐ3". Làm từng màn, mỗi màn 1 lần lên bản thật — đợt này Quản lý tồn (theo thứ tự đã chốt).
+- Đã làm (dùng chung cho mọi màn sau): `Tabs` thêm `lenTren` (khung mới vẽ tab chữ kiểu kit vào `#tabs-tren`); `KhungMoi` thêm ô tab hàng 1, chuyển
+  headerExtra xuống dải 2 (`.dai2` = bộ lọc riêng + `#tb-tren`), đếm thanh việc (bỏ `nodock`); màn có tab: 2 ô tìm thu thành 🔍, < 1600px ẩn tiêu đề hàng 1, tab
+  gọn khoảng cách; `PaginatedTable` thêm `locTren` / `congCuTren`; `lib/giaoDienKhung.ts` xuất hằng `KHUNG_MOI`; script mới `frontend/scripts/i18n-them.mjs`
+  (thêm câu dịch giữ định dạng từ điển). Sửa lỗi v1.707: chip lọc cột trên điện thoại bị bẻ chữ dọc.
+  Quản lý tồn: 6 tab lên thanh trên; Danh sách chi tiết: Nhóm / tuổi / ô tìm ID + ⬇ Xuất Excel lên dải 2, "⟳ Đồng bộ trước khi tải" + trạng thái xuống thanh việc
+  đáy; Báo cáo: "🔄 Kiểm tra hôm nay" xuống thanh việc đáy. Bản cũ giữ nguyên.
+- Kiểm thử (local, dữ liệu thật): typecheck + build; 1440px: hàng tab vừa khít (910/910), 🔍 mở ô tìm + ẩn tab, dải 2 đúng nội dung, thanh việc đáy sát đáy
+  (900/900), bấm Đồng bộ cập nhật "Đã đồng bộ lúc …", tab Báo cáo đổi thanh việc + không trùng nút; 390px không tràn, chip 1 hàng; bản cũ: tab cũ, Đồng bộ + Excel
+  tại chỗ, không thanh đáy; 18 màn khác không lỗi JS / không tràn / không chồng (Sửa DT: tên dài cắt "…"). `--so-sanh` = Đủ 100%. Bảng kiểm: TON-01, 08, 11, 12, 13.
+- Còn dở: GĐ3 các màn tiếp theo (Chi tiết ca → Khảo sát → Tranh chấp → …).

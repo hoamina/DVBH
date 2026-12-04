@@ -275,6 +275,13 @@ trên (máy tính); chip "Cột: giá trị ×" của cột đang lọc nằm tr
 như cũ; ẩn-hiện / kéo đổi vị trí / đổi độ rộng cột lưu đúng khoá cũ `col-config:*`, `col-widths:*`. Ô không xuống dòng như bảng cũ (`table.dense`).
 Điện thoại: dạng thẻ (cột 1 = tiêu đề, 2 cột kế = dòng phụ, 3 cột sau = ô nhỏ có nhãn) + hàng chip lọc từng cột; nút "▦ Dạng bảng" xem đủ mọi cột.
 Bản cũ: bảng giữ nguyên.
+**GĐ3 — chuyển từng màn (từ v1.708)**: khung mới có **dải 2** dưới thanh trên = bộ lọc riêng của màn (headerExtra, trước ở hàng 1) + công cụ bảng chính;
+hàng 1 chừa chỗ cho **tab chữ** của màn (`Tabs lenTren`); màn có tab thì 2 ô tìm thu thành nút 🔍 (bấm mở, tạm ẩn tab) và < 1600px ẩn tiêu đề hàng 1.
+**Thanh việc đáy** (`components/ThanhViec`, kit) cố định sát đáy: viên đen = việc / nhóm đang xem, vai trò, mô tả 1 dòng, 1 nút chính, nút phụ (⋯).
+Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa lên dải 2.
+- **Quản lý tồn (v1.708)**: 6 tab lên thanh trên; Danh sách chi tiết: Nhóm / tuổi tồn / ô tìm ID + ⬇ Xuất Excel lên dải 2, "⟳ Đồng bộ trước khi tải" + trạng thái
+  đồng bộ ở thanh việc đáy (nhóm "Ca đã đóng" giữ hộp cũ vì không dùng bảng phân trang); Báo cáo: "🔄 Kiểm tra hôm nay" (tạm tính tỷ lệ GT) ở thanh việc đáy.
+  Nút Excel của từng thẻ báo cáo giữ cạnh thẻ. Bản cũ không đổi.
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 

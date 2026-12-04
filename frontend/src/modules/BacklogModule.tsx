@@ -27,6 +27,8 @@ import { exportRowsToExcel } from "../lib/exportExcel";
 import { useExportRunner } from "../hooks/useExportRunner";
 import { CASE_FIELD_LABELS } from "../lib/caseFieldLabels";
 import { useAuth } from "../auth/AuthContext";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 import { QLDVBH_FILTER_VALUE, KHU_VUC_AN_KHOI_BAO_CAO } from "../constants";
 import { useLocalStorageState } from "../hooks/useLocalStorageState";
 import { fmtGeneratedAt } from "../lib/formatSnapshotTime";
@@ -2378,7 +2380,7 @@ export function BacklogModule({
         );
       })()}
 
-      <Tabs active={view} onChange={setView} tabs={VIEWS} />
+      <Tabs active={view} onChange={setView} tabs={VIEWS} lenTren />
 
       {view === "ly-do-thang" ? (
         <ExplanationReasonReport khuVuc={khuVucFilter} />
@@ -2386,6 +2388,19 @@ export function BacklogModule({
         <BacklogAgeReportTab />
       ) : view === "bao-cao" ? (
         <>
+          {/* GĐ3 (v1.708): thao tác của tab Báo cáo ở thanh việc đáy (khung mới) */}
+          {KHUNG_MOI && (
+            <ThanhViec
+              buoc={tr("Báo cáo tồn")}
+              moTa={tamTinhQ.data ? tr("Đã tạm tính tỷ lệ giải trình hôm nay — số chính thức chốt lúc 17:30") : tr("Bấm 1 ô số để lọc thẳng xuống danh sách chi tiết.")}
+              chinh={homNayTrongThang && !homNayDaChot && monthlyTrendQ.data ? {
+                label: tamTinhQ.isFetching ? tr("Đang tính…") : tr("🔄 Kiểm tra hôm nay"),
+                onClick: () => void tamTinhQ.refetch(),
+                tat: tamTinhQ.isFetching,
+                title: tr("Tính tạm tỷ lệ giải trình hôm nay tại thời điểm bấm (số chính thức chốt lúc 17:30)"),
+              } : null}
+            />
+          )}
           <div className="mb-1 mt-2 flex items-center gap-2 flex-wrap">
             <span className="text-xs font-semibold text-[var(--ink-400)] uppercase tracking-wide">{tr("Tồn hiện tại")}</span>
             {isFrozenEligible && backlogDaily && (
@@ -2822,7 +2837,8 @@ export function BacklogModule({
                     <button type="button" className="focus-ring rounded px-1 text-sm text-[var(--ink-500)] hover:text-[var(--ink-900)]" onClick={() => { setTrendTu(""); setTrendDen(""); }} title={tr("Xoá khoảng ngày, xem theo tháng")}>×</button>
                   )}
                 </div>
-                {homNayTrongThang && !homNayDaChot && monthlyTrendQ.data && (
+                {/* GĐ3: khung mới -> nút này nằm ở thanh việc đáy (xem ThanhViec của tab Báo cáo) */}
+                {!KHUNG_MOI && homNayTrongThang && !homNayDaChot && monthlyTrendQ.data && (
                   <Btn
                     variant="ghost"
                     size="sm"
@@ -3115,7 +3131,11 @@ export function BacklogModule({
         />
       ) : (
         <div className="mt-2">
-          <div className="flex items-center gap-2 flex-wrap bg-[var(--surface)] border border-[var(--line)] rounded-xl px-3 py-2 mb-2">
+          {(() => {
+            // GĐ3 (v1.708, khung Apple mới): bộ lọc Nhóm / tuổi / ô tìm + Xuất Excel lên dải công cụ bảng (thanh trên); "Đồng bộ trước khi tải"
+            // (thao tác) xuống thanh việc đáy. Bản cũ / nhóm "Ca đã đóng" (không dùng bảng phân trang) giữ nguyên hộp cũ.
+            const locNhom = (
+              <>
             <span className="text-xs font-semibold text-[var(--ink-400)]">{tr("Nhóm:")}</span>
             <Select
               value={nhomKey}
@@ -3153,27 +3173,55 @@ export function BacklogModule({
                 className="focus-ring w-40 border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm"
               />
             )}
+              </>
+            );
+            const ttDongBo = dongBo.loi
+              ? tr("Lỗi đồng bộ: {0}", dongBo.loi)
+              : dongBo.luc
+                ? tr("Đã đồng bộ lúc {0}", fmtDateTime(dongBo.luc))
+                : "";
+            const nhanDongBo = dongBo.dang ? tr("⏳ Đang đồng bộ…") : tr("⟳ Đồng bộ trước khi tải");
+            const nutExcel = (
+              <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy || dongBo.dang}>
+                {exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}
+              </Btn>
+            );
+            const moiCoBang = KHUNG_MOI && dsTab !== "da-dong";
+            const tenNhom = nhomOptions.find((o) => o.value === nhomKey)?.label ?? tr("Danh sách chi tiết");
+            return (
+              <>
+          {!moiCoBang && (
+          <div className="flex items-center gap-2 flex-wrap bg-[var(--surface)] border border-[var(--line)] rounded-xl px-3 py-2 mb-2">
+            {locNhom}
             {dsTab !== "da-dong" && (
               <div className="ml-auto flex items-center gap-2">
                 <span
                   className={`text-[11px] ${dongBo.loi ? "text-[var(--coral-500)]" : "text-[var(--ink-400)]"}`}
                   title={tr("Ngày hàng về theo KV cập nhật ngay khi app EO gửi thay đổi; tồn kho mỗi 5 phút; ID đặt hàng gần nhất mỗi giờ.")}
                 >
-                  {dongBo.loi
-                    ? tr("Lỗi đồng bộ: {0}", dongBo.loi)
-                    : dongBo.luc
-                      ? tr("Đã đồng bộ lúc {0}", fmtDateTime(dongBo.luc))
-                      : ""}
+                  {ttDongBo}
                 </span>
                 <Btn variant="ghost" size="sm" onClick={dongBoTruocKhiTai} disabled={dongBo.dang || exportRunner.busy}>
-                  {dongBo.dang ? tr("⏳ Đang đồng bộ…") : tr("⟳ Đồng bộ trước khi tải")}
+                  {nhanDongBo}
                 </Btn>
-                <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy || dongBo.dang}>
-                  {exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}
-                </Btn>
+                {nutExcel}
               </div>
             )}
           </div>
+          )}
+          {moiCoBang && (
+            <ThanhViec
+              buoc={tenNhom}
+              vaiTro={auth.status === "authenticated" ? auth.user.vai_tro ?? undefined : undefined}
+              moTa={ttDongBo || tr("Bấm 1 dòng để mở ca và giải trình")}
+              chinh={{
+                label: nhanDongBo,
+                onClick: () => void dongBoTruocKhiTai(),
+                tat: dongBo.dang || exportRunner.busy,
+                title: tr("Ngày hàng về theo KV cập nhật ngay khi app EO gửi thay đổi; tồn kho mỗi 5 phút; ID đặt hàng gần nhất mỗi giờ."),
+              }}
+            />
+          )}
           {dsTab !== "da-dong" && (
             <div className="flex items-center gap-1.5 flex-wrap mb-2 text-xs">
               <span className="font-semibold text-[var(--ink-400)] mr-0.5">{tr("Bộ lọc:")}</span>
@@ -3250,8 +3298,14 @@ export function BacklogModule({
               totalUnfiltered={data?.total_chua_loc}
               optionalColumns={optionalCaseColumns}
               defaultVisibleOptionalKeys={["ly_do_ton_tranh_chap_gan_nhat"]}
+              tieuDe={tenNhom}
+              locTren={moiCoBang ? locNhom : undefined}
+              congCuTren={moiCoBang ? nutExcel : undefined}
             />
           )}
+              </>
+            );
+          })()}
         </div>
       )}
     </div>
