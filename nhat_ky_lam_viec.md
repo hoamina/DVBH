@@ -7163,3 +7163,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   tràn; bản cũ: nút ở chỗ cũ, không thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: CT-01, 03, 05, 07, CHUNG-11.
   Lưu ý kiểm: khung xem trước bị ẩn thì hiệu ứng mở tấm không chạy (tấm nằm ngoài màn) — hiện khung xem trước thì tấm trượt ra bình thường.
 - Còn dở: GĐ3 tiếp — Khảo sát → Tranh chấp → …
+- **Đã lên bản thật** 04/12/2026 · v1.709 · commit `6b247d3`; `/backlog?ca=…` trả 200.
