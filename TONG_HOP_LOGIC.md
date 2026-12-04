@@ -290,6 +290,9 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   lên dải 2 (module nay nhận headerExtra); ⬇ Xuất Excel của danh sách lên dải công cụ bảng (cả 3 bảng: Cần gọi / Quá hạn, Chờ QC · Đã xử lý · Vi phạm đã chốt,
   Lịch sử khảo sát); thanh việc đáy: nút chính "🎧 Vào chế độ gọi" (CSKH / TN CSKH / TBP CSKH / Admin), nút phụ "⇄ Gán CSKH hàng loạt" (TN / TBP CSKH, Admin;
   chỉ tab con Cần gọi). Tab con, thanh lọc nhanh và nút từng dòng (Báo cáo cuộc gọi, Phân công) giữ trong trang; màn Chế độ gọi giữ nguyên.
+- **Tranh chấp, KN (v1.711)**: 7 tab lên thanh trên; bộ chọn tháng dùng chung ở dải 2 (như trước, headerExtra); tab "Chờ xử lý": khu vực / tỉnh / nhóm KH / tìm
+  ID + "📥 Tải danh sách chi tiết" lên dải công cụ bảng, "📥 Import tranh chấp theo ID" (người có quyền import) ở thanh việc đáy. Tab Quản lý tiến trình và các tab
+  khác giữ hàng lọc / thẻ số trong trang. Dải 2 nhiều bộ lọc tự xuống dòng (không bóp chữ).
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 

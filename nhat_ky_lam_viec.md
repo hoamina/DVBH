@@ -7177,3 +7177,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Ghi nhận (có từ trước, không đổi trong đợt này): trên điện thoại hộp lọc nhanh của Danh sách khảo sát có hàng ô ngày rộng hơn thẻ chứa.
 - Còn dở: GĐ3 tiếp — Tranh chấp → …
 - **Đã lên bản thật** 04/12/2026 · v1.710 · commit `6915aa5`; `/survey` trả 200.
+
+## 2026-12-04 (8) — v1.711: GĐ3 đợt 4 — Tranh chấp, KN sang khung Apple
+
+- Yêu cầu (nguyên văn): "Làm Tranh chấp".
+- Đã làm: `TranhChapModule.tsx` (chỉ khi `KHUNG_MOI`): `Tabs lenTren`; tab Chờ xử lý: bộ lọc dùng chung `locChoXuLy` (khu vực, tỉnh / tỉnh cũ, nhóm KH, ID) +
+  `nutTaiChoXuLy` → `locTren` / `congCuTren` của bảng `tranh-chap-cho-xu-ly` (tên bảng "Chờ xử lý"); ThanhViec chính "📥 Import tranh chấp theo ID" / "Đóng import"
+  (`canImportTranhChap`). `gd/xanh-dvbh.css`: dải 2 cho xuống dòng, ô không co. 1 câu dịch mới. Bản cũ giữ nguyên.
+- Kiểm thử (local): 7 tab vừa khít (827/827); dải 2 = tháng + "CHỜ XỬ LÝ · x dòng · khu vực · tỉnh · nhóm KH · ID · Tải danh sách chi tiết · Cột" xuống 2 hàng,
+  không ô nào bị bóp; nút Import ở đáy mở / đóng khung import; Quản lý tồn / Khảo sát dải 2 vẫn 1 hàng (49px); 390px không tràn; bản cũ: Import / Tải / tìm ID tại chỗ,
+  không thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: TC-01, 06, 07.
+- Còn dở: GĐ3 tiếp — Ca thiếu linh kiện, Ca lặp, QL NSKX, Danh sách tổng, Sửa DT, Nạp gas, báo cáo, Hệ thống…

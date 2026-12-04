@@ -15231,5 +15231,6 @@
   "Bước {0} · {1}": ["Step {0} · {1}","Langkah {0} · {1}"],
   "✓ Đã đóng ca": ["✓ Case closed","✓ Kasus ditutup"],
   "Gọi lần lượt theo hàng đợi — ghi kết quả ngay sau mỗi cuộc": ["Call through the queue in order — record the result right after each call","Telepon berurutan sesuai antrean — catat hasil setelah setiap panggilan"],
-  "🎧 Vào chế độ gọi": ["🎧 Start calling","🎧 Mulai menelepon"]
+  "🎧 Vào chế độ gọi": ["🎧 Start calling","🎧 Mulai menelepon"],
+  "Bấm 1 dòng để tiếp nhận xử lý tranh chấp": ["Click a row to take over the dispute","Klik satu baris untuk menerima penanganan sengketa"]
 }

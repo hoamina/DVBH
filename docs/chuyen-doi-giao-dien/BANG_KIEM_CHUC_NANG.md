@@ -113,13 +113,13 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 ### 3.6 Tranh chấp, KN `tranh-chap`
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| TC-01 | Tab: Quản lý tiến trình · Chờ xác nhận AI · Luồng duyệt đổi trả · Theo dõi đổi trả · KN đổi máy · Tranh chấp bỏ qua | Trên (tab chữ) | [ ] |
+| TC-01 | Tab: Quản lý tiến trình · Chờ xác nhận AI · Luồng duyệt đổi trả · Theo dõi đổi trả · KN đổi máy · Tranh chấp bỏ qua | Trên (tab chữ) | [x] |
 | TC-02 | Trạng thái Chờ xử lý / Đang mở / Xử lý chưa xong / Đã kết thúc / Quá hạn / Sắp đến hạn / Quá hạn cập nhật ≥3 ngày; Được nhắc tên; **Của tôi** | Cột 2 | [ ] |
 | TC-03 | **Xác nhận AI**: Đúng là tranh chấp / Không phải / Bỏ qua / Bỏ xác nhận | Đáy | [ ] |
 | TC-04 | **Tiếp nhận xử lý** (popup), thêm log / log con, sửa phân loại / mức độ (Bình thường · Cao · Rất nghiêm trọng), kết quả + mức hài lòng | Đáy + Tấm | [ ] |
 | TC-05 | Luồng đổi trả: **Gán ca đổi**, Không có ca mới, **Kết thúc luồng** / Mở lại, **Đọc mail đổi trả** (thư trước / sau), nội dung đề xuất đổi | Đáy + Tấm | [ ] |
-| TC-06 | Import tranh chấp (`canImportTranhChap`) | ⋯ | [ ] |
-| TC-07 | Lọc khu vực / tỉnh / nhóm KH / tháng / bước / người đang xử lý / phân loại / mức độ (khoá `filters:tranh-chap-*`) | Trên | [ ] |
+| TC-06 | Import tranh chấp (`canImportTranhChap`) | ⋯ | [x] |
+| TC-07 | Lọc khu vực / tỉnh / nhóm KH / tháng / bước / người đang xử lý / phân loại / mức độ (khoá `filters:tranh-chap-*`) | Trên | [x] |
 | TC-08 | Xem tiến trình, xem bản gọn, xem ca sự vụ | Tấm | [ ] |
 | TC-09 | KSNB Đối tác chỉ **xem** | — | [ ] |
 

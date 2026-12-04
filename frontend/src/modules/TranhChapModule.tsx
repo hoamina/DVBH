@@ -24,6 +24,8 @@ import { exportRowsToExcel } from "../lib/exportExcel";
 import { shortKhuVuc, gopTheoKhuVuc } from "../lib/khuVucShortLabel";
 import { IdSerialSearchInput } from "../components/IdSerialSearchInput";
 import { ImportUploader } from "../components/ImportUploader";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 import { isVipKh, vipRowClassName, VipBadge } from "../lib/vipHighlight";
 import { usePersonDirectory, formatPersonDisplay } from "../lib/personDisplay";
 import { useDiaGioiLoc, useOnDiaGioiModeChange, NHAN_CAP_1, congDong } from "../lib/diaGioi";
@@ -1116,26 +1118,40 @@ export function TranhChapModule({
     <Select value={thangFilter} onChange={handleThangFilterChange} options={monthSelectOptions} />
   );
 
+  // GĐ3: bộ lọc tab "Chờ xử lý" dùng chung - bản cũ ở hàng lọc, khung mới lên dải công cụ bảng (locTren)
+  const locChoXuLy = (
+    <>
+      <KhuVucFilterControl value={khuVucFilter} onChange={(v) => { setKhuVucFilter(v); setPage(1); }} options={khuVucSelectOptions} myAreas={myAreas} />
+      <MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={tinhFilter} onChange={(v) => { setTinhFilter(v); setPage(1); }} options={tinhSelectOptions} />
+      <MultiSelectFilter label={tr("Nhóm KH")} value={nhomKhFilter} onChange={(v) => { setNhomKhFilter(v); setPage(1); }} options={nhomKhSelectOptions} />
+      <IdSerialSearchInput
+        value={idSearch}
+        onChange={(v) => {
+          setIdSearch(v);
+          setPage(1);
+        }}
+      />
+    </>
+  );
+  const nutTaiChoXuLy = (
+    <Btn variant="subtle" size="sm" onClick={handleExport} disabled={isExporting}>
+      {isExporting ? tr("📥 Đang tải...") : tr("📥 Tải danh sách chi tiết")}
+    </Btn>
+  );
+
   return (
     <div className="anim-in">
       {headerExtra ? createPortal(monthControl, headerExtra) : <div className="flex items-center gap-2 flex-wrap mb-2">{monthControl}</div>}
-      <Tabs active={view} onChange={setView} tabs={viewsWithCount} />
+      <Tabs active={view} onChange={setView} tabs={viewsWithCount} lenTren />
 
       {view === "cho-xu-ly" ? (
         <div className="mt-4">
           <div className="text-sm text-[var(--ink-600)] mb-4">
             {tr("Ca có")} <b>{tr("\"Nghi ngờ tranh chấp\"")}</b>  {tr("(điền bởi CRM khi đóng ca) hoặc")} <b>{tr("đã xác nhận thuộc diện \"Theo dõi đổi trả\"")}</b>{tr(", nhưng")} <b>{tr("chưa từng tạo tiến trình xử lý")}</b>{tr(". Sắp theo số ngày chờ giảm dần — ưu tiên xử lý ca chờ lâu nhất.")}</div>
+          {/* GĐ3 (v1.711, khung Apple mới): bộ lọc + "Tải danh sách chi tiết" lên dải công cụ bảng; "Import tranh chấp theo ID" ở thanh việc đáy. */}
+          {!KHUNG_MOI && (
           <div className="flex items-center gap-2 flex-wrap mb-4">
-            <KhuVucFilterControl value={khuVucFilter} onChange={(v) => { setKhuVucFilter(v); setPage(1); }} options={khuVucSelectOptions} myAreas={myAreas} />
-            <MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={tinhFilter} onChange={(v) => { setTinhFilter(v); setPage(1); }} options={tinhSelectOptions} />
-            <MultiSelectFilter label={tr("Nhóm KH")} value={nhomKhFilter} onChange={(v) => { setNhomKhFilter(v); setPage(1); }} options={nhomKhSelectOptions} />
-            <IdSerialSearchInput
-              value={idSearch}
-              onChange={(v) => {
-                setIdSearch(v);
-                setPage(1);
-              }}
-            />
+            {locChoXuLy}
             {canImportTranhChap && (
               <Btn variant="ghost" size="sm" onClick={() => setShowImport((v) => !v)}>
                 {showImport ? tr("Đóng import") : tr("📥 Import tranh chấp theo ID")}
@@ -1145,6 +1161,14 @@ export function TranhChapModule({
               {isExporting ? tr("📥 Đang tải...") : tr("📥 Tải danh sách chi tiết")}
             </Btn>
           </div>
+          )}
+          {KHUNG_MOI && canImportTranhChap && (
+            <ThanhViec
+              buoc={tr("Chờ xử lý")}
+              moTa={tr("Bấm 1 dòng để tiếp nhận xử lý tranh chấp")}
+              chinh={{ label: showImport ? tr("Đóng import") : tr("📥 Import tranh chấp theo ID"), onClick: () => setShowImport((v) => !v) }}
+            />
+          )}
           {/* CHOT 2026-08-12: import hang loat tranh chap theo ID - chi hien voi tai khoan duoc cap
               quyen (canImportTranhChap, xem migration 0052) hoac Admin, an mac dinh sau nut bat/tat
               (showImport) de khong choan man hinh voi da so nguoi dung khong dung tinh nang nay. */}
@@ -1395,6 +1419,9 @@ export function TranhChapModule({
             rowClassName={(c) => vipRowClassName(c.nhom_kh)}
             emptyText={tr("Không có ca nào đang chờ xử lý tranh chấp.")}
             storageKey="tranh-chap-cho-xu-ly"
+            tieuDe={tr("Chờ xử lý")}
+            locTren={KHUNG_MOI ? locChoXuLy : undefined}
+            congCuTren={KHUNG_MOI ? nutTaiChoXuLy : undefined}
           />
         </div>
       ) : view === "doi-may" ? (
