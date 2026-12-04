@@ -7148,3 +7148,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   (900/900), bấm Đồng bộ cập nhật "Đã đồng bộ lúc …", tab Báo cáo đổi thanh việc + không trùng nút; 390px không tràn, chip 1 hàng; bản cũ: tab cũ, Đồng bộ + Excel
   tại chỗ, không thanh đáy; 18 màn khác không lỗi JS / không tràn / không chồng (Sửa DT: tên dài cắt "…"). `--so-sanh` = Đủ 100%. Bảng kiểm: TON-01, 08, 11, 12, 13.
 - Còn dở: GĐ3 các màn tiếp theo (Chi tiết ca → Khảo sát → Tranh chấp → …).
+- **Đã lên bản thật** 04/12/2026 · v1.708 · commit `24733e2` · Worker version `114b3d56`; `/backlog`, `/survey` trả 200.
