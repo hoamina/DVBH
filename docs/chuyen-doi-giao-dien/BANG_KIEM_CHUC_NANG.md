@@ -133,16 +133,16 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 ### 3.8 Quản lý khảo sát `survey` (+ chế độ gọi `SurveyCallWorkspace`)
 | Mã | Chức năng | Chỗ mới | Đạt |
 |---|---|---|---|
-| KS-01 | Danh sách chi tiết · Báo cáo · Lịch sử khảo sát · Danh sách loại trừ · Theo dõi KTV loại trừ · Vi phạm đã chốt · Nhập Excel | Trên (tab) | [ ] |
+| KS-01 | Danh sách chi tiết · Báo cáo · Lịch sử khảo sát · Danh sách loại trừ · Theo dõi KTV loại trừ · Vi phạm đã chốt · Nhập Excel | Trên (tab) | [x] |
 | KS-02 | Nhóm: Cần gọi · Chưa gọi lần nào · Chờ gọi lại · Quá hạn khảo sát · Đã hẹn / chưa hẹn KH · Còn lỗi chưa gọi · Chờ QC chốt cấp 2 · Đã xử lý xong · Tất cả (≤120 ngày) | Cột 2 | [ ] |
-| KS-03 | **Vào chế độ gọi khảo sát**: hàng đợi, Ca trước / Bỏ qua, kết quả (Liên hệ thành công / Không nghe máy / Số sai / Không cần KS), Lỗi / Không lỗi, Gọi bổ sung, Gọi thêm ca chưa gán, Làm mới hàng đợi, Thoát | Màn riêng + Đáy | [ ] |
-| KS-04 | **Phân công khảo sát** (1 ca), **Gán CSKH hàng loạt** | Đáy | [ ] |
+| KS-03 | **Vào chế độ gọi khảo sát**: hàng đợi, Ca trước / Bỏ qua, kết quả (Liên hệ thành công / Không nghe máy / Số sai / Không cần KS), Lỗi / Không lỗi, Gọi bổ sung, Gọi thêm ca chưa gán, Làm mới hàng đợi, Thoát | Màn riêng + Đáy | [x] |
+| KS-04 | **Phân công khảo sát** (1 ca), **Gán CSKH hàng loạt** | Đáy | [x] |
 | KS-05 | QC **Chốt / Bỏ** vi phạm từ khảo sát | Đáy | [ ] |
 | KS-06 | Loại trừ: thêm / xoá loại trừ KTV, lọc hiệu lực | Đáy + Bảng | [ ] |
 | KS-07 | Import Excel khảo sát (Tải file mẫu, Chọn file…) | ⋯ | [ ] |
 | KS-08 | Báo cáo cuộc gọi; lọc ngày gọi / tháng / KTV / người khảo sát / nguồn CRM (3T, KRF) / tỉnh / huyện | Trên | [ ] |
 | KS-09 | Số điện thoại KTV (xem / sửa, sao chép) | Tấm | [ ] |
-| KS-10 | Tải danh sách hiện tại / Xuất Excel | Trên | [ ] |
+| KS-10 | Tải danh sách hiện tại / Xuất Excel | Trên | [x] |
 
 ### 3.9 Báo cáo vi phạm `bao-cao-vi-pham`
 | Mã | Chức năng | Chỗ mới | Đạt |

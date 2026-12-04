@@ -287,7 +287,7 @@ function MainApp({
       {active === "missing-parts" && <MissingPartsModule openCase={openCase} headerExtra={headerExtraEl} />}
       {active === "tranh-chap" && <TranhChapModule openCase={openCase} headerExtra={headerExtraEl} />}
       {active === "nap-gas" && <NapGasModule openCase={openCase} />}
-      {active === "survey" && <SurveyModule openCase={openCase} />}
+      {active === "survey" && <SurveyModule openCase={openCase} headerExtra={headerExtraEl} />}
       {active === "bao-cao-vi-pham" && <BaoCaoViPhamModule openCase={openCase} />}
       {active === "bao-cao-thang" && <BaoCaoThangModule />}
       {active === "ca-lap" && <CaLapModule openCase={openCase} role={role} />}

@@ -286,6 +286,10 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   v1/v2, Ngắn gọn/Mở rộng, ✕); **thanh việc đáy popup** = "Bước N · tên ngắn" (bước hiện tại của 8 bước, hoặc "✓ Đã đóng ca") + vai trò thường làm bước đó + câu
   tóm tắt; nút chính "+ Thêm giải trình" (người có quyền giải trình); nút phụ / ⋯: Tạo vi phạm thủ công, 🔗 Link CRM, 🔄 Đồng bộ lại (ca đã đóng, dữ liệu lưu
   máy), Hủy ca / Bỏ hủy ca (Admin). Các nút này không còn ở thanh tiêu đề / thẻ tóm tắt v2 / hàng "Lịch sử giải trình". Tấm ⋯ lớp 70 (trên popup 50).
+- **Quản lý khảo sát (v1.710)**: tab chính (Báo cáo · Danh sách chi tiết · Nhập Excel · Danh sách loại trừ · Theo dõi KTV loại trừ) lên thanh trên; bộ lọc khu vực
+  lên dải 2 (module nay nhận headerExtra); ⬇ Xuất Excel của danh sách lên dải công cụ bảng (cả 3 bảng: Cần gọi / Quá hạn, Chờ QC · Đã xử lý · Vi phạm đã chốt,
+  Lịch sử khảo sát); thanh việc đáy: nút chính "🎧 Vào chế độ gọi" (CSKH / TN CSKH / TBP CSKH / Admin), nút phụ "⇄ Gán CSKH hàng loạt" (TN / TBP CSKH, Admin;
+  chỉ tab con Cần gọi). Tab con, thanh lọc nhanh và nút từng dòng (Báo cáo cuộc gọi, Phân công) giữ trong trang; màn Chế độ gọi giữ nguyên.
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 

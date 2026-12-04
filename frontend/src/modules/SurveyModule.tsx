@@ -66,7 +66,10 @@ const SURVEY_EXPORT_LABELS: Record<string, string> = {
 // (SurveyCallWorkspace.tsx da import nguoc lai tu file nay).
 const KET_QUA_CUOC_GOI_OPTIONS = ["Liên hệ thành công", "Không nghe máy", "Số sai / không liên lạc được", "Không cần khảo sát"];
 import { QLDVBH_FILTER_VALUE } from "../constants";
+import { createPortal } from "react-dom";
 import { SurveyCallWorkspace } from "./SurveyCallWorkspace";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 import { useSurveyCandidates } from "../hooks/useSurveyCandidates";
 import { TinhHuyenFilterControl } from "../components/TinhHuyenFilterControl";
 import { useDiaGioiLoc, useOnDiaGioiModeChange, gomTheoDiaGioi, soSanhTen, NHAN_CAP_1, NHAN_CAP_2 } from "../lib/diaGioi";
@@ -356,7 +359,7 @@ interface ImportViPhamSummary {
 
 const PAGE_SIZE = 20;
 
-export function SurveyModule({ openCase }: { openCase: (id: string, tab?: string) => void }) {
+export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string, tab?: string) => void; headerExtra?: HTMLElement | null }) {
   const personDir = usePersonDirectory();
   const [view, setView] = useLocalStorageState("filters:survey-view", "bao-cao");
   const [tab, setTab] = useLocalStorageState("filters:survey-tab", "can-khao-sat");
@@ -981,6 +984,13 @@ export function SurveyModule({ openCase }: { openCase: (id: string, tab?: string
     await exportRowsToExcel(rows, `khao_sat_${tab}.xlsx`, "Data", SURVEY_EXPORT_LABELS);
   }
 
+  // GĐ3: nút Xuất Excel dùng chung - bản cũ ở thanh lọc nhanh, khung mới lên dải công cụ bảng (congCuTren)
+  const nutExcelKs = (
+    <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>
+      {exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}
+    </Btn>
+  );
+
   return (
     <div className="anim-in">
       <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
@@ -988,7 +998,9 @@ export function SurveyModule({ openCase }: { openCase: (id: string, tab?: string
           {tr("Các ca được hệ thống tự động gắn cờ")} <b>{tr("“nghi ngờ vi phạm – cần khảo sát”")}</b>{tr(". CSKH xác minh thực tế qua điện thoại trước khi kết luận có vi phạm hay không.")}</div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 flex-wrap mb-1 mt-2">
+      {/* GĐ3 (v1.710, khung Apple mới): bộ lọc khu vực lên dải 2 (headerExtra); "Vào chế độ gọi" + "Gán CSKH hàng loạt" ở thanh việc đáy. */}
+      {(() => {
+        const locKhuVuc = (
         <KhuVucFilterControl
           value={khuVucFilter}
           onChange={(v) => {
@@ -1002,13 +1014,29 @@ export function SurveyModule({ openCase }: { openCase: (id: string, tab?: string
           ]}
           myAreas={myAreas}
         />
-        {canSurvey && (
-          <Btn size="sm" onClick={() => setWorkspaceOpen(true)}>
-            {tr("🎧 Vào chế độ gọi khảo sát")}</Btn>
-        )}
-      </div>
+        );
+        if (KHUNG_MOI && headerExtra) return createPortal(locKhuVuc, headerExtra);
+        return (
+          <div className="flex items-center justify-between gap-2 flex-wrap mb-1 mt-2">
+            {locKhuVuc}
+            {!KHUNG_MOI && canSurvey && (
+              <Btn size="sm" onClick={() => setWorkspaceOpen(true)}>
+                {tr("🎧 Vào chế độ gọi khảo sát")}</Btn>
+            )}
+          </div>
+        );
+      })()}
+      {KHUNG_MOI && (canSurvey || (isLead && effectiveView === "danh-sach" && tab === "can-khao-sat")) && (
+        <ThanhViec
+          buoc={visibleViews.find((v) => v.key === effectiveView)?.label ?? tr("Quản lý khảo sát")}
+          vaiTro={role ?? undefined}
+          moTa={tr("Gọi lần lượt theo hàng đợi — ghi kết quả ngay sau mỗi cuộc")}
+          chinh={canSurvey ? { label: tr("🎧 Vào chế độ gọi"), title: tr("🎧 Vào chế độ gọi khảo sát"), onClick: () => setWorkspaceOpen(true) } : null}
+          phu={effectiveView === "danh-sach" && tab === "can-khao-sat" && isLead ? [{ label: tr("⇄ Gán CSKH hàng loạt"), onClick: () => setBulkAssignOpen(true) }] : []}
+        />
+      )}
 
-      <Tabs active={effectiveView} onChange={setView} tabs={visibleViews} />
+      <Tabs active={effectiveView} onChange={setView} tabs={visibleViews} lenTren />
 
       {effectiveView === "bao-cao" ? (
         <div className="mt-4">
@@ -1674,13 +1702,11 @@ export function SurveyModule({ openCase }: { openCase: (id: string, tab?: string
             )}
 
             <div className="flex items-center gap-2 ml-auto">
-              {tab === "can-khao-sat" && isLead && (
+              {!KHUNG_MOI && tab === "can-khao-sat" && isLead && (
                 <Btn variant="ghost" size="sm" onClick={() => setBulkAssignOpen(true)}>
                   {tr("⇄ Gán CSKH hàng loạt")}</Btn>
               )}
-              <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>
-                {exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}
-              </Btn>
+              {!KHUNG_MOI && nutExcelKs}
             </div>
           </div>
           {tab === "qua-han-khao-sat" && (
@@ -1762,6 +1788,7 @@ export function SurveyModule({ openCase }: { openCase: (id: string, tab?: string
                   rowKey={(row) => row.id}
                   emptyText={tr("Không có mục nào.")}
                   storageKey="survey-can-khao-sat"
+                  congCuTren={KHUNG_MOI ? nutExcelKs : undefined}
                 />
               );
             })()}
@@ -1926,6 +1953,7 @@ export function SurveyModule({ openCase }: { openCase: (id: string, tab?: string
                     rowKey={({ caseId }) => caseId}
                     emptyText={tr("Không có mục nào.")}
                     storageKey="survey-cho-qc-da-xu-ly"
+                    congCuTren={KHUNG_MOI ? nutExcelKs : undefined}
                   />
                 </>
               );
@@ -1993,6 +2021,7 @@ export function SurveyModule({ openCase }: { openCase: (id: string, tab?: string
                   rowKey={(r) => r.id}
                   emptyText={tr("Không có cuộc gọi nào trong tháng này.")}
                   storageKey="survey-lich-su-khao-sat"
+                  congCuTren={KHUNG_MOI ? nutExcelKs : undefined}
                 />
               );
             })()}

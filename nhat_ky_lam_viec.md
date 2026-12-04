@@ -7164,3 +7164,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Lưu ý kiểm: khung xem trước bị ẩn thì hiệu ứng mở tấm không chạy (tấm nằm ngoài màn) — hiện khung xem trước thì tấm trượt ra bình thường.
 - Còn dở: GĐ3 tiếp — Khảo sát → Tranh chấp → …
 - **Đã lên bản thật** 04/12/2026 · v1.709 · commit `6b247d3`; `/backlog?ca=…` trả 200.
+
+## 2026-12-04 (7) — v1.710: GĐ3 đợt 3 — Quản lý khảo sát sang khung Apple
+
+- Yêu cầu (nguyên văn): "Làm Khảo sát".
+- Đã làm: `SurveyModule.tsx` (chỉ khi `KHUNG_MOI`): `Tabs lenTren` cho tab chính; nhận prop `headerExtra` (App.tsx truyền) → bộ lọc khu vực portal lên dải 2; nút
+  "⬇ Xuất Excel" dùng chung (`nutExcelKs`) → `congCuTren` của 3 bảng; ThanhViec: chính "🎧 Vào chế độ gọi" (nhãn ngắn cho vừa điện thoại, title đủ câu), phụ
+  "⇄ Gán CSKH hàng loạt" (tab con Cần gọi, người dẫn đầu CSKH); ẩn các nút trùng tại chỗ. 2 câu dịch mới. Bản cũ giữ nguyên.
+- Kiểm thử (local): tab chính trên thanh trên; dải 2 có ô khu vực + "DANH SÁCH · x dòng · ⬇ Xuất Excel · Cột ▾"; thanh đáy đổi theo tab; "Gán CSKH hàng loạt" mở đúng
+  hộp; "Vào chế độ gọi" mở màn gọi (local không có ca chờ) và thoát được; 390px không tràn trang, viên bước gần đủ chữ; bản cũ: nút gọi / Excel / Gán tại chỗ, không
+  thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: KS-01, 03, 04, 10.
+- Ghi nhận (có từ trước, không đổi trong đợt này): trên điện thoại hộp lọc nhanh của Danh sách khảo sát có hàng ô ngày rộng hơn thẻ chứa.
+- Còn dở: GĐ3 tiếp — Tranh chấp → …
