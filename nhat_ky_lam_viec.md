@@ -7249,3 +7249,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   390px không tràn; bản cũ: Tự vá / Làm mới / ô tìm / Excel tại chỗ, không thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: USR-01, 04.
 - **Kết thúc GĐ3**: mọi màn đang bật trên menu đã sang khung mới (tab trên thanh trên khi vừa, bộ lọc + Excel dải 2, thao tác thanh việc đáy). Bảng kiểm: 54 mục đã tick
   qua kiểm thử, ~85 mục còn lại cần kiểm tay nghiệp vụ trên khung mới trước khi GĐ4 gỡ bản cũ. Chưa chuyển: Đặt mua LK / Đơn trả hàng (đang ẩn).
+- **Đã lên bản thật** 04/12/2026 · v1.716 · commit `fdd9467`; 4 đường dẫn nhóm Hệ thống trả 200.
