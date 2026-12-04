@@ -1,10 +1,15 @@
 import { useTranslation } from "react-i18next";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Card } from "./Card";
 import { Btn } from "./Btn";
 import { LoadingInline } from "./LoadingInline";
-import { LocCotPopover, locCotDangBat, type GiaTriLoc, type KieuLocCot, type LocCot } from "./LocCotPopover";
+import { LocCotPopover, locCotDangBat, tomTatLoc, GIA_TRI_TRONG, type GiaTriLoc, type KieuLocCot, type LocCot } from "./LocCotPopover";
+import { docKieuKhung } from "../../lib/giaoDienKhung";
+import { TamTruot, useChiemTb, useMayTinh } from "../../gd/ThanhTren";
+
+/** GĐ2 chuyển giao diện (v1.707): khung Apple mới -> bảng vẽ kiểu kit khung-giao-dien-3t; bản cũ giữ nguyên JSX cũ. Hằng theo lần tải trang. */
+const KHUNG_MOI = docKieuKhung() === "moi";
 import { tr } from "../../i18n/tr";
 
 export interface Column<T> {
@@ -119,6 +124,8 @@ interface PaginatedTableProps<T> {
   loadFilterValues?: (colKey: string) => Promise<GiaTriLoc[]>;
   /** Tong so dong khi CHUA ap loc cot (de hien "x / tong"). */
   totalUnfiltered?: number;
+  /** Ten bang (khung moi: hien tren dai cong cu bang o thanh tren). Khong truyen = "Danh sách". */
+  tieuDe?: ReactNode;
 }
 
 export function PaginatedTable<T>({
@@ -146,6 +153,7 @@ export function PaginatedTable<T>({
   onColFiltersChange,
   loadFilterValues,
   totalUnfiltered,
+  tieuDe,
 }: PaginatedTableProps<T>) {
   const soCotDangLoc = Object.values(colFilters ?? {}).filter(locCotDangBat).length;
   const datLocCot = (key: string, v: LocCot | undefined) => {
@@ -315,6 +323,193 @@ export function PaginatedTable<T>({
       )}
     </span>
   );
+
+  // ===== GĐ2 khung mới: hook goi KHONG dieu kien (thu tu hook co dinh), chi dung khi KHUNG_MOI =====
+  const idTuDong = useId();
+  const mayTinh = useMayTinh();
+  const slotTren = useChiemTb(storageKey ?? idTuDong, KHUNG_MOI && mayTinh);
+  const [tamCot, setTamCot] = useState(false);
+  const [xemBang, setXemBang] = useState(false);
+
+  if (KHUNG_MOI) {
+    const nhanGT = (col: Column<T>) => col.filterValueLabel ?? ((v: string) => (v === GIA_TRI_TRONG ? tr("(Trống)") : v));
+    const dangLoc = effectiveColumns
+      .concat(toggleableColumns.filter((c) => !effectiveColumns.includes(c)))
+      .filter((c) => c.filter && locCotDangBat(colFilters?.[c.filterKey ?? c.key]));
+    const demTxt = totalUnfiltered !== undefined && soCotDangLoc > 0 ? tr("{0} / {1} dòng", total, totalUnfiltered) : t("common.rows", { count: total });
+    const nutCot = storageKey ? (
+      <button type="button" className="btn sm xls" title={t("table.customizeTitle")} onClick={() => setTamCot(true)}>{tr("Cột ▾")}</button>
+    ) : null;
+    const ten = (<><div className="sec">{tieuDe ?? tr("Danh sách")}</div><span className="cnt tnum">{demTxt}</span></>);
+    const locPop = (col: Column<T>, nut: Parameters<typeof LocCotPopover>[0]["nut"]) => {
+      const k = col.filterKey ?? col.key;
+      const sortable = !!col.sortKey && !!onSortChange;
+      return (
+        <LocCotPopover
+          kieu={col.filter!}
+          tieuDe={col.header}
+          value={colFilters?.[k]}
+          onChange={(v) => datLocCot(k, v)}
+          layGiaTri={loadFilterValues ? () => loadFilterValues(k) : undefined}
+          nhanGiaTri={col.filterValueLabel}
+          sapXep={sortable ? { dangChon: sortBy === col.sortKey ? (sortDir ?? "asc") : null, onChon: (d) => onSortChange!(col.sortKey!, d) } : undefined}
+          nut={nut}
+        />
+      );
+    };
+    const coLoc = !!onColFiltersChange;
+    const oTrong = (noiDung: ReactNode) => (
+      <tr><td colSpan={effectiveColumns.length} className="empty">{noiDung}</td></tr>
+    );
+    const theRong = (noiDung: ReactNode) => <div className="empty">{noiDung}</div>;
+    const [c0, ...conLai] = effectiveColumns;
+    const phu = conLai.slice(0, 2);
+    const meta = conLai.slice(2, 5);
+    return (
+      <div className={`gd-p bang-moi${xemBang ? " xem-bang" : ""}`}>
+        {/* cong cu bang: may tinh + bang chinh -> dai thanh tren; con lai (bang phu, dien thoai) ngay tren bang */}
+        {slotTren
+          ? createPortal(<div className="tb-noi">{ten}<div className="sp" />{nutCot}</div>, slotTren)
+          : <div className="tbar">{ten}<div className="sp" />{nutCot}</div>}
+        {dangLoc.length > 0 && (
+          <div className="chiprow">
+            {dangLoc.map((c) => {
+              const k = c.filterKey ?? c.key;
+              return (
+                <span key={k} className="chip">{c.header}: {tomTatLoc(colFilters?.[k], nhanGT(c), c.filter!)}
+                  <button type="button" aria-label={tr("Xóa lọc cột này")} onClick={() => datLocCot(k, undefined)}>×</button></span>
+              );
+            })}
+            {dangLoc.length > 1 && <button type="button" className="lnk" onClick={() => onColFiltersChange?.({})}>{tr("✕ Xóa tất cả lọc cột")}</button>}
+          </div>
+        )}
+        {/* dien thoai: hang chip loc tung cot (popup loc co ca sap xep) + chuyen dang the / dang bang */}
+        <div className="mfil">
+          <button type="button" className={xemBang ? "bang" : ""} onClick={() => setXemBang((v) => !v)}>{xemBang ? tr("☰ Dạng thẻ") : tr("▦ Dạng bảng")}</button>
+          {coLoc && effectiveColumns.filter((c) => c.filter).map((c) => {
+            const k = c.filterKey ?? c.key;
+            const f = colFilters?.[k];
+            return (
+              <span key={k}>{locPop(c, ({ dangBat, mo, ref }) => (
+                <button type="button" ref={ref} className={dangBat ? "on" : sortBy && sortBy === c.sortKey ? "so" : ""} onClick={mo}>
+                  {c.header}{dangBat ? ": " + tomTatLoc(f, nhanGT(c), c.filter!) : ""}{sortBy && sortBy === c.sortKey ? (sortDir === "asc" ? " ▲" : " ▼") : ""} ▾
+                </button>
+              ))}</span>
+            );
+          })}
+        </div>
+        <div className={`tw${xemBang ? " keep" : ""}`}>
+          <table className="tbl">
+            <thead><tr>
+              {effectiveColumns.map((col, idx) => {
+                const isPinned = idx === 0 && col.key === pinnedColumn?.key;
+                const sortable = !!col.sortKey && !!onSortChange;
+                const isActive = sortable && sortBy === col.sortKey;
+                const width = colWidths[col.key];
+                const reorderable = !!storageKey && !isPinned;
+                const k = col.filterKey ?? col.key;
+                const loc = locCotDangBat(colFilters?.[k]);
+                return (
+                  <th
+                    key={col.key}
+                    style={storageKey ? { width, maxWidth: width } : undefined}
+                    className={`${col.className ?? ""} ${loc ? "act" : ""} ${dragOverKey === col.key ? "keo-toi" : ""}`}
+                    draggable={reorderable}
+                    onDragStart={reorderable ? (e) => { e.stopPropagation(); draggedColKey.current = col.key; } : undefined}
+                    onDragOver={reorderable ? (e) => { e.preventDefault(); if (draggedColKey.current && draggedColKey.current !== col.key) setDragOverKey(col.key); } : undefined}
+                    onDragLeave={reorderable ? () => setDragOverKey((x) => (x === col.key ? null : x)) : undefined}
+                    onDrop={reorderable ? (e) => { e.preventDefault(); handleColumnDrop(col.key); } : undefined}
+                    onDragEnd={reorderable ? () => { draggedColKey.current = null; setDragOverKey(null); } : undefined}
+                  >
+                    <span className="th">
+                      <button type="button" className="s" onClick={sortable ? () => handleSortClick(col) : undefined} style={sortable ? undefined : { cursor: "default" }}>
+                        {col.header}<span className="ar">{isActive ? (sortDir === "asc" ? "▲" : "▼") : ""}</span>
+                      </button>
+                      {col.filter && coLoc && locPop(col, ({ dangBat, mo, ref }) => (
+                        <button type="button" ref={ref} draggable={false} className={`f${dangBat ? " on" : ""}`}
+                          title={dangBat ? tr("Đang lọc cột này — bấm để sửa") : tr("Lọc / sắp xếp cột này")}
+                          aria-label={tr("Lọc / sắp xếp cột này")}
+                          onClick={(e) => { e.stopPropagation(); mo(); }} onMouseDown={(e) => e.stopPropagation()}>
+                          <svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z" /></svg>
+                        </button>
+                      ))}
+                    </span>
+                    {storageKey && (
+                      <span className="keo" draggable={false} title={t("table.resizeTitle")} onClick={(e) => e.stopPropagation()}
+                        onMouseDown={(e) => handleResizeStart(e, col.key, width ?? (e.currentTarget.parentElement as HTMLElement).offsetWidth)}><i /></span>
+                    )}
+                  </th>
+                );
+              })}
+            </tr></thead>
+            <tbody>
+              {isLoading && Array.from({ length: 6 }).map((_, i) => (
+                <tr key={`ske-${i}`}>{effectiveColumns.map((col) => <td key={col.key}><div className="ske" style={{ width: `${40 + ((i * 13) % 50)}%` }} /></td>)}</tr>
+              ))}
+              {!isLoading && isError && oTrong(<>
+                <div style={{ color: "var(--coral-600)", fontWeight: 600, marginBottom: 6 }}>{t("common.loadError")}</div>
+                {onRetry && <button type="button" className="btn sm" onClick={onRetry}>{t("common.retry")}</button>}
+              </>)}
+              {!isLoading && !isError && rows.length === 0 && oTrong(emptyText ?? t("common.noData"))}
+              {!isLoading && !isError && rows.map((row) => (
+                <tr key={rowKey(row)} className={`${onRowClick ? "ck" : ""} ${rowClassName?.(row) ?? ""}`} onClick={() => onRowClick?.(row)}>
+                  {effectiveColumns.map((col) => {
+                    const width = colWidths[col.key];
+                    return (
+                      <td key={col.key} style={storageKey && width ? { width, maxWidth: width, overflow: "hidden" } : undefined} className={col.className ?? ""}>
+                        {col.render(row)}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {/* dien thoai: the (cot dau = tieu de, 2 cot ke = dong phu, 3 cot sau = o nho co nhan); bam the = nhu bam dong */}
+        <div className="mcards">
+          {isLoading && theRong(<LoadingInline className="text-sm font-semibold justify-center" />)}
+          {!isLoading && isError && theRong(<>{t("common.loadError")} {onRetry && <button type="button" className="lnk" onClick={onRetry}>{t("common.retry")}</button>}</>)}
+          {!isLoading && !isError && rows.length === 0 && theRong(emptyText ?? t("common.noData"))}
+          {!isLoading && !isError && c0 && rows.map((row) => (
+            <div key={rowKey(row)} className={`mcard ${rowClassName?.(row) ?? ""}`} onClick={() => onRowClick?.(row)} style={onRowClick ? { cursor: "pointer" } : undefined}>
+              <div className="r1"><div className="t">{c0.render(row)}</div></div>
+              {phu.length > 0 && <div className="r2">{phu.map((c, i) => <span key={c.key}>{i > 0 && " · "}{c.render(row)}</span>)}</div>}
+              {meta.length > 0 && <div className="r4">{meta.map((c) => <div key={c.key}><i>{c.header}</i>{c.render(row)}</div>)}</div>}
+            </div>
+          ))}
+        </div>
+        <div className="tpg">
+          <span className="muted">
+            {total > 0 ? tr("Hiển thị {0}–{1} / {2}", (page - 1) * pageSize + 1, Math.min(total, page * pageSize), total) : t("common.rows", { count: 0 })}
+          </span>
+          <div className="sp" style={{ flex: 1 }} />
+          <button type="button" className="btn sm" disabled={page <= 1} onClick={() => onPageChange(1)} aria-label={tr("Trang đầu")}>«</button>
+          <button type="button" className="btn sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)} aria-label={tr("Trang trước")}>‹</button>
+          <span className="tnum">{tr("Trang {0} / {1}", page, totalPages)}</span>
+          <button type="button" className="btn sm" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} aria-label={tr("Trang sau")}>›</button>
+          <button type="button" className="btn sm" disabled={page >= totalPages} onClick={() => onPageChange(totalPages)} aria-label={tr("Trang cuối")}>»</button>
+        </div>
+        {tamCot && (
+          <TamTruot tieuDe={tr("Chọn cột hiển thị")} onClose={() => setTamCot(false)}>
+            <div className="muted" style={{ fontSize: 12.5, marginBottom: 8 }}>{t("table.dragHelp")}</div>
+            <div style={{ background: "var(--s100)", borderRadius: 12, padding: 6 }}>
+              {pinnedColumn && (
+                <label style={{ display: "flex", gap: 8, alignItems: "center", padding: "7px 8px", fontSize: 14, opacity: 0.6 }}>
+                  <input type="checkbox" checked disabled /> {pinnedColumn.header}
+                </label>
+              )}
+              {toggleableColumns.map((tc) => (
+                <label key={tc.key} style={{ display: "flex", gap: 8, alignItems: "center", padding: "7px 8px", fontSize: 14, cursor: "pointer" }}>
+                  <input type="checkbox" checked={resolvedOrder.includes(tc.key)} onChange={() => toggleColumn(tc.key)} /> {tc.header}
+                </label>
+              ))}
+            </div>
+          </TamTruot>
+        )}
+      </div>
+    );
+  }
 
   return (
     <Card className="overflow-hidden">

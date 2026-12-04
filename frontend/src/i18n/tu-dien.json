@@ -15213,5 +15213,15 @@
   "Việc cần làm": ["To-do","Tugas"],
   "thao tác khác": ["more actions","tindakan lain"],
   "Áp cho mọi màn. Lọc theo từng cột nằm trên tiêu đề bảng của từng màn.": ["Applies to every screen. Per-column filters are on each table header.","Berlaku untuk semua layar. Filter per kolom ada di judul tabel masing-masing layar."],
-  "✨ Dùng giao diện mới": ["✨ Use the new interface","✨ Gunakan tampilan baru"]
+  "✨ Dùng giao diện mới": ["✨ Use the new interface","✨ Gunakan tampilan baru"],
+  "Chọn cột hiển thị": ["Choose visible columns","Pilih kolom yang ditampilkan"],
+  "Cột ▾": ["Columns ▾","Kolom ▾"],
+  "Hiển thị {0}–{1} / {2}": ["Showing {0}–{1} / {2}","Menampilkan {0}–{1} / {2}"],
+  "Trang cuối": ["Last page","Halaman terakhir"],
+  "Trang sau": ["Next page","Halaman berikutnya"],
+  "Trang trước": ["Previous page","Halaman sebelumnya"],
+  "Trang {0} / {1}": ["Page {0} / {1}","Halaman {0} / {1}"],
+  "Trang đầu": ["First page","Halaman pertama"],
+  "▦ Dạng bảng": ["▦ Table view","▦ Tampilan tabel"],
+  "☰ Dạng thẻ": ["☰ Card view","☰ Tampilan kartu"]
 }

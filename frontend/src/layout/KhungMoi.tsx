@@ -212,6 +212,9 @@ export function KhungMoi({
               </button>
               <button className="fbtn" aria-label={tr("Bộ lọc")} onClick={() => setTam("boloc")}>≡<span>{tr("BỘ LỌC")}</span></button>
             </header>
+            {/* GĐ2 (v1.707): công cụ BẢNG CHÍNH của màn (tên bảng + "x / y dòng" + Cột ▾) — PaginatedTable tự đưa lên đây (useChiemTb, máy tính).
+                Luôn là dải mỏng thứ 2 dưới thanh trên vì hàng 1 của DVBH đã có 2 ô tìm + bộ lọc riêng của module. Rỗng thì ẩn. */}
+            <div className="tb-tren hang2 gd-p" id="tb-tren" />
             <div className="scroll">
               <div className="noi-dung-cu">{children}</div>
             </div>

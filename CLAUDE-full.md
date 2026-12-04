@@ -859,3 +859,6 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   CSS kit nạp bằng `?inline` chỉ khi khung mới (không import CSS kit kiểu thường — sẽ rò sang bản cũ). Router: `App.tsx` lấy module từ `location.pathname`,
   ca từ `?ca=` (effect dựng `caseStack` theo `location.key`; `openCase` đẩy state `{caMo, moi, tab}`, `pushCase` `{caMo}`; đóng / quay lại = lùi đúng số mục
   lịch sử app đã đẩy). Module mới thêm: khai báo ở `navConfig.ts` + `navMoi.ts`. `BangThongBao` / `GlobalSearch` (TopBar.tsx) dùng chung 2 khung.
+- **GĐ2 (v1.707)**: `PaginatedTable` có 2 nhánh vẽ theo hằng `KHUNG_MOI` (đọc cờ 1 lần lúc tải trang): bản mới markup kit + `useChiemTb` (bảng chính → `#tb-tren`
+  dải 2 trong `KhungMoi`), bản cũ JSX cũ. Hook của nhánh mới gọi KHÔNG điều kiện trước `if (KHUNG_MOI)`. Sửa logic cột / lọc / sắp → sửa phần dùng chung phía trên,
+  không nhân đôi. Muốn tên bảng trên dải 2: truyền `tieuDe`.

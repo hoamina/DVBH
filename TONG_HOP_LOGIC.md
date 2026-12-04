@@ -269,6 +269,12 @@ Cài đặt cá nhân): ở bản mới **gam màu / phông cá nhân không áp
 **Đường dẫn (router, cả 2 bản)**: mỗi module 1 đường dẫn `/<khoá module>` (vd `/backlog`, `/survey`); ca đang mở = `?ca=<ID>` — nút Back trình duyệt quay
 lại ca trước / đóng popup, tải lại trang hoặc gửi link vẫn mở đúng ca; khoá không có quyền → module đã lưu trên máy / module đầu tiên. Worker trả index.html
 cho mọi đường dẫn ngoài `/api/*` (`not_found_handling: single-page-application`).
+**Bảng dùng chung kiểu Apple (v1.707, GĐ2)**: ở khung mới, `PaginatedTable` (bảng phân trang chung, ~20 màn) vẽ theo kit — khung bo tròn, tiêu đề
+dính khi cuộn, mũi tên sắp xếp, nút phễu lọc, cột đang lọc tô cam; **bảng chính** của màn đưa "tên bảng · x / y dòng · Cột ▾" lên dải mỏng dưới thanh
+trên (máy tính); chip "Cột: giá trị ×" của cột đang lọc nằm trên bảng; phân trang « ‹ Trang x / y › ». Lọc / sắp xếp / phân trang **vẫn gửi lên server**
+như cũ; ẩn-hiện / kéo đổi vị trí / đổi độ rộng cột lưu đúng khoá cũ `col-config:*`, `col-widths:*`. Ô không xuống dòng như bảng cũ (`table.dense`).
+Điện thoại: dạng thẻ (cột 1 = tiêu đề, 2 cột kế = dòng phụ, 3 cột sau = ô nhỏ có nhãn) + hàng chip lọc từng cột; nút "▦ Dạng bảng" xem đủ mọi cột.
+Bản cũ: bảng giữ nguyên.
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 

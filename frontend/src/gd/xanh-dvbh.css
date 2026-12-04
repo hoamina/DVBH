@@ -57,3 +57,28 @@
 /* màn < 1600px: 3 bộ chọn phạm vi vào tấm ≡ BỘ LỌC (không đủ chỗ cạnh 2 ô tìm) */
 @media (max-width:1599px){ .gd .top .chi-may{display:none} }
 .gd .top .cong-cu-cu{min-width:0}
+
+/* ===== GĐ2 (v1.707): bảng dùng chung PaginatedTable kiểu kit ===== */
+/* dải mỏng thứ 2 dưới thanh trên: công cụ bảng chính của màn */
+.gd .tb-tren.hang2{display:flex;align-items:center;gap:8px;padding:7px 22px;background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.07);position:relative;z-index:4}
+.gd .tb-tren.hang2:empty{display:none}
+.gd .tb-tren.hang2 .tb-noi{flex:1}
+.gd .tb-tren.hang2 .tb-noi .sp{flex:1}
+/* giống bảng cũ (table.dense): ô không xuống dòng, KHÔNG cắt "…" như demo (giữ đủ nội dung) */
+.gd-p.bang-moi .tbl td{white-space:nowrap;max-width:none;overflow:visible;text-overflow:clip;vertical-align:middle}
+.gd-p.bang-moi .tbl th{white-space:nowrap;position:sticky}
+.gd-p.bang-moi .tbl th .keo{position:absolute;top:0;right:0;height:100%;width:9px;cursor:col-resize;display:flex;align-items:center;justify-content:center}
+.gd-p.bang-moi .tbl th .keo i{width:1px;height:55%;background:var(--line2)}
+.gd-p.bang-moi .tbl th .keo:hover i{background:var(--brand)}
+.gd-p.bang-moi .tbl th.keo-toi{background:var(--brand-soft)}
+.gd-p.bang-moi .tbl th .f.on{background:var(--amber-500);color:#fff}
+.gd-p.bang-moi .tw{max-height:calc(100dvh - 230px)}
+.gd-p.bang-moi .chiprow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 2px 8px}
+.gd-p.bang-moi .tbar{margin:6px 2px 8px}
+.gd-p.bang-moi .ske{height:13px;border-radius:6px;background:#eef0f4;animation:ske 1.2s ease-in-out infinite}
+@keyframes ske{50%{opacity:.5}}
+@media (max-width:979px){
+  .gd-p.bang-moi .tw.keep{display:block;max-height:none}
+  .gd-p.bang-moi.xem-bang .mcards{display:none}
+  .gd-p.bang-moi .mfil .bang{background:var(--brand-soft);color:var(--brand-dk);font-weight:650}
+}

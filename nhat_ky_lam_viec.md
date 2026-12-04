@@ -7118,3 +7118,18 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn dở: Giai đoạn 2 (bảng dùng chung kiểu kit, giữ phân trang server), Giai đoạn 3 (chuyển từng module: thanh việc đáy, công cụ bảng lên thanh trên).
 - **Đã lên bản thật** 04/12/2026 (giờ VN) · v1.706 · commit `593ec34` · Worker version `9ee18b81`. Kiểm sau deploy: `/backlog`, `/survey?ca=…` trả trang app (200),
   `/api/*` vẫn do Worker xử lý.
+
+## 2026-12-04 (4) — v1.707: Giai đoạn 2 chuyển giao diện Apple — bảng dùng chung kiểu kit (giữ phân trang server)
+
+- Yêu cầu (nguyên văn): "Làm GĐ2".
+- Đã làm: `components/ui/PaginatedTable.tsx` thêm nhánh vẽ khung mới (`KHUNG_MOI`, hằng theo lần tải trang) — markup kit (`.tw/.tbl/.th/.s/.ar/.f`,
+  chip, `.mfil`, `.mcards`, `.tpg`), dùng lại NGUYÊN logic cũ (cột ghim, ẩn / hiện, kéo vị trí, đổi độ rộng, lọc kiểu Excel `LocCotPopover`, sắp xếp,
+  phân trang server). Bảng chính đăng ký ô `#tb-tren` (`useChiemTb` của kit) → `layout/KhungMoi.tsx` thêm dải mỏng thứ 2 dưới thanh trên. Tấm "Chọn cột
+  hiển thị" thay menu ⚙ cũ (cùng khoá `col-config:*`). Prop mới `tieuDe` (tuỳ chọn). CSS riêng ở `gd/xanh-dvbh.css` (ô nowrap như `table.dense`, tay kéo cột,
+  dải 2, khung xương tải). 10 câu dịch mới. Bản cũ: JSX bảng không đổi.
+- Kiểm thử (local worker 8788 + vite, dữ liệu thật): typecheck + build xanh; 19 màn không lỗi JS, không tràn ngang; Quản lý tồn › Danh sách chi tiết: trang 2 /
+  143, sắp xếp "Tiếp nhận" (về trang 1), lọc Khu vực = MB2 → chip "Khu vực: MB2 ×", "262 / 1426 dòng", cột tô cam, chỉ còn MB2; × xoá chip; tấm Cột ẩn / bật
+  1 cột, lưu `col-config:backlog-list`; 390px: 10 thẻ, hàng chip lọc, "▦ Dạng bảng" ↔ "☰ Dạng thẻ", trang không tràn; bản cũ vẫn `table.dense`.
+  Máy kiểm bảng kiểm `--so-sanh` = Đủ 100%. Chưa kiểm tay: kéo đổi độ rộng / vị trí cột ở khung mới (logic dùng chung với bản cũ).
+- Còn dở: GĐ3 chuyển từng module (công cụ tác động xuống thanh việc đáy, nút Excel / bộ lọc riêng lên thanh trên, `<table>` thô → bảng chung, tên bảng
+  `tieuDe` thay "Danh sách").

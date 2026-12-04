@@ -593,6 +593,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Yêu cầu: chuyển xong phải còn **100% chức năng** đang có — bảng kiểm `docs/chuyen-doi-giao-dien/BANG_KIEM_CHUC_NANG.md` + máy kiểm
   `node frontend/scripts/kiem-ke-chuc-nang.mjs --so-sanh` (phải "Đủ 100%"). Chức năng bỏ / đổi phải được duyệt riêng (mục 6 bảng kiểm).
 - Giai đoạn 1 (v1.706): chỉ thay vỏ (3 cột, thanh trên, tấm trượt, điện thoại) + router + cờ mới / cũ; nội dung module giữ nguyên.
+- Giai đoạn 2 (v1.707): bảng phân trang chung kiểu Apple (lọc / sắp xếp / phân trang vẫn phía server, giữ cấu hình cột đã lưu), công cụ bảng chính lên dải
+  dưới thanh trên, điện thoại dạng thẻ + nút xem dạng bảng (không mất cột nào). Bảng tự viết riêng trong từng màn (`<table>` thô) chuyển ở GĐ3 cùng màn đó.
 - Giai đoạn sau: bảng dùng chung kiểu kit (vẫn phân trang / lọc phía server), rồi chuyển từng module (Quản lý tồn → Chi tiết ca → Khảo sát → Tranh chấp …),
   cuối cùng gỡ bản cũ + cờ khi bảng kiểm đạt 100%.
 

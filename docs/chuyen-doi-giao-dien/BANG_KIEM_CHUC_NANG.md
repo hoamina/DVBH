@@ -49,7 +49,7 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 | CHUNG-14 | Bảng chung `PaginatedTable`: **phân trang phía server**, lọc từng cột (chữ / chọn nhiều / số / ngày), sắp xếp, đổi độ rộng cột, ẩn / hiện / sắp lại cột (↑ ↓, Khôi phục mặc định), "x / y dòng", xoá lọc 1 cột / tất cả | Trên đầu bảng | Trên + Bảng | [ ] |
 | CHUNG-15 | **Xuất Excel**: chọn cột (Tải mặc định / Tải theo lựa chọn, mẫu lưu trên máy), mẫu **Form tồn**, **Mẫu tính báo cáo**, **Mẫu tính lương** | Nút ⬇ | Trên (↓ Excel) | [ ] |
 | CHUNG-16 | Bộ lọc **chọn nhiều** (khu vực, tỉnh / huyện, hãng, ngành, model, đối tác, nhóm KH…) | Thanh lọc | Trên (≡ BỘ LỌC) | [ ] |
-| CHUNG-17 | **Nhớ bộ lọc trên máy**: ~90 khoá `filters:*`, cấu hình cột `col-config:*`, độ rộng cột `col-widths:*` | localStorage | **Giữ nguyên tên khoá** (hoặc chuyển đổi 1 lần) | [ ] |
+| CHUNG-17 | **Nhớ bộ lọc trên máy**: ~90 khoá `filters:*`, cấu hình cột `col-config:*`, độ rộng cột `col-widths:*` | localStorage | **Giữ nguyên tên khoá** (hoặc chuyển đổi 1 lần) | [x] |
 | CHUNG-18 | Dữ liệu ca đã đóng đọc từ R2 + cache IndexedDB (`closedDataCache`) | Ngầm | Giữ | [ ] |
 | CHUNG-19 | Biểu đồ (Chart.js) — bấm cột / phân loại để lọc bảng | Báo cáo | Giữ + hiện số trên cột | [ ] |
 | CHUNG-20 | Phím tắt: Esc đóng popup / lọc; ← → chuyển đơn trong ngăn chi tiết; ↑ ↓ Enter chọn linh kiện; Enter lọc cột | Nhiều màn | Giữ | [ ] |
@@ -257,8 +257,8 @@ Phụ lục máy (chi tiết từng API / nút / tab theo module): [`PHU_LUC_KIE
 | Mã | Hành vi | Đạt |
 |---|---|---|
 | NGAM-01 | Tham số phạm vi tự gắn vào mọi lệnh API (`ganPhamVi` ở `api/client.ts`) | [ ] |
-| NGAM-02 | Mọi bảng lớn lọc / sắp / phân trang **trên server** — không tải toàn bộ về máy (ngân sách D1) | [ ] |
-| NGAM-03 | Khoá bộ lọc / cột đã lưu (CHUNG-17) đọc lại đúng sau khi đổi giao diện | [ ] |
+| NGAM-02 | Mọi bảng lớn lọc / sắp / phân trang **trên server** — không tải toàn bộ về máy (ngân sách D1) | [x] |
+| NGAM-03 | Khoá bộ lọc / cột đã lưu (CHUNG-17) đọc lại đúng sau khi đổi giao diện | [x] |
 | NGAM-04 | Khoá cuộn nền khi mở popup (`useLockBodyScroll`), điện thoại dùng chế độ gọn | [ ] |
 | NGAM-05 | `history.pushState` của Cửa sổ thông tin (nút Back không thoát app) | [ ] |
 | NGAM-06 | Không có đường dẫn sâu (URL) tới ca / module — nếu giao diện mới thêm router thì là chức năng MỚI, không được làm gãy cách mở hiện tại | [x] |
