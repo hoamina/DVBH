@@ -7176,3 +7176,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: KS-01, 03, 04, 10.
 - Ghi nhận (có từ trước, không đổi trong đợt này): trên điện thoại hộp lọc nhanh của Danh sách khảo sát có hàng ô ngày rộng hơn thẻ chứa.
 - Còn dở: GĐ3 tiếp — Tranh chấp → …
+- **Đã lên bản thật** 04/12/2026 · v1.710 · commit `6915aa5`; `/survey` trả 200.
