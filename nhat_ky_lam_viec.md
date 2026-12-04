@@ -7188,3 +7188,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   không ô nào bị bóp; nút Import ở đáy mở / đóng khung import; Quản lý tồn / Khảo sát dải 2 vẫn 1 hàng (49px); 390px không tràn; bản cũ: Import / Tải / tìm ID tại chỗ,
   không thanh đáy. Typecheck + build; `--so-sanh` = Đủ 100%. Bảng kiểm: TC-01, 06, 07.
 - Còn dở: GĐ3 tiếp — Ca thiếu linh kiện, Ca lặp, QL NSKX, Danh sách tổng, Sửa DT, Nạp gas, báo cáo, Hệ thống…
+- **Đã lên bản thật** 04/12/2026 · v1.711 · commit `e840ea1`; `/tranh-chap` trả 200.
