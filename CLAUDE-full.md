@@ -911,3 +911,9 @@ says ~2 months; a case closed 2026-09-30 still opened on 2026-12-05, so likely c
 `normalizeLichHen`): `parseAnhVideoOdoo` keeps `share_url` only if https (it goes into href/src); `OdooMediaTile` renders `<img loading=lazy referrerPolicy=no-referrer>`
 from `share_url` for images, `onError` -> illustration + href `/ts/media`; `OdooMediaLinks` keeps one `TrangThaiShare` per case ("chua_ro"/"con_han"/"het_han", any
 image loaded => con_han) so videos (never preloaded) link to `share_url` only when con_han. Caption switches by state (1 new i18n key).
+
+## Notification badge clears once seen (v1.725, 2026-12-05)
+
+- `lib/thongBaoDaXem.ts useThongBaoChuaXem(email, tong)` → `{ soMoi, danhDauDaXem }`; `tong` = `/notifications/count` canGiaiTrinh + choQc. localStorage
+  `dvbh_tb_da_xem:<email>`: first load / total drops below → baseline = total; badge = max(0, total − baseline); opening the panel sets baseline = total.
+  Used by `layout/KhungMoi.tsx` (bell "+N", mobile grid button) and `layout/TopBar.tsx` (red dot). Server count / panel content unchanged.

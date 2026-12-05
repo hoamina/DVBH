@@ -286,7 +286,9 @@ bo góc lớn hơn, nút chính viên thuốc, thanh trên kính mờ, menu bên
 (`layout/KhungMoi.tsx`): cột 1 thanh icon xanh (`#4aa0f6 → #2275d6`) = 7 nhóm (Tổng quan · Quản lý tồn · Tranh chấp · Khảo sát · Linh kiện · Vận hành ·
 Hệ thống — `layout/navMoi.ts`, chỉ xếp lại module sẵn có, quyền module không đổi); cột 2 = module của nhóm kèm số đếm (cùng `/notifications/count` như menu
 cũ); thanh trên = tiêu đề module + chỗ bộ lọc riêng của module (headerExtra) + ô tìm ca ID/Serial + tra tồn LK + ≡ BỘ LỌC (Quốc gia / Phạm vi / Địa giới;
-màn ≥ 1600px hiện thẳng trên thanh); Thông báo, Tài khoản (ngôn ngữ, cài app, đăng xuất, đổi giao diện) là tấm trượt; điện thoại < 980px: thanh ứng dụng
+màn ≥ 1600px hiện thẳng trên thanh); Thông báo, Tài khoản (ngôn ngữ, cài app, đăng xuất, đổi giao diện) là tấm trượt. **Huy hiệu Thông báo** (v1.725,
+cả giao diện cũ / mới) chỉ đếm phần TĂNG THÊM của (cần giải trình + chờ QC chốt) so với lần mở bảng Thông báo gần nhất ("+N"); mở bảng = đã xem → mất số;
+tổng giảm thì mốc hạ theo (localStorage `dvbh_tb_da_xem:<email>`, theo tài khoản + máy); điện thoại < 980px: thanh ứng dụng
 xanh + tấm lưới chuyển mục. Nội dung 21 module và popup chi tiết ca **giữ nguyên** (chuyển dần ở giai đoạn sau). CSS khung (`gd/demo.css`, `gd/bo-sung.css`
 của kit + `gd/xanh-dvbh.css`) chỉ nạp khi đang ở khung mới.
 **Cờ Giao diện mới / cũ** lưu theo máy (localStorage `dvbh_giao_dien_khung` = `moi` | `cu`, `lib/giaoDienKhung.ts`; đổi ở Tài khoản, menu tài khoản bản cũ,

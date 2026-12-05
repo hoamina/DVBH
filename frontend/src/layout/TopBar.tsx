@@ -18,6 +18,7 @@ import { NgonNguSwitcher } from "../components/NgonNguSwitcher";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { doiKieuKhung } from "../lib/giaoDienKhung";
+import { useThongBaoChuaXem } from "../lib/thongBaoDaXem";
 
 interface DeltaBucket {
   baseline: number;
@@ -239,7 +240,8 @@ export function TopBar({
     queryFn: () => api.get<{ canGiaiTrinh: number; choQc: number }>("/notifications/count"),
     refetchInterval: 5 * 60_000,
   });
-  const notifCount = (counts?.canGiaiTrinh ?? 0) + (counts?.choQc ?? 0);
+  // Cham do chi bao khi co phan TANG THEM tu lan mo bang truoc (lib/thongBaoDaXem.ts, 2026-12-05).
+  const { soMoi: notifCount, danhDauDaXem } = useThongBaoChuaXem(user.email, counts ? counts.canGiaiTrinh + counts.choQc : undefined);
 
 
   useEffect(() => {
@@ -316,7 +318,10 @@ export function TopBar({
         </button>
         <div className="relative" onClick={(e) => e.stopPropagation()}>
           <button
-            onClick={() => setNotifOpen(!notifOpen)}
+            onClick={() => {
+              if (!notifOpen) danhDauDaXem();
+              setNotifOpen(!notifOpen);
+            }}
             className="focus-ring relative w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center text-[var(--ink-600)]"
             title={t("topbar.notifications")}
           >

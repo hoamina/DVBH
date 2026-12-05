@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { useThongBaoChuaXem } from "../lib/thongBaoDaXem";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -104,7 +105,8 @@ export function KhungMoi({
     refetchInterval: 5 * 60_000,
   });
   const demModule = (k: string) => (counts && DEM_THEO_MODULE[k] ? DEM_THEO_MODULE[k](counts) : null);
-  const soThongBao = (counts?.canGiaiTrinh ?? 0) + (counts?.choQc ?? 0);
+  // Huy hieu Thong bao chi dem phan TANG THEM tu lan mo bang truoc (lib/thongBaoDaXem.ts, 2026-12-05) - het "999+" thuong truc.
+  const { soMoi: soThongBao, danhDauDaXem } = useThongBaoChuaXem(user.email, counts ? counts.canGiaiTrinh + counts.choQc : undefined);
 
   // nhóm gốc chỉ giữ module được phép
   const dsNhom = useMemo(
@@ -159,7 +161,7 @@ export function KhungMoi({
             <b>{nhomDang?.label ?? "DVBH"}</b>
             <button className="ib" aria-label={tr("Chuyển mục")} onClick={() => setTam("luoi")}>
               <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></svg>
-              {soThongBao > 0 && <span className="bd">{soThongBao > 99 ? "99+" : soThongBao}</span>}
+              {soThongBao > 0 && <span className="bd">+{soThongBao > 99 ? "99" : soThongBao}</span>}
             </button>
             <span className="av" role="button" onClick={() => setTam("taikhoan")}>{chuDau(tenNguoi)}</span>
           </div>
@@ -170,8 +172,8 @@ export function KhungMoi({
               onClick={() => allowedModules.includes("dashboard") && setActive("dashboard")} />
             {dsNhom.filter((n) => !n.day).map(mucGoc)}
             <div className="sp" />
-            <a role="button" title={t("topbar.notifications")} onClick={() => setTam("thongbao")}>
-              <I.bell />{tr("Thông báo")}{soThongBao > 0 && <span className="bd">{so(soThongBao)}</span>}
+            <a role="button" title={t("topbar.notifications")} onClick={() => { danhDauDaXem(); setTam("thongbao"); }}>
+              <I.bell />{tr("Thông báo")}{soThongBao > 0 && <span className="bd">+{so(soThongBao)}</span>}
             </a>
             {dsNhom.filter((n) => n.day).map(mucGoc)}
             <a role="button" title={tenNguoi} onClick={() => setTam("taikhoan")}>

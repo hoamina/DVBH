@@ -626,3 +626,10 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   thử tải, lỗi thì quay về.
 - Video không tải trước (nặng); bấm mở link công khai nếu ảnh cùng ca còn hạn.
 - Dòng chú thích đổi theo trạng thái: "bấm để xem ảnh gốc ở tab mới" / "bấm để mở ở tab mới (cần đăng nhập OCRM)".
+
+## 24. Huy hiệu Thông báo tự xoá khi đã xem (chốt 2026-12-05, v1.725)
+
+- Yêu cầu (nguyên văn): "sao thông báo lúc nào cũng +999. thông báo này tự clear đi".
+- Nguyên nhân: huy hiệu = tổng tồn đọng (cần giải trình + chờ QC chốt) trong phạm vi xem — Admin ~1.400 → luôn "999+", không giảm khi đã xem.
+- Chốt: huy hiệu chỉ hiện **số tăng thêm** kể từ lần mở bảng Thông báo gần nhất ("+N", tối đa "+999+"); mở bảng = đã xem → mất số. Tổng giảm thì mốc hạ
+  theo. Lưu theo tài khoản trên từng máy. Áp cho nút Thông báo + nút lưới điện thoại (giao diện mới) và chấm đỏ chuông (giao diện cũ). Nội dung bảng không đổi.
