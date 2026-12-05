@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { BangMay } from "../components/ui/BangMay";
 import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
@@ -509,53 +510,30 @@ export function BaoCaoViPhamModule({ openCase, headerExtra }: { openCase: (id: s
             >
               {tr("⬇ Xuất Excel")}</Btn>
           </div>
-          <table className="dense w-full text-sm">
-            <thead>
-              <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                <th className="py-2 pr-3">{nhomLabel}</th>
-                <th className="py-2 pr-3" title={tr("Số ca có thời gian hoàn thành trong tháng - gồm ca Hoàn thành và ca Không hoàn thành (hủy) XLSC. Không áp dụng khi phân tích theo Kết quả cấp 1.")}>
-                  {tr("Ca đóng trong tháng")}</th>
-                <th className="py-2 pr-3">{tr("SL ghi nhận")}</th>
-                <th className="py-2 pr-3">{tr("SL đã chốt")}</th>
-                <th className="py-2 pr-3">{tr("SL đã bỏ")}</th>
-                <th className="py-2 pr-3">{tr("% Đã chốt")}</th>
-                <th className="py-2 pr-3" title={tr("SL vi phạm đã chốt / Ca đóng trong tháng × 100")}>{tr("Tỷ lệ chốt lỗi")}</th>
-                <th className="py-2 pr-3">{tr("Tổng điểm thẻ")}</th>
-                <th className="py-2 pr-3">{tr("Ca KTV đã giải trình")}</th>
-                <th className="py-2 pr-3">{tr("Ca GS đã giải trình")}</th>
-                <th className="py-2 pr-3">{tr("Ca chờ giải trình")}</th>
-                <th className="py-2 pr-3">{tr("Tỷ lệ giải trình")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(daChieu?.rows ?? []).map((r) => (
-                <tr key={r.nhom} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50">
-                  <td className="py-2 pr-3 font-semibold">{nhom === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</td>
-                  <td className="py-2 pr-3 font-mono">{r.soCaDong ?? "—"}</td>
-                  <td className="py-2 pr-3 font-mono">{r.soGhiNhan}</td>
-                  <td className="py-2 pr-3 font-mono">{r.soDaChot}</td>
-                  <td className="py-2 pr-3 font-mono">{r.soDaBo}</td>
-                  <td className="py-2 pr-3 font-mono" style={{ backgroundColor: heatBg(r.tyLeDaChot) }}>
-                    {r.tyLeDaChot}%
-                  </td>
-                  <td className="py-2 pr-3 font-mono">{r.tyLeChotLoi == null ? "—" : `${r.tyLeChotLoi}%`}</td>
-                  <td className="py-2 pr-3 font-mono">{r.tongDiemThe}</td>
-                  <td className="py-2 pr-3 font-mono">{r.soKtvGiaiTrinh}</td>
-                  <td className="py-2 pr-3 font-mono">{r.soGsGiaiTrinh}</td>
-                  <td className="py-2 pr-3 font-mono" style={{ backgroundColor: r.soChoGiaiTrinh ? "var(--amber-100)" : undefined }}>
-                    {r.soChoGiaiTrinh}
-                  </td>
-                  <td className="py-2 pr-3 font-mono">{r.tyLeGiaiTrinh}%</td>
-                </tr>
-              ))}
-              {(daChieu?.rows ?? []).length === 0 && (
-                <tr>
-                  <td colSpan={12} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                    {tr("Không có dữ liệu.")}</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột; ô màu nhiệt giữ dạng viên trong ô */}
+          <BangMay<DaChieuRow>
+            key={nhom}
+            rows={daChieu?.rows ?? []}
+            rowKey={(r) => r.nhom}
+            storageKey="bao-cao-vi-pham-da-chieu"
+            tieuDe={tr("Phân tích theo")}
+            emptyText={tr("Không có dữ liệu.")}
+            soDongTrang={50}
+            cot={[
+              { key: "nhom", header: nhomLabel, kieu: "text", lay: (r) => (nhom === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom), render: (r) => <span className="font-semibold">{nhom === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</span> },
+              { key: "soCaDong", header: <span title={tr("Số ca có thời gian hoàn thành trong tháng - gồm ca Hoàn thành và ca Không hoàn thành (hủy) XLSC. Không áp dụng khi phân tích theo Kết quả cấp 1.")}>{tr("Ca đóng trong tháng")}</span>, kieu: "number", render: (r) => <span className="font-mono">{r.soCaDong ?? "—"}</span> },
+              { key: "soGhiNhan", header: tr("SL ghi nhận"), kieu: "number", render: (r) => <span className="font-mono">{r.soGhiNhan}</span> },
+              { key: "soDaChot", header: tr("SL đã chốt"), kieu: "number", render: (r) => <span className="font-mono">{r.soDaChot}</span> },
+              { key: "soDaBo", header: tr("SL đã bỏ"), kieu: "number", render: (r) => <span className="font-mono">{r.soDaBo}</span> },
+              { key: "tyLeDaChot", header: tr("% Đã chốt"), kieu: "number", render: (r) => <span className="font-mono inline-block px-1.5 rounded" style={{ backgroundColor: heatBg(r.tyLeDaChot) }}>{r.tyLeDaChot}%</span> },
+              { key: "tyLeChotLoi", header: <span title={tr("SL vi phạm đã chốt / Ca đóng trong tháng × 100")}>{tr("Tỷ lệ chốt lỗi")}</span>, kieu: "number", render: (r) => <span className="font-mono">{r.tyLeChotLoi == null ? "—" : `${r.tyLeChotLoi}%`}</span> },
+              { key: "tongDiemThe", header: tr("Tổng điểm thẻ"), kieu: "number", render: (r) => <span className="font-mono">{r.tongDiemThe}</span> },
+              { key: "soKtvGiaiTrinh", header: tr("Ca KTV đã giải trình"), kieu: "number", render: (r) => <span className="font-mono">{r.soKtvGiaiTrinh}</span> },
+              { key: "soGsGiaiTrinh", header: tr("Ca GS đã giải trình"), kieu: "number", render: (r) => <span className="font-mono">{r.soGsGiaiTrinh}</span> },
+              { key: "soChoGiaiTrinh", header: tr("Ca chờ giải trình"), kieu: "number", render: (r) => <span className="font-mono inline-block px-1.5 rounded" style={{ backgroundColor: r.soChoGiaiTrinh ? "var(--amber-100)" : undefined }}>{r.soChoGiaiTrinh}</span> },
+              { key: "tyLeGiaiTrinh", header: tr("Tỷ lệ giải trình"), kieu: "number", render: (r) => <span className="font-mono">{r.tyLeGiaiTrinh}%</span> },
+            ]}
+          />
         </Card>
       )}
 
@@ -580,42 +558,23 @@ export function BaoCaoViPhamModule({ openCase, headerExtra }: { openCase: (id: s
             >
               {tr("⬇ Xuất Excel")}</Btn>
           </div>
-          <table className="dense w-full text-sm">
-            <thead>
-              <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                <th className="py-2 pr-3">{tr("Tên KTV")}</th>
-                <th className="py-2 pr-3">ID KTV</th>
-                <th className="py-2 pr-3">{tr("Khu vực")}</th>
-                <th className="py-2 pr-3">{tr("Số vi phạm")}</th>
-                <th className="py-2 pr-3">{tr("Tổng điểm")}</th>
-                <th className="py-2 pr-3">{tr("Thẻ hiện tại")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(diemThe?.rows ?? []).map((r) => {
-                const { id, ten } = parseKtv(r.kyThuatVien);
-                const coTheDo = tinhThe(r.tongDiem).do > 0;
-                return (
-                  <tr key={r.kyThuatVien} className={`border-b border-[var(--line)] last:border-0 hover:bg-slate-50 ${coTheDo ? "bg-[var(--coral-100)]/40" : ""}`}>
-                    <td className="py-2 pr-3 font-semibold">{ten}</td>
-                    <td className="py-2 pr-3 font-mono text-xs text-[var(--ink-400)]">{id}</td>
-                    <td className="py-2 pr-3">{r.khuVuc ? shortKhuVuc(r.khuVuc) : "—"}</td>
-                    <td className="py-2 pr-3 font-mono">{r.soViPham}</td>
-                    <td className="py-2 pr-3 font-mono font-bold">{r.tongDiem}</td>
-                    <td className="py-2 pr-3">
-                      <TheBadge diem={r.tongDiem} />
-                    </td>
-                  </tr>
-                );
-              })}
-              {(diemThe?.rows ?? []).length === 0 && (
-                <tr>
-                  <td colSpan={6} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                    {tr("Không có dữ liệu.")}</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột */}
+          <BangMay<DiemTheRow>
+            rows={diemThe?.rows ?? []}
+            rowKey={(r) => r.kyThuatVien}
+            rowClassName={(r) => (tinhThe(r.tongDiem).do > 0 ? "bg-[var(--coral-100)]/40" : "")}
+            storageKey="bao-cao-vi-pham-diem-the"
+            tieuDe={tr("Điểm thẻ KTV")}
+            emptyText={tr("Không có dữ liệu.")}
+            cot={[
+              { key: "ten", header: tr("Tên KTV"), kieu: "text", lay: (r) => parseKtv(r.kyThuatVien).ten, render: (r) => <span className="font-semibold">{parseKtv(r.kyThuatVien).ten}</span> },
+              { key: "id", header: "ID KTV", kieu: "text", lay: (r) => parseKtv(r.kyThuatVien).id, render: (r) => <span className="font-mono text-xs text-[var(--ink-400)]">{parseKtv(r.kyThuatVien).id}</span> },
+              { key: "khuVuc", header: tr("Khu vực"), kieu: "list", lay: (r) => (r.khuVuc ? shortKhuVuc(r.khuVuc) : null), render: (r) => (r.khuVuc ? shortKhuVuc(r.khuVuc) : "—") },
+              { key: "soViPham", header: tr("Số vi phạm"), kieu: "number", render: (r) => <span className="font-mono">{r.soViPham}</span> },
+              { key: "tongDiem", header: tr("Tổng điểm"), kieu: "number", render: (r) => <span className="font-mono font-bold">{r.tongDiem}</span> },
+              { key: "the", header: tr("Thẻ hiện tại"), kieu: "list", lay: (r) => ((d: number) => { const t = tinhThe(d); return t.do ? "Thẻ đỏ" : t.vang ? "Thẻ vàng" : t.hong ? "Thẻ hồng" : "Chưa có thẻ"; })(r.tongDiem), filterValueLabel: (v) => tr(v), render: (r) => <TheBadge diem={r.tongDiem} /> },
+            ]}
+          />
         </Card>
       )}
 

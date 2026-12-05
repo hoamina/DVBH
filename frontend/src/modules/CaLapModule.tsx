@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { BangMay } from "../components/ui/BangMay";
 import { ThanhViec } from "../components/ThanhViec";
 import { useMemo, useState } from "react";
 import { useThangHopLe } from "../lib/thangHopLe";
@@ -527,133 +528,68 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
               >
                 {tr("⬇ Xuất Excel")}</Btn>
             </div>
-            <div className="overflow-x-auto">
-              <table className="dense w-full text-sm">
-                <thead>
-                  <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                    <th className="py-2 pr-3">{tr("Khu vực")}</th>
-                    <th className="py-2 pr-3">{tr("Tổng cần rà soát")}</th>
-                    <th className="py-2 pr-3">{tr("Serial chuẩn")}</th>
-                    <th className="py-2 pr-3">Serial sai</th>
-                    <th className="py-2 pr-3">{tr("Tỷ lệ sai")}</th>
-                    <th className="py-2 pr-3">{tr("Ca lặp")}</th>
-                    <th className="py-2 pr-3">{tr("Serial lặp")}</th>
-                    <th className="py-2 pr-3" style={{ minWidth: 140 }}>
-                      {tr("Tồn đọng")}</th>
-                    <th className="py-2 pr-3">{tr("Đã giải trình")}</th>
-                    <th className="py-2 pr-3">{tr("Lỗi lặp đã chốt")}</th>
-                    <th className="py-2 pr-3">{tr("Cần GS / QC xử lý")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortedKhuVucRows.length > 0 &&
-                    (() => {
-                      const totalRate = pct(khuVucTotal.con_dong, khuVucTotal.lap_n);
-                      const totalColor = conDongColor(totalRate);
-                      return (
-                        <tr className="border-b border-[var(--line)] bg-slate-50 font-bold">
-                          <td className="py-2 pr-3">{tr("Tổng cộng")}</td>
-                          <td className="py-2 pr-3 font-mono">{khuVucTotal.raSoat}</td>
-                          <td className="py-2 pr-3 font-mono">{khuVucTotal.valid_serial}</td>
-                          <td className="py-2 pr-3 font-mono">{khuVucTotal.serial_sai}</td>
-                          <td className="py-2 pr-3 font-mono">{pct(khuVucTotal.serial_sai, khuVucTotal.raSoat)}%</td>
-                          <td className="py-2 pr-3 font-mono">{khuVucTotal.lap_n}</td>
-                          <td className="py-2 pr-3 font-mono text-[var(--ink-400)]" title={tr("Không cộng được (đếm serial khác nhau, có thể trùng giữa các nhóm)")}>
-                            —
-                          </td>
-                          <td className="py-2 pr-3">
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono" style={{ color: totalColor }}>
-                                {khuVucTotal.con_dong}
-                              </span>
-                              <div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden min-w-[50px]">
-                                <div className="h-full rounded-full" style={{ width: `${Math.min(100, totalRate)}%`, background: totalColor }} />
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-2 pr-3 font-mono">{khuVucTotal.da_giai_trinh}</td>
-                          <td className="py-2 pr-3 font-mono">{khuVucTotal.loi_chot}</td>
-                          <td className="py-2 pr-3 font-mono">
-                            {khuVucTotal.gs_chua} / {khuVucTotal.qc_chua}
-                          </td>
-                        </tr>
-                      );
-                    })()}
-                  {sortedKhuVucRows.map((r) => {
+            {/* Đợt C (v1.720): bảng dùng chung + dòng tổng (cộng theo dòng sau lọc cột; "Serial lặp" không cộng được -> —) */}
+            <BangMay<KhuVucRow & { tong?: boolean }>
+              rows={sortedKhuVucRows}
+              rowKey={(r) => r.nhom}
+              storageKey="ca-lap-khu-vuc"
+              tieuDe={tr("Khu vực")}
+              soDongTrang={50}
+              emptyText={tr("Không có dữ liệu.")}
+              dongTong={(ds) => {
+                if (!ds.length) return null;
+                const s = (k: keyof KhuVucRow) => ds.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+                const t = { nhom: tr("Tổng cộng"), raSoat: s("raSoat"), valid_serial: s("valid_serial"), serial_sai: s("serial_sai"), lap_n: s("lap_n"), serial_lap: NaN, con_dong: s("con_dong"), da_giai_trinh: s("da_giai_trinh"), loi_chot: s("loi_chot"), gs_chua: s("gs_chua"), qc_chua: s("qc_chua"), tong: true };
+                return { ...t, ty_le_serial_sai: pct(t.serial_sai, t.raSoat) };
+              }}
+              cot={[
+                { key: "nhom", header: tr("Khu vực"), kieu: "list", lay: (r) => shortKhuVuc(r.nhom), render: (r) => <span className="font-semibold">{r.tong ? r.nhom : shortKhuVuc(r.nhom)}</span> },
+                { key: "raSoat", header: tr("Tổng cần rà soát"), kieu: "number", render: (r) => <span className="font-mono">{r.raSoat}</span> },
+                { key: "valid_serial", header: tr("Serial chuẩn"), kieu: "number", render: (r) => <span className="font-mono">{r.valid_serial}</span> },
+                { key: "serial_sai", header: "Serial sai", kieu: "number", render: (r) => <span className="font-mono">{r.serial_sai}</span> },
+                { key: "ty_le_serial_sai", header: tr("Tỷ lệ sai"), kieu: "number", render: (r) => <span className="font-mono" style={{ color: !r.tong && r.ty_le_serial_sai >= 30 ? "var(--coral-500)" : undefined }}>{r.ty_le_serial_sai}%</span> },
+                { key: "lap_n", header: tr("Ca lặp"), kieu: "number", render: (r) => <span className="font-mono">{r.lap_n}</span> },
+                { key: "serial_lap", header: tr("Serial lặp"), kieu: "number", render: (r) => (r.tong ? <span className="font-mono text-[var(--ink-400)]" title={tr("Không cộng được (đếm serial khác nhau, có thể trùng giữa các nhóm)")}>—</span> : <span className="font-mono">{r.serial_lap}</span>) },
+                {
+                  key: "con_dong",
+                  header: tr("Tồn đọng"),
+                  kieu: "number",
+                  render: (r) => {
                     const rate = pct(r.con_dong, r.lap_n);
                     const color = conDongColor(rate);
                     return (
-                      <tr key={r.nhom} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50">
-                        <td className="py-2 pr-3 font-semibold">{shortKhuVuc(r.nhom)}</td>
-                        <td className="py-2 pr-3 font-mono">{r.raSoat}</td>
-                        <td className="py-2 pr-3 font-mono">{r.valid_serial}</td>
-                        <td className="py-2 pr-3 font-mono">{r.serial_sai}</td>
-                        <td className="py-2 pr-3 font-mono" style={{ color: r.ty_le_serial_sai >= 30 ? "var(--coral-500)" : undefined }}>
-                          {r.ty_le_serial_sai}%
-                        </td>
-                        <td className="py-2 pr-3 font-mono">{r.lap_n}</td>
-                        <td className="py-2 pr-3 font-mono">{r.serial_lap}</td>
-                        <td className="py-2 pr-3">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono font-semibold" style={{ color }}>
-                              {r.con_dong}
-                            </span>
-                            <div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden min-w-[50px]">
-                              <div className="h-full rounded-full" style={{ width: `${Math.min(100, rate)}%`, background: color }} />
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-2 pr-3 font-mono">{r.da_giai_trinh}</td>
-                        <td className="py-2 pr-3 font-mono">{r.loi_chot}</td>
-                        <td className="py-2 pr-3 font-mono">
-                          {r.gs_chua} / {r.qc_chua}
-                        </td>
-                      </tr>
+                      <div className="flex items-center gap-2" style={{ minWidth: 140 }}>
+                        <span className="font-mono font-semibold" style={{ color }}>{r.con_dong}</span>
+                        <div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden min-w-[50px]">
+                          <div className="h-full rounded-full" style={{ width: `${Math.min(100, rate)}%`, background: color }} />
+                        </div>
+                      </div>
                     );
-                  })}
-                  {sortedKhuVucRows.length === 0 && (
-                    <tr>
-                      <td colSpan={11} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                        {tr("Không có dữ liệu.")}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                  },
+                },
+                { key: "da_giai_trinh", header: tr("Đã giải trình"), kieu: "number", render: (r) => <span className="font-mono">{r.da_giai_trinh}</span> },
+                { key: "loi_chot", header: tr("Lỗi lặp đã chốt"), kieu: "number", render: (r) => <span className="font-mono">{r.loi_chot}</span> },
+                { key: "gs_chua", header: tr("Cần GS / QC xử lý"), kieu: "number", lay: (r) => r.gs_chua + r.qc_chua, render: (r) => <span className="font-mono">{r.gs_chua} / {r.qc_chua}</span> },
+              ]}
+            />
           </Card>
 
           <Card className="p-4 mb-4">
             <div className="font-display font-bold text-sm mb-3">{tr("10 KTV có nhiều ca lặp nhất")}</div>
-            <div className="overflow-x-auto">
-              <table className="dense w-full text-sm">
-                <thead>
-                  <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                    <th className="py-2 pr-3">{tr("Kỹ thuật viên")}</th>
-                    <th className="py-2 pr-3">{tr("Tổng ca cần rà soát")}</th>
-                    <th className="py-2 pr-3">{tr("Tổng ca lặp")}</th>
-                    <th className="py-2 pr-3">{tr("Đã giải trình")}</th>
-                    <th className="py-2 pr-3">{tr("Lỗi đã chốt")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(tq?.ktvTable ?? []).slice(0, 10).map((r) => (
-                    <tr key={r.nhom} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50">
-                      <td className="py-2 pr-3 font-semibold">{r.nhom}</td>
-                      <td className="py-2 pr-3 font-mono">{r.raSoat}</td>
-                      <td className="py-2 pr-3 font-mono">{r.lap_n}</td>
-                      <td className="py-2 pr-3 font-mono">{r.da_giai_trinh}</td>
-                      <td className="py-2 pr-3 font-mono">{r.loi_chot}</td>
-                    </tr>
-                  ))}
-                  {(tq?.ktvTable ?? []).length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                        {tr("Không có dữ liệu.")}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+            <BangMay<KtvRow>
+              rows={(tq?.ktvTable ?? []).slice(0, 10)}
+              rowKey={(r) => r.nhom}
+              storageKey="ca-lap-top-ktv"
+              tieuDe={tr("10 KTV có nhiều ca lặp nhất")}
+              emptyText={tr("Không có dữ liệu.")}
+              cot={[
+                { key: "nhom", header: tr("Kỹ thuật viên"), kieu: "text", render: (r) => <span className="font-semibold">{r.nhom}</span> },
+                { key: "raSoat", header: tr("Tổng ca cần rà soát"), kieu: "number", render: (r) => <span className="font-mono">{r.raSoat}</span> },
+                { key: "lap_n", header: tr("Tổng ca lặp"), kieu: "number", render: (r) => <span className="font-mono">{r.lap_n}</span> },
+                { key: "da_giai_trinh", header: tr("Đã giải trình"), kieu: "number", render: (r) => <span className="font-mono">{r.da_giai_trinh}</span> },
+                { key: "loi_chot", header: tr("Lỗi đã chốt"), kieu: "number", render: (r) => <span className="font-mono">{r.loi_chot}</span> },
+              ]}
+            />
           </Card>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">

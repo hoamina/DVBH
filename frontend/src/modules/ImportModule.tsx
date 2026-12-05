@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { BangMay } from "../components/ui/BangMay";
 import { ThanhViec } from "../components/ThanhViec";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -108,45 +109,25 @@ function ImportHistoryCard({ loai, exportFileName }: { loai: string; exportFileN
           {exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}
         </Btn>
       </div>
-      <div className="overflow-x-auto">
-        <table className="dense w-full text-sm">
-          <thead>
-            <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-              <th className="py-2 pr-3">File</th>
-              <th className="py-2 pr-3">{tr("Người import")}</th>
-              <th className="py-2 pr-3">{tr("Thời gian")}</th>
-              <th className="py-2 pr-3">{tr("Ghi mới / Thành công")}</th>
-              <th className="py-2 pr-3">{tr("Ghi đè")}</th>
-              <th className="py-2 pr-3">{tr("Bỏ qua")}</th>
-              <th className="py-2 pr-3">{tr("Lỗi")}</th>
-              <th className="py-2 pr-3">{tr("Ghi chú / Lỗi chi tiết")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(history?.rows ?? []).map((h) => (
-              <tr key={h.id} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50">
-                <td className="py-2 pr-3 font-mono text-xs">{h.ten_file}</td>
-                <td className="py-2 pr-3">{formatPersonDisplay(h.nguoi_import, personDir)}</td>
-                <td className="py-2 pr-3 text-xs">{h.thoi_gian}</td>
-                <td className="py-2 pr-3 font-mono text-[var(--teal-500)]">{h.ghi_moi}</td>
-                <td className="py-2 pr-3 font-mono text-[var(--ocean-600)]">{h.ghi_de}</td>
-                <td className="py-2 pr-3 font-mono text-[var(--ink-400)]">{h.bo_qua}</td>
-                <td className="py-2 pr-3 font-mono">{h.loi > 0 ? <span className="text-[var(--coral-500)] font-bold">{h.loi}</span> : h.loi}</td>
-                {/* whitespace-pre-wrap + break-words: bg_error co the la nhieu dong loi gop lai
-                    (xem logImportHistory()) - KHONG cat bot/truncate, hien nguyen van du dai bao
-                    nhieu, xuong dong tu nhien thay vi tran ra ngoai bang. */}
-                <td className="py-2 pr-3 max-w-md whitespace-pre-wrap break-words text-xs text-[var(--coral-500)]">{h.bg_error}</td>
-              </tr>
-            ))}
-            {(history?.rows ?? []).length === 0 && (
-              <tr>
-                <td colSpan={8} className="py-6 text-center text-[var(--ink-400)] text-sm">
-                  {tr("Chưa có lịch sử import.")}</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      {/* Đợt C (v1.720): bảng dùng chung (lọc / sắp xếp trên tiêu đề cột, 20 dòng / trang) thay <table> tự viết */}
+      <BangMay<ImportHistoryRow>
+        rows={history?.rows ?? []}
+        rowKey={(h) => h.id}
+        storageKey="import-lich-su"
+        tieuDe={tr("Lịch sử import")}
+        emptyText={tr("Chưa có lịch sử import.")}
+        cot={[
+          { key: "ten_file", header: "File", kieu: "text", render: (h) => <span className="font-mono text-xs">{h.ten_file}</span> },
+          { key: "nguoi_import", header: tr("Người import"), kieu: "list", lay: (h) => formatPersonDisplay(h.nguoi_import, personDir), render: (h) => formatPersonDisplay(h.nguoi_import, personDir) },
+          { key: "thoi_gian", header: tr("Thời gian"), kieu: "date", render: (h) => <span className="text-xs">{h.thoi_gian}</span> },
+          { key: "ghi_moi", header: tr("Ghi mới / Thành công"), kieu: "number", render: (h) => <span className="font-mono text-[var(--teal-500)]">{h.ghi_moi}</span> },
+          { key: "ghi_de", header: tr("Ghi đè"), kieu: "number", render: (h) => <span className="font-mono text-[var(--ocean-600)]">{h.ghi_de}</span> },
+          { key: "bo_qua", header: tr("Bỏ qua"), kieu: "number", render: (h) => <span className="font-mono text-[var(--ink-400)]">{h.bo_qua}</span> },
+          { key: "loi", header: tr("Lỗi"), kieu: "number", render: (h) => <span className="font-mono">{h.loi > 0 ? <span className="text-[var(--coral-500)] font-bold">{h.loi}</span> : h.loi}</span> },
+          // bg_error co the nhieu dong loi gop lai - KHONG cat bot, xuong dong tu nhien
+          { key: "bg_error", header: tr("Ghi chú / Lỗi chi tiết"), kieu: "text", className: "max-w-md", render: (h) => <span className="whitespace-pre-wrap break-words text-xs text-[var(--coral-500)]">{h.bg_error}</span> },
+        ]}
+      />
     </Card>
   );
 }
@@ -190,40 +171,23 @@ function HuyBoListCard({ openCase }: { openCase?: (id: string) => void }) {
       ) : rows.length === 0 ? (
         <div className="text-sm text-[var(--ink-400)]">{tr("Không có ca nào.")}</div>
       ) : (
-        <div className="overflow-auto max-h-[480px]">
-          <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-[var(--surface-0,white)]">
-              <tr className="text-left text-[var(--ink-400)]">
-                <th className="py-1.5 pr-3">ID</th>
-                <th className="py-1.5 pr-3">{tr("Khách hàng")}</th>
-                <th className="py-1.5 pr-3">{tr("Khu vực")}</th>
-                <th className="py-1.5 pr-3">KTV</th>
-                <th className="py-1.5 pr-3">{tr("Tiến độ")}</th>
-                <th className="py-1.5 pr-3">{tr("Hủy lúc")}</th>
-                <th className="py-1.5 pr-3">{tr("Người hủy")}</th>
-                <th className="py-1.5">{tr("Lý do")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr
-                  key={r.id}
-                  onClick={() => openCase?.(r.id)}
-                  className={`border-t border-[var(--line)] ${openCase ? "cursor-pointer hover:bg-[var(--surface-100)]" : ""}`}
-                >
-                  <td className="py-1.5 pr-3 font-mono">{r.id}</td>
-                  <td className="py-1.5 pr-3">{r.khach_hang ?? "—"}</td>
-                  <td className="py-1.5 pr-3">{r.khu_vuc ?? "—"}</td>
-                  <td className="py-1.5 pr-3">{r.ky_thuat_vien ?? "—"}</td>
-                  <td className="py-1.5 pr-3">{r.tien_do_hoan_thanh ?? "—"}</td>
-                  <td className="py-1.5 pr-3 whitespace-nowrap">{r.huy_bo_at}</td>
-                  <td className="py-1.5 pr-3">{r.huy_bo_by ?? "—"}</td>
-                  <td className="py-1.5">{r.huy_bo_ly_do ?? "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <BangMay<HuyBoRow>
+          rows={rows}
+          rowKey={(r) => r.id}
+          onRowClick={openCase ? (r) => openCase(r.id) : undefined}
+          storageKey="import-ca-huy-bo"
+          tieuDe={tr("Ca đã hủy bỏ")}
+          cot={[
+            { key: "id", header: "ID", kieu: "text", render: (r) => <span className="font-mono">{r.id}</span> },
+            { key: "khach_hang", header: tr("Khách hàng"), kieu: "text", render: (r) => r.khach_hang ?? "—" },
+            { key: "khu_vuc", header: tr("Khu vực"), kieu: "list", render: (r) => r.khu_vuc ?? "—" },
+            { key: "ky_thuat_vien", header: "KTV", kieu: "list", render: (r) => r.ky_thuat_vien ?? "—" },
+            { key: "tien_do_hoan_thanh", header: tr("Tiến độ"), kieu: "list", render: (r) => r.tien_do_hoan_thanh ?? "—" },
+            { key: "huy_bo_at", header: tr("Hủy lúc"), kieu: "date", render: (r) => <span className="whitespace-nowrap">{r.huy_bo_at}</span> },
+            { key: "huy_bo_by", header: tr("Người hủy"), kieu: "list", render: (r) => r.huy_bo_by ?? "—" },
+            { key: "huy_bo_ly_do", header: tr("Lý do"), kieu: "text", render: (r) => r.huy_bo_ly_do ?? "—" },
+          ]}
+        />
       )}
     </Card>
   );

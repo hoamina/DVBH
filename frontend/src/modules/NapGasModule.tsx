@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { BangMay } from "../components/ui/BangMay";
 import { ThanhViec } from "../components/ThanhViec";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
 import { useThangHopLe } from "../lib/thangHopLe";
@@ -299,69 +300,24 @@ export function NapGasModule({ openCase }: { openCase: (id: string, tab?: string
                   {tr("⬇ Xuất Excel")}</Btn>
               </div>
             </div>
-            <div className="overflow-x-auto">
-              <table className="dense w-full text-sm">
-                <thead>
-                  <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                    <th className="py-2 pr-3">{REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label}</th>
-                    <th className="py-2 pr-3">{tr("Tổng ca")}</th>
-                    <th className="py-2 pr-3">{tr("Đã đánh giá")}</th>
-                    <th className="py-2 pr-3">{tr("Chưa đánh giá")}</th>
-                    {DANH_GIA_BREAKDOWN_COLS.map((col) => (
-                      <th key={col.key} className="py-2 pr-3 whitespace-nowrap">
-                        {NAP_GAS_DANH_GIA_META[col.loai].label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortedKhuVucRows.length > 0 && (
-                    <tr className="border-b border-[var(--line)] bg-slate-50 font-bold">
-                      <td className="py-2 pr-3">{tr("Tổng cộng")}</td>
-                      <td className="py-2 pr-3 font-mono">{tongQuanKpi.tong}</td>
-                      <td className="py-2 pr-3 font-mono">{tongQuanKpi.daDanhGia}</td>
-                      <td className="py-2 pr-3 font-mono">{tongQuanKpi.chuaDanhGia}</td>
-                      {DANH_GIA_BREAKDOWN_COLS.map((col) => (
-                        <td key={col.key} className="py-2 pr-3 font-mono">
-                          {khuVucTotalBreakdown[col.key]}
-                        </td>
-                      ))}
-                    </tr>
-                  )}
-                  {sortedKhuVucRows.map((r) => (
-                    <tr key={r.nhom} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50">
-                      <td className="py-2 pr-3 font-semibold">{reportDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</td>
-                      <td className="py-2 pr-3 font-mono">
-                        <button className="text-[var(--ocean-600)] hover:underline" onClick={() => drillDown(r._dg ?? r.nhom)}>
-                          {r.tong}
-                        </button>
-                      </td>
-                      <td className="py-2 pr-3 font-mono">
-                        <button className="text-[var(--ocean-600)] hover:underline" onClick={() => drillDown(r._dg ?? r.nhom, "da-danh-gia")}>
-                          {r.da_danh_gia}
-                        </button>
-                      </td>
-                      <td className="py-2 pr-3 font-mono" style={{ color: r.chua_danh_gia > 0 ? "var(--coral-500)" : undefined }}>
-                        <button className="hover:underline" onClick={() => drillDown(r._dg ?? r.nhom, "chua-danh-gia")}>
-                          {r.chua_danh_gia}
-                        </button>
-                      </td>
-                      {DANH_GIA_BREAKDOWN_COLS.map((col) => (
-                        <td key={col.key} className="py-2 pr-3 font-mono">
-                          {r[col.key]}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                  {sortedKhuVucRows.length === 0 && (
-                    <tr>
-                      <td colSpan={4 + DANH_GIA_BREAKDOWN_COLS.length} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                        {tr("Không có dữ liệu.")}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+            {/* Đợt C (v1.720): bảng dùng chung + dòng tổng theo dòng sau lọc cột; bấm số = mở danh sách ca như cũ */}
+            <BangMay<KhuVucRow & { _dg?: string; laTong?: boolean }>
+              key={reportDim}
+              rows={sortedKhuVucRows}
+              rowKey={(r) => r.nhom}
+              storageKey="nap-gas-bao-cao"
+              tieuDe={REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label}
+              soDongTrang={50}
+              emptyText={tr("Không có dữ liệu.")}
+              dongTong={(ds) => (ds.length ? { ...congDong(ds, { nhom: tr("Tổng cộng") }), laTong: true } : null)}
+              cot={[
+                { key: "nhom", header: REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label ?? "", kieu: "text", lay: (r) => (reportDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom), render: (r) => <span className="font-semibold">{!r.laTong && reportDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</span> },
+                { key: "tong", header: tr("Tổng ca"), kieu: "number", render: (r) => (r.laTong ? <span className="font-mono">{r.tong}</span> : <button className="font-mono text-[var(--ocean-600)] hover:underline" onClick={() => drillDown(r._dg ?? r.nhom)}>{r.tong}</button>) },
+                { key: "da_danh_gia", header: tr("Đã đánh giá"), kieu: "number", render: (r) => (r.laTong ? <span className="font-mono">{r.da_danh_gia}</span> : <button className="font-mono text-[var(--ocean-600)] hover:underline" onClick={() => drillDown(r._dg ?? r.nhom, "da-danh-gia")}>{r.da_danh_gia}</button>) },
+                { key: "chua_danh_gia", header: tr("Chưa đánh giá"), kieu: "number", render: (r) => (r.laTong ? <span className="font-mono">{r.chua_danh_gia}</span> : <button className="font-mono hover:underline" style={{ color: r.chua_danh_gia > 0 ? "var(--coral-500)" : undefined }} onClick={() => drillDown(r._dg ?? r.nhom, "chua-danh-gia")}>{r.chua_danh_gia}</button>) },
+                ...DANH_GIA_BREAKDOWN_COLS.map((col) => ({ key: col.key, header: NAP_GAS_DANH_GIA_META[col.loai].label, kieu: "number" as const, render: (r: KhuVucRow) => <span className="font-mono">{r[col.key]}</span> })),
+              ]}
+            />
           </Card>
         </div>
       ) : (

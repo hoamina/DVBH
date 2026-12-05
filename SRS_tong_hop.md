@@ -601,7 +601,9 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Sau đánh giá theo skill (05/12/2026): Đợt A da chung (v1.718). Đợt B (v1.719): bộ lọc theo danh sách còn chọn 1 → chọn nhiều có checkbox (Danh sách tổng: Hãng;
   Ca thiếu LK: Model, Đối tác; BC vi phạm: KTV, Nhóm KH, Trạng thái; Theo dõi loại trừ: Loại lỗi; Lý do giải trình PH: Nhóm PH) — nhiều giá trị = HOẶC, lọc phía server
   với bảng phân trang server; giữ chọn 1 cho kỳ, cách xem / nhóm theo / sắp xếp, có / không, ngưỡng tuổi tồn, "Nhóm" của Quản lý tồn, Tỉnh → Huyện lồng nhau.
-  Settings khung mới: nút "+ Thêm …" xuống thanh việc đáy. Đợt C (chưa làm): bảng tự viết còn lại → bảng dùng chung.
+  Settings khung mới: nút "+ Thêm …" xuống thanh việc đáy. Đợt C (v1.720): 24 bảng danh sách / báo cáo tự viết → bảng dùng chung (lọc / sắp xếp trên
+  tiêu đề cột, thẻ trên điện thoại, dòng Tổng cộng tính lại theo phần đang lọc); giữ tự viết: ma trận theo ngày, tiêu đề 2 tầng, bảng nhập liệu cấu hình,
+  bảng xem trước trong popup, bảng phụ trong hồ sơ / chi tiết ca.
 - Giai đoạn 4 (chưa làm): kiểm tay đủ bảng kiểm rồi mới gỡ giao diện cũ + cờ Mới / Cũ + gam màu cá nhân.
 - Giai đoạn sau: bảng dùng chung kiểu kit (vẫn phân trang / lọc phía server), rồi chuyển từng module (Quản lý tồn → Chi tiết ca → Khảo sát → Tranh chấp …),
   cuối cùng gỡ bản cũ + cờ khi bảng kiểm đạt 100%.

@@ -1,4 +1,5 @@
 import { ExplanationReasonReport } from "../components/ExplanationReasonReport";
+import { BangMay } from "../components/ui/BangMay";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
 import { useEffect, useMemo, useState } from "react";
 import { nhanTheoMoc, useMocTonGiaiTrinh } from "../lib/quocGia";
@@ -2666,189 +2667,105 @@ export function BacklogModule({
                   {tr("⬇ Xuất Excel")}</Btn>
               </div>
             </div>
-            <div className="overflow-x-auto">
-              <table className="dense w-full text-sm">
-                <thead>
-                  <tr className="text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                    <th className="py-2 px-2 sticky left-0 bg-[var(--surface)] z-10 text-left">{REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label}</th>
-                    <th className="py-2 px-2 text-center text-[var(--indigo-600)] font-semibold">{tr("Tổng tồn")}</th>
-                    <th className="py-2 px-2 text-center">{tr("Trên 3n")}</th>
-                    <th className="py-2 px-2 text-center">{tr("Trên 5n")}</th>
-                    <th className="py-2 px-2 text-center">{tr("Trên 7n")}</th>
-                    <th className="py-2 px-2 text-center">{tr("Trên 14n")}</th>
-                    <th className="py-2 px-2 border-l border-[var(--line)] text-center">{showDailyCols ? tr("Đã GT (tháng)") : tr("Đã GT")}</th>
-                    <th className="py-2 px-2 border-l border-[var(--line)] font-bold text-center">{showDailyCols ? tr("Cần GT (lũy kế)") : tr("Cần GT (tổng)")}</th>
-                    {showDailyCols && (
-                      <>
-                        <th className="py-2 px-2 text-center">{tr("Tỷ lệ GT tháng")}</th>
-                        <th className="py-2 px-2 border-l border-[var(--line)] bg-amber-50 text-amber-700 font-bold text-center">{tr("Cần GT (ngày)")}</th>
-                        <th className="py-2 px-2 text-center">{tr("Đã GT (ngày)")}</th>
-                        <th className="py-2 px-2 text-center">{tr("Tỷ lệ GT ngày")}</th>
-                      </>
-                    )}
-                    <th className="py-2 px-2 text-center">{tr("Lỡ KH")}</th>
-                    <th className="py-2 px-2 text-center">{tr("Tái GT")}</th>
-                    <th className="py-2 px-2 text-center">{tr("ĐMX chưa GT >3n")}</th>
-                    <th className="py-2 px-2 text-center">{nhanTheoMoc(tr("Chưa GT >5n"), moc)}</th>
-                    <th className="py-2 px-2 text-center">{tr("Điều hòa >1n")}</th>
-                    <th className="py-2 px-2 text-center">{tr("B2B >1n")}</th>
-                    <th className="py-2 px-2 text-center">{tr("NSKX >=2n")}</th>
-                    <th className="py-2 px-2 text-center">{tr("Thiếu LK")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {displayKhuVucRows.length > 0 && (
-                    <tr className="border-b border-[var(--line)] bg-slate-50 font-bold">
-                      <td className="py-2 px-2 sticky left-0 bg-slate-50 z-10 text-left">{tr("Tổng cộng")}</td>
-                      {/* 2026-11-10: dong Tong cong cung bam duoc (danh sach theo bo loc khu vuc dang chon, khong loc dim). */}
-                      <td className="py-2 px-2 text-center">
-                        <Pill tone={khuVucTotal.tong_ton > 0 ? "indigo" : "gray"} onClick={() => drillDown(null, "ton-hien-tai", "1")}>{khuVucTotal.tong_ton}</Pill>
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <Pill tone={khuVucTotal.tren_3 > 0 ? "amber" : "gray"} onClick={() => drillDown(null, "ton-hien-tai", "3")}>{khuVucTotal.tren_3}</Pill>
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <Pill tone={khuVucTotal.tren_5 > 0 ? "amber" : "gray"} onClick={() => drillDown(null, "ton-hien-tai", "5")}>{khuVucTotal.tren_5}</Pill>
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <Pill tone={khuVucTotal.tren_7 > 0 ? "amber" : "gray"} onClick={() => drillDown(null, "ton-hien-tai", "7")}>{khuVucTotal.tren_7}</Pill>
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <Pill tone={khuVucTotal.tren_14 > 0 ? "coral" : "gray"} onClick={() => drillDown(null, "ton-hien-tai", "14")}>{khuVucTotal.tren_14}</Pill>
-                      </td>
-                      <td className="py-2 px-2 border-l border-[var(--line)] text-center font-mono">{khuVucTotal.da_giai_trinh}</td>
-                      <td className="py-2 px-2 border-l border-[var(--line)] text-center">
-                        <NumCell value={khuVucTotal.can_giai_trinh_tong} bold onClick={showDailyCols ? undefined : () => drillDown(null, "can-giai-trinh:tong")} />
-                      </td>
-                      {showDailyCols && (
-                        <>
-                          <td className="py-2 px-2 text-center font-mono">{pct(khuVucTotal.da_giai_trinh, khuVucTotal.can_giai_trinh_tong)}%</td>
-                          <td className="py-2 px-2 border-l border-[var(--line)] text-center bg-amber-50/70 font-mono text-amber-800 font-bold">
-                            {khuVucTotal.trongNgayBaseline > 0 ? (
-                              <button className="text-amber-700 hover:underline font-bold" onClick={() => drillDown(null, "can-giai-trinh:tong")}>
-                                {khuVucTotal.trongNgayBaseline}
-                              </button>
-                            ) : (
-                              khuVucTotal.trongNgayBaseline
-                            )}
-                          </td>
-                          <td className="py-2 px-2 text-center font-mono">{khuVucTotal.trongNgayResolved}</td>
-                          <td className="py-2 px-2 text-center font-mono">{pct(khuVucTotal.trongNgayResolved, khuVucTotal.trongNgayBaseline)}%</td>
-                        </>
-                      )}
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={khuVucTotal.lo_ke_hoach} onClick={() => drillDown(null, "can-giai-trinh:lo_ke_hoach")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={khuVucTotal.cho_giai_trinh_lai} onClick={() => drillDown(null, "can-giai-trinh:tai_giai_trinh")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={khuVucTotal.dmx_chua_gt_3_ngay} onClick={() => drillDown(null, "can-giai-trinh:dmx_chua_gt_3_ngay")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={khuVucTotal.chua_gt_5_ngay} onClick={() => drillDown(null, "can-giai-trinh:chua_gt_5_ngay")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={khuVucTotal.dieu_hoa_1_ngay} onClick={() => drillDown(null, "can-giai-trinh:dieu_hoa")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={khuVucTotal.b2b_1_ngay} onClick={() => drillDown(null, "can-giai-trinh:b2b")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={khuVucTotal.nskx_2_ngay} onClick={() => drillDown(null, "can-giai-trinh:nskx")} />
-                      </td>
-                      <td className="py-2 px-2 text-center font-mono">{khuVucTotal.thieu_linh_kien}</td>
-                    </tr>
-                  )}
-                  {displayKhuVucRows.map((r) => (
-                    <tr key={r.nhom} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50 group">
-                      <td className="py-2 px-2 font-semibold sticky left-0 bg-[var(--surface)] group-hover:bg-slate-50 z-10 text-left">{reportDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</td>
-                      <td className="py-2 px-2 text-center">
-                        <Pill tone={r.tong_ton > 0 ? "indigo" : "gray"} onClick={() => drillDown(r.nhom, "ton-hien-tai", "1")}>
-                          {r.tong_ton}
-                        </Pill>
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <Pill tone={r.tren_3 > 0 ? "amber" : "gray"} onClick={() => drillDown(r.nhom, "ton-hien-tai", "3")}>
-                          {r.tren_3}
-                        </Pill>
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <Pill tone={r.tren_5 > 0 ? "amber" : "gray"} onClick={() => drillDown(r.nhom, "ton-hien-tai", "5")}>
-                          {r.tren_5}
-                        </Pill>
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <Pill tone={r.tren_7 > 0 ? "amber" : "gray"} onClick={() => drillDown(r.nhom, "ton-hien-tai", "7")}>
-                          {r.tren_7}
-                        </Pill>
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <Pill tone={r.tren_14 > 0 ? "coral" : "gray"} onClick={() => drillDown(r.nhom, "ton-hien-tai", "14")}>
-                          {r.tren_14}
-                        </Pill>
-                      </td>
-                      <td className="py-2 px-2 border-l border-[var(--line)] text-center font-mono">{r.da_giai_trinh}</td>
-                      <td className="py-2 px-2 border-l border-[var(--line)] text-center">
-                        {/* showDailyCols: gia tri la tong luy ke thang (SUM nhieu ngay), khong con khop 1 danh
-                            sach case id co dinh nao de "drill down" nua - chi con clickable o che do live. */}
-                        <NumCell value={r.can_giai_trinh_tong} bold onClick={showDailyCols ? undefined : () => drillDown(r.nhom, "can-giai-trinh:tong")} />
-                      </td>
-                      {showDailyCols && (
-                        <td className="py-2 px-2 text-center font-mono">{r.can_giai_trinh_tong ? `${pct(r.da_giai_trinh, r.can_giai_trinh_tong)}%` : "—"}</td>
-                      )}
-                      {showDailyCols &&
-                        (() => {
-                          const bucket = backlogDaily?.byKhuVuc[r.nhom];
-                          return (
-                            <>
-                              <td className="py-2 px-2 border-l border-[var(--line)] text-center bg-amber-50/50 font-mono text-amber-800 font-semibold">
-                                {bucket && bucket.baseline > 0 ? (
-                                  <button className="text-amber-700 hover:underline font-bold" onClick={() => drillDown(r.nhom, "can-giai-trinh:tong")}>
-                                    {bucket.baseline}
-                                  </button>
-                                ) : (
-                                  bucket?.baseline ?? "—"
-                                )}
-                              </td>
-                              <td className="py-2 px-2 text-center font-mono">{bucket?.resolved ?? "—"}</td>
-                              <td className="py-2 px-2 text-center font-mono">{bucket ? `${pct(bucket.resolved, bucket.baseline)}%` : "—"}</td>
-                            </>
-                          );
-                        })()}
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={r.lo_ke_hoach} onClick={() => drillDown(r.nhom, "can-giai-trinh:lo_ke_hoach")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={r.cho_giai_trinh_lai} onClick={() => drillDown(r.nhom, "can-giai-trinh:tai_giai_trinh")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={r.dmx_chua_gt_3_ngay} onClick={() => drillDown(r.nhom, "can-giai-trinh:dmx_chua_gt_3_ngay")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={r.chua_gt_5_ngay} onClick={() => drillDown(r.nhom, "can-giai-trinh:chua_gt_5_ngay")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={r.dieu_hoa_1_ngay} onClick={() => drillDown(r.nhom, "can-giai-trinh:dieu_hoa")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={r.b2b_1_ngay} onClick={() => drillDown(r.nhom, "can-giai-trinh:b2b")} />
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <NumCell value={r.nskx_2_ngay} onClick={() => drillDown(r.nhom, "can-giai-trinh:nskx")} />
-                      </td>
-                      <td className="py-2 px-2 text-center font-mono">{r.thieu_linh_kien}</td>
-                    </tr>
-                  ))}
-                  {displayKhuVucRows.length === 0 && (
-                    <tr>
-                      <td colSpan={showDailyCols ? 20 : 16} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                        {tr("Không có dữ liệu.")}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+            {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột; dòng Tổng cộng tính lại theo dòng sau lọc, bấm được
+                (drill không lọc chiều - như cũ); bấm 1 ô số = lọc thẳng xuống danh sách chi tiết như cũ. */}
+            {(() => {
+              type DongBc = KhuVucRow & { laTongBc?: boolean; _base?: number; _res?: number };
+              const nh = (r: DongBc) => (r.laTongBc ? null : r.nhom);
+              const bk = (r: DongBc) => (r.laTongBc ? { baseline: r._base ?? 0, resolved: r._res ?? 0 } : backlogDaily?.byKhuVuc[r.nhom]);
+              const pill = (k: "tong_ton" | "tren_3" | "tren_5" | "tren_7" | "tren_14", nhan: string, tuoi: string, tone: "indigo" | "amber" | "coral") => ({
+                key: k,
+                header: k === "tong_ton" ? <span className="text-[var(--indigo-600)] font-semibold">{nhan}</span> : nhan,
+                kieu: "number" as const,
+                className: "text-center",
+                render: (r: DongBc) => <Pill tone={r[k] > 0 ? tone : "gray"} onClick={() => drillDown(nh(r), "ton-hien-tai", tuoi)}>{r[k]}</Pill>,
+              });
+              const so = (k: "lo_ke_hoach" | "cho_giai_trinh_lai" | "dmx_chua_gt_3_ngay" | "chua_gt_5_ngay" | "dieu_hoa_1_ngay" | "b2b_1_ngay" | "nskx_2_ngay", nhan: string, nhom: string) => ({
+                key: k,
+                header: nhan,
+                kieu: "number" as const,
+                className: "text-center",
+                render: (r: DongBc) => <NumCell value={r[k]} onClick={() => drillDown(nh(r), nhom)} />,
+              });
+              return (
+                <BangMay<DongBc>
+                  key={`${reportDim}-${showDailyCols ? "ngay" : "song"}`}
+                  rows={displayKhuVucRows}
+                  rowKey={(r) => r.nhom}
+                  storageKey={`backlog-bao-cao-ton${showDailyCols ? "-ngay" : ""}`}
+                  tieuDe={REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label}
+                  soDongTrang={50}
+                  emptyText={tr("Không có dữ liệu.")}
+                  dongTong={(ds) => {
+                    if (!ds.length) return null;
+                    let base = 0;
+                    let res = 0;
+                    if (showDailyCols && backlogDaily)
+                      for (const r of ds) {
+                        const b = backlogDaily.byKhuVuc[r.nhom];
+                        if (b) {
+                          base += b.baseline;
+                          res += b.resolved;
+                        }
+                      }
+                    return { ...congDong(ds, { nhom: tr("Tổng cộng") }), laTongBc: true, _base: base, _res: res };
+                  }}
+                  cot={[
+                    { key: "nhom", header: REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label ?? "", kieu: "text", lay: (r) => (reportDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom), render: (r) => <span className="font-semibold">{!r.laTongBc && reportDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</span> },
+                    pill("tong_ton", tr("Tổng tồn"), "1", "indigo"),
+                    pill("tren_3", tr("Trên 3n"), "3", "amber"),
+                    pill("tren_5", tr("Trên 5n"), "5", "amber"),
+                    pill("tren_7", tr("Trên 7n"), "7", "amber"),
+                    pill("tren_14", tr("Trên 14n"), "14", "coral"),
+                    { key: "da_giai_trinh", header: showDailyCols ? tr("Đã GT (tháng)") : tr("Đã GT"), kieu: "number", className: "text-center", render: (r) => <span className="font-mono">{r.da_giai_trinh}</span> },
+                    {
+                      key: "can_giai_trinh_tong",
+                      header: <span className="font-bold">{showDailyCols ? tr("Cần GT (lũy kế)") : tr("Cần GT (tổng)")}</span>,
+                      kieu: "number",
+                      className: "text-center",
+                      // showDailyCols: tổng lũy kế tháng (cộng nhiều ngày) - không khớp 1 danh sách ca cố định, chỉ bấm được ở chế độ sống
+                      render: (r) => <NumCell value={r.can_giai_trinh_tong} bold onClick={showDailyCols ? undefined : () => drillDown(nh(r), "can-giai-trinh:tong")} />,
+                    },
+                    ...(showDailyCols
+                      ? [
+                          { key: "ty_le_gt_thang", header: tr("Tỷ lệ GT tháng"), kieu: "number" as const, className: "text-center", lay: (r: DongBc) => (r.can_giai_trinh_tong ? pct(r.da_giai_trinh, r.can_giai_trinh_tong) : null), render: (r: DongBc) => <span className="font-mono">{r.can_giai_trinh_tong || r.laTongBc ? `${pct(r.da_giai_trinh, r.can_giai_trinh_tong)}%` : "—"}</span> },
+                          {
+                            key: "can_gt_ngay",
+                            header: <span className="text-amber-700 font-bold">{tr("Cần GT (ngày)")}</span>,
+                            kieu: "number" as const,
+                            className: "text-center",
+                            lay: (r: DongBc) => bk(r)?.baseline ?? null,
+                            render: (r: DongBc) => {
+                              const b = bk(r);
+                              return (
+                                <span className="font-mono text-amber-800 font-semibold">
+                                  {b && b.baseline > 0 ? (
+                                    <button className="text-amber-700 hover:underline font-bold" onClick={() => drillDown(nh(r), "can-giai-trinh:tong")}>
+                                      {b.baseline}
+                                    </button>
+                                  ) : (
+                                    b?.baseline ?? "—"
+                                  )}
+                                </span>
+                              );
+                            },
+                          },
+                          { key: "da_gt_ngay", header: tr("Đã GT (ngày)"), kieu: "number" as const, className: "text-center", lay: (r: DongBc) => bk(r)?.resolved ?? null, render: (r: DongBc) => <span className="font-mono">{bk(r)?.resolved ?? "—"}</span> },
+                          { key: "ty_le_gt_ngay", header: tr("Tỷ lệ GT ngày"), kieu: "number" as const, className: "text-center", lay: (r: DongBc) => { const b = bk(r); return b ? pct(b.resolved, b.baseline) : null; }, render: (r: DongBc) => { const b = bk(r); return <span className="font-mono">{b ? `${pct(b.resolved, b.baseline)}%` : "—"}</span>; } },
+                        ]
+                      : []),
+                    so("lo_ke_hoach", tr("Lỡ KH"), "can-giai-trinh:lo_ke_hoach"),
+                    so("cho_giai_trinh_lai", tr("Tái GT"), "can-giai-trinh:tai_giai_trinh"),
+                    so("dmx_chua_gt_3_ngay", tr("ĐMX chưa GT >3n"), "can-giai-trinh:dmx_chua_gt_3_ngay"),
+                    so("chua_gt_5_ngay", nhanTheoMoc(tr("Chưa GT >5n"), moc), "can-giai-trinh:chua_gt_5_ngay"),
+                    so("dieu_hoa_1_ngay", tr("Điều hòa >1n"), "can-giai-trinh:dieu_hoa"),
+                    so("b2b_1_ngay", tr("B2B >1n"), "can-giai-trinh:b2b"),
+                    so("nskx_2_ngay", tr("NSKX >=2n"), "can-giai-trinh:nskx"),
+                    { key: "thieu_linh_kien", header: tr("Thiếu LK"), kieu: "number", className: "text-center", render: (r) => <span className="font-mono">{r.thieu_linh_kien}</span> },
+                  ]}
+                />
+              );
+            })()}
           </Card>
 
           <Card className="p-3 mt-3">
@@ -3107,38 +3024,23 @@ export function BacklogModule({
                   {tr("90 ngày")}</Btn>
               </div>
             </div>
-            <div className="overflow-x-auto">
-              <table className="dense w-full text-sm">
-                <thead>
-                  <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                    <th className="py-2 pr-3">{tr("Ngày (chốt 08:00)")}</th>
-                    <th className="py-2 px-2 text-right">{tr("Tổng tồn")}</th>
-                    <th className="py-2 px-2 text-right">{tr("Tồn >3 ngày")}</th>
-                    <th className="py-2 px-3 text-right text-[var(--indigo-700)] bg-[var(--indigo-100)] rounded-lg">{tr("Tồn ≥5 ngày")}</th>
-                    <th className="py-2 px-2 text-right">{tr("Tồn >7 ngày")}</th>
-                    <th className="py-2 px-2 text-right">{tr("Tồn >14 ngày")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(tonTrend?.rows ?? []).map((r) => (
-                    <tr key={r.ngay} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50">
-                      <td className="py-2 pr-3 font-semibold">{fmtDayShort(r.ngay)}</td>
-                      <td className="py-2 px-2 text-right font-mono">{r.tong}</td>
-                      <td className="py-2 px-2 text-right font-mono">{r.tren_3}</td>
-                      <td className="py-2 px-3 text-right font-mono font-bold text-[var(--indigo-700)] bg-[var(--indigo-100)]">{r.tren_5}</td>
-                      <td className="py-2 px-2 text-right font-mono">{r.tren_7}</td>
-                      <td className="py-2 px-2 text-right font-mono">{r.tren_14}</td>
-                    </tr>
-                  ))}
-                  {(tonTrend?.rows ?? []).length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                        {tr("Chưa có dữ liệu lịch sử trong khoảng ngày đã chọn.")}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+            {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột */}
+            <BangMay<NonNullable<typeof tonTrend>["rows"][number]>
+              rows={tonTrend?.rows ?? []}
+              rowKey={(r) => r.ngay}
+              storageKey="backlog-ton-theo-moc"
+              tieuDe={tr("Số ca tồn theo mốc thời gian")}
+              soDongTrang={31}
+              emptyText={tr("Chưa có dữ liệu lịch sử trong khoảng ngày đã chọn.")}
+              cot={[
+                { key: "ngay", header: tr("Ngày (chốt 08:00)"), kieu: "date", render: (r) => <span className="font-semibold">{fmtDayShort(r.ngay)}</span> },
+                { key: "tong", header: tr("Tổng tồn"), kieu: "number", className: "text-right", render: (r) => <span className="font-mono">{r.tong}</span> },
+                { key: "tren_3", header: tr("Tồn >3 ngày"), kieu: "number", className: "text-right", render: (r) => <span className="font-mono">{r.tren_3}</span> },
+                { key: "tren_5", header: <span className="text-[var(--indigo-700)]">{tr("Tồn ≥5 ngày")}</span>, kieu: "number", className: "text-right", render: (r) => <span className="font-mono font-bold text-[var(--indigo-700)] bg-[var(--indigo-100)] px-1.5 rounded">{r.tren_5}</span> },
+                { key: "tren_7", header: tr("Tồn >7 ngày"), kieu: "number", className: "text-right", render: (r) => <span className="font-mono">{r.tren_7}</span> },
+                { key: "tren_14", header: tr("Tồn >14 ngày"), kieu: "number", className: "text-right", render: (r) => <span className="font-mono">{r.tren_14}</span> },
+              ]}
+            />
           </Card>
 
           <TonTheoKtvCard khuVucFilter={khuVucFilter} filterLabel={tonTrendFilterLabel} />

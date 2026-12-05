@@ -2,6 +2,7 @@
 // cau / KTV) + cung bo loc voi bang pivot; dung so goc cua computeDashboardPivot (khong qua cong tac). Chi hien tu 11/2026.
 // SLA cu = dung_han; SLA moi = COALESCE(dung_han_klt, dung_han) (xem components/SlaCheDoToggle.tsx). Cung mau so (ca tinh KPI).
 import { useMemo, useState } from "react";
+import { BangMay } from "./ui/BangMay";
 import { Card } from "./ui/Card";
 import { Btn } from "./ui/Btn";
 import { exportRowsToExcel } from "../lib/exportExcel";
@@ -50,6 +51,19 @@ const tb = (a: number, b: number) => (b ? Math.round((a / b) * 10) / 10 : null);
 const n = (v: number | undefined) => Number(v) || 0;
 const boDau = (v: string) => v.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").toLowerCase();
 
+// Dòng "Tổng cộng": cộng tử / mẫu của các dòng gốc rồi mới tính tỷ lệ (không cộng trung bình %).
+function tongTu(loc: SoSanhSlaRow[]): Dong {
+  const cong = (k: keyof SoSanhSlaRow) => loc.reduce((acc, r) => acc + n(r[k] as number | undefined), 0);
+  const tongRow: SoSanhSlaRow = {
+    nhom: tr("Tổng cộng"),
+    dung_han_tinh: cong("dung_han_tinh"), sla_ok: cong("sla_ok"), duoi_24h_count: cong("duoi_24h_count"), co_tinh_24h: cong("co_tinh_24h"),
+    co_tinh_gio: cong("co_tinh_gio"), dung_han_tinh_moi: cong("dung_han_tinh_moi"), sla_ok_moi: cong("sla_ok_moi"),
+    duoi_24h_moi: cong("duoi_24h_moi"), co_tinh_gio_moi: cong("co_tinh_gio_moi"), co_moc_odoo: cong("co_moc_odoo"),
+    cu_dh_moi_qh: cong("cu_dh_moi_qh"), cu_qh_moi_dh: cong("cu_qh_moi_dh"), tong_gio: cong("tong_gio"), tong_gio_moi: cong("tong_gio_moi"),
+  };
+  return { ...tinhDong(tr("Tổng cộng"), tongRow), khoa: "__tong__" };
+}
+
 function tinhDong(nhom: string, r: SoSanhSlaRow): Dong {
   const khoa = r.nhom;
   const slaCu = ty(n(r.sla_ok), n(r.dung_han_tinh));
@@ -91,7 +105,8 @@ const phanTram = (v: number | null) => (v === null ? "—" : `${v}%`);
 const so = (v: number | null) => (v === null ? "—" : String(v));
 
 export function SoSanhSlaCard({ rows, nhanNhom, tenFile }: { rows: SoSanhSlaRow[]; nhanNhom: (nhom: string) => string; tenFile: string }) {
-  const [sapXep, setSapXep] = useState<{ cot: Cot; chieu: "asc" | "desc" }>({ cot: "nhom", chieu: "asc" });
+  // Mặc định sắp theo nhóm (thứ tự khu vực chuẩn); bấm tiêu đề cột trên bảng dùng chung để sắp lại.
+  const sapXep = { cot: "nhom" as Cot, chieu: "asc" as const };
   const [tim, setTim] = useState("");
 
   const { dongs, tong } = useMemo(() => {
@@ -107,19 +122,9 @@ export function SoSanhSlaCard({ rows, nhanNhom, tenFile }: { rows: SoSanhSlaRow[
       return sapXep.chieu === "asc" ? s : -s;
     });
     const loc = rows.filter((r) => !q || boDau(nhanNhom(r.nhom)).includes(q));
-    const cong = (k: keyof SoSanhSlaRow) => loc.reduce((acc, r) => acc + n(r[k] as number | undefined), 0);
-    const tongRow: SoSanhSlaRow = {
-      nhom: tr("Tổng cộng"),
-      dung_han_tinh: cong("dung_han_tinh"), sla_ok: cong("sla_ok"), duoi_24h_count: cong("duoi_24h_count"), co_tinh_24h: cong("co_tinh_24h"),
-      co_tinh_gio: cong("co_tinh_gio"), dung_han_tinh_moi: cong("dung_han_tinh_moi"), sla_ok_moi: cong("sla_ok_moi"),
-      duoi_24h_moi: cong("duoi_24h_moi"), co_tinh_gio_moi: cong("co_tinh_gio_moi"), co_moc_odoo: cong("co_moc_odoo"),
-      cu_dh_moi_qh: cong("cu_dh_moi_qh"), cu_qh_moi_dh: cong("cu_qh_moi_dh"), tong_gio: cong("tong_gio"), tong_gio_moi: cong("tong_gio_moi"),
-    };
-    return { dongs: ds, tong: tinhDong(tr("Tổng cộng"), tongRow) };
+    return { dongs: ds, tong: tongTu(loc) };
   }, [rows, nhanNhom, tim, sapXep]);
 
-  const bamSapXep = (cot: Cot) => setSapXep((s) => ({ cot, chieu: s.cot === cot && s.chieu === "asc" ? "desc" : "asc" }));
-  const muiTen = (cot: Cot) => (sapXep.cot === cot ? (sapXep.chieu === "asc" ? " ▲" : " ▼") : "");
 
   const o = (d: Dong, cot: Cot) => {
     const v = d[cot];
@@ -179,43 +184,22 @@ export function SoSanhSlaCard({ rows, nhanNhom, tenFile }: { rows: SoSanhSlaRow[
         {tr("Cùng nhóm và bộ lọc với bảng pivot. SLA mới: giờ từ lúc tiếp nhận đến đóng ca, Đúng hạn khi giờ < mốc SLA Odoo (18/30/42/90h); ca không có mốc dùng SLA cũ. Cùng mẫu số: ca tính KPI đã đóng.")}{" "}
         {tr("{0} / {1} dòng", dongs.length, rows.length)}
       </p>
-      <div className="overflow-x-auto">
-        <table className="dense w-full text-sm">
-          <thead>
-            <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-              {COTS.map((c) => (
-                <th key={c.cot} className="py-2 pr-3 cursor-pointer select-none whitespace-nowrap" title={c.title} onClick={() => bamSapXep(c.cot)}>
-                  {c.label}
-                  {muiTen(c.cot)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {dongs.length > 0 && (
-              <tr className="border-b border-[var(--line)] bg-slate-50 font-bold">
-                {COTS.map((c) => (
-                  <td key={c.cot} className={`py-2 pr-3 ${c.cot === "nhom" ? "" : "font-mono"}`}>{o(tong, c.cot)}</td>
-                ))}
-              </tr>
-            )}
-            {dongs.map((d) => (
-              <tr key={d.khoa} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50">
-                {COTS.map((c) => (
-                  <td key={c.cot} className={`py-2 pr-3 ${c.cot === "nhom" ? "font-semibold" : "font-mono"}`}>{o(d, c.cot)}</td>
-                ))}
-              </tr>
-            ))}
-            {dongs.length === 0 && (
-              <tr>
-                <td colSpan={COTS.length} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                  {tr("Không có dữ liệu.")}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột; dòng tổng tính lại theo dòng sau lọc */}
+      <BangMay<Dong>
+        rows={dongs}
+        rowKey={(d) => d.khoa}
+        storageKey="so-sanh-sla"
+        tieuDe={tr("So sánh SLA")}
+        soDongTrang={50}
+        emptyText={tr("Không có dữ liệu.")}
+        dongTong={(ds) => (ds.length ? tongTu(rows.filter((r) => ds.some((d) => d.khoa === r.nhom))) : null)}
+        cot={COTS.map((c) => ({
+          key: c.cot,
+          header: c.title ? <span title={c.title}>{c.label}</span> : c.label,
+          kieu: c.cot === "nhom" ? ("text" as const) : ("number" as const),
+          render: (d: Dong) => <span className={c.cot === "nhom" ? (d.khoa === "__tong__" ? "" : "font-semibold") : "font-mono"}>{o(d, c.cot)}</span>,
+        }))}
+      />
     </Card>
   );
 }

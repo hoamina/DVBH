@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BangMay } from "./ui/BangMay";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
 import { fmtDateTime } from "../types";
@@ -222,47 +223,36 @@ export function TonKhoCauHinhTab() {
           <span className="font-semibold">{tr("Tồn kho MN")}</span> = {mn.length ? mn.map((r) => r.ma_kho).join(" + ") : <i className="text-[var(--ink-400)]">{tr("chưa gán kho nào")}</i>}
         </div>
       </div>
-      <div className="overflow-x-auto">
-        <table className="dense w-full text-sm">
-          <thead>
-            <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-              <th className="py-2 pr-3">{tr("Mã kho")}</th>
-              <th className="py-2 pr-3">{tr("Tên kho")}</th>
-              <th className="py-2 pr-3">{tr("Loại")}</th>
-              <th className="py-2 pr-3 text-right">{tr("Số mã hàng")}</th>
-              <th className="py-2 pr-3 text-right">{tr("Tổng SL tồn")}</th>
-              <th className="py-2 pr-3">{tr("Tính vào")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((r) => (
-              <tr key={r.ma_kho} className="border-b border-[var(--line)] last:border-0 even:bg-[var(--surface-100)]/60">
-                <td className="py-1.5 pr-3 font-mono font-semibold">{r.ma_kho}</td>
-                <td className="py-1.5 pr-3 text-xs">{r.ten_kho ?? "—"}</td>
-                <td className="py-1.5 pr-3">{nguonBadge(r)}</td>
-                <td className="py-1.5 pr-3 text-right">{fmtSl(r.so_ma)}</td>
-                <td className="py-1.5 pr-3 text-right">{fmtSl(r.tong_sl)}</td>
-                <td className="py-1.5 pr-3">
-                  {canCauHinh ? (
-                    <Select value={r.nhom ?? ""} onChange={(v) => save.mutate({ ma: r.ma_kho, nhom: v })} options={NHOM_OPTIONS} />
-                  ) : r.nhom ? (
-                    <Badge tone={r.nhom === "MB" ? "ocean" : "teal"}>{tr("Tồn kho")} {r.nhom}</Badge>
-                  ) : (
-                    <span className="text-xs text-[var(--ink-400)]">{tr("Không tính")}</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-            {!isLoading && filtered.length === 0 && (
-              <tr>
-                <td colSpan={6} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                  {rows.length === 0 ? tr("Chưa có dữ liệu tồn kho — bấm \"Đồng bộ tồn kho\".") : tr("Không có kho phù hợp.")}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột */}
+      <BangMay<KhoRow>
+        rows={filtered}
+        isLoading={isLoading}
+        rowKey={(r) => r.ma_kho}
+        storageKey="ton-kho-lk-cau-hinh-kho"
+        tieuDe={tr("Kho")}
+        emptyText={rows.length === 0 ? tr("Chưa có dữ liệu tồn kho — bấm \"Đồng bộ tồn kho\".") : tr("Không có kho phù hợp.")}
+        cot={[
+          { key: "ma_kho", header: tr("Mã kho"), kieu: "text", render: (r) => <span className="font-mono font-semibold">{r.ma_kho}</span> },
+          { key: "ten_kho", header: tr("Tên kho"), kieu: "text", render: (r) => <span className="text-xs">{r.ten_kho ?? "—"}</span> },
+          { key: "nguon", header: tr("Loại"), kieu: "list", lay: (r: KhoRow) => (r.nguon === "kho" ? tr("Kho công ty") : r.nguon === "ktv" && r.co_ktv ? "Kho KTV" : r.nguon === "ktv" ? tr("Chưa khớp KTV") : tr("Không còn trong dữ liệu")), render: (r) => nguonBadge(r) },
+          { key: "so_ma", header: tr("Số mã hàng"), kieu: "number", className: "text-right", render: (r) => fmtSl(r.so_ma) },
+          { key: "tong_sl", header: tr("Tổng SL tồn"), kieu: "number", className: "text-right", render: (r) => fmtSl(r.tong_sl) },
+          {
+            key: "nhom",
+            header: tr("Tính vào"),
+            kieu: "list",
+            lay: (r) => r.nhom ?? null,
+            render: (r) =>
+              canCauHinh ? (
+                <Select value={r.nhom ?? ""} onChange={(v) => save.mutate({ ma: r.ma_kho, nhom: v })} options={NHOM_OPTIONS} />
+              ) : r.nhom ? (
+                <Badge tone={r.nhom === "MB" ? "ocean" : "teal"}>{tr("Tồn kho")} {r.nhom}</Badge>
+              ) : (
+                <span className="text-xs text-[var(--ink-400)]">{tr("Không tính")}</span>
+              ),
+          },
+        ]}
+      />
     </Card>
   );
 }

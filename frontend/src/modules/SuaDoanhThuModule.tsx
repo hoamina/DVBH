@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { BangMay } from "../components/ui/BangMay";
 import { ThanhViec } from "../components/ThanhViec";
 // Module "Sửa DT · HĐ · BH" (2026-11-14, migration 0170, backend routes/suaDoanhThu.ts). 3 tab:
 //  - Ca đã sửa doanh thu: DT CRM gốc vs DT chuẩn, chênh lệch, người sửa, lý do.
@@ -15,9 +16,9 @@ import { Card } from "../components/ui/Card";
 import { Modal } from "../components/ui/Modal";
 import { Select } from "../components/ui/Select";
 import { useToast } from "../components/ui/Toast";
-import { PaginatedTable, type Column } from "../components/ui/PaginatedTable";
-import type { KieuLocCot, LocCot } from "../components/ui/LocCotPopover";
-import { giaTriCot, locDong, sapXepDong, type LayGiaTriCot } from "../lib/locCotClient";
+import { type Column } from "../components/ui/PaginatedTable";
+import type { KieuLocCot } from "../components/ui/LocCotPopover";
+import { type LayGiaTriCot } from "../lib/locCotClient";
 import { api, ApiError } from "../api/client";
 import { fmtDate, fmtDateTime, fmtVND } from "../types";
 import { exportRowsToExcel } from "../lib/exportExcel";
@@ -71,41 +72,17 @@ function BangLoc<T>({ rows, cot, lay, rowKey, onRowClick, storageKey, sapMacDinh
   storageKey: string;
   sapMacDinh: { by: string; dir: "asc" | "desc" };
 }) {
-  const [loc, setLoc] = useState<Record<string, LocCot>>({});
-  const [sap, setSap] = useState(sapMacDinh);
-  const [trang, setTrang] = useState(1);
-  const hien = useMemo(() => sapXepDong(locDong(rows, loc, lay), lay[sap.by], sap.dir), [rows, loc, sap, lay]);
-  // 20 dòng / trang (chủ hệ thống 2026-11-16) - trước đây vẽ cả bảng trên 1 trang.
-  const soTrang = Math.max(1, Math.ceil(hien.length / SO_DONG_TRANG));
-  const trangOk = Math.min(trang, soTrang);
-  const dongTrang = useMemo(() => hien.slice((trangOk - 1) * SO_DONG_TRANG, trangOk * SO_DONG_TRANG), [hien, trangOk]);
+  // Đợt C (v1.720): dùng bảng dùng chung BangMay (cùng lọc / sắp xếp phía trình duyệt, 20 dòng / trang) thay bản chép riêng.
   return (
-    <PaginatedTable<T>
-      columns={cot.map((c) => (c.khongLoc ? c : { ...c, sortKey: c.key, filter: c.kieu }))}
-      rows={dongTrang}
-      isLoading={false}
-      isError={false}
-      page={trangOk}
-      pageSize={SO_DONG_TRANG}
-      total={hien.length}
-      onPageChange={setTrang}
+    <BangMay<T>
+      chinh
+      rows={rows}
       rowKey={rowKey}
       onRowClick={onRowClick}
-      emptyText={tr("Không có dữ liệu khớp bộ lọc.")}
-      sortBy={sap.by}
-      sortDir={sap.dir}
-      onSortChange={(by, dir) => {
-        setSap({ by, dir });
-        setTrang(1);
-      }}
-      colFilters={loc}
-      onColFiltersChange={(v) => {
-        setLoc(v);
-        setTrang(1);
-      }}
-      loadFilterValues={async (k) => giaTriCot(rows, loc, lay, k)}
-      totalUnfiltered={rows.length}
       storageKey={storageKey}
+      sapMacDinh={sapMacDinh}
+      soDongTrang={SO_DONG_TRANG}
+      cot={cot.map((c) => ({ ...c, kieu: c.khongLoc ? undefined : c.kieu, lay: lay[c.key] }))}
     />
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { BangMay, type CotMay } from "../components/ui/BangMay";
 import { useQuery } from "@tanstack/react-query";
 import { BaoCaoDangTai } from "../components/ui/BaoCaoDangTai";
 import { StatCard } from "../components/ui/StatCard";
@@ -34,6 +35,23 @@ function pctUpsale(r: DongDt): string {
 }
 function tbDon(r: DongDt): number {
   return r.so_ca_co_dt ? Math.round(r.doanh_thu / r.so_ca_co_dt) : 0;
+}
+// Đợt C (v1.720): kiểu dòng + cột số dùng chung cho 2 bảng (theo tỉnh / theo KTV) trên bảng dùng chung BangMay.
+type DongTinh = { tinh: string; hang: number | null; tong?: boolean } & DongDt;
+type DongKtv = { nhom: string; tong?: boolean } & DongDt;
+function congDt(ds: DongDt[]): DongDt {
+  return ds.reduce((a, r) => ({ so_ca: a.so_ca + r.so_ca, so_ca_co_dt: a.so_ca_co_dt + r.so_ca_co_dt, doanh_thu: a.doanh_thu + r.doanh_thu }), { so_ca: 0, so_ca_co_dt: 0, doanh_thu: 0 });
+}
+function cotDt<T extends DongDt>(): CotMay<T>[] {
+  const so = "font-mono text-right";
+  return [
+    { key: "so_ca", header: tr("Số ca HT XLSC"), kieu: "number", className: "text-right", render: (r) => <span className={so}>{r.so_ca}</span> },
+    { key: "so_ca_co_dt", header: tr("Ca phát sinh DT"), kieu: "number", className: "text-right", render: (r) => <span className={so}>{r.so_ca_co_dt}</span> },
+    { key: "upsale", header: "% Upsale", kieu: "number", className: "text-right", lay: (r) => (r.so_ca ? r.so_ca_co_dt / r.so_ca : 0), render: (r) => <span className={`${so} font-semibold`}>{pctUpsale(r)}</span> },
+    { key: "doanh_thu", header: "Doanh thu", kieu: "number", className: "text-right", render: (r) => <span className={so}>{fmtVND(r.doanh_thu)}</span> },
+    { key: "dt_tb", header: tr("DT trung bình / ca"), kieu: "number", className: "text-right", lay: (r) => (r.so_ca ? r.doanh_thu / r.so_ca : 0), render: (r) => <span className={so}>{r.so_ca ? fmtVND(Math.round(r.doanh_thu / r.so_ca)) : fmtVND(0)}</span> },
+    { key: "tb_don", header: tr("Giá trị TB đơn"), kieu: "number", className: "text-right", lay: (r) => tbDon(r), render: (r) => <span className={so}>{fmtVND(tbDon(r))}</span> },
+  ];
 }
 function cotUpsale(r: DongDt) {
   return { so_ca_co_dt: r.so_ca_co_dt, upsale: pctUpsale(r), dt_tb: r.so_ca ? Math.round(r.doanh_thu / r.so_ca) : 0, tb_don: tbDon(r) };
@@ -226,76 +244,41 @@ export function RevenueModule() {
           >
             {tr("⬇ Xuất Excel")}</Btn>
         </div>
-        <div className="overflow-auto max-h-[420px]">
-          <table className="dense w-full text-sm">
-            <thead className="sticky top-0 z-[1] bg-[var(--surface)]">
-              <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                <th className="py-2 pr-3 w-10">#</th>
-                <th className="py-2 pr-3">{NHAN_CAP_1[dgMode]}</th>
-                <th className="py-2 pr-3 text-right">{tr("Số ca HT XLSC")}</th>
-                <th className="py-2 pr-3 text-right">{tr("Ca phát sinh DT")}</th>
-                <th className="py-2 pr-3 text-right">% Upsale</th>
-                <th className="py-2 pr-3 text-right">Doanh thu</th>
-                <th className="py-2 pr-3 text-right">{tr("DT trung bình / ca")}</th>
-                <th className="py-2 pr-3 text-right">{tr("Giá trị TB đơn")}</th>
-                <th className="py-2 pr-3 w-[22%]">{tr("Tỷ trọng")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tinhRows.length > 0 && (
-                <tr className="border-b border-[var(--line)] bg-slate-50 font-bold">
-                  <td className="py-2 pr-3" />
-                  <td className="py-2 pr-3">{tr("Tổng cộng (")}{tinhRows.length}  {tr("tỉnh)")}</td>
-                  <td className="py-2 pr-3 font-mono text-right">{tinhTong.so_ca}</td>
-                  <td className="py-2 pr-3 font-mono text-right">{tinhTong.so_ca_co_dt}</td>
-                  <td className="py-2 pr-3 font-mono text-right">{pctUpsale(tinhTong)}</td>
-                  <td className="py-2 pr-3 font-mono text-right">{fmtVND(tinhTong.doanh_thu)}</td>
-                  <td className="py-2 pr-3 font-mono text-right">{tinhTong.so_ca ? fmtVND(Math.round(tinhTong.doanh_thu / tinhTong.so_ca)) : fmtVND(0)}</td>
-                  <td className="py-2 pr-3 font-mono text-right">{fmtVND(tbDon(tinhTong))}</td>
-                  <td className="py-2 pr-3 text-xs text-[var(--ink-400)]">100%</td>
-                </tr>
-              )}
-              {tinhRows.map((r, i) => {
-                const pct = tinhTong.doanh_thu ? (r.doanh_thu / tinhTong.doanh_thu) * 100 : 0;
-                const dangLoc = tinhChon.has(r.tinh);
-                return (
-                  <tr
-                    key={r.tinh}
-                    onClick={() => toggleTinh(r.tinh)}
-                    title={dangLoc ? tr("Bỏ tỉnh này khỏi bộ lọc bảng KTV") : tr("Lọc bảng KTV theo tỉnh này")}
-                    className={`border-b border-[var(--line)] last:border-0 cursor-pointer ${dangLoc ? "bg-[var(--ocean-100)]" : "hover:bg-slate-50"}`}
-                  >
-                    <td className="py-2 pr-3 text-xs text-[var(--ink-400)]">{i + 1}</td>
-                    <td className="py-2 pr-3 font-semibold">
-                      {dangLoc && <span className="text-[var(--ocean-600)]">✓ </span>}
-                      {r.tinh}
-                    </td>
-                    <td className="py-2 pr-3 font-mono text-right">{r.so_ca}</td>
-                    <td className="py-2 pr-3 font-mono text-right">{r.so_ca_co_dt}</td>
-                    <td className="py-2 pr-3 font-mono text-right font-semibold">{pctUpsale(r)}</td>
-                    <td className="py-2 pr-3 font-mono text-right">{fmtVND(r.doanh_thu)}</td>
-                    <td className="py-2 pr-3 font-mono text-right">{r.so_ca ? fmtVND(Math.round(r.doanh_thu / r.so_ca)) : fmtVND(0)}</td>
-                    <td className="py-2 pr-3 font-mono text-right">{fmtVND(tbDon(r))}</td>
-                    <td className="py-2 pr-3">
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
-                          <div className="h-full rounded-full bg-[var(--ocean-500)]" style={{ width: `${tinhMax ? (r.doanh_thu / tinhMax) * 100 : 0}%` }} />
-                        </div>
-                        <span className="text-xs font-mono w-12 text-right">{pct.toFixed(1)}%</span>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-              {tinhRows.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                    {tr("Không có dữ liệu.")}</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        {/* Đợt C (v1.720): bảng dùng chung + dòng tổng (tính lại theo dòng sau lọc cột); bấm 1 tỉnh = lọc bảng KTV như cũ */}
+        <BangMay<DongTinh>
+          rows={tinhRows.map((r, i) => ({ ...r, hang: i + 1 }))}
+          rowKey={(r) => r.tinh}
+          onRowClick={(r) => toggleTinh(r.tinh)}
+          rowClassName={(r) => (tinhChon.has(r.tinh) ? "bg-[var(--ocean-100)]" : "")}
+          storageKey="revenue-theo-tinh"
+          tieuDe={tr("Doanh thu theo tỉnh")}
+          soDongTrang={100}
+          emptyText={tr("Không có dữ liệu.")}
+          dongTong={(ds) => (ds.length ? { ...congDt(ds), tinh: `${tr("Tổng cộng (")}${ds.length}  ${tr("tỉnh)")}`, hang: null, tong: true } : null)}
+          cot={[
+            { key: "hang", header: "#", kieu: "number", className: "w-10", render: (r) => <span className="text-xs text-[var(--ink-400)]">{r.hang ?? ""}</span> },
+            { key: "tinh", header: NHAN_CAP_1[dgMode], kieu: "text", render: (r) => <span className="font-semibold">{!r.tong && tinhChon.has(r.tinh) && <span className="text-[var(--ocean-600)]">✓ </span>}{r.tinh}</span> },
+            ...cotDt<DongTinh>(),
+            {
+              key: "ty_trong",
+              header: tr("Tỷ trọng"),
+              kieu: "number",
+              lay: (r) => r.doanh_thu,
+              className: "w-[22%]",
+              render: (r) =>
+                r.tong ? (
+                  <span className="text-xs text-[var(--ink-400)]">100%</span>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div className="h-full rounded-full bg-[var(--ocean-500)]" style={{ width: `${tinhMax ? (r.doanh_thu / tinhMax) * 100 : 0}%` }} />
+                    </div>
+                    <span className="text-xs font-mono w-12 text-right">{(tinhTong.doanh_thu ? (r.doanh_thu / tinhTong.doanh_thu) * 100 : 0).toFixed(1)}%</span>
+                  </div>
+                ),
+            },
+          ]}
+        />
       </Card>
 
       <Card className="p-4">
@@ -326,51 +309,16 @@ export function RevenueModule() {
               {tr("⬇ Xuất Excel")}</Btn>
           </div>
         </div>
-        <div className="overflow-x-auto">
-        <table className="dense w-full text-sm">
-          <thead>
-            <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-              <th className="py-2 pr-3">{tr("Kỹ thuật viên")}</th>
-              <th className="py-2 pr-3 text-right">{tr("Số ca HT XLSC")}</th>
-              <th className="py-2 pr-3 text-right">{tr("Ca phát sinh DT")}</th>
-              <th className="py-2 pr-3 text-right">% Upsale</th>
-              <th className="py-2 pr-3 text-right">Doanh thu</th>
-              <th className="py-2 pr-3 text-right">{tr("DT trung bình / ca")}</th>
-              <th className="py-2 pr-3 text-right">{tr("Giá trị TB đơn")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sortedKtvRows.length > 0 && (
-              <tr className="border-b border-[var(--line)] bg-slate-50 font-bold">
-                <td className="py-2 pr-3">{tr("Tổng cộng")}</td>
-                <td className="py-2 pr-3 font-mono text-right">{ktvTotal.so_ca}</td>
-                <td className="py-2 pr-3 font-mono text-right">{ktvTotal.so_ca_co_dt}</td>
-                <td className="py-2 pr-3 font-mono text-right">{pctUpsale(ktvTotal)}</td>
-                <td className="py-2 pr-3 font-mono text-right">{fmtVND(ktvTotal.doanh_thu)}</td>
-                <td className="py-2 pr-3 font-mono text-right">{ktvTotal.so_ca ? fmtVND(Math.round(ktvTotal.doanh_thu / ktvTotal.so_ca)) : fmtVND(0)}</td>
-                <td className="py-2 pr-3 font-mono text-right">{fmtVND(tbDon(ktvTotal))}</td>
-              </tr>
-            )}
-            {sortedKtvRows.map((r) => (
-              <tr key={r.nhom} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50">
-                <td className="py-2 pr-3 font-semibold">{r.nhom}</td>
-                <td className="py-2 pr-3 font-mono text-right">{r.so_ca}</td>
-                <td className="py-2 pr-3 font-mono text-right">{r.so_ca_co_dt}</td>
-                <td className="py-2 pr-3 font-mono text-right font-semibold">{pctUpsale(r)}</td>
-                <td className="py-2 pr-3 font-mono text-right">{fmtVND(r.doanh_thu)}</td>
-                <td className="py-2 pr-3 font-mono text-right">{r.so_ca ? fmtVND(Math.round(r.doanh_thu / r.so_ca)) : fmtVND(0)}</td>
-                <td className="py-2 pr-3 font-mono text-right">{fmtVND(tbDon(r))}</td>
-              </tr>
-            ))}
-            {sortedKtvRows.length === 0 && (
-              <tr>
-                <td colSpan={7} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                  {tr("Không có dữ liệu.")}</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-        </div>
+        {/* Đợt C (v1.720): bảng dùng chung + dòng tổng theo dòng sau lọc cột; mặc định sắp KTV A-Z như cũ */}
+        <BangMay<DongKtv>
+          rows={sortedKtvRows}
+          rowKey={(r) => r.nhom}
+          storageKey="revenue-theo-ktv"
+          tieuDe={tr("Doanh thu theo kỹ thuật viên")}
+          emptyText={tr("Không có dữ liệu.")}
+          dongTong={(ds) => (ds.length ? { ...congDt(ds), nhom: tr("Tổng cộng"), tong: true } : null)}
+          cot={[{ key: "nhom", header: tr("Kỹ thuật viên"), kieu: "text", render: (r) => <span className="font-semibold">{r.nhom}</span> }, ...cotDt<DongKtv>()]}
+        />
       </Card>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useQuocGiaDangXem } from "../lib/phamVi";
+import { BangMay } from "../components/ui/BangMay";
 import { usePhReportGroups, phGroupForStation, sumReportRows } from "../lib/phReportGroups";
 import { isoWeekOf, isoWeekRange, isoWeeksInYear } from "../lib/isoWeek";
 import { useMemo } from "react";
@@ -17,7 +18,7 @@ import { exportRowsToExcel } from "../lib/exportExcel";
 import { useLocalStorageState } from "../hooks/useLocalStorageState";
 import { fmtGeneratedAt } from "../lib/formatSnapshotTime";
 import { shortKhuVuc, khuVucGop, soSanhNhom } from "../lib/khuVucShortLabel";
-import { useDiaGioiIndex, gopBangTheoTinh, soSanhTen, useDiaGioiLoc, useOnDiaGioiModeChange, NHAN_CAP_1 } from "../lib/diaGioi";
+import { useDiaGioiIndex, gopBangTheoTinh, soSanhTen, useDiaGioiLoc, useOnDiaGioiModeChange, NHAN_CAP_1, congDong } from "../lib/diaGioi";
 import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { tr } from "../i18n/tr";
 import { SlaCheDoToggle, useSlaCheDo, type SlaCheDo } from "../components/SlaCheDoToggle";
@@ -504,70 +505,35 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
             ? tr("Đang xem SLA MỚI (không loại trừ): giờ từ lúc tiếp nhận đến đóng ca; Đúng hạn khi giờ < mốc SLA Odoo, ca không có mốc dùng SLA cũ. SLA ≤Xh và ≤24h tính trên giờ không loại trừ.")
             : tr("SLA 8/24/48/72h: ca tính KPI đã hoàn thành, có số giờ xử lý hợp lệ (0–8760h); cùng mẫu số, không ước lượng khi thiếu giờ. Tỷ lệ ≤24h cũ dùng bucket CRM.")}
         </p>
-        <div className="overflow-x-auto">
-          <table className="dense w-full text-sm">
-            <thead>
-              <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                <th className="py-2 pr-3">{tr("Nhóm")}</th>
-                <th className="py-2 pr-3">{tr("Tỷ lệ SLA")}</th>
-                <th className="py-2 pr-3">{tr("Tỷ lệ ≤24h")}</th>
-                {[8, 24, 48, 72].map((h) => <th key={h} className="py-2 pr-3">SLA ≤{h}h</th>)}
-                <th className="py-2 pr-3">{tr("Tỷ lệ nghi ngờ VP")}</th>
-                <th className="py-2 pr-3 border-l border-[var(--line)] pl-3">{tr("Số ca đã đóng")}</th>
-                <th className="py-2 pr-3">{tr("Số ca HT tính KPIS")}</th>
-                <th className="py-2 pr-3">{tr("Đạt SLA")}</th>
-                <th className="py-2 pr-3">{tr("Đạt ≤24h")}</th>
-                {LOAI_LOI_KEYS.map((k) => (
-                  <th key={k} className="py-2 pr-3">
-                    {LOAI_LOI_META[k].short}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sortedPivotRows.length > 0 && (
-                <tr className="border-b border-[var(--line)] bg-slate-50 font-bold">
-                  <td className="py-2 pr-3">{tr("Tổng cộng")}</td>
-                  <td className="py-2 pr-3 font-mono">{pct(pivotTotal.sla_ok, pivotTotal.dung_han_tinh)}%</td>
-                  <td className="py-2 pr-3 font-mono">{pct(pivotTotal.duoi_24h_count, pivotTotal.co_tinh_24h)}%</td>
-                  {([8, 24, 48, 72] as const).map((h) => <td key={h} className="py-2 pr-3 font-mono" title={tr("{0} ca có giờ xử lý", pivotTotal.co_tinh_gio)}>{pivotTotal.co_tinh_gio ? `${pct(pivotTotal[`sla_${h}h`], pivotTotal.co_tinh_gio)}%` : "—"}</td>)}
-                  <td className="py-2 pr-3 font-mono">{pct(pivotTotal.nghi_ngo, pivotTotal.total)}%</td>
-                  <td className="py-2 pr-3 border-l border-[var(--line)] pl-3 font-mono">{pivotTotal.total}</td>
-                  <td className="py-2 pr-3 font-mono">{pivotTotal.ht_tinh_kpi}</td>
-                  <td className="py-2 pr-3 font-mono">{pivotTotal.sla_ok}</td>
-                  <td className="py-2 pr-3 font-mono">{pivotTotal.duoi_24h_count}</td>
-                  <td className="py-2 pr-3 font-mono">{pivotTotal.loi_120p}</td>
-                  <td className="py-2 pr-3 font-mono">{pivotTotal.loi_qua_han_24h}</td>
-                  <td className="py-2 pr-3 font-mono">{pivotTotal.loi_lo_ke_hoach}</td>
-                  <td className="py-2 pr-3 font-mono">{pivotTotal.loi_kh_hen_lai}</td>
-                </tr>
-              )}
-              {sortedPivotRows.map((r) => (
-                <tr key={r.nhom} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50">
-                  <td className="py-2 pr-3 font-semibold">{pivotDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</td>
-                  <td className="py-2 pr-3 font-mono">{pct(r.sla_ok, r.dung_han_tinh)}%</td>
-                  <td className="py-2 pr-3 font-mono">{pct(r.duoi_24h_count, r.co_tinh_24h)}%</td>
-                  {([8, 24, 48, 72] as const).map((h) => <td key={h} className="py-2 pr-3 font-mono" title={tr("{0} ca có giờ xử lý", r.co_tinh_gio)}>{r.co_tinh_gio ? `${pct(r[`sla_${h}h`], r.co_tinh_gio)}%` : "—"}</td>)}
-                  <td className="py-2 pr-3 font-mono">{pct(r.nghi_ngo, r.total)}%</td>
-                  <td className="py-2 pr-3 border-l border-[var(--line)] pl-3 font-mono">{r.total}</td>
-                  <td className="py-2 pr-3 font-mono">{r.ht_tinh_kpi}</td>
-                  <td className="py-2 pr-3 font-mono">{r.sla_ok}</td>
-                  <td className="py-2 pr-3 font-mono">{r.duoi_24h_count}</td>
-                  <td className="py-2 pr-3 font-mono">{r.loi_120p}</td>
-                  <td className="py-2 pr-3 font-mono">{r.loi_qua_han_24h}</td>
-                  <td className="py-2 pr-3 font-mono">{r.loi_lo_ke_hoach}</td>
-                  <td className="py-2 pr-3 font-mono">{r.loi_kh_hen_lai}</td>
-                </tr>
-              ))}
-              {sortedPivotRows.length === 0 && (
-                <tr>
-                  <td colSpan={12 + LOAI_LOI_KEYS.length} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                    {tr("Không có dữ liệu.")}</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        {/* Đợt C (v1.720): bảng dùng chung + dòng tổng (cộng tử / mẫu theo dòng sau lọc cột rồi mới tính %) */}
+        <BangMay<PivotRow & { tong?: boolean }>
+          key={pivotDim}
+          rows={sortedPivotRows}
+          rowKey={(r) => r.nhom}
+          storageKey="dashboard-pivot"
+          tieuDe={tr("Bảng pivot phân tích đa chiều")}
+          soDongTrang={50}
+          emptyText={tr("Không có dữ liệu.")}
+          dongTong={(ds) => (ds.length ? { ...congDong(ds, { nhom: tr("Tổng cộng") }), tong: true } : null)}
+          cot={[
+            { key: "nhom", header: tr("Nhóm"), kieu: "text", lay: (r) => (pivotDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom), render: (r) => <span className="font-semibold">{!r.tong && pivotDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</span> },
+            { key: "ty_le_sla", header: tr("Tỷ lệ SLA"), kieu: "number", lay: (r) => pct(r.sla_ok, r.dung_han_tinh), render: (r) => <span className="font-mono">{pct(r.sla_ok, r.dung_han_tinh)}%</span> },
+            { key: "ty_le_24h", header: tr("Tỷ lệ ≤24h"), kieu: "number", lay: (r) => pct(r.duoi_24h_count, r.co_tinh_24h), render: (r) => <span className="font-mono">{pct(r.duoi_24h_count, r.co_tinh_24h)}%</span> },
+            ...([8, 24, 48, 72] as const).map((h) => ({
+              key: `sla_${h}`,
+              header: `SLA ≤${h}h`,
+              kieu: "number" as const,
+              lay: (r: PivotRow) => (r.co_tinh_gio ? pct(r[`sla_${h}h`], r.co_tinh_gio) : null),
+              render: (r: PivotRow) => <span className="font-mono" title={tr("{0} ca có giờ xử lý", r.co_tinh_gio)}>{r.co_tinh_gio ? `${pct(r[`sla_${h}h`], r.co_tinh_gio)}%` : "—"}</span>,
+            })),
+            { key: "ty_le_nghi_ngo", header: tr("Tỷ lệ nghi ngờ VP"), kieu: "number", lay: (r) => pct(r.nghi_ngo, r.total), render: (r) => <span className="font-mono">{pct(r.nghi_ngo, r.total)}%</span> },
+            { key: "total", header: tr("Số ca đã đóng"), kieu: "number", render: (r) => <span className="font-mono">{r.total}</span> },
+            { key: "ht_tinh_kpi", header: tr("Số ca HT tính KPIS"), kieu: "number", render: (r) => <span className="font-mono">{r.ht_tinh_kpi}</span> },
+            { key: "sla_ok", header: tr("Đạt SLA"), kieu: "number", render: (r) => <span className="font-mono">{r.sla_ok}</span> },
+            { key: "duoi_24h_count", header: tr("Đạt ≤24h"), kieu: "number", render: (r) => <span className="font-mono">{r.duoi_24h_count}</span> },
+            ...LOAI_LOI_KEYS.map((k, i) => { const f = (["loi_120p", "loi_qua_han_24h", "loi_lo_ke_hoach", "loi_kh_hen_lai"] as const)[i]; return { key: f, header: LOAI_LOI_META[k].short, kieu: "number" as const, render: (r: PivotRow) => <span className="font-mono">{r[f]}</span> }; }),
+          ]}
+        />
       </Card>
 
       {!sla.khoa && <SoSanhSlaCard rows={soSanhRows} nhanNhom={(n) => (pivotDim === "khu_vuc" ? shortKhuVuc(n) : n)} tenFile={`so_sanh_sla_${pivotDim}`} />}

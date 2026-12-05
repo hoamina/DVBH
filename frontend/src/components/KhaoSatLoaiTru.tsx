@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { BangMay } from "./ui/BangMay";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { Badge } from "./ui/Badge";
@@ -365,72 +366,56 @@ export function KhaoSatLoaiTruTab({ kyThuatVienOptions }: { kyThuatVienOptions: 
             </div>
           </div>
         </div>
-        <div className="overflow-auto">
-          <table className="dense w-full text-sm">
-            <thead>
-              <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                <th className="py-2 pr-3">{tr("Kỹ thuật viên")}</th>
-                <th className="py-2 pr-3">{tr("Nhóm lỗi")}</th>
-                <th className="py-2 pr-3">{tr("Từ ngày")}</th>
-                <th className="py-2 pr-3">{tr("Đến ngày")}</th>
-                <th className="py-2 pr-3">{tr("Hiệu lực")}</th>
-                <th className="py-2 pr-3">{tr("Ghi chú")}</th>
-                <th className="py-2 pr-3">{tr("Tạo bởi")}</th>
-                {canEdit && <th className="py-2 pr-3" />}
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading && (
-                <tr>
-                  <td colSpan={8} className="py-6 text-center text-[var(--ink-400)]">
-                    {tr("Đang tải…")}</td>
-                </tr>
-              )}
-              {!isLoading && hienThi.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="py-6 text-center text-[var(--ink-400)]">
-                    {tr("Chưa có dòng loại trừ nào.")}</td>
-                </tr>
-              )}
-              {hienThi.map((r) => {
-                const hl = hieuLuc(r, today);
-                return (
-                  <tr key={r.id} className={`border-b border-[var(--line)] last:border-0 ${hl.tone === "gray" ? "opacity-60" : ""}`}>
-                    <td className="py-2 pr-3 text-xs">{r.ten_ktv ?? `(${r.ma_ktv})`}</td>
-                    <td className="py-2 pr-3">
-                      <Badge tone="ocean">{LOAI_LOI_META[r.loai_loi]?.label ?? r.loai_loi}</Badge>
-                    </td>
-                    <td className="py-2 pr-3 whitespace-nowrap">{fmtDate(r.tu_ngay)}</td>
-                    <td className="py-2 pr-3 whitespace-nowrap">{fmtDate(r.den_ngay)}</td>
-                    <td className="py-2 pr-3">
-                      <Badge tone={hl.tone}>{hl.label}</Badge>
-                    </td>
-                    <td className="py-2 pr-3 text-xs">{r.ghi_chu ?? "—"}</td>
-                    <td className="py-2 pr-3 text-xs text-[var(--ink-400)]">
-                      {r.nguoi_tao}
-                      <div>
-                        {fmtDateTime(r.ngay_tao)} · {r.nguon === "import" ? "Import" : tr("Thủ công")}
-                      </div>
-                    </td>
-                    {canEdit && (
-                      <td className="py-2 pr-3 text-right">
-                        <Btn
-                          size="sm"
-                          variant="ghost"
-                          disabled={delMut.isPending}
-                          onClick={() => {
-                            if (window.confirm(tr("Xóa loại trừ \"{0}\" của {1}?", LOAI_LOI_META[r.loai_loi]?.label, r.ten_ktv ?? r.ma_ktv))) delMut.mutate(r.id);
-                          }}
-                        >
-                          {tr("🗑 Xóa")}</Btn>
-                      </td>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột */}
+        <BangMay<LoaiTruRow>
+          rows={hienThi}
+          isLoading={isLoading}
+          rowKey={(r) => r.id}
+          rowClassName={(r) => (hieuLuc(r, today).tone === "gray" ? "opacity-60" : "")}
+          storageKey="khao-sat-loai-tru"
+          tieuDe={tr("Danh sách loại trừ")}
+          emptyText={tr("Chưa có dòng loại trừ nào.")}
+          cot={[
+            { key: "ten_ktv", header: tr("Kỹ thuật viên"), kieu: "list", lay: (r) => r.ten_ktv ?? `(${r.ma_ktv})`, render: (r) => <span className="text-xs">{r.ten_ktv ?? `(${r.ma_ktv})`}</span> },
+            { key: "loai_loi", header: tr("Nhóm lỗi"), kieu: "list", lay: (r) => LOAI_LOI_META[r.loai_loi]?.label ?? r.loai_loi, render: (r) => <Badge tone="ocean">{LOAI_LOI_META[r.loai_loi]?.label ?? r.loai_loi}</Badge> },
+            { key: "tu_ngay", header: tr("Từ ngày"), kieu: "date", render: (r) => <span className="whitespace-nowrap">{fmtDate(r.tu_ngay)}</span> },
+            { key: "den_ngay", header: tr("Đến ngày"), kieu: "date", render: (r) => <span className="whitespace-nowrap">{fmtDate(r.den_ngay)}</span> },
+            { key: "hieu_luc", header: tr("Hiệu lực"), kieu: "list", lay: (r) => hieuLuc(r, today).label, render: (r) => { const hl = hieuLuc(r, today); return <Badge tone={hl.tone}>{hl.label}</Badge>; } },
+            { key: "ghi_chu", header: tr("Ghi chú"), kieu: "text", render: (r) => <span className="text-xs">{r.ghi_chu ?? "—"}</span> },
+            {
+              key: "nguoi_tao",
+              header: tr("Tạo bởi"),
+              kieu: "list",
+              render: (r) => (
+                <span className="text-xs text-[var(--ink-400)]">
+                  {r.nguoi_tao}
+                  <div>
+                    {fmtDateTime(r.ngay_tao)} · {r.nguon === "import" ? "Import" : tr("Thủ công")}
+                  </div>
+                </span>
+              ),
+            },
+            ...(canEdit
+              ? [
+                  {
+                    key: "xoa",
+                    header: "",
+                    render: (r: LoaiTruRow) => (
+                      <Btn
+                        size="sm"
+                        variant="ghost"
+                        disabled={delMut.isPending}
+                        onClick={() => {
+                          if (window.confirm(tr("Xóa loại trừ \"{0}\" của {1}?", LOAI_LOI_META[r.loai_loi]?.label, r.ten_ktv ?? r.ma_ktv))) delMut.mutate(r.id);
+                        }}
+                      >
+                        {tr("🗑 Xóa")}</Btn>
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+        />
       </Card>
     </div>
   );

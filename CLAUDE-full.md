@@ -874,6 +874,12 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **Đợt B (v1.719)**: bộ lọc danh sách dùng `MultiSelectFilter` (giá trị nối `|`, có `nhanTatCa`); server dùng `multiValueAdHocClause` / `dimAdHocClause`
   (đã nhận nhiều giá trị) / `ktvLocClause` (nhiều KTV, ≤25). Không dùng `<Select>` 1 giá trị cho lọc mới. Settings: nút thêm mới viết
   `<NutThem label={tr("+ Thêm …")} onClick={…} />` (khung mới tự xuống thanh việc; máy kiểm kê nhận mẫu này).
+- **Đợt C (v1.720)**: bảng mới có dữ liệu đã tải hết về máy → `<BangMay rows cot={[{ key, header, kieu, lay?, render }]} rowKey storageKey tieuDe dongTong? chinh? />`
+  (`components/ui/BangMay.tsx`); bảng phân trang server → `PaginatedTable`. Không viết `<table>` tay cho danh sách / báo cáo. Dòng tổng: `dongTong={(dsSauLoc) => …}`
+  (đánh dấu dòng tổng bằng 1 cờ riêng — đừng dùng tên trùng cột dữ liệu, vd Nạp gas có cột `tong`). Bảng trong thẻ / tab phụ để mặc định (không `chinh`) —
+  `chinh` chiếm dải công cụ thanh trên. Còn giữ tự viết: bảng ma trận theo ngày (Quản lý tồn: tồn theo khu vực × ngày, tỷ lệ giải trình theo ngày; Tồn theo KTV; Lũy kế tốc độ miền), bảng tiêu đề
+  2 tầng của Khảo sát, bảng nhập liệu cấu hình (Quốc gia, Quy đổi tỉnh, option Mua hàng trong Settings), bảng xem trước trong popup (Đặt lõi NSKX),
+  kết quả ô tìm tồn kho, bảng phân tầng Khu vực / Nhóm / Trạm của Lý do giải trình, các bảng phụ trong Hồ sơ linh kiện / LK tương đương / NSKX của chi tiết ca.
 
 ## Odoo public media links in case detail (v1.717, 2026-12-05)
 

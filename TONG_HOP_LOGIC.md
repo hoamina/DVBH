@@ -330,6 +330,17 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   Lý do giải trình (PH): Nhóm PH. Giữ chọn 1 (ngoại lệ của luật): tháng / tuần / kỳ, "xem theo / nhóm theo / sắp xếp", bộ lọc có / không, ngưỡng "Trên N ngày",
   "Nhóm" của Quản lý tồn (chọn nguồn dữ liệu — snapshot 08:00 hay tính sống), Tỉnh → Huyện lồng nhau ở Khảo sát. Settings khung mới: nút "+ Thêm …" của tab đang
   mở xuống thanh việc đáy (nút đầu = nút chính, còn lại = thao tác phụ), bản cũ giữ tại chỗ.
+- **Đợt C "bảng dùng chung" (v1.720)** — cả 2 bản giao diện: bảng đã tải hết về trình duyệt dùng `components/ui/BangMay.tsx` (bọc `PaginatedTable` + lọc / sắp
+  xếp kiểu Excel phía trình duyệt `lib/locCotClient.ts`, 20–100 dòng / trang, "Cột ▾", thẻ trên điện thoại). `PaginatedTable` thêm `dongTong` (dòng Tổng cộng ghim
+  đầu bảng, BangMay tính lại theo các dòng SAU lọc cột — cộng tử / mẫu rồi mới ra %, cột không cộng được giữ "—") và `khongLenTren` (bảng phụ không chiếm dải công
+  cụ thanh trên; BangMay mặc định là bảng phụ, `chinh` = bảng chính). Bấm dòng / bấm ô số giữ nguyên hành vi cũ (lọc khu vực, mở danh sách ca, tick tỉnh…).
+  Đã chuyển 24 bảng: Import (lịch sử import, ca đã hủy), Khảo sát › Danh sách loại trừ, Ca thiếu LK (linh kiện đang thiếu, báo cáo theo chiều), BC vi phạm
+  (phân tích đa chiều, điểm thẻ KTV), Tồn kho LK › Cấu hình kho, BC doanh thu (theo tỉnh, theo KTV), Ca lặp (khu vực, top 10 KTV), Tranh chấp (báo cáo
+  khu vực, nhân sự tồn ×2, đòi đổi máy theo khu vực), Tổng quát (pivot, so sánh SLA cũ / mới, báo cáo ngành), Nạp gas (báo cáo), QL NSKX (báo cáo),
+  Quản lý tồn (báo cáo tồn theo chiều, số ca tồn theo mốc); Sửa DT · HĐ · BH bỏ bản chép riêng, dùng BangMay. Giữ bảng tự viết (không hợp khuôn bảng
+  danh sách): bảng ma trận theo ngày (Quản lý tồn: tồn theo khu vực × ngày, tỷ lệ giải trình theo ngày; Tồn theo KTV; Lũy kế tốc độ miền), bảng tiêu đề
+  2 tầng của Khảo sát, bảng nhập liệu cấu hình (Quốc gia, Quy đổi tỉnh, option Mua hàng trong Settings), bảng xem trước trong popup (Đặt lõi NSKX),
+  kết quả ô tìm tồn kho, bảng phân tầng Khu vực / Nhóm / Trạm của Lý do giải trình, các bảng phụ trong Hồ sơ linh kiện / LK tương đương / NSKX của chi tiết ca.
   Gỡ bản cũ (GĐ4) chỉ khi bảng kiểm `docs/chuyen-doi-giao-dien/BANG_KIEM_CHUC_NANG.md` tick đủ (kiểm tay từng chức năng nghiệp vụ trên khung mới).
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)

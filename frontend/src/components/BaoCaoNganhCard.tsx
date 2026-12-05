@@ -4,6 +4,7 @@
 // Nhom KRF = Đối tác KAROFI / KORIHOME / LIVOTEC / NSKX / PURASTAR / SIMPLE HOME (backend DOI_TAC_KRF_EXPR); con lai = Hãng khác.
 // Ton binh quan = tong so ca ton luc 08:00 cac ngay trong ky / so ngay co so chot (tuan = 7 ngay; thang hien tai = so ngay da chot).
 import { useMemo } from "react";
+import { BangMay } from "./ui/BangMay";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "./ui/Card";
 import { Btn } from "./ui/Btn";
@@ -163,21 +164,6 @@ export function BaoCaoNganhCard({ tuNgay, denNgay, kyLabel, sla }: { tuNgay: str
     );
   }
 
-  const o = (d: Dong, dam = false) => {
-    const v = cot(d);
-    return (
-      <tr key={d.nganh} className={`border-b border-[var(--line)] last:border-0 ${dam ? "bg-slate-50 font-bold" : "hover:bg-slate-50"}`}>
-        <td className={`py-2 pr-3 ${dam ? "" : "font-semibold"}`}>{dam ? d.nganh : nhanNganh(d.nganh)}</td>
-        <td className="py-2 pr-3 font-mono">{v.ca}</td>
-        <td className="py-2 pr-3 font-mono" title={tr("{0} / {1} ca", d.d24Krf, d.m24Krf)}>{pt(v.krf)}</td>
-        <td className="py-2 pr-3 font-mono" title={tr("{0} / {1} ca", d.d24Khac, d.m24Khac)}>{pt(v.khac)}</td>
-        <td className="py-2 pr-3 font-mono" title={tr("{0} / {1} ca", d.slaOk, d.slaTinh)}>{pt(v.sla)}</td>
-        <td className="py-2 pr-3 font-mono">{so1(v.rtat)}</td>
-        <td className="py-2 pr-3 font-mono">{so1(v.ton)}</td>
-      </tr>
-    );
-  };
-
   return (
     <Card className="p-4 mt-4">
       <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
@@ -201,32 +187,25 @@ export function BaoCaoNganhCard({ tuNgay, denNgay, kyLabel, sla }: { tuNgay: str
       {q.isError ? (
         <div className="text-sm text-[var(--coral-600)]">{tr("Không tải được dữ liệu")}</div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="dense w-full text-sm">
-            <thead>
-              <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                <th className="py-2 pr-3">{tr("Ngành")}</th>
-                <th className="py-2 pr-3">{tr("Số ca đóng (tính KPI)")}</th>
-                <th className="py-2 pr-3">{tr("Tỷ lệ 24h đối tác KRF")}</th>
-                <th className="py-2 pr-3">{tr("Tỷ lệ 24h Hãng khác")}</th>
-                <th className="py-2 pr-3">{moi ? tr("Tỷ lệ SLA mới") : tr("Tỷ lệ SLA")}</th>
-                <th className="py-2 pr-3">{tr("RTAT (giờ)")}</th>
-                <th className="py-2 pr-3">{tr("Tồn bình quân / ngày")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dongs.length > 0 && o(tong, true)}
-              {dongs.map((d) => o(d))}
-              {dongs.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                    {q.isLoading ? tr("Đang tải…") : tr("Không có dữ liệu.")}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        // Đợt C (v1.720): bảng dùng chung (lọc / sắp xếp trên tiêu đề cột) + dòng tổng như cũ
+        <BangMay<Dong>
+          rows={dongs}
+          isLoading={q.isLoading}
+          rowKey={(d) => d.nganh}
+          storageKey="bao-cao-nganh"
+          tieuDe={tr("Ngành")}
+          emptyText={tr("Không có dữ liệu.")}
+          dongTong={dongs.length ? tong : null}
+          cot={[
+            { key: "nganh", header: tr("Ngành"), kieu: "list", lay: (d) => nhanNganh(d.nganh), render: (d) => (d === tong ? d.nganh : <span className="font-semibold">{nhanNganh(d.nganh)}</span>) },
+            { key: "ca", header: tr("Số ca đóng (tính KPI)"), kieu: "number", lay: (d) => cot(d).ca, render: (d) => <span className="font-mono">{cot(d).ca}</span> },
+            { key: "krf", header: tr("Tỷ lệ 24h đối tác KRF"), kieu: "number", lay: (d) => cot(d).krf, render: (d) => <span className="font-mono" title={tr("{0} / {1} ca", d.d24Krf, d.m24Krf)}>{pt(cot(d).krf)}</span> },
+            { key: "khac", header: tr("Tỷ lệ 24h Hãng khác"), kieu: "number", lay: (d) => cot(d).khac, render: (d) => <span className="font-mono" title={tr("{0} / {1} ca", d.d24Khac, d.m24Khac)}>{pt(cot(d).khac)}</span> },
+            { key: "sla", header: moi ? tr("Tỷ lệ SLA mới") : tr("Tỷ lệ SLA"), kieu: "number", lay: (d) => cot(d).sla, render: (d) => <span className="font-mono" title={tr("{0} / {1} ca", d.slaOk, d.slaTinh)}>{pt(cot(d).sla)}</span> },
+            { key: "rtat", header: tr("RTAT (giờ)"), kieu: "number", lay: (d) => cot(d).rtat, render: (d) => <span className="font-mono">{so1(cot(d).rtat)}</span> },
+            { key: "ton", header: tr("Tồn bình quân / ngày"), kieu: "number", lay: (d) => cot(d).ton, render: (d) => <span className="font-mono">{so1(cot(d).ton)}</span> },
+          ]}
+        />
       )}
     </Card>
   );

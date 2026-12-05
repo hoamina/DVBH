@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { BangMay } from "../components/ui/BangMay";
 import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { ThanhViec } from "../components/ThanhViec";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
@@ -206,12 +207,11 @@ interface LinhKienThieuRow {
 }
 
 // O ton kho: > 0 to dam xanh (dang co hang ma ca van bao thieu -> can dieu chuyen), 0/khong co dong = "0" mo.
-function TonKhoCell({ value, loaded }: { value: number | undefined; loaded: boolean }) {
-  if (!loaded) return <td className="py-2 pr-3 text-right text-xs text-[var(--ink-400)]">…</td>;
+// Đợt C (v1.720): ô số tồn trong bảng dùng chung (trước là <td> của bảng tự viết)
+function TonKhoSo({ value, loaded }: { value: number | undefined; loaded: boolean }) {
+  if (!loaded) return <span className="text-xs text-[var(--ink-400)]">…</span>;
   const v = value ?? 0;
-  return (
-    <td className={`py-2 pr-3 text-right text-xs ${v > 0 ? "font-bold text-[var(--teal-600)]" : "text-[var(--ink-400)]"}`}>{fmtSl(v)}</td>
-  );
+  return <span className={`text-xs ${v > 0 ? "font-bold text-[var(--teal-600)]" : "text-[var(--ink-400)]"}`}>{fmtSl(v)}</span>;
 }
 
 // GD3 ton kho linh kien (2026-10-08): phan loai TUNG ma LK dang thieu theo "viec can lam" (loai tru nhau, thu tu uu
@@ -441,77 +441,74 @@ function LinhKienThieuTab({ rows, isLoading }: { rows: LinhKienThieuRow[]; isLoa
           </div>
         </div>
       )}
-      <div className="overflow-x-auto">
-        <table className="dense w-full text-sm">
-          <thead>
-            <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-              <th className="py-2 pr-3">{tr("Mã LK")}</th>
-              <th className="py-2 pr-3">{tr("Tên linh kiện")}</th>
-              <th className="py-2 pr-3">{tr("Số ca đang báo thiếu")}</th>
-              <th className="py-2 pr-3 text-right">{tr("Ca lâu nhất")}</th>
-              <th className="py-2 pr-3 text-right">{tr("Tồn kho MB")}</th>
-              <th className="py-2 pr-3 text-right">{tr("Tồn kho MN")}</th>
-              <th className="py-2 pr-3 text-right">{tr("Tồn KTV")}</th>
-              <th className="py-2 pr-3">{tr("Tình trạng")}</th>
-              <th className="py-2 pr-3">{tr("Kho cần đặt hàng")}</th>
-              <th className="py-2 pr-3">{tr("Ngày dự kiến hàng về")}</th>
-              <th className="py-2 pr-3">{tr("Ngày về gần nhất toàn quốc")}</th>
-              <th className="py-2 pr-3">{tr("SL hàng về dự kiến")}</th>
-              <th className="py-2 pr-3"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((r) => (
-              <tr
-                key={r.ma_lk}
-                className="border-b border-[var(--line)] last:border-0 even:bg-[var(--surface-100)]/60 hover:bg-slate-50 cursor-pointer"
-                onClick={() => moHoSo?.(r.ma_lk, r.ten_lk)}
-              >
-                <td className="py-2 pr-3 font-mono font-semibold text-[var(--ocean-600)]">{r.ma_lk}</td>
-                <td className="py-2 pr-3">{r.ten_lk ?? <span className="text-[var(--ink-400)] italic text-xs">{tr("Không rõ (mã ngoài danh mục)")}</span>}</td>
-                <td className="py-2 pr-3">
-                  <Pill tone="coral">{r.so_ca}</Pill>
-                  {r.so_ca_mb || r.so_ca_mn ? (
-                    <span className="ml-1 text-[10px] text-[var(--ink-400)] whitespace-nowrap">
-                      MB {r.so_ca_mb ?? 0} · MN {r.so_ca_mn ?? 0}
-                    </span>
-                  ) : null}
-                </td>
-                <td className="py-2 pr-3 text-right text-xs">{r.tuoi_max != null ? tr("{0} ngày", r.tuoi_max) : "—"}</td>
-                <TonKhoCell value={r.tonMb} loaded={!!tonKho} />
-                <TonKhoCell value={r.tonMn} loaded={!!tonKho} />
-                <TonKhoCell value={r.tonKtv} loaded={!!tonKho} />
-                <td className="py-2 pr-3 text-xs whitespace-nowrap">
-                  {r.tinhTrang && <Badge tone={TINH_TRANG_LK[r.tinhTrang].tone}>{TINH_TRANG_LK[r.tinhTrang].label}</Badge>}
-                  {r.lechMien && (
-                    <span className="ml-1">
-                      <Badge tone="ocean">{tr("Lệch miền")}</Badge>
-                    </span>
-                  )}
-                </td>
-                <td className="py-2 pr-3 text-xs">{r.latestPo?.khoCanDat || "—"}</td>
-                <td className="py-2 pr-3 text-xs">{r.latestPo?.ngayDuKienGanNhat || "—"}</td>
-                <td className="py-2 pr-3 text-xs">{r.latestPo?.ngayVeGanNhatToanQuoc || "—"}</td>
-                <td className="py-2 pr-3 text-xs">{r.latestPo?.soLuongDat || "—"}</td>
-                <td className="py-2 pr-3 text-xs font-semibold">
-                  {r.po.length === 0 ? (
-                    <span className="text-[var(--ink-400)] italic font-normal">{tr("Chưa có PO")}</span>
-                  ) : (
-                    <span className="text-[var(--ocean-500)]">{r.po.length > 1 ? `+${r.po.length} PO →` : "Xem →"}</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-            {!isLoading && filtered.length === 0 && (
-              <tr>
-                <td colSpan={13} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                  {enriched.length === 0 ? tr("Không có linh kiện nào đang thiếu.") : tr("Không tìm thấy linh kiện phù hợp.")}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột; không sắp theo cột thì giữ thứ tự ô "Sắp xếp" */}
+      <BangMay<(typeof filtered)[number]>
+        rows={filtered}
+        isLoading={isLoading}
+        rowKey={(r) => r.ma_lk}
+        onRowClick={(r) => moHoSo?.(r.ma_lk, r.ten_lk)}
+        storageKey="missing-parts-lk-thieu"
+        tieuDe={tr("Linh kiện đang thiếu")}
+        emptyText={enriched.length === 0 ? tr("Không có linh kiện nào đang thiếu.") : tr("Không tìm thấy linh kiện phù hợp.")}
+        cot={[
+          { key: "ma_lk", header: tr("Mã LK"), kieu: "text", render: (r) => <span className="font-mono font-semibold text-[var(--ocean-600)]">{r.ma_lk}</span> },
+          { key: "ten_lk", header: tr("Tên linh kiện"), kieu: "text", render: (r) => r.ten_lk ?? <span className="text-[var(--ink-400)] italic text-xs">{tr("Không rõ (mã ngoài danh mục)")}</span> },
+          {
+            key: "so_ca",
+            header: tr("Số ca đang báo thiếu"),
+            kieu: "number",
+            render: (r) => (
+              <>
+                <Pill tone="coral">{r.so_ca}</Pill>
+                {r.so_ca_mb || r.so_ca_mn ? (
+                  <span className="ml-1 text-[10px] text-[var(--ink-400)] whitespace-nowrap">
+                    MB {r.so_ca_mb ?? 0} · MN {r.so_ca_mn ?? 0}
+                  </span>
+                ) : null}
+              </>
+            ),
+          },
+          { key: "tuoi_max", header: tr("Ca lâu nhất"), kieu: "number", className: "text-right", render: (r) => <span className="text-xs">{r.tuoi_max != null ? tr("{0} ngày", r.tuoi_max) : "—"}</span> },
+          { key: "tonMb", header: tr("Tồn kho MB"), kieu: "number", className: "text-right", render: (r) => <TonKhoSo value={r.tonMb} loaded={!!tonKho} /> },
+          { key: "tonMn", header: tr("Tồn kho MN"), kieu: "number", className: "text-right", render: (r) => <TonKhoSo value={r.tonMn} loaded={!!tonKho} /> },
+          { key: "tonKtv", header: tr("Tồn KTV"), kieu: "number", className: "text-right", render: (r) => <TonKhoSo value={r.tonKtv} loaded={!!tonKho} /> },
+          {
+            key: "tinhTrang",
+            header: tr("Tình trạng"),
+            kieu: "list",
+            lay: (r) => (r.tinhTrang ? TINH_TRANG_LK[r.tinhTrang].label : null),
+            render: (r) => (
+              <span className="text-xs whitespace-nowrap">
+                {r.tinhTrang && <Badge tone={TINH_TRANG_LK[r.tinhTrang].tone}>{TINH_TRANG_LK[r.tinhTrang].label}</Badge>}
+                {r.lechMien && (
+                  <span className="ml-1">
+                    <Badge tone="ocean">{tr("Lệch miền")}</Badge>
+                  </span>
+                )}
+              </span>
+            ),
+          },
+          { key: "kho_can_dat", header: tr("Kho cần đặt hàng"), kieu: "list", lay: (r) => r.latestPo?.khoCanDat || null, render: (r) => <span className="text-xs">{r.latestPo?.khoCanDat || "—"}</span> },
+          { key: "ngay_du_kien", header: tr("Ngày dự kiến hàng về"), kieu: "date", lay: (r) => r.latestPo?.ngayDuKienGanNhat || null, render: (r) => <span className="text-xs">{r.latestPo?.ngayDuKienGanNhat || "—"}</span> },
+          { key: "ngay_ve_tq", header: tr("Ngày về gần nhất toàn quốc"), kieu: "date", lay: (r) => r.latestPo?.ngayVeGanNhatToanQuoc || null, render: (r) => <span className="text-xs">{r.latestPo?.ngayVeGanNhatToanQuoc || "—"}</span> },
+          { key: "sl_ve", header: tr("SL hàng về dự kiến"), kieu: "text", lay: (r) => r.latestPo?.soLuongDat || null, render: (r) => <span className="text-xs">{r.latestPo?.soLuongDat || "—"}</span> },
+          {
+            key: "po",
+            header: "PO",
+            kieu: "number",
+            lay: (r) => r.po.length,
+            render: (r) => (
+              <span className="text-xs font-semibold">
+                {r.po.length === 0 ? (
+                  <span className="text-[var(--ink-400)] italic font-normal">{tr("Chưa có PO")}</span>
+                ) : (
+                  <span className="text-[var(--ocean-500)]">{r.po.length > 1 ? `+${r.po.length} PO →` : "Xem →"}</span>
+                )}
+              </span>
+            ),
+          },
+        ]}
+      />
 
     </Card>
   );
@@ -952,66 +949,42 @@ export function MissingPartsModule({
                 {tr("⬇ Xuất Excel")}</Btn>
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="dense w-full text-sm">
-              <thead>
-                <tr className="text-left text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                  <th className="py-2 pr-3">{REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label}</th>
-                  <th className="py-2 pr-3">{tr("Tổng tồn")}</th>
-                  {KHU_VUC_BUCKET_COLS.map((col) => (
-                    <th key={col.key} className="py-2 pr-3">
-                      {col.label}
-                    </th>
-                  ))}
-                  <th className="py-2 pr-3">{tr("Số mã linh kiện")}</th>
-                  <th className="py-2 pr-3">{tr("Lỡ kế hoạch")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedKhuVucRows.length > 0 && (
-                  <tr className="border-b border-[var(--line)] bg-slate-50 font-bold">
-                    <td className="py-2 pr-3">{tr("Tổng cộng")}</td>
-                    <td className="py-2 pr-3 font-mono">{khuVucTotal.tong_ton}</td>
-                    <td className="py-2 pr-3 font-mono">{khuVucTotal.tren_3}</td>
-                    <td className="py-2 pr-3 font-mono">{khuVucTotal.tren_5}</td>
-                    <td className="py-2 pr-3 font-mono">{khuVucTotal.tren_7}</td>
-                    <td className="py-2 pr-3 font-mono">{khuVucTotal.tren_14}</td>
-                    <td className="py-2 pr-3 font-mono text-[var(--ink-400)]" title={tr("Không cộng được (đếm mã linh kiện khác nhau, có thể trùng giữa các nhóm)")}>
-                      —
-                    </td>
-                    <td className="py-2 pr-3 font-mono">{khuVucTotal.lo_ke_hoach}</td>
-                  </tr>
-                )}
-                {sortedKhuVucRows.map((r) => (
-                  <tr key={r.nhom} className="border-b border-[var(--line)] last:border-0 even:bg-[var(--surface-100)]/60 hover:bg-slate-50">
-                    <td className="py-2 pr-3 font-semibold">{reportDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</td>
-                    <td className="py-2 pr-3">
-                      <Pill tone={r.tong_ton > 0 ? "indigo" : "gray"} onClick={() => drillDown(r._dg ?? r.nhom, { tuoiTu: "1" })}>
-                        {r.tong_ton}
-                      </Pill>
-                    </td>
-                    {KHU_VUC_BUCKET_COLS.map((col) => (
-                      <td key={col.key} className="py-2 pr-3">
-                        <Pill tone={Number(r[col.key]) > 0 ? "coral" : "gray"} onClick={() => drillDown(r._dg ?? r.nhom, { tuoiTu: col.tuoiTu })}>
-                          {r[col.key]}
-                        </Pill>
-                      </td>
-                    ))}
-                    <td className="py-2 pr-3 font-mono" title={r.so_ma_linh_kien === null ? tr("Không cộng được khi gộp nhiều tên tỉnh (đếm mã linh kiện khác nhau)") : undefined}>
-                      {r.so_ma_linh_kien ?? "—"}
-                    </td>
-                    <td className="py-2 pr-3 font-mono">{r.lo_ke_hoach}</td>
-                  </tr>
-                ))}
-                {sortedKhuVucRows.length === 0 && (
-                  <tr>
-                    <td colSpan={4 + KHU_VUC_BUCKET_COLS.length} className="py-8 text-center text-[var(--ink-400)] text-sm">
-                      {tr("Không có dữ liệu.")}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          {/* Đợt C (v1.720): bảng dùng chung + dòng tổng theo dòng sau lọc cột ("Số mã linh kiện" không cộng được -> —); bấm số = mở danh sách */}
+          <BangMay<(typeof sortedKhuVucRows)[number] & { tong?: boolean }>
+            key={reportDim}
+            rows={sortedKhuVucRows}
+            rowKey={(r) => r.nhom}
+            storageKey="missing-parts-bao-cao"
+            tieuDe={REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label}
+            soDongTrang={50}
+            emptyText={tr("Không có dữ liệu.")}
+            dongTong={(ds) => (ds.length ? { ...congDong(ds, { nhom: tr("Tổng cộng"), so_ma_linh_kien: null }), tong: true } : null)}
+            cot={[
+              { key: "nhom", header: REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label ?? "", kieu: "text", lay: (r) => (reportDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom), render: (r) => <span className="font-semibold">{!r.tong && reportDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</span> },
+              { key: "tong_ton", header: tr("Tổng tồn"), kieu: "number", render: (r) => (r.tong ? <span className="font-mono">{r.tong_ton}</span> : <Pill tone={r.tong_ton > 0 ? "indigo" : "gray"} onClick={() => drillDown(r._dg ?? r.nhom, { tuoiTu: "1" })}>{r.tong_ton}</Pill>) },
+              ...KHU_VUC_BUCKET_COLS.map((col) => ({
+                key: String(col.key),
+                header: col.label,
+                kieu: "number" as const,
+                lay: (r: (typeof sortedKhuVucRows)[number]) => Number(r[col.key as keyof typeof r]) || 0,
+                render: (r: (typeof sortedKhuVucRows)[number] & { tong?: boolean }) => {
+                  const v = Number(r[col.key as keyof typeof r]) || 0;
+                  return r.tong ? <span className="font-mono">{v}</span> : <Pill tone={v > 0 ? "coral" : "gray"} onClick={() => drillDown(r._dg ?? r.nhom, { tuoiTu: col.tuoiTu })}>{v}</Pill>;
+                },
+              })),
+              {
+                key: "so_ma_linh_kien",
+                header: tr("Số mã linh kiện"),
+                kieu: "number",
+                render: (r) => (
+                  <span className="font-mono" title={r.so_ma_linh_kien === null ? (r.tong ? tr("Không cộng được (đếm mã linh kiện khác nhau, có thể trùng giữa các nhóm)") : tr("Không cộng được khi gộp nhiều tên tỉnh (đếm mã linh kiện khác nhau)")) : undefined}>
+                    {r.so_ma_linh_kien ?? "—"}
+                  </span>
+                ),
+              },
+              { key: "lo_ke_hoach", header: tr("Lỡ kế hoạch"), kieu: "number", render: (r) => <span className="font-mono">{r.lo_ke_hoach}</span> },
+            ]}
+          />
         </Card>
       ) : (
         <div className="mt-3">

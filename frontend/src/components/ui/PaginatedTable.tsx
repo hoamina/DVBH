@@ -130,6 +130,10 @@ interface PaginatedTableProps<T> {
   locTren?: ReactNode;
   /** GĐ3 (khung mới): nút xem / tải (vd ⬇ Xuất Excel) hiện trước "Cột ▾" trên dải công cụ bảng — bản cũ bỏ qua. */
   congCuTren?: ReactNode;
+  /** Đợt C (v1.720): bảng PHỤ (trong thẻ / tấm / popup) - khung mới không chiếm dải công cụ trên thanh trên, vẽ đầu bảng tại chỗ. */
+  khongLenTren?: boolean;
+  /** Đợt C (v1.720): DÒNG TỔNG ghim đầu bảng (báo cáo) - cùng kiểu dòng, vẽ bằng render của từng cột, chữ đậm; không tính vào lọc / phân trang. */
+  dongTong?: T | null;
 }
 
 export function PaginatedTable<T>({
@@ -160,6 +164,8 @@ export function PaginatedTable<T>({
   tieuDe,
   locTren,
   congCuTren,
+  khongLenTren,
+  dongTong,
 }: PaginatedTableProps<T>) {
   const soCotDangLoc = Object.values(colFilters ?? {}).filter(locCotDangBat).length;
   const datLocCot = (key: string, v: LocCot | undefined) => {
@@ -333,7 +339,7 @@ export function PaginatedTable<T>({
   // ===== GĐ2 khung mới: hook goi KHONG dieu kien (thu tu hook co dinh), chi dung khi KHUNG_MOI =====
   const idTuDong = useId();
   const mayTinh = useMayTinh();
-  const slotTren = useChiemTb(storageKey ?? idTuDong, KHUNG_MOI && mayTinh);
+  const slotTren = useChiemTb(storageKey ?? idTuDong, KHUNG_MOI && mayTinh && !khongLenTren);
   const [tamCot, setTamCot] = useState(false);
   const [xemBang, setXemBang] = useState(false);
 
@@ -457,6 +463,11 @@ export function PaginatedTable<T>({
                 {onRetry && <button type="button" className="btn sm" onClick={onRetry}>{t("common.retry")}</button>}
               </>)}
               {!isLoading && !isError && rows.length === 0 && oTrong(emptyText ?? t("common.noData"))}
+              {!isLoading && !isError && dongTong && (
+                <tr className="dong-tong">
+                  {effectiveColumns.map((col) => <td key={col.key} className={col.className ?? ""} style={{ fontWeight: 700, background: "var(--s100, #f5f5f7)" }}>{col.render(dongTong)}</td>)}
+                </tr>
+              )}
               {!isLoading && !isError && rows.map((row) => (
                 <tr key={rowKey(row)} className={`${onRowClick ? "ck" : ""} ${rowClassName?.(row) ?? ""}`} onClick={() => onRowClick?.(row)}>
                   {effectiveColumns.map((col) => {
@@ -477,6 +488,13 @@ export function PaginatedTable<T>({
           {isLoading && theRong(<LoadingInline className="text-sm font-semibold justify-center" />)}
           {!isLoading && isError && theRong(<>{t("common.loadError")} {onRetry && <button type="button" className="lnk" onClick={onRetry}>{t("common.retry")}</button>}</>)}
           {!isLoading && !isError && rows.length === 0 && theRong(emptyText ?? t("common.noData"))}
+          {!isLoading && !isError && c0 && dongTong && (
+            <div className="mcard" style={{ fontWeight: 700, background: "var(--s100, #f5f5f7)" }}>
+              <div className="r1"><div className="t">{c0.render(dongTong)}</div></div>
+              {phu.length > 0 && <div className="r2">{phu.map((c, i) => <span key={c.key}>{i > 0 && " · "}{c.render(dongTong)}</span>)}</div>}
+              {meta.length > 0 && <div className="r4">{meta.map((c) => <div key={c.key}><i>{c.header}</i>{c.render(dongTong)}</div>)}</div>}
+            </div>
+          )}
           {!isLoading && !isError && c0 && rows.map((row) => (
             <div key={rowKey(row)} className={`mcard ${rowClassName?.(row) ?? ""}`} onClick={() => onRowClick?.(row)} style={onRowClick ? { cursor: "pointer" } : undefined}>
               <div className="r1"><div className="t">{c0.render(row)}</div></div>
@@ -676,6 +694,15 @@ export function PaginatedTable<T>({
               </tr>
             )}
 
+            {!isLoading && !isError && dongTong && (
+              <tr className="border-b border-[var(--line)] bg-slate-50 font-bold">
+                {effectiveColumns.map((col) => (
+                  <td key={col.key} className={`py-2 px-3 ${col.className ?? ""}`}>
+                    {col.render(dongTong)}
+                  </td>
+                ))}
+              </tr>
+            )}
             {!isLoading &&
               !isError &&
               rows.map((row) => (

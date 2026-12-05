@@ -7298,3 +7298,20 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   0 nút "+ Thêm" còn trong trang. Typecheck 2 phía + build; `--so-sanh` = Đủ 100%.
 - Còn lại: Đợt C — ~18 bảng tự viết → bảng chung; "Nhóm" Quản lý tồn chọn nhiều (cần sửa server, làm riêng nếu chủ hệ thống muốn).
 - **Đã lên bản thật** 05/12/2026 · v1.719 · commit `cfa0824`; `npm run deploy:smarttrade` (Version ID 0a79499d); `/`, `/danh-sach-tong`, `/settings` trả 200.
+
+## 2026-12-05 (3) — v1.720 · Chuyển giao diện Apple — Đợt C: bảng tự viết → bảng dùng chung
+
+- Yêu cầu nguyên văn: "Làm Đợt C".
+- Đã làm (Who: mọi vai trò xem các báo cáo / danh sách dưới; When/Where: khi đọc báo cáo, lọc, xuất số trên các màn kể dưới; Why: luật chung "bảng kiểu Excel:
+  lọc + sắp xếp trên tiêu đề cột" và skill khung-giao-dien-3t — trước đây các bảng này không lọc / sắp được, điện thoại phải cuộn ngang):
+  - `BangMay` (bảng dùng chung cho dữ liệu đã tải về máy: lọc chữ / danh sách / số / ngày, sắp xếp, phân trang, "Cột ▾", thẻ trên điện thoại).
+  - `PaginatedTable`: `dongTong` (dòng Tổng cộng ghim đầu, tính lại theo dòng sau lọc) + `khongLenTren` (bảng phụ không chiếm dải thanh trên).
+  - 24 bảng: Import ×2, Danh sách loại trừ, Ca thiếu LK ×2, BC vi phạm ×2, Cấu hình kho, Doanh thu ×2, Ca lặp ×2, Tranh chấp ×4, Tổng quát ×3 (pivot, so sánh
+    SLA, ngành), Nạp gas, QL NSKX, Quản lý tồn ×2; Sửa DT · HĐ · BH bỏ bản chép riêng. Bấm dòng / ô số giữ nguyên (lọc khu vực, mở danh sách ca…).
+  - Giữ tự viết (không hợp khuôn danh sách, ghi rõ ở TONG_HOP_LOGIC): ma trận theo ngày, tiêu đề 2 tầng Khảo sát, bảng nhập cấu hình, bảng xem trước trong
+    popup, bảng phân tầng Lý do giải trình, bảng phụ trong hồ sơ linh kiện / chi tiết ca.
+- Kiểm thử (worker 8788 + bản build): Quản lý tồn › Báo cáo: 11 khu vực + dòng tổng 1426; sắp "Tổng tồn" giảm dần (MN1 305 → MB3 276…), dòng tổng vẫn ghim đầu;
+  lọc cột Khu vực "mn" → 5 / 11 dòng, dòng tổng = 785 (= 305+264+205+8+3); bấm ô 305 → sang Danh sách chi tiết 305 dòng. Import: 20 / 31 dòng có lọc / sắp;
+  bản cũ: bảng chung kiểu cũ (↕, ⚙ Tùy chỉnh cột); 390px: thẻ + chip lọc, không tràn ngang. Typecheck + build; `--so-sanh` = Đủ 100%.
+  Màn có ít dữ liệu local (doanh thu, vi phạm, tranh chấp) chỉ kiểm được vẽ ra không lỗi.
+- Còn lại: GĐ4 (kiểm tay đủ bảng kiểm rồi gỡ giao diện cũ); Đặt mua LK / Trả hàng khi bật lại.

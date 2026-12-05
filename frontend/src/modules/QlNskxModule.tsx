@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { BangMay } from "../components/ui/BangMay";
 import { ThanhViec } from "../components/ThanhViec";
 // Menu "QL NSKX" (2026-11-11) - moi ca doi tac NSKX (VN) theo thang tiep nhan. 3 tab:
 //  - Danh sach: loc/sap xep kieu Excel tren tieu de cot (server-side, backend routes/qlNskx.ts GET /danh-sach).
@@ -676,8 +677,6 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
       </button>
     );
   };
-  const muiTen = (cot: CotBaoCao) => (sapXep.cot === cot ? (sapXep.chieu === "asc" ? " ▲" : " ▼") : "");
-  const bamSapXep = (cot: CotBaoCao) => setSapXep((s) => ({ cot, chieu: s.cot === cot && s.chieu === "desc" ? "asc" : "desc" }));
 
   async function xuat() {
     await exportRowsToExcel(
@@ -743,47 +742,45 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
       ) : isError ? (
         <div className="text-sm text-[var(--coral-600)]">{tr("Không tải được dữ liệu")}</div>
       ) : (
-        <div className="overflow-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs text-[var(--ink-500)] border-b border-[var(--line)]">
-                <th className="py-2 pr-3 cursor-pointer select-none" onClick={() => bamSapXep("nhom")}>
-                  {dim === "khu_vuc" ? tr("Khu vực") : "KTV"}
-                  {muiTen("nhom")}
-                </th>
-                {COTS.map((c) => (
-                  <th key={c.cot} className="py-2 px-2 text-right cursor-pointer select-none whitespace-nowrap" onClick={() => bamSapXep(c.cot)}>
-                    {c.label}
-                    {muiTen(c.cot)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="font-semibold bg-[var(--ocean-100)]/40 border-b border-[var(--line)]">
-                <td className="py-1.5 pr-3">{tr("Tổng cộng")}</td>
-                {COTS.map((c) => (
-                  <td key={c.cot} className="py-1.5 px-2 text-right tabular-nums">
-                    {o(tong, c, true)}
-                  </td>
-                ))}
-              </tr>
-              {rows.map((r) => (
-                <tr key={r.nhom ?? ""} className="border-b border-[var(--line)] hover:bg-slate-50">
-                  <td className="py-1.5 pr-3">
+        // Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp kiểu Excel trên tiêu đề cột, dòng tổng cộng theo dòng sau lọc; bấm số = xem danh sách như cũ
+        <BangMay<BaoCaoRow & { _kv?: string; _tong?: boolean }>
+          key={dim}
+          rows={rows}
+          rowKey={(r) => r._kv ?? r.nhom ?? ""}
+          storageKey={`ql-nskx-bao-cao-${dim}`}
+          tieuDe={dim === "khu_vuc" ? tr("Khu vực") : "KTV"}
+          soDongTrang={50}
+          dongTong={(ds) => {
+            const t: BaoCaoRow & { _tong?: boolean } = { nhom: tr("Tổng cộng"), khu_vuc: null, tong_ca: 0, da_hoan_thanh: 0, duoi_24h: 0, co_tinh_24h: 0, dung_han: 0, co_tinh_sla: 0, da_dat_loi: 0, khong_thay_loi: 0, chua_dat_loi: 0, khong_ap_dung: 0, chua_danh_gia: 0, ca_svip: 0, _tong: true };
+            for (const r of ds) for (const k of Object.keys(t) as (keyof BaoCaoRow)[]) if (typeof r[k] === "number") (t[k] as number) += r[k] as number;
+            return t;
+          }}
+          cot={[
+            {
+              key: "nhom",
+              header: dim === "khu_vuc" ? tr("Khu vực") : "KTV",
+              kieu: "text",
+              lay: (r) => (dim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom),
+              render: (r) =>
+                r._tong ? (
+                  <span className="font-semibold">{r.nhom}</span>
+                ) : (
+                  <>
                     {dim === "khu_vuc" ? shortKhuVuc(r.nhom) || "—" : r.nhom || "—"}
                     {dim === "ktv" && r.khu_vuc ? <span className="text-xs text-[var(--ink-400)]"> · {shortKhuVuc(r.khu_vuc)}</span> : null}
-                  </td>
-                  {COTS.map((c) => (
-                    <td key={c.cot} className="py-1.5 px-2 text-right tabular-nums">
-                      {o(r, c, false)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </>
+                ),
+            },
+            ...COTS.map((c) => ({
+              key: c.cot,
+              header: c.label,
+              kieu: "number" as const,
+              className: "text-right tabular-nums",
+              lay: (r: BaoCaoRow) => { const v = giaTri(r, c.cot); return typeof v === "number" && v >= 0 ? v : null; },
+              render: (r: BaoCaoRow & { _tong?: boolean }) => o(r, c, !!r._tong),
+            })),
+          ]}
+        />
       )}
     </Card>
   );

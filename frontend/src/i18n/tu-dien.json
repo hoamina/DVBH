@@ -15254,5 +15254,10 @@
   "Model": ["Model","Model"],
   "Nhóm PH": ["PH group","Grup PH"],
   "Danh mục": ["Catalog","Katalog"],
-  "Thêm dòng mới vào danh mục của tab đang mở": ["Add a new row to the catalog of the open tab","Tambah baris baru ke katalog tab yang terbuka"]
+  "Thêm dòng mới vào danh mục của tab đang mở": ["Add a new row to the catalog of the open tab","Tambah baris baru ke katalog tab yang terbuka"],
+  "Thẻ đỏ": ["Red card","Kartu merah"],
+  "Thẻ vàng": ["Yellow card","Kartu kuning"],
+  "Thẻ hồng": ["Pink card","Kartu merah muda"],
+  "Điểm thẻ KTV": ["Technician card points","Poin kartu teknisi"],
+  "So sánh SLA": ["SLA comparison","Perbandingan SLA"]
 }

@@ -1,4 +1,5 @@
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
+import { BangMay, type CotMay } from "../components/ui/BangMay";
 import { dl } from "../lib/banDichDuLieu";
 import { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -201,6 +202,53 @@ function DaXacNhanDoiTraMonthTable({
       />
     </div>
   );
+}
+
+// Đợt C (v1.720): bảng "tồn đọng theo nhân sự" (2 nơi: Chờ xử lý, Đòi đổi máy) trên bảng dùng chung; bấm số = mở danh sách ca của người đó.
+type NhanSuTonRow = { email: string; ten: string; vai_tro: string; chua_xong_count: number; duoc_nhac_ten_count: number };
+function cotNhanSuTon(bam: (email: string, type: "chua-xong" | "duoc-nhac-ten") => void): CotMay<NhanSuTonRow>[] {
+  return [
+    {
+      key: "ten",
+      header: tr("Nhân sự"),
+      kieu: "text",
+      lay: (r) => `${r.ten} ${r.vai_tro} ${r.email}`,
+      render: (r) => (
+        <>
+          <span className="font-semibold block">{r.ten}</span>
+          <span className="text-[10px] text-[var(--ink-400)] block">{r.vai_tro} — {r.email}</span>
+        </>
+      ),
+    },
+    {
+      key: "chua_xong_count",
+      header: <span className="text-[var(--coral-500)] font-bold">{tr("Xử lý chưa xong")}</span>,
+      kieu: "number",
+      className: "text-center",
+      render: (r) =>
+        r.chua_xong_count > 0 ? (
+          <button onClick={() => bam(r.email, "chua-xong")} className="font-mono font-semibold text-[var(--coral-500)] hover:underline px-2 py-1 rounded bg-[var(--coral-100)] text-xs">
+            {r.chua_xong_count}
+          </button>
+        ) : (
+          <span className="text-[var(--ink-400)] text-xs">—</span>
+        ),
+    },
+    {
+      key: "duoc_nhac_ten_count",
+      header: <span className="text-[var(--ocean-600)] font-bold">{tr("Được nhắc tên xử lý")}</span>,
+      kieu: "number",
+      className: "text-center",
+      render: (r) =>
+        r.duoc_nhac_ten_count > 0 ? (
+          <button onClick={() => bam(r.email, "duoc-nhac-ten")} className="font-mono font-semibold text-[var(--ocean-600)] hover:underline px-2 py-1 rounded bg-[var(--ocean-100)] text-xs">
+            {r.duoc_nhac_ten_count}
+          </button>
+        ) : (
+          <span className="text-[var(--ink-400)] text-xs">—</span>
+        ),
+    },
+  ];
 }
 
 export function TranhChapModule({
@@ -1275,73 +1323,36 @@ export function TranhChapModule({
               ) : !reportData?.rows?.length ? (
                 <div className="text-center py-4 text-xs text-[var(--ink-400)] italic">{tr("Không có dữ liệu báo cáo.")}</div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="dense w-full text-sm">
-                    <thead>
-                      <tr className="text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                        <th className="py-2 px-2 text-left">{tr("Khu vực")}</th>
-                        <th className="py-2 px-2 text-center">{tr("Nghi ngờ tranh chấp")}</th>
-                        <th className="py-2 px-2 text-center">{tr("KN phát sinh ngoài")}</th>
-                        <th className="py-2 px-2 text-center text-[var(--coral-500)] font-bold">{tr("Chưa xử lý")}</th>
-                        <th className="py-2 px-2 text-center text-[var(--amber-600)]">{tr("GQKN đẩy lại GS")}</th>
-                        <th className="py-2 px-2 text-center text-[var(--ocean-600)] font-bold">{tr("Đã xử lý")}</th>
-                        <th className="py-2 px-2 text-center">{tr("GS đã XL")}</th>
-                        <th className="py-2 px-2 text-center">{tr("GS đang XL")}</th>
-                        <th className="py-2 px-2 text-center">{tr("GS kết thúc")}</th>
-                        <th className="py-2 px-2 text-center">{tr("Chuyển QGKN")}</th>
-                        <th className="py-2 px-2 text-center">{tr("QGKN đang XL")}</th>
-                        <th className="py-2 px-2 text-center">{tr("QGKN đã đóng")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="border-b border-[var(--line)] bg-slate-50 font-bold">
-                        <td className="py-2 px-2 text-left">{tr("Tổng cộng")}</td>
-                        <td className="py-2 px-2 text-center font-mono">{totals.nghi_ngo}</td>
-                        <td className="py-2 px-2 text-center font-mono">{totals.phat_sinh_ngoai}</td>
-                        <td className="py-2 px-2 text-center font-mono text-[var(--coral-500)]">{totals.chua_xu_ly}</td>
-                        <td className="py-2 px-2 text-center font-mono text-[var(--amber-600)]">{totals.gqkn_day_lai_gs}</td>
-                        <td className="py-2 px-2 text-center font-mono text-[var(--ocean-600)]">{totals.da_xu_ly}</td>
-                        <td className="py-2 px-2 text-center font-mono">{totals.gs_da_xu_ly}</td>
-                        <td className="py-2 px-2 text-center font-mono">{totals.gs_dang_xu_ly}</td>
-                        <td className="py-2 px-2 text-center font-mono">{totals.gs_ket_thuc}</td>
-                        <td className="py-2 px-2 text-center font-mono">{totals.chuyen_qgkn}</td>
-                        <td className="py-2 px-2 text-center font-mono">{totals.qgkn_dang_xu_ly}</td>
-                        <td className="py-2 px-2 text-center font-mono">{totals.qgkn_da_dong}</td>
-                      </tr>
-                      {reportRowsGop.map((r, idx) => {
-                        // background-color tren <tr> khong dam bao ve dung o moi trinh duyet (da kiem
-                        // chung thuc te: rule CSS dung, nhung <tr> khong ap dung, ke ca voi style inline)
-                        // - to nen tung <td> thay vi ca hang de chac chan hien thi dung moi noi.
-                        const cellStyle = khuVucFilter === r._kv ? { backgroundColor: "var(--ocean-100)" } : undefined;
-                        return (
-                          <tr
-                            key={r.khu_vuc ?? idx}
-                            onClick={() => {
-                              if (r.khu_vuc) {
-                                setKhuVucFilter(r._kv);
-                                setPage(1);
-                              }
-                            }}
-                            className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50 cursor-pointer transition-colors"
-                          >
-                          <td className="py-2 px-2 font-semibold text-left" style={cellStyle}>{r.khu_vuc ? shortKhuVuc(r.khu_vuc) : tr("Chưa rõ")}</td>
-                          <td className="py-2 px-2 text-center font-mono text-[var(--ink-600)]" style={cellStyle}>{r.count_nghi_ngo}</td>
-                          <td className="py-2 px-2 text-center font-mono text-[var(--ink-600)]" style={cellStyle}>{r.count_phat_sinh_ngoai}</td>
-                          <td className="py-2 px-2 text-center font-mono font-semibold text-[var(--coral-500)]" style={cellStyle}>{r.count_chua_xu_ly}</td>
-                          <td className="py-2 px-2 text-center font-mono text-[var(--amber-600)]" style={cellStyle}>{r.count_gqkn_day_lai_gs}</td>
-                          <td className="py-2 px-2 text-center font-mono font-semibold text-[var(--ocean-600)]" style={cellStyle}>{r.count_da_xu_ly}</td>
-                          <td className="py-2 px-2 text-center font-mono text-[var(--ink-600)]" style={cellStyle}>{r.count_gs_da_xu_ly}</td>
-                          <td className="py-2 px-2 text-center font-mono text-[var(--ink-600)]" style={cellStyle}>{r.count_gs_dang_xu_ly}</td>
-                          <td className="py-2 px-2 text-center font-mono text-[var(--ink-600)]" style={cellStyle}>{r.count_gs_ket_thuc}</td>
-                          <td className="py-2 px-2 text-center font-mono text-[var(--ink-600)]" style={cellStyle}>{r.count_chuyen_qgkn}</td>
-                          <td className="py-2 px-2 text-center font-mono text-[var(--ink-600)]" style={cellStyle}>{r.count_qgkn_dang_xu_ly}</td>
-                          <td className="py-2 px-2 text-center font-mono text-[var(--ink-600)]" style={cellStyle}>{r.count_qgkn_da_dong}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                // Đợt C (v1.720): bảng dùng chung + dòng tổng (cộng theo dòng sau lọc cột); bấm 1 khu vực = lọc danh sách bên dưới như cũ
+                <BangMay<TranhChapKhuVucReportRow & { _kv: string; tong?: boolean }>
+                  rows={reportRowsGop}
+                  rowKey={(r) => r._kv || r.khu_vuc || "?"}
+                  onRowClick={(r) => {
+                    if (r.khu_vuc) {
+                      setKhuVucFilter(r._kv);
+                      setPage(1);
+                    }
+                  }}
+                  rowClassName={(r) => (khuVucFilter === r._kv ? "bg-[var(--ocean-100)]" : "")}
+                  storageKey="tranh-chap-bao-cao-khu-vuc"
+                  tieuDe={tr("Khu vực")}
+                  soDongTrang={50}
+                  dongTong={(ds) => (ds.length ? { ...congDong(ds, { khu_vuc: tr("Tổng cộng"), _kv: "" }), tong: true } : null)}
+                  cot={[
+                    { key: "khu_vuc", header: tr("Khu vực"), kieu: "list", lay: (r) => (r.khu_vuc ? shortKhuVuc(r.khu_vuc) : null), render: (r) => <span className="font-semibold">{r.tong ? r.khu_vuc : r.khu_vuc ? shortKhuVuc(r.khu_vuc) : tr("Chưa rõ")}</span> },
+                    { key: "count_nghi_ngo", header: tr("Nghi ngờ tranh chấp"), kieu: "number", className: "text-center", render: (r) => <span className="font-mono text-[var(--ink-600)]">{r.count_nghi_ngo}</span> },
+                    { key: "count_phat_sinh_ngoai", header: tr("KN phát sinh ngoài"), kieu: "number", className: "text-center", render: (r) => <span className="font-mono text-[var(--ink-600)]">{r.count_phat_sinh_ngoai}</span> },
+                    { key: "count_chua_xu_ly", header: <span className="text-[var(--coral-500)] font-bold">{tr("Chưa xử lý")}</span>, kieu: "number", className: "text-center", render: (r) => <span className="font-mono font-semibold text-[var(--coral-500)]">{r.count_chua_xu_ly}</span> },
+                    { key: "count_gqkn_day_lai_gs", header: <span className="text-[var(--amber-600)]">{tr("GQKN đẩy lại GS")}</span>, kieu: "number", className: "text-center", render: (r) => <span className="font-mono text-[var(--amber-600)]">{r.count_gqkn_day_lai_gs}</span> },
+                    { key: "count_da_xu_ly", header: <span className="text-[var(--ocean-600)] font-bold">{tr("Đã xử lý")}</span>, kieu: "number", className: "text-center", render: (r) => <span className="font-mono font-semibold text-[var(--ocean-600)]">{r.count_da_xu_ly}</span> },
+                    { key: "count_gs_da_xu_ly", header: tr("GS đã XL"), kieu: "number", className: "text-center", render: (r) => <span className="font-mono text-[var(--ink-600)]">{r.count_gs_da_xu_ly}</span> },
+                    { key: "count_gs_dang_xu_ly", header: tr("GS đang XL"), kieu: "number", className: "text-center", render: (r) => <span className="font-mono text-[var(--ink-600)]">{r.count_gs_dang_xu_ly}</span> },
+                    { key: "count_gs_ket_thuc", header: tr("GS kết thúc"), kieu: "number", className: "text-center", render: (r) => <span className="font-mono text-[var(--ink-600)]">{r.count_gs_ket_thuc}</span> },
+                    { key: "count_chuyen_qgkn", header: tr("Chuyển QGKN"), kieu: "number", className: "text-center", render: (r) => <span className="font-mono text-[var(--ink-600)]">{r.count_chuyen_qgkn}</span> },
+                    { key: "count_qgkn_dang_xu_ly", header: tr("QGKN đang XL"), kieu: "number", className: "text-center", render: (r) => <span className="font-mono text-[var(--ink-600)]">{r.count_qgkn_dang_xu_ly}</span> },
+                    { key: "count_qgkn_da_dong", header: tr("QGKN đã đóng"), kieu: "number", className: "text-center", render: (r) => <span className="font-mono text-[var(--ink-600)]">{r.count_qgkn_da_dong}</span> },
+                  ]}
+                />
               )}
             </Card>
 
@@ -1355,51 +1366,13 @@ export function TranhChapModule({
               ) : !taiKhoanTonRows.length ? (
                 <div className="text-center py-4 text-xs text-[var(--ink-400)] italic">{tr("Không có ca tồn theo nhân sự.")}</div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="dense w-full text-sm">
-                    <thead>
-                      <tr className="text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                        <th className="py-2 px-2 text-left">{tr("Nhân sự")}</th>
-                        <th className="py-2 px-2 text-center text-[var(--coral-500)] font-bold">{tr("Xử lý chưa xong")}</th>
-                        <th className="py-2 px-2 text-center text-[var(--ocean-600)] font-bold">{tr("Được nhắc tên xử lý")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {taiKhoanTonRows.map((r, idx) => (
-                        <tr key={r.email ?? idx} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50 transition-colors">
-                          <td className="py-2 px-2 text-left">
-                            <span className="font-semibold block">{r.ten}</span>
-                            <span className="text-[10px] text-[var(--ink-400)] block">{r.vai_tro} — {r.email}</span>
-                          </td>
-                          <td className="py-2 px-2 text-center font-mono">
-                            {r.chua_xong_count > 0 ? (
-                              <button
-                                onClick={() => handleAccountCountClick(r.email, "chua-xong")}
-                                className="font-semibold text-[var(--coral-500)] hover:underline px-2 py-1 rounded bg-[var(--coral-100)] text-xs"
-                              >
-                                {r.chua_xong_count}
-                              </button>
-                            ) : (
-                              <span className="text-[var(--ink-400)] text-xs">—</span>
-                            )}
-                          </td>
-                          <td className="py-2 px-2 text-center font-mono">
-                            {r.duoc_nhac_ten_count > 0 ? (
-                              <button
-                                onClick={() => handleAccountCountClick(r.email, "duoc-nhac-ten")}
-                                className="font-semibold text-[var(--ocean-600)] hover:underline px-2 py-1 rounded bg-[var(--ocean-100)] text-xs"
-                              >
-                                {r.duoc_nhac_ten_count}
-                              </button>
-                            ) : (
-                              <span className="text-[var(--ink-400)] text-xs">—</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <BangMay<NhanSuTonRow>
+                  rows={taiKhoanTonRows}
+                  rowKey={(r) => r.email}
+                  storageKey="tranh-chap-nhan-su-ton"
+                  tieuDe={tr("Nhân sự")}
+                  cot={cotNhanSuTon(handleAccountCountClick)}
+                />
               )}
             </Card>
           </div>
@@ -1464,38 +1437,25 @@ export function TranhChapModule({
               ) : !dmKhuVucReport?.rows?.length ? (
                 <div className="text-center py-4 text-xs text-[var(--ink-400)] italic">{tr("Không có dữ liệu báo cáo.")}</div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="dense w-full text-sm">
-                    <thead>
-                      <tr className="text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                        <th className="py-2 px-2 text-left">{tr("Khu vực")}</th>
-                        <th className="py-2 px-2 text-center text-[var(--ocean-600)] font-bold">{tr("Đang mở")}</th>
-                        <th className="py-2 px-2 text-center text-[var(--coral-500)] font-bold">{tr("Quá hạn")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {dmKhuVucRowsGop.map((r, idx) => {
-                        const cellStyle = dmKhuVuc === r._kv ? { backgroundColor: "var(--ocean-100)" } : undefined;
-                        return (
-                          <tr
-                            key={r.khu_vuc ?? idx}
-                            onClick={() => {
-                              if (r.khu_vuc) {
-                                setDmKhuVuc(r._kv);
-                                setDmPage(1);
-                              }
-                            }}
-                            className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50 cursor-pointer transition-colors"
-                          >
-                            <td className="py-2 px-2 font-semibold text-left" style={cellStyle}>{r.khu_vuc ? shortKhuVuc(r.khu_vuc) : tr("Chưa rõ")}</td>
-                            <td className="py-2 px-2 text-center font-mono font-semibold text-[var(--ocean-600)]" style={cellStyle}>{r.dang_mo}</td>
-                            <td className="py-2 px-2 text-center font-mono font-semibold text-[var(--coral-500)]" style={cellStyle}>{r.qua_han}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <BangMay<{ khu_vuc: string | null; dang_mo: number; qua_han: number; _kv: string }>
+                  rows={dmKhuVucRowsGop}
+                  rowKey={(r) => r._kv || r.khu_vuc || "?"}
+                  onRowClick={(r) => {
+                    if (r.khu_vuc) {
+                      setDmKhuVuc(r._kv);
+                      setDmPage(1);
+                    }
+                  }}
+                  rowClassName={(r) => (dmKhuVuc === r._kv ? "bg-[var(--ocean-100)]" : "")}
+                  storageKey="tranh-chap-doi-may-khu-vuc"
+                  tieuDe={tr("Khu vực")}
+                  soDongTrang={50}
+                  cot={[
+                    { key: "khu_vuc", header: tr("Khu vực"), kieu: "list", lay: (r) => (r.khu_vuc ? shortKhuVuc(r.khu_vuc) : null), render: (r) => <span className="font-semibold">{r.khu_vuc ? shortKhuVuc(r.khu_vuc) : tr("Chưa rõ")}</span> },
+                    { key: "dang_mo", header: <span className="text-[var(--ocean-600)] font-bold">{tr("Đang mở")}</span>, kieu: "number", className: "text-center", render: (r) => <span className="font-mono font-semibold text-[var(--ocean-600)]">{r.dang_mo}</span> },
+                    { key: "qua_han", header: <span className="text-[var(--coral-500)] font-bold">{tr("Quá hạn")}</span>, kieu: "number", className: "text-center", render: (r) => <span className="font-mono font-semibold text-[var(--coral-500)]">{r.qua_han}</span> },
+                  ]}
+                />
               )}
             </Card>
 
@@ -1508,51 +1468,13 @@ export function TranhChapModule({
               ) : !dmTaiKhoanTonRows.length ? (
                 <div className="text-center py-4 text-xs text-[var(--ink-400)] italic">{tr("Không có ca tồn theo nhân sự.")}</div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="dense w-full text-sm">
-                    <thead>
-                      <tr className="text-[var(--ink-400)] text-xs uppercase border-b border-[var(--line)]">
-                        <th className="py-2 px-2 text-left">{tr("Nhân sự")}</th>
-                        <th className="py-2 px-2 text-center text-[var(--coral-500)] font-bold">{tr("Xử lý chưa xong")}</th>
-                        <th className="py-2 px-2 text-center text-[var(--ocean-600)] font-bold">{tr("Được nhắc tên xử lý")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {dmTaiKhoanTonRows.map((r, idx) => (
-                        <tr key={r.email ?? idx} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50 transition-colors">
-                          <td className="py-2 px-2 text-left">
-                            <span className="font-semibold block">{r.ten}</span>
-                            <span className="text-[10px] text-[var(--ink-400)] block">{r.vai_tro} — {r.email}</span>
-                          </td>
-                          <td className="py-2 px-2 text-center font-mono">
-                            {r.chua_xong_count > 0 ? (
-                              <button
-                                onClick={() => handleDmAccountCountClick(r.email, "chua-xong")}
-                                className="font-semibold text-[var(--coral-500)] hover:underline px-2 py-1 rounded bg-[var(--coral-100)] text-xs"
-                              >
-                                {r.chua_xong_count}
-                              </button>
-                            ) : (
-                              <span className="text-[var(--ink-400)] text-xs">—</span>
-                            )}
-                          </td>
-                          <td className="py-2 px-2 text-center font-mono">
-                            {r.duoc_nhac_ten_count > 0 ? (
-                              <button
-                                onClick={() => handleDmAccountCountClick(r.email, "duoc-nhac-ten")}
-                                className="font-semibold text-[var(--ocean-600)] hover:underline px-2 py-1 rounded bg-[var(--ocean-100)] text-xs"
-                              >
-                                {r.duoc_nhac_ten_count}
-                              </button>
-                            ) : (
-                              <span className="text-[var(--ink-400)] text-xs">—</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <BangMay<NhanSuTonRow>
+                  rows={dmTaiKhoanTonRows}
+                  rowKey={(r) => r.email}
+                  storageKey="tranh-chap-nhan-su-ton"
+                  tieuDe={tr("Nhân sự")}
+                  cot={cotNhanSuTon(handleDmAccountCountClick)}
+                />
               )}
             </Card>
           </div>
