@@ -7277,3 +7277,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   mở (không đợi hiệu ứng); bản cũ: tab cũ 17, ô nhập có viền, popup cũ, không nạp CSS mới. Typecheck + build; `--so-sanh` = Đủ 100%.
 - Còn lại (theo đánh giá): Đợt B — bộ lọc danh sách 1 giá trị → chọn nhiều (có sửa server); nút "+ Thêm …" của Settings xuống thanh việc. Đợt C — ~18 bảng tự viết → bảng chung.
 - Ghi chú: phiên khác đã lên v1.717 (ảnh Odoo) trước đợt này — đợt này lấy v1.718.
+- **Đã lên bản thật** 05/12/2026 · v1.718 · commit `ececdca`; `npm run deploy:smarttrade` (Version ID b16c769f); `/`, `/backlog`, `/settings` trả 200.
