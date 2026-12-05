@@ -7407,3 +7407,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   như trước; 390px: Danh mục LK / Tổng quát / Khảo sát / QL NSKX không tràn, ô chọn iOS nằm gọn. Typecheck + build; `--so-sanh` = Đủ 100%.
   Chưa kiểm được màu biểu đồ có dữ liệu trên màn thật (local không có số liệu biểu đồ) — xem lại trên bản thật.
 - Còn lại: Đợt E, F, G (chờ duyệt demo), H; 3 câu hỏi chờ chủ hệ thống (dòng tổng đầu / cuối, gom thẻ Quản lý tồn, thanh việc cho màn báo cáo).
+- **Đã lên bản thật** 05/12/2026 · v1.726 · commit `bb98443`; `npm run deploy:smarttrade` (Version ID e92efaa5); `/`, `/dashboard`, `/backlog` trả 200.
