@@ -41,6 +41,7 @@ import { getBacklogDailyWithDelta, computeTonDailyEntries, getBacklogDailyForKhu
 import { parseLocCot, locCotClause, coLocCot, COT_LOC, NHOM_TON_NEED, boDau } from "../lib/locCot";
 import { CAP1_KEYS } from "../lib/canhBaoTon";
 import { CAP2_KEYS } from "../lib/canhBaoCap2GiaiTrinh";
+import { docChotNskxHomNay, lichSuNskx08TheoKv } from "../lib/nskxTon";
 import { getCanhBaoTonSnapshot, getCanhBaoTonTrendDeltas, filterBucketsByKhuVuc, computeCanhBaoTonProgressToday, type CanhBaoTonMetricKey } from "../lib/canhBaoTon";
 import { hasModule } from "../lib/moduleAccess";
 import { CASE_TRANH_CHAP_STATUS_EXPR, LATEST_TIEN_TRINH_ID_OF_CASE, TRANH_CHAP_TRANG_THAI_DONG, canWriteTranhChap } from "../lib/tranhChapTienTrinh";
@@ -1482,7 +1483,9 @@ cases.get("/canh-bao-ton", async (c) => {
   const progress = await computeCanhBaoTonProgressToday(c.env, buckets);
   // Bucket nguon ngoai D1 (luong doi tra) chua lay duoc luc chot -> UI hien "chưa lấy được" thay vi so 0.
   const loi = Object.fromEntries(Object.entries(snap.buckets).filter(([, b]) => b.loi).map(([k, b]) => [k, b.loi]));
-  return c.json({ generatedAt: snap.generatedAt, counts, trend, progress, loi });
+  // "NSKX tồn ≥1 ngày" (v1.722): so da chot 12h00 / 17h30 hom nay (lib/nskxTon.ts) - loc theo bo loc khu vuc qua theo_kv.
+  const nskxChot = await docChotNskxHomNay(c.env.DB, khuVucFilter ? khuVucNameMatcher(khuVucFilter) : null);
+  return c.json({ generatedAt: snap.generatedAt, counts, trend, progress, loi, nskxChot });
 });
 
 // GET /api/cases/canh-bao-ton-daily-trend?days=14&khu_vuc= - bang lich su theo ngay cua "Canh bao ton
@@ -1519,11 +1522,22 @@ cases.get("/canh-bao-ton-daily-trend", async (c) => {
       luong_doi_tra_10_ngay: number | null;
     }>();
 
-  const byKhuVuc = new Map<string, (typeof results)[number][]>();
+  const byKhuVuc = new Map<string, ((typeof results)[number] & { nskx_1_ngay?: number | null })[]>();
   for (const r of results) {
     const arr = byKhuVuc.get(r.khu_vuc) ?? [];
     arr.push(r);
     byKhuVuc.set(r.khu_vuc, arr);
+  }
+  // Cot "nskx_1_ngay" (v1.722) lay tu moc '08h00' cua canh_bao_nskx_chot (bang chung theo pham vi) - ghep vao dong (ngay, khu_vuc) san co.
+  const khopKv = khuVucNameMatcher(c.req.query("khu_vuc") || undefined);
+  const tuNgay = new Date(Date.now() + 7 * 3600_000 - days * 86400_000).toISOString().slice(0, 10);
+  for (const n of await lichSuNskx08TheoKv(c.env.DB, tuNgay)) {
+    if ((scope !== null && !scope.includes(n.khu_vuc)) || !khopKv(n.khu_vuc)) continue;
+    const arr = byKhuVuc.get(n.khu_vuc) ?? [];
+    const dong = arr.find((d) => d.ngay === n.ngay);
+    if (dong) dong.nskx_1_ngay = n.can;
+    else arr.push({ ngay: n.ngay, khu_vuc: n.khu_vuc, nskx_1_ngay: n.can } as (typeof arr)[number]);
+    byKhuVuc.set(n.khu_vuc, arr);
   }
   const rows = Array.from(byKhuVuc.entries()).map(([khu_vuc, days]) => ({ khu_vuc, days }));
   return c.json({ rows });

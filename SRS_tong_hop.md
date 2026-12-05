@@ -327,6 +327,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 **Đã triển khai GĐ4 (v1.505, migration 0150, 2026-10-29)**
 - Q5: file R2 ca đã đóng vẫn là 1 file/ngày (không thêm lần ghi R2), nhưng máy chủ chỉ trả dòng của nước người dùng
   đang xem → trình duyệt không bao giờ nhận dữ liệu nước khác. Bộ nhớ đệm trình duyệt tách theo nước.
+- (v1.722, 2026-12-05) Cảnh báo tồn Cấp 1 thêm thẻ "NSKX tồn ≥1 ngày" (điều kiện NSKX của QL NSKX), kèm 2 dòng số chốt 12h00 / 17h30 (GT · KT · Còn);
+  Telegram 12:00 gửi thêm tin NSKX (giữ tin VIP/S.VIP), 17:30 gửi như cũ + tin NSKX + tin VIP/S.VIP. Admin xem trước tin: GET /api/settings/nskx-ton-preview.
 - Q6: ảnh 08:00 (Cảnh báo tồn) và 17:30 (tỷ lệ giải trình) gửi theo từng nước vào nhóm Telegram của nước đó (Cài đặt →
   Quốc gia → cột "Nhóm Telegram"). VN giữ nhóm cũ; ID chưa có nhóm → chưa gửi. "Tất cả" không gửi nữa (hiện chỉ có dữ liệu
   VN nên ảnh VN giống hệt trước).

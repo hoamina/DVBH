@@ -15285,5 +15285,10 @@
   "Lần GT": ["Times","Kali"],
   "Bấm vào 1 ô ngày để xem chi tiết từng ca: đã giải trình, giải trình muộn, chưa giải trình.": ["Click a day cell to see each case: explained, explained late, not explained.","Klik sel hari untuk melihat tiap kasus: dijelaskan, terlambat, belum dijelaskan."],
   "Admin: sửa số đã giải trình bằng nút ✎ Sửa số trong chi tiết (ô đã sửa có dấu ✎).": ["Admin: edit the explained count with the ✎ Edit count button in the detail (edited cells show ✎).","Admin: ubah jumlah dijelaskan dengan tombol ✎ Ubah jumlah di detail (sel yang diubah bertanda ✎)."],
-  "Bấm để xem chi tiết giải trình từng ca": ["Click to see explanation detail per case","Klik untuk melihat detail penjelasan per kasus"]
+  "Bấm để xem chi tiết giải trình từng ca": ["Click to see explanation detail per case","Klik untuk melihat detail penjelasan per kasus"],
+  "NSKX tồn ≥1 ngày": ["NSKX backlog ≥1 day","Tunggakan NSKX ≥1 hari"],
+  "Cảnh báo tồn — Cấp 1: NSKX tồn ≥1 ngày": ["Backlog alert — Level 1: NSKX backlog ≥1 day","Peringatan tunggakan — Level 1: NSKX ≥1 hari"],
+  "Chốt lúc {0} · Đã GT {1} · Đã KT {2} · Còn {3} / {4}": ["Locked at {0} · Explained {1} · Closed {2} · Remaining {3} / {4}","Dikunci {0} · Dijelaskan {1} · Selesai {2} · Sisa {3} / {4}"],
+  "Chốt {0}:": ["Lock {0}:","Kunci {0}:"],
+  "chưa chốt": ["not locked yet","belum dikunci"]
 }

@@ -5,8 +5,12 @@ import { dsQuocGiaKichHoat } from "./quocGia";
 import { damBaoBangQuocGia } from "./quocGiaKichHoat";
 import { chotGiaiTrinhDailyLog } from "./dailySnapshot";
 import { retryLuongDoiTraSnapshot } from "./canhBaoTon";
-import { phamViCuaNhom } from "./chotTon";
+import { phamViCuaNhom, tatCaNhom } from "./chotTon";
 import { getVnDateStr } from "./reportCache";
+import { chotMocNskx, soanTinNskx } from "./nskxTon";
+import { soanTinVip24h } from "./vipTon24h";
+import { nhomTelegramCuaPhamVi, sendTelegramMessage, TELEGRAM_BOT_ID } from "./telegram";
+import { QUOC_GIA_MAC_DINH } from "./quocGia";
 
 // So chot 08:00 cho cac pham vi NSKX / Khong NSKX (lib/phamVi.ts, migration 0136) + theo quoc gia (migration 0149) - CUNG ham chot cua "Tất cả", chi
 // khac DB da boc (doc view da loc, ghi vao bang "_<pv>"). Tung buoc boc try/catch rieng: 1 buoc loi khong chan buoc
@@ -47,6 +51,30 @@ export async function chotGiaiTrinhNhom(env: Env, nhom: string | null, chiKhiChu
       }
       await withD1Retry(() => chotGiaiTrinhDailyLog(db), 6);
     });
+    // 17:30: chot so "NSKX tồn ≥1 ngày" + gui them bao cao NSKX + VIP/S.VIP (sau anh ty le giai trinh nhu cu) - lib/nskxTon.ts.
+    await thu(`${hauToPhamVi(s) || "tat-ca"} chot NSKX 17h30`, () => chotVaGuiNskx(db, "17h30"));
+  }
+}
+
+/** Chot moc NSKX cho 1 pham vi; CHI khi vua ghi moc moi (lan dau) thi gui Telegram (nhom cua nuoc, pham vi "Tất cả" 1 nuoc):
+ * tin NSKX; 17:30 kem tin VIP/S.VIP tồn ≥24h (lib/vipTon24h.ts - 12:00 tin VIP gui rieng o index.ts nhu cu). Cron chay lai / thu lai khong gui trung. */
+async function chotVaGuiNskx(db: D1Database, moc: "12h00" | "17h30"): Promise<void> {
+  const r = await chotMocNskx(db, moc);
+  if (!r?.moi) return;
+  const nhomTg = await nhomTelegramCuaPhamVi(db);
+  if (!nhomTg) return;
+  const gio = moc === "12h00" ? "12:00" : "17:30";
+  const tienTo = (t: string) => (nhomTg.qg === QUOC_GIA_MAC_DINH ? t : `[${nhomTg.qg}] ${t}`);
+  await sendTelegramMessage(TELEGRAM_BOT_ID, nhomTg.chatId, tienTo(soanTinNskx(r.kq)));
+  if (moc !== "17h30") return;
+  const vip = await soanTinVip24h(db, gio);
+  if (vip) await sendTelegramMessage(TELEGRAM_BOT_ID, nhomTg.chatId, tienTo(vip));
+}
+
+/** 12:00 VN: chot so NSKX moc 12h00 moi pham vi + gui tin NSKX (tin VIP/S.VIP 12:00 van gui rieng truoc do - guiKetQuaVip24hTelegram). */
+export async function chotNskx12h(env: Env): Promise<void> {
+  for (const nhom of await tatCaNhom(env)) {
+    for (const s of phamViCuaNhom(nhom)) await thu(`${hauToPhamVi(s) || "tat-ca"} chot NSKX 12h00`, () => chotVaGuiNskx(envPhamVi(env, s).DB, "12h00"));
   }
 }
 

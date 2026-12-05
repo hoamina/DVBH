@@ -132,7 +132,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const DS_TOI_DA = 40;
 
 /** Noi dung tin 12:00 cho 1 pham vi (null = chua co so chot sang). Dung chung cho cron va xem truoc. */
-export async function soanTinVip24h(db: D1Database): Promise<string | null> {
+export async function soanTinVip24h(db: D1Database, gio = "12:00"): Promise<string | null> {
   const ngay = getVnDateStr();
   const row = await db
     .prepare("SELECT generated_at, payload FROM daily_snapshot WHERE ngay = ? AND scope_key = ?")
@@ -142,7 +142,7 @@ export async function soanTinVip24h(db: D1Database): Promise<string | null> {
   const p = JSON.parse(row.payload) as PayloadVip;
   const ids = [...new Set((p.backlogVip24h?.ids ?? []).map(String))];
   const [d, m, y] = [ngay.slice(8, 10), ngay.slice(5, 7), ngay.slice(0, 4)];
-  const tieuDe = `⭐ <b>GIẢI TRÌNH CA VIP/S.VIP TỒN ≥24H</b> — 12:00 ${d}/${m}/${y}`;
+  const tieuDe = `⭐ <b>GIẢI TRÌNH CA VIP/S.VIP TỒN ≥24H</b> — ${gio} ${d}/${m}/${y}`;
   if (ids.length === 0) return `${tieuDe}\nSố chốt sáng (${row.generated_at.slice(11, 16)}): không có ca nào cần giải trình.`;
 
   const daGt = await layCaDaGiaiTrinhSau(db, row.generated_at);

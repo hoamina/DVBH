@@ -158,6 +158,7 @@ const CHI_TIEU_CANH_BAO_LABEL: Record<string, string> = {
   locTong3: tr("Lọc tổng tồn ≥3 ngày"),
   tranhChap3: tr("Tranh chấp/KN ≥3 ngày"),
   luongDoiTra7: tr("Luồng đổi trả ≥7 ngày"),
+  nskx1: tr("NSKX tồn ≥1 ngày"),
   ton20: tr("Tồn >20 ngày"),
   vipSvip7: tr("VIP/S.VIP tồn ≥4 ngày"),
   locTong5: tr("Lọc tổng tồn ≥5 ngày"),

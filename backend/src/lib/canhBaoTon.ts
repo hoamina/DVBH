@@ -37,7 +37,9 @@ import type { Env } from "../types";
 import { computeLuongDoiTraTon, ngayVNCuaIso } from "./luongDoiTraTon";
 import { boSungCap2VaoSnapshotHomNay, CAP2_KEYS } from "./canhBaoCap2GiaiTrinh";
 import { laPhamViGoc } from "./phamVi";
+import { ghiMocNskx, lichSuNskx08 } from "./nskxTon";
 import { bumpVersions } from "./dataVersions";
+import { DK_NSKX } from "./nskxDatLoi";
 
 const AGE_C = ageExpr("c.thoi_gian_cskh_tiep_nhan");
 
@@ -49,6 +51,9 @@ export const NEED_VIP_SVIP_5_NGAY = `c.nhom_kh LIKE '%VIP%' AND ${AGE_C} >= 3`;
 export const NEED_VIP_SVIP_7_NGAY = `c.nhom_kh LIKE '%VIP%' AND ${AGE_C} >= 4`;
 export const NEED_LOC_TONG_3_NGAY = `c.nhom_san_pham = 'Lọc tổng' AND ${AGE_C} >= 3`;
 export const NEED_LOC_TONG_5_NGAY = `c.nhom_san_pham = 'Lọc tổng' AND ${AGE_C} >= 5`;
+// nskx1 (2026-12-05, chu he thong): Cap 1 them "NSKX tồn ≥1 ngày" - NSKX = DUNG dieu kien menu QL NSKX (DK_NSKX: doi tac NSKX / ten KH / mo ta co
+// "nskx", chi VN). So GT / KT / Con them 2 lan chot 12h00 + 17h30 (lib/nskxTon.ts, bang canh_bao_nskx_chot) + tin Telegram.
+export const NEED_NSKX_1_NGAY = `(${DK_NSKX}) AND ${AGE_C} >= 1`;
 
 const TRANH_CHAP_DONG_PLACEHOLDERS = TRANH_CHAP_TRANG_THAI_DONG.map(() => "?").join(", ");
 
@@ -56,13 +61,13 @@ const TRANH_CHAP_DONG_PLACEHOLDERS = TRANH_CHAP_TRANG_THAI_DONG.map(() => "?").j
 // (Cap 2) - xem lib/luongDoiTraTon.ts. Nguon NGOAI D1 nen bucket co the mang "loi" khi khong goi duoc he kia luc
 // chot -> cron moi gio thu lai (retryLuongDoiTraSnapshot).
 export type CanhBaoTonMetricKey =
-  | "ton14" | "vipSvip5" | "locTong3" | "tranhChap3" | "luongDoiTra7"
+  | "ton14" | "vipSvip5" | "locTong3" | "tranhChap3" | "luongDoiTra7" | "nskx1"
   | "ton20" | "vipSvip7" | "locTong5" | "tranhChap5" | "luongDoiTra10";
 const LUONG_KEYS: readonly CanhBaoTonMetricKey[] = ["luongDoiTra7", "luongDoiTra10"];
 export type CanhBaoTonBuckets = Record<CanhBaoTonMetricKey, SnapshotBucket>;
 export type CanhBaoTonKhuVucRow = Record<CanhBaoTonMetricKey, number>;
 
-const EMPTY_ROW: CanhBaoTonKhuVucRow = { ton14: 0, vipSvip5: 0, locTong3: 0, tranhChap3: 0, luongDoiTra7: 0, ton20: 0, vipSvip7: 0, locTong5: 0, tranhChap5: 0, luongDoiTra10: 0 };
+const EMPTY_ROW: CanhBaoTonKhuVucRow = { nskx1: 0, ton14: 0, vipSvip5: 0, locTong3: 0, tranhChap3: 0, luongDoiTra7: 0, ton20: 0, vipSvip7: 0, locTong5: 0, tranhChap5: 0, luongDoiTra10: 0 };
 
 const toBucket = (rows: { id: string }[]): SnapshotBucket => ({ ids: rows.map((r) => r.id), count: rows.length });
 
@@ -138,7 +143,7 @@ export async function computeLuongDoiTraBuckets(
  * cho card "hom nay" (click-through) + tong so gui anh Telegram. */
 export async function computeCanhBaoTonBuckets(env: Env): Promise<CanhBaoTonBuckets> {
   const db = env.DB;
-  const [luong, ton14, ton20, vipSvip5, vipSvip7, locTong3, locTong5, tranhChap3, tranhChap5] = await Promise.all([
+  const [luong, ton14, ton20, vipSvip5, vipSvip7, locTong3, locTong5, tranhChap3, tranhChap5, nskx1] = await Promise.all([
     computeLuongDoiTraBuckets(db, env, true),
     needIdQuery(db, NEED_TON_14_NGAY),
     needIdQuery(db, NEED_TON_20_NGAY),
@@ -148,8 +153,10 @@ export async function computeCanhBaoTonBuckets(env: Env): Promise<CanhBaoTonBuck
     needIdQuery(db, NEED_LOC_TONG_5_NGAY),
     tranhChapIdQuery(db, 3),
     tranhChapIdQuery(db, 5),
+    needIdQuery(db, NEED_NSKX_1_NGAY),
   ]);
   return {
+    nskx1: toBucket(nskx1.results),
     ton14: toBucket(ton14.results),
     ton20: toBucket(ton20.results),
     vipSvip5: toBucket(vipSvip5.results),
@@ -233,6 +240,7 @@ export function canhBaoTonImageRows(buckets: CanhBaoTonBuckets) {
       { label: "Lọc tổng tồn ≥3 ngày", count: buckets.locTong3.count },
       { label: "Tranh chấp/KN ≥3 ngày", count: buckets.tranhChap3.count },
       { label: luongLabel(buckets.luongDoiTra7, "≥7"), count: buckets.luongDoiTra7?.count ?? 0 },
+      { label: "NSKX tồn ≥1 ngày", count: buckets.nskx1?.count ?? 0 },
     ],
     cap2: [
       { label: "Tồn >20 ngày", count: buckets.ton20.count },
@@ -258,7 +266,7 @@ async function boSungCap2(db: D1Database): Promise<void> {
   }
 }
 
-export const CAP1_KEYS: readonly CanhBaoTonMetricKey[] = ["ton14", "vipSvip5", "locTong3", "tranhChap3", "luongDoiTra7"];
+export const CAP1_KEYS: readonly CanhBaoTonMetricKey[] = ["ton14", "vipSvip5", "locTong3", "tranhChap3", "luongDoiTra7", "nskx1"];
 
 /** CHOT 2026-10-29 (chu he thong): "khi 1 don chuyen sang trang thai ton TBP hoac ton CEO se luu log trong muc giai trinh
  * ton (chi luu log de nam van de chu khong tinh la duoc giai trinh)". Ton TBP = Cap 1 (TP DVBH), Ton CEO = Cap 2.
@@ -328,6 +336,7 @@ export async function generateCanhBaoTonSnapshot(env: Env, generatedBy: string):
   await upsertSnapshot(db, ngay, SNAPSHOT_SCOPE_KEY, generatedAt, generatedBy, buckets);
   await boSungCap2(db);
   await ghiLogChuyenCapCanhBao(db, ngay, buckets);
+  await ghiMocNskx(db, "08h00", buckets.nskx1, true);
 
   for (const [khuVuc, row] of Object.entries(byKhuVuc)) {
     try {
@@ -535,7 +544,7 @@ export interface CanhBaoTonTrendPoint {
 }
 export type CanhBaoTonTrend = Record<CanhBaoTonMetricKey, CanhBaoTonTrendPoint>;
 
-const TREND_COLS: Record<CanhBaoTonMetricKey, string> = {
+const TREND_COLS: Record<Exclude<CanhBaoTonMetricKey, "nskx1">, string> = {
   ton14: "ton_14_ngay",
   vipSvip5: "vip_svip_5_ngay",
   locTong3: "loc_tong_3_ngay",
@@ -586,7 +595,7 @@ export async function getCanhBaoTonTrendDeltas(db: D1Database, khuVucFilter?: st
   const w = byNgay.get(dWeek);
   const m = byNgay.get(dMonth);
 
-  const build = (key: CanhBaoTonMetricKey): CanhBaoTonTrendPoint => {
+  const build = (key: Exclude<CanhBaoTonMetricKey, "nskx1">): CanhBaoTonTrendPoint => {
     const col = TREND_COLS[key];
     // NULL (vd cot luong_doi_tra_* truoc ngay co chi tieu, migration 0134) = chua co du lieu, khong phai 0.
     return {
@@ -596,7 +605,10 @@ export async function getCanhBaoTonTrendDeltas(db: D1Database, khuVucFilter?: st
     };
   };
 
+  // nskx1 khong co cot trong canh_bao_ton_daily_log (bang co ban sao theo pham vi) - lich su lay tu moc '08h00' cua canh_bao_nskx_chot.
+  const nskx = await lichSuNskx08(db, [dYesterday, dWeek, dMonth], khuVucFilter);
   return {
+    nskx1: { yesterday: nskx[dYesterday] ?? null, weekAgo: nskx[dWeek] ?? null, monthAgo: nskx[dMonth] ?? null },
     ton14: build("ton14"),
     vipSvip5: build("vipSvip5"),
     locTong3: build("locTong3"),
@@ -638,6 +650,8 @@ export async function getCanhBaoTonSnapshot(env: Env): Promise<CanhBaoTonSnapsho
   // Snapshot chot truoc khi co chi tieu luong doi tra (hoac chua tinh xong) -> bucket rong kem "loi" thay vi
   // thieu key; cron moi gio (retryLuongDoiTraSnapshot) se dien vao.
   for (const k of LUONG_KEYS) buckets[k] ??= { ids: [], count: 0, loi: "CHUA_CHOT" };
+  // Snapshot chot truoc khi co chi tieu NSKX (v1.722) -> cron moi gio (boSungNskxNeuThieu) dien vao.
+  buckets.nskx1 ??= { ids: [], count: 0, loi: "CHUA_CHOT" };
   return { generatedAt: row.generated_at, generatedBy: row.generated_by, buckets };
 }
 
@@ -686,6 +700,11 @@ async function upsertLuongDoiTraDailyLog(db: D1Database, ngay: string, byKhuVuc:
 export async function retryLuongDoiTraSnapshot(env: Env): Promise<void> {
   const db = env.DB;
   const ngay = getVnDateStr();
+  try {
+    await boSungNskxNeuThieu(db);
+  } catch (err) {
+    console.error("boSungNskxNeuThieu loi:", err instanceof Error ? err.message : String(err));
+  }
   const row = await db
     .prepare("SELECT payload FROM daily_snapshot WHERE ngay = ? AND scope_key = ?")
     .bind(ngay, SNAPSHOT_SCOPE_KEY)
@@ -701,4 +720,30 @@ export async function retryLuongDoiTraSnapshot(env: Env): Promise<void> {
   await boSungCap2(db);
   await ghiLogChuyenCapCanhBao(db, ngay, buckets);
   await upsertLuongDoiTraDailyLog(db, ngay, luong.byKhuVuc);
+}
+
+/** Tap ca nskx1 hom nay: bucket da chot trong snapshot, chua co thi tinh song (khong ghi) - cho xem truoc tin Telegram (Admin). */
+export async function layBucketNskxHomNay(db: D1Database): Promise<SnapshotBucket> {
+  const row = await db
+    .prepare("SELECT payload FROM daily_snapshot WHERE ngay = ? AND scope_key = ?")
+    .bind(getVnDateStr(), SNAPSHOT_SCOPE_KEY)
+    .first<{ payload: string }>();
+  const b = row ? (JSON.parse(row.payload) as Partial<CanhBaoTonBuckets>).nskx1 : undefined;
+  return b ?? toBucket((await needIdQuery(db, NEED_NSKX_1_NGAY)).results);
+}
+
+/** Snapshot Canh bao ton hom nay chot TRUOC khi co chi tieu nskx1 (ngay deploy v1.722) -> tinh rieng bucket nay (tap ca ton luc 08:00, cung
+ * needIdQuery) va va vao payload; giu nguyen cac bucket khac. Goi moi gio 8h-18h (retryLuongDoiTraSnapshot) - co roi thi chi 1 dong doc. */
+export async function boSungNskxNeuThieu(db: D1Database): Promise<void> {
+  const ngay = getVnDateStr();
+  const row = await db
+    .prepare("SELECT payload FROM daily_snapshot WHERE ngay = ? AND scope_key = ?")
+    .bind(ngay, SNAPSHOT_SCOPE_KEY)
+    .first<{ payload: string }>();
+  if (!row) return;
+  const buckets = JSON.parse(row.payload) as Partial<CanhBaoTonBuckets>;
+  if (buckets.nskx1) return;
+  buckets.nskx1 = toBucket((await needIdQuery(db, NEED_NSKX_1_NGAY)).results);
+  await db.prepare("UPDATE daily_snapshot SET payload = ? WHERE ngay = ? AND scope_key = ?").bind(JSON.stringify(buckets), ngay, SNAPSHOT_SCOPE_KEY).run();
+  await ghiMocNskx(db, "08h00", buckets.nskx1, true);
 }

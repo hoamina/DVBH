@@ -220,7 +220,7 @@ export async function renderCanhBaoTonImage(cap1: CanhBaoTonRow[], cap2: CanhBao
 
   const svg = await satori(tree as never, {
     width: 320,
-    height: 340,
+    height: 372,
     fonts: [
       { name: "Inter", data: interRegular as ArrayBuffer, weight: 400, style: "normal" },
       { name: "Inter", data: interSemiBold as ArrayBuffer, weight: 600, style: "normal" },

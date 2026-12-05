@@ -471,7 +471,7 @@ interface GiaiTrinhTrendRow {
 // su theo ngay (tranh khai bao lap 2 noi).
 // luongDoiTra7/10 (2026-10-12): luong doi tra (he theodoidoimay) ton >=7 / >=10 ngay - xem backend lib/luongDoiTraTon.ts.
 type CanhBaoTonMetricKey =
-  | "ton14" | "vipSvip5" | "locTong3" | "tranhChap3" | "luongDoiTra7"
+  | "ton14" | "vipSvip5" | "locTong3" | "tranhChap3" | "luongDoiTra7" | "nskx1"
   | "ton20" | "vipSvip7" | "locTong5" | "tranhChap5" | "luongDoiTra10";
 const CANH_BAO_TON_METRICS: { cap: 1 | 2; key: CanhBaoTonMetricKey; label: string; trendCol: string }[] = [
   { cap: 1, key: "ton14", label: tr("Tồn ≥14 ngày"), trendCol: "ton_14_ngay" },
@@ -479,6 +479,8 @@ const CANH_BAO_TON_METRICS: { cap: 1 | 2; key: CanhBaoTonMetricKey; label: strin
   { cap: 1, key: "locTong3", label: tr("Lọc tổng tồn ≥3 ngày"), trendCol: "loc_tong_3_ngay" },
   { cap: 1, key: "tranhChap3", label: tr("Tranh chấp/KN ≥3 ngày"), trendCol: "tranh_chap_3_ngay" },
   { cap: 1, key: "luongDoiTra7", label: tr("Luồng đổi trả ≥7 ngày"), trendCol: "luong_doi_tra_7_ngay" },
+  // v1.722: NSKX (dieu kien QL NSKX) ton ≥1 ngay - them so chot 12h00 / 17h30 (backend lib/nskxTon.ts).
+  { cap: 1, key: "nskx1", label: tr("NSKX tồn ≥1 ngày"), trendCol: "nskx_1_ngay" },
   { cap: 2, key: "ton20", label: tr("Tồn >20 ngày"), trendCol: "ton_20_ngay" },
   { cap: 2, key: "vipSvip7", label: tr("VIP/S.VIP tồn ≥4 ngày"), trendCol: "vip_svip_7_ngay" },
   { cap: 2, key: "locTong5", label: tr("Lọc tổng tồn ≥5 ngày"), trendCol: "loc_tong_5_ngay" },
@@ -502,6 +504,16 @@ interface CanhBaoTonCountsPayload {
   progress: Record<CanhBaoTonMetricKey, CanhBaoTonProgressToday>;
   // Chi tieu nguon ngoai D1 (luong doi tra) chua lay duoc luc chot - cron moi gio tu thu lai.
   loi?: Partial<Record<CanhBaoTonMetricKey, string>>;
+  // So chot "NSKX tồn ≥1 ngày" hom nay (12h00 / 17h30) - chi co sau moi moc chot.
+  nskxChot?: NskxChot[];
+}
+interface NskxChot {
+  moc: "12h00" | "17h30";
+  can: number;
+  da_gt: number;
+  ket_thuc: number;
+  con: number;
+  chot_luc: string;
 }
 const CANH_BAO_TON_METRIC_KEY = "backlog.canhBaoTon.selectedMetric";
 
@@ -643,6 +655,7 @@ const NHOM_OPTIONS = [
   { value: "canh-bao-ton:locTong3", label: tr("Cảnh báo tồn — Cấp 1: Lọc tổng tồn ≥3 ngày") },
   { value: "canh-bao-ton:tranhChap3", label: tr("Cảnh báo tồn — Cấp 1: Tranh chấp/KN ≥3 ngày") },
   { value: "canh-bao-ton:luongDoiTra7", label: tr("Cảnh báo tồn — Cấp 1: Luồng đổi trả ≥7 ngày") },
+  { value: "canh-bao-ton:nskx1", label: tr("Cảnh báo tồn — Cấp 1: NSKX tồn ≥1 ngày") },
   { value: "canh-bao-ton:ton20", label: tr("Cảnh báo tồn — Cấp 2: Tồn >20 ngày") },
   { value: "canh-bao-ton:vipSvip7", label: tr("Cảnh báo tồn — Cấp 2: VIP/S.VIP tồn ≥4 ngày") },
   { value: "canh-bao-ton:locTong5", label: tr("Cảnh báo tồn — Cấp 2: Lọc tổng tồn ≥5 ngày") },
@@ -1088,6 +1101,30 @@ function DailyCountTrendTable({ title, metricCol, rows, trendDays }: { title: st
 // DatMuaLinhKienModule/TranhChapModule) khi gia tri >0 - de dap ngay vao mat quan ly luc luot 2 giay.
 // Khi =0 (khong co viec can lam) van giu trang thai lang/mo nhu StatCard thuong, tranh "keu la" moi
 // ngay gay chai mat canh bao that.
+/** Dong so chot 12h00 / 17h30 cua the "NSKX tồn ≥1 ngày" (v1.722). Chua toi moc -> "chưa chốt". */
+function NskxChotDong({ ds }: { ds?: NskxChot[] }) {
+  if (!ds) return null;
+  return (
+    <div className="mt-1.5 flex flex-col gap-0.5 text-[10px] leading-tight text-[var(--ink-500)]">
+      {(["12h00", "17h30"] as const).map((moc) => {
+        const r = ds.find((x) => x.moc === moc);
+        return (
+          <div key={moc} title={r ? tr("Chốt lúc {0} · Đã GT {1} · Đã KT {2} · Còn {3} / {4}", r.chot_luc.slice(11, 16), r.da_gt, r.ket_thuc, r.con, r.can) : undefined}>
+            <span className="font-semibold">{tr("Chốt {0}:", moc)}</span>{" "}
+            {r ? (
+              <span className={r.con > 0 ? "text-[var(--coral-600)] font-semibold" : "text-[var(--teal-600)] font-semibold"}>
+                GT {r.da_gt} · KT {r.ket_thuc} · {tr("Còn:")} {r.con}
+              </span>
+            ) : (
+              <span className="text-[var(--ink-400)]">{tr("chưa chốt")}</span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function CanhBaoTonStatCard({
   label,
   value,
@@ -1095,7 +1132,9 @@ function CanhBaoTonStatCard({
   tone,
   progress,
   onClick,
+  nskxChot,
 }: {
+  nskxChot?: NskxChot[];
   label: string;
   value: number;
   sub?: { text: string; className: string };
@@ -1134,6 +1173,7 @@ function CanhBaoTonStatCard({
           {value}
         </div>
         {sub && <div className={`text-xs mt-1 font-semibold ${sub.className}`}>{sub.text}</div>}
+        <NskxChotDong ds={nskxChot} />
       </button>
     );
   return (
@@ -1165,6 +1205,7 @@ function CanhBaoTonStatCard({
       <div className={`text-xs font-semibold uppercase tracking-wide mb-1.5 sm:mb-2 pr-11 ${active ? "text-white/85" : "text-[var(--ink-400)]"}`}>{label}</div>
       <div className={`font-display text-2xl sm:text-3xl font-extrabold ${active ? "text-white drop-shadow-sm" : "text-[var(--ink-400)]"}`}>{value}</div>
       {sub && <div className={`text-xs mt-1 font-semibold ${active ? "text-white/90" : sub.className}`}>{sub.text}</div>}
+      {nskxChot && <div className={active ? "rounded-md bg-white/90 px-1.5 py-1 mt-1.5" : ""}><NskxChotDong ds={nskxChot} /></div>}
     </button>
   );
 }
@@ -1207,7 +1248,7 @@ function CanhBaoTonCapView({
         </span>
         {canhBaoTon && <span className="text-[11px] text-[var(--ink-400)]">{tr("chốt")} {fmtGeneratedAt(canhBaoTon.generatedAt)}</span>}
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-2">
+      <div className={`grid grid-cols-2 gap-2 mb-2 ${metrics.length > 5 ? "sm:grid-cols-3 xl:grid-cols-6" : "sm:grid-cols-5"}`}>
         {metrics.map((m) => {
           const v = canhBaoTon?.counts[m.key] ?? 0;
           const sub = canhBaoTon?.loi?.[m.key]
@@ -1223,6 +1264,7 @@ function CanhBaoTonCapView({
               sub={sub}
               tone={cap === 1 ? "amber" : "coral"}
               progress={canhBaoTon?.progress[m.key]}
+              nskxChot={m.key === "nskx1" ? (canhBaoTon?.nskxChot ?? []) : undefined}
               onClick={() => goToDanhSach(`canh-bao-ton:${m.key}`)}
             />
           );

@@ -443,6 +443,13 @@ reproduce this bug since it doesn't send that header. Don't remove this setting.
     exchange case not completed, age from mail `origin_at`), not D1 — so their bucket can carry `loi` when that Worker
     was unreachable at 08:00, and every hourly `DAILY_SNAPSHOT_CRON` fire retries (`retryLuongDoiTraSnapshot`).
     `getCanhBaoTonSnapshot`/`computeCanhBaoTonBuckets` take `Env` (need the Service Binding), not `D1Database`.
+    **nskx1 (v1.722, 2026-12-05, migration 0187)**: Cấp 1 metric "NSKX tồn ≥1 ngày" = `NEED_NSKX_1_NGAY` (`DK_NSKX` of QL NSKX, moved shared
+    consts `DK_NSKX`/`SVIP_EXPR` to `lib/nskxDatLoi.ts`). In `CAP1_KEYS`. No column in `canh_bao_ton_daily_log` (per-scope copies, dynamic countries →
+    ALTER impossible in 1 migration): history + trend from `canh_bao_nskx_chot` (pham_vi, ngay, moc 08h00/12h00/17h30, theo_kv JSON) via `lib/nskxTon.ts`
+    (`dbGoc`, no import of chotTon/canhBaoTon — loop lives in `phamViChot.ts`: `chotNskx12h` at gio===5 in DAILY_SNAPSHOT_CRON; 17h30 inside
+    `chotGiaiTrinhNhom`). Telegram only when the moc row is newly inserted (ON CONFLICT DO NOTHING) → retries never double-send. Snapshot without nskx1
+    (deploy day) is patched hourly by `boSungNskxNeuThieu` (called first in `retryLuongDoiTraSnapshot`); `getCanhBaoTonSnapshot` fills `loi: CHUA_CHOT`.
+    `/cases/canh-bao-ton` returns `nskxChot`; `/canh-bao-ton-daily-trend` merges `nskx_1_ngay`. Admin preview `GET /api/settings/nskx-ton-preview?moc=`.
     **"Tồn TBP / Tồn CEO" log** (2026-10-29, migration 0151): every time the base-scope ("Tất cả") Cảnh báo tồn snapshot of
     today is written (08:00 chốt, self-heal, luồng đổi trả retry), `ghiLogChuyenCapCanhBao` diffs each level (Cấp 1 = TBP/TP
     DVBH, Cấp 2 = CEO) against the most recent earlier snapshot and inserts one row per case that newly entered it into

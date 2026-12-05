@@ -46,7 +46,7 @@ import { autoLogCaKetThucTrongNgay } from "./lib/autoLogCaKetThuc";
 import { thuGonSnapshotCu } from "./lib/thuGonSnapshot";
 import { autoLogGiaiTrinhQuaTranhChap } from "./lib/canhBaoCap2GiaiTrinh";
 import { phamViMiddleware } from "./lib/phamVi";
-import { chotGiaiTrinhNhom, retryLuongDoiTraPhamVi, envVn } from "./lib/phamViChot";
+import { chotGiaiTrinhNhom, chotNskx12h, retryLuongDoiTraPhamVi, envVn } from "./lib/phamViChot";
 import { selfHealCanKhaoSat } from "./lib/canKhaoSat";
 import { syncGiaiTrinhTonB2B, hasSucceededToday } from "./lib/etxGiaiTrinhSync";
 import { syncViPhamFromSheet } from "./lib/viPhamSheetSync";
@@ -403,6 +403,8 @@ export default {
         } catch (err) {
           console.error("[vip-12h] loi:", err instanceof Error ? err.message : String(err));
         }
+        // 12:00 VN (2026-12-05): chot so "NSKX tồn ≥1 ngày" (Cap 1) moc 12h00 + tin Telegram NSKX (lib/nskxTon.ts).
+        await chotNskx12h(env);
         await viecNangBuoiTrua(env);
       }
       // 14:00-17:00 VN: luoi an toan neu bo sung VIP 13:30 chua chay duoc (co dau thi bo qua ngay, 1 dong doc / pham vi). Khong chay

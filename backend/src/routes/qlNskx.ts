@@ -30,6 +30,7 @@ import {
   CA_TOI_DA_MOI_LAN, LoiLinhKienApp, NSKX_DAT_LOI_TU_NGAY, docDonLoiLocSong, ghiDonLk, khoaCa, kiemTraPhieu, lapKeHoach, moKhoaCa, moTaLoi, taoPhieu,
   type KetQuaTao,
   DK_NSKX,
+  SVIP_EXPR,
 } from "../lib/nskxDatLoi";
 
 const qlNskx = new Hono<{ Bindings: Env }>();
@@ -40,7 +41,7 @@ qlNskx.use("*", async (c, next) => {
 });
 
 // DK_NSKX: dinh nghia duy nhat o lib/nskxDatLoi.ts (v1.701: them ten KH co "nskx") - re-export cho baoCaoThang.ts.
-export { DK_NSKX };
+export { DK_NSKX, SVIP_EXPR };
 const LOAI_DE_XUAT_LOI = "HỖ TRỢ NGOÀI BẢO HÀNH TG12";
 // Chot chu he thong 2026-11-11: chi dong bo don loi loc cho ca NSKX tiep nhan tu thang 11/2026 tro di.
 export const NSKX_DONG_BO_TU_NGAY = "2026-11-01";
@@ -54,11 +55,7 @@ export const TT_LOI_LOC_EXPR = `(CASE WHEN n.thay_loi = 1 THEN 'thay' WHEN n.tha
 // Trang thai don: co don > khong can (khong thay / tu dong khong thay) > khong ap dung (GS chon, hoac ca truoc NSKX_DONG_BO_TU_NGAY) > chua.
 export const TT_DON_EXPR = `(CASE WHEN d.co_don = 1 THEN 'da_len_don' WHEN ${TT_LOI_LOC_EXPR} IN ('khong_thay', 'tu_dong_khong_thay') THEN 'khong_can'
   WHEN n.thay_loi = 2 OR c.thoi_gian_cskh_tiep_nhan < '${NSKX_DONG_BO_TU_NGAY}' THEN 'khong_ap_dung' ELSE 'chua_len_don' END)`;
-// SVIP cua QL NSKX (v1.705, chu he thong 2026-12-03: "bổ sung thêm logic SVIP là khách hàng mua trong 2 tháng tính đến ngày tiếp nhận ca"; chot:
-// 2 thang LICH - ngay mua >= cung ngay 2 thang truoc ngay CSKH tiep nhan; KHONG co ngay mua -> khong phai SVIP; CONG THEM nhom KH CRM/Odoo co "SVIP").
-// 'co' | 'khong'. Chi tinh tren cot cua dong da doc (khong them dong quet D1).
-export const SVIP_EXPR = `(CASE WHEN (COALESCE(c.ngay_mua, '') <> '' AND substr(c.ngay_mua, 1, 10) >= date(substr(c.thoi_gian_cskh_tiep_nhan, 1, 10), '-2 months'))
-  OR COALESCE(c.nhom_kh, '') LIKE '%SVIP%' THEN 'co' ELSE 'khong' END)`;
+// SVIP_EXPR: dinh nghia duy nhat o lib/nskxDatLoi.ts (2026-12-05 dung chung voi the "NSKX tồn ≥1 ngày" - lib/nskxTon.ts).
 const TRANG_THAI_EXPR = "(CASE WHEN c.thoi_gian_hoan_thanh IS NULL THEN 'Đang xử lý' ELSE 'Đã hoàn thành' END)";
 
 /** Cot loc/sap xep cua QL NSKX (alias c = case, n = nskx_loi_loc, d = nskx_don_lk). */

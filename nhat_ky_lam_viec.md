@@ -7334,3 +7334,22 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Typecheck 2 phía + build; i18n đủ 26 câu mới.
 - Giới hạn: ngày trước ~28/11/2026 (báo cáo 08:00 đã bị xoá) không còn danh sách ID → popup báo không còn dữ liệu.
 - **Đã lên bản thật** 05/12/2026 · v1.721 · commit `03998f5`; `npm run db:migrate:smarttrade` (0186) + `npm run deploy:smarttrade` (Version ID e1b294c7); `/`, `/backlog` trả 200, API mới trả 401 khi chưa đăng nhập.
+
+## 2026-12-05 (5) — v1.722 · Cảnh báo tồn Cấp 1: thêm "NSKX tồn ≥1 ngày" + chốt 12h/17h30 + Telegram NSKX
+
+- Yêu cầu nguyên văn: "1. Báo cáo tồn cấp Trưởng phòng bổ sung giải trình tồn NSKX 2 lần 1 ngày từ 12h và 17h30
+  2. Gửi báo cáo bổ sung tự động trên nhóm Telegram 12h + 17h về tồn NSKX".
+- Đã hỏi lại và chốt: tồn ≥1 ngày, chỉ ca NSKX theo điều kiện QL NSKX (tách VIP / SVIP theo QL NSKX); "2 lần" = chỉ chốt số 2 lần (GT 1 lần/ngày
+  là đủ, 17h30 cộng dồn); Telegram vào nhóm VN hiện có; 12h chỉ gửi báo cáo NSKX + VIP/SVIP, 17h30 gửi đầy đủ như cũ + thêm báo cáo NSKX + VIP/SVIP.
+  "Logic NSKX chung toàn app" (nút Phạm vi NSKX, "NSKX ≥2n") → làm đợt riêng sau.
+- 5W1H: Who — TP DVBH / Admin / GS xem Quản lý tồn, nhóm Telegram VN nhận tin; When — chốt sáng lấy tập ca, 12:00 và 17:30 chốt số + gửi tin;
+  Where — Quản lý tồn › Cảnh báo tồn · Cấp 1 (thẻ thứ 6), nhóm Telegram VN; What — đếm ca NSKX tồn ≥1 ngày, GT / KT / Còn ở 2 mốc, tin theo khu vực
+  + danh sách ca chưa giải trình (SVIP / VIP lên trước, tối đa 40); Why — NSKX cần theo sát hơn các nhóm khác, trước đây không có số riêng và không ai
+  nhắc giữa ngày; How — bấm thẻ mở danh sách ca đã chốt; số chốt hiện dưới thẻ; Telegram tự gửi.
+- Đã làm: migration 0187 `canh_bao_nskx_chot`; `lib/nskxTon.ts`; chỉ tiêu `nskx1` trong `canhBaoTon.ts` (+ vá snapshot hôm nay mỗi giờ nếu thiếu);
+  cron 12:00 `chotNskx12h`, 17:30 trong `chotGiaiTrinhNhom`; API `/cases/canh-bao-ton` trả `nskxChot`, bảng theo ngày có cột NSKX; Admin xem trước
+  tin `GET /api/settings/nskx-ton-preview`; ảnh Cảnh báo tồn 08:00 thêm dòng NSKX.
+- Kiểm thử (worker local, không gửi Telegram): xem trước tin 12h00 — 56 ca NSKX ≥1 ngày, 3 khu vực, đủ dòng theo khu vực + danh sách ca; thẻ thứ 6
+  hiện "Chốt 12h00: GT 1 · KT 0 · Còn 1", "Chốt 17h30: chưa chốt"; bấm thẻ → danh sách 2 ca đúng tập chốt; ghi trùng mốc bị bỏ qua (không gửi trùng).
+  Dữ liệu thử local đã xoá. Typecheck 2 phía + build; i18n đủ.
+- Lưu ý: hôm deploy, thẻ báo "chưa lấy được" tới lần chạy cron giờ kế tiếp (vá snapshot), rồi 12:00 / 17:30 chốt bình thường.

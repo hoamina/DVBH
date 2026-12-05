@@ -19,7 +19,8 @@ import { generatePartnerApiKey, maskPartnerApiKey, hashApiKey } from "../lib/par
 import { csvTemplateResponse } from "../lib/csvTemplate";
 import { computeTonDailyEntries } from "../lib/dailySnapshot";
 import { buildBaocaoTonRows, renderBaocaoTonImage, renderCanhBaoTonImage } from "../lib/reportImage";
-import { computeCanhBaoTonBuckets, canhBaoTonImageRows } from "../lib/canhBaoTon";
+import { computeCanhBaoTonBuckets, canhBaoTonImageRows, layBucketNskxHomNay } from "../lib/canhBaoTon";
+import { soanTinNskx, tinhNskx } from "../lib/nskxTon";
 import { getVnDateStr } from "../lib/reportCache";
 import { refreshCaLapPrecompute } from "../lib/caLapRefresh";
 import { syncGiaiTrinhTonB2B } from "../lib/etxGiaiTrinhSync";
@@ -1469,6 +1470,16 @@ settings.get("/telegram-report-preview", adminOnly, async (c) => {
 
   const png = await renderBaocaoTonImage(mb, mn, kddv, ngayFormatted);
   return new Response(png as unknown as ArrayBuffer, { headers: { "Content-Type": "image/png", "Cache-Control": "no-store" } });
+});
+
+// GET /api/settings/nskx-ton-preview?moc=12h00|17h30 (v1.722) - Admin xem truoc tin Telegram "NSKX tồn ≥1 ngày" (lib/nskxTon.ts) tinh tai luc
+// bam: KHONG ghi canh_bao_nskx_chot, KHONG gui Telegram. Tra { text } (HTML Telegram) + so tong.
+settings.get("/nskx-ton-preview", adminOnly, async (c) => {
+  const moc = c.req.query("moc") === "17h30" ? "17h30" : "12h00";
+  const bucket = await layBucketNskxHomNay(c.env.DB);
+  const kq = await tinhNskx(c.env.DB, bucket.ids, moc);
+  const { chua: _chua, ...so } = kq;
+  return c.json({ text: soanTinNskx(kq), ...so });
 });
 
 // GET /api/settings/canh-bao-ton-report-preview - Admin xem truoc anh "Canh bao ton danh cho QL" se
