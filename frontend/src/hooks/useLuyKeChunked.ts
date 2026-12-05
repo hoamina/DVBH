@@ -93,7 +93,8 @@ export function useLuyKeChunked(enabled = true) {
 
       if (mySeq !== syncSeq.current) return;
 
-      const merged = [...monthEntries.values()].flatMap((entry) => entry.rows);
+      // 2026-12-05: "KHO ĐMX" (thang truoc 12/2026) doi ten thanh "ĐMX" (luat chung backend lib/phanLoaiCa.ts) -> 1 gia tri loc duy nhat.
+      const merged = [...monthEntries.values()].flatMap((entry) => entry.rows).map((r) => (r.phan_loai === "KHO ĐMX" ? { ...r, phan_loai: "ĐMX" } : r));
       setRows(merged);
       setMonths(serverMonths.sort((a, b) => b.localeCompare(a)));
     } catch {

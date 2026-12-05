@@ -2,7 +2,7 @@
 // modules/BaoCaoThangModule.tsx dung file Excel + sheet giai thich). Moi so lieu TAI DUNG ham tinh + khoa cache cua man hinh goc
 // (khong tu che cach tinh moi) -> so trong file khop man hinh:
 //   - Hen lich 120': survey.ts computeSurveyKhuVucReport (dim ky_thuat_vien / khu_vuc) qua docSurveyBaoCaoThang.
-//   - SLA / 24h / RTAT / so ca dong: dashboardCompute.ts computeBaoCaoNganh (cung khoa "dashboard/bao-cao-nganh-v2").
+//   - SLA / 24h / RTAT / so ca dong: dashboardCompute.ts computeBaoCaoNganh (cung khoa BAO_CAO_NGANH_KEY).
 //   - Ty le loi lap: caLap.ts computeCaLapTongQuan.
 //   - Doanh thu LK + DV: dieu kien loc cua revenueCompute.ts (buildRevenueFilterClause + kpiEligibleClause), gop theo khu vuc.
 //   - Giai trinh ton: so chot 17:30 giai_trinh_daily_log + ngay loai tru (giong bang "Tỷ lệ giải trình theo ngày").
@@ -15,7 +15,8 @@ import { scopeByKhuVuc, khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { hasModule } from "../lib/moduleAccess";
 import { cachedReport, buildReportKey } from "../lib/reportCache";
 import { khuVucReportExclusionClause } from "../lib/filterParams";
-import { computeBaoCaoNganh } from "../lib/dashboardCompute";
+import { computeBaoCaoNganh, BAO_CAO_NGANH_KEY } from "../lib/dashboardCompute";
+import { apLuatNhomCa } from "../lib/phanLoaiCa";
 import { buildRevenueFilterClause } from "../lib/revenueCompute";
 import { kpiEligibleClause } from "../lib/kpiEligible";
 import { extractMaKtv } from "../lib/ktvCode";
@@ -72,7 +73,8 @@ const CHAN_TINH_LAI_MS = 2 * 60 * 1000;
 // chat-luong-tg v2 (v1.703): sua nhan dien "điều hòa" (ĐH/LN) bo sot cach viet "hòa".
 // chat-luong-tg v3 (v1.704): them ca co "nskx" trong mo ta (DK_NSKX) - tap ca thang cu doi.
 // chat-luong-tg v4 (v1.714): them cot LK sua + Linh kien gui BH - ban thang cu chua co 2 cot nay.
-const PHIEN_BAN_FILE: Record<string, string> = { "chat-luong-tg": "-v4" };
+// kpi v2 (v1.729): tu 12/2026 tach SLA / 24h / RTAT / hen 120' theo nhom ca B2B / ĐMX / KRF (lib/phanLoaiCa.ts) - ban cu thieu nhom_ca.
+const PHIEN_BAN_FILE: Record<string, string> = { "chat-luong-tg": "-v4", kpi: "-v2" };
 const khoaFile = (loai: string, thang: string, scope: string[] | null) =>
   `bct:${buildReportKey(`bao-cao-thang/file-${loai}${PHIEN_BAN_FILE[loai] ?? ""}`, { thang }, scope).slice(4)}`;
 /** Bo dau tieng Viet (đ -> d) + chu thuong - so khop chu khong phu thuoc cach bo dau ("hòa" / "hoà") hay dung san / to hop. */
@@ -263,7 +265,7 @@ baoCaoThang.get("/kpi", async (c: Context<{ Bindings: Env }>) => {
   const goi = await soTrongNgay(db, "kpi", ky.thang, scope, c.req.query("tinh_lai") === "1", tenNguoi(c), async () => {
 
     // SLA / 24h / RTAT / so ca dong (theo ngay hoan thanh) - cung khoa cache voi "Báo cáo đúng hạn theo ngành".
-    const nganh = await thuLaiKhiQuaTai(() => cachedReport(db, buildReportKey("dashboard/bao-cao-nganh-v2", { tu_ngay: ky.start, den_ngay: ky.end }, scope), ["cases"], () =>
+    const nganh = await thuLaiKhiQuaTai(() => cachedReport(db, buildReportKey(BAO_CAO_NGANH_KEY, { tu_ngay: ky.start, den_ngay: ky.end }, scope), ["cases"], () =>
       computeBaoCaoNganh(db, ky.start, ky.end, scope),
     ));
 
@@ -287,7 +289,8 @@ baoCaoThang.get("/kpi", async (c: Context<{ Bindings: Env }>) => {
     const caLap = await thuLaiKhiQuaTai(() => computeCaLapTongQuan(db, { thang: ky.thang }, scope));
 
     // Hen lich 120' + vi pham khao sat theo khu vuc - man Quan ly khao sat.
-    const survey = await thuLaiKhiQuaTai(() => docSurveyBaoCaoThang(db, "khu_vuc", ky.thang, scope));
+    // Tu 12/2026: nhom = "<khu_vuc><nhom ca>" de tach 120' / chu dong theo B2B / ĐMX / KRF (frontend cong lai theo khu vuc).
+    const survey = await thuLaiKhiQuaTai(() => docSurveyBaoCaoThang(db, apLuatNhomCa(ky.thang) ? "khu_vuc_nhom_ca" : "khu_vuc", ky.thang, scope));
 
     // Giai trinh ton: so chot 17:30 moi ngay trong thang + ngay loai tru (Admin them) - giong GET /cases/giai-trinh-daily-trend.
     const lastDay = new Date(Date.parse(`${ky.end}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);

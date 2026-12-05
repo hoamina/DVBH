@@ -6,6 +6,7 @@
  * tu routes/*), dung chung cho ca routes/dashboard.ts (route /kpis, /pivot - duong live/fallback) lan
  * lib/dailySnapshot.ts (duong dong bang 08:00).
  */
+import { nhomCaExpr } from "./phanLoaiCa";
 import { khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { khuVucAdHocClause, khuVucReportExclusionClause, multiValueAdHocClause, CURRENT_MONTH_VALUE, dimGroupExpr, diaGioiLoc } from "./filterParams";
 
@@ -288,11 +289,16 @@ export const DOI_TAC_KRF_EXPR = `(${["KAROFI", "KORIHOME", "LIVOTEC", "NSKX", "P
   .map((t) => `UPPER(COALESCE(doi_tac, '')) LIKE '%${t}%'`)
   .join(" OR ")})`;
 
+// Khoa cache dung chung (Tong quat + Bao cao thang). v3 (2026-12-05): them cot nhom_ca (luat chung lib/phanLoaiCa.ts).
+export const BAO_CAO_NGANH_KEY = "dashboard/bao-cao-nganh-v3";
+
 export interface BaoCaoNganhNhom {
   nganh: string;
   khu_vuc: string;
   hang: string;
   krf: number;
+  /** 'B2B' | 'ĐMX' | 'KRF' | 'Nước khác' - luat chung, frontend chi dung tu ky 12/2026 (MOC_LUAT_NHOM_CA); ky cu dung "krf". */
+  nhom_ca: string;
   ca_dong: number;
   d24_cu: number;
   m24_cu: number;
@@ -311,13 +317,14 @@ export interface BaoCaoNganhNhom {
 /** Ca DONG trong [tuNgay, denNgay) (ngay hoan thanh), gop theo (Ngành, Hãng goc, nhom KRF) - viet hoa Hãng o trinh duyet (UPPER cua
  * SQLite khong doi chu co dau: "Hãng khác" -> "HãNG KHáC"). 1 lan doc / ky, bo loc Ngành / Hãng
  * lam o trinh duyet (khong goi lai server). Cung dinh nghia Tong quat: 24h cu = bucket CRM, 24h moi = gio khong loai tru < 24; SLA cu
- * / moi nhu the KPI; RTAT = gio xu ly TB (ca tinh KPI, gio hop le 0-8760). */
+ * / moi nhu the KPI; RTAT = gio xu ly TB (ca tinh KPI, gio hop le 0-8760). nhom_ca = B2B / ĐMX / KRF / Nước khác (lib/phanLoaiCa.ts). */
 export async function computeBaoCaoNganh(db: D1Database, tuNgay: string, denNgay: string, scope: string[] | null): Promise<{ nhom: BaoCaoNganhNhom[] }> {
   const { from, sql, binds } = buildDashboardFilterClause({ tu_ngay: tuNgay, den_ngay: denNgay }, scope);
   const gioHopLe = "tinh_vao_kpi = 1 AND thoi_gian_hoan_thanh IS NOT NULL AND so_gio_xu_ly >= 0 AND so_gio_xu_ly < 8760";
   const { results } = await db
     .prepare(
       `SELECT COALESCE(TRIM(nganh), '') AS nganh, TRIM(COALESCE(hang, '')) AS hang, COALESCE(khu_vuc, '') AS khu_vuc, CASE WHEN ${DOI_TAC_KRF_EXPR} THEN 1 ELSE 0 END AS krf,
+         ${nhomCaExpr()} AS nhom_ca,
          SUM(CASE WHEN tinh_vao_kpi = 1 THEN 1 ELSE 0 END) AS ca_dong,
          SUM(CASE WHEN tinh_vao_kpi = 1 AND xu_ly_24h_bucket = '0. Dưới 24h' THEN 1 ELSE 0 END) AS d24_cu,
          SUM(CASE WHEN tinh_vao_kpi = 1 AND xu_ly_24h_bucket IS NOT NULL THEN 1 ELSE 0 END) AS m24_cu,
@@ -332,7 +339,7 @@ export async function computeBaoCaoNganh(db: D1Database, tuNgay: string, denNgay
          SUM(CASE WHEN ${GIO_HOP_LE_MOI} THEN ${GIO_XU_LY_MOI_EXPR} ELSE 0 END) AS tong_gio_moi,
          SUM(CASE WHEN ${GIO_HOP_LE_MOI} THEN 1 ELSE 0 END) AS co_gio_moi
        FROM ${from} WHERE 1=1${sql}
-       GROUP BY 1, 2, 3, 4`,
+       GROUP BY 1, 2, 3, 4, 5`,
     )
     .bind(...binds)
     .all<BaoCaoNganhNhom>();

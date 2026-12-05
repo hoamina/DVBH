@@ -7,8 +7,9 @@
  *
  * Quy tac phan loai (chot voi chu he thong, khong tu suy dien):
  * - Chi tinh case co dung_han = 'Đúng hạn' hoac 'Quá hạn' - bo qua 'KHÔNG TÍNH' va NULL.
- * - phan_loai: uu tien KHO ĐMX (nhom_yeu_cau = "XLSC kho ĐMX" HOAC nhom_kh chua "ĐMX") > B2B
- *   (doi_tac chua "B2B") > con lai la SỰ CỐ.
+ * - phan_loai: TU THANG 12/2026 dung luat chung lib/phanLoaiCa.ts (B2B > ĐMX > con lai SỰ CỐ; CHOT 2026-12-05).
+ *   Thang truoc 12/2026 giu luat cu: KHO ĐMX (nhom_yeu_cau = "XLSC kho ĐMX" HOAC nhom_kh chua "ĐMX") > B2B
+ *   (doi_tac chua "B2B") > SỰ CỐ. Frontend hien "KHO ĐMX" cu thanh "ĐMX" (useLuyKeChunked).
  * - toc_do/tren_96h: bucket theo so_gio_xu_ly (CHOT 2026-08-28: cot nay luu GIO thuc su du ten cu
  *   la "so_phut_xu_ly" - xem migration 0102 va YEU_CAU_API_IMPORT_TU_DONG_QUICKSIGHT.md). Khi
  *   so_gio_xu_ly NULL (CRM chua tinh kip, hay gap o thang dang chay), fallback UOC LUONG gio tu
@@ -25,9 +26,14 @@ import { extractMaKtv } from "./ktvCode";
 import { nowVN } from "./vnTime";
 import { recomputeLuyKeMonth, type LuyKeRow } from "./luyKeChunks";
 import { khuVucReportExclusionClause } from "./filterParams";
+import { apLuatNhomCa, phanLoaiCa, NHOM_CA } from "./phanLoaiCa";
 
 interface CaseRowForLuyKe {
   id: string;
+  quoc_gia: string | null;
+  khach_hang: string | null;
+  mo_ta_loi: string | null;
+  loai_yeu_cau: string | null;
   khu_vuc: string | null;
   nhom_yeu_cau: string | null;
   nhom_kh: string | null;
@@ -42,9 +48,16 @@ interface CaseRowForLuyKe {
   thoi_gian_hoan_thanh: string;
 }
 
-function classifyPhanLoai(nhomYeuCau: string | null, nhomKh: string | null, doiTac: string | null): string {
-  if (nhomYeuCau === "XLSC kho ĐMX" || (nhomKh ?? "").includes("ĐMX")) return "KHO ĐMX";
-  if ((doiTac ?? "").includes("B2B")) return "B2B";
+// Gia tri "ĐMX" cua luat moi / "KHO ĐMX" cua thang cu - ca 2 deu bi bo khoi "Toc do theo mien".
+const LA_DMX = new Set(["KHO ĐMX", NHOM_CA.dmx]);
+
+function classifyPhanLoai(c: CaseRowForLuyKe, luatMoi: boolean): string {
+  if (luatMoi) {
+    const nhom = phanLoaiCa(c);
+    return nhom === NHOM_CA.b2b || nhom === NHOM_CA.dmx ? nhom : "SỰ CỐ";
+  }
+  if (c.nhom_yeu_cau === "XLSC kho ĐMX" || (c.nhom_kh ?? "").includes("ĐMX")) return "KHO ĐMX";
+  if ((c.doi_tac ?? "").includes("B2B")) return "B2B";
   return "SỰ CỐ";
 }
 
@@ -145,10 +158,10 @@ function gioXuLyHopLe(c: CaseRowForLuyKe): number | null {
 /** RTAT + toc do cuoi tuan cho 1 thang, tren CUNG tap ca cua luy ke (cung bo loc), bo "KHO ĐMX".
  * RTAT = tong gioXuLyHopLe, mau so TB RTAT la so ca co gio hop le. "Cuoi tuan" = ca CSKH tiep nhan Thu
  * 7/Chu nhat; "24h" cuoi tuan dung gioXuLyHopLe, khong co thi uoc luong tu xu_ly_24h_bucket (giong luy ke). */
-function summarizeTocDoMien(cases: CaseRowForLuyKe[]): TocDoMienRow {
+function summarizeTocDoMien(cases: CaseRowForLuyKe[], luatMoi: boolean): TocDoMienRow {
   const out = { rtatMbGio: 0, rtatMnGio: 0, so_ca_gio_mb: 0, so_ca_gio_mn: 0, ctTong: 0, ctDungHan: 0, ct24h: 0 };
   for (const c of cases) {
-    if (classifyPhanLoai(c.nhom_yeu_cau, c.nhom_kh, c.doi_tac) === "KHO ĐMX") continue;
+    if (LA_DMX.has(classifyPhanLoai(c, luatMoi))) continue;
     const mien = mienOf(c.khu_vuc);
     const gio = gioXuLyHopLe(c);
     if (gio !== null && mien === "MB") {
@@ -201,7 +214,7 @@ export async function computeLuyKeMonthWithTocDo(db: D1Database, thang: string):
   const exclusion = khuVucReportExclusionClause();
   const { results: cases } = await db
     .prepare(
-      `SELECT id, khu_vuc, nhom_yeu_cau, nhom_kh, doi_tac, dung_han, so_gio_xu_ly, xu_ly_24h_bucket, hang, nganh, ky_thuat_vien, thoi_gian_cskh_tiep_nhan, thoi_gian_hoan_thanh
+      `SELECT id, quoc_gia, khach_hang, mo_ta_loi, loai_yeu_cau, khu_vuc, nhom_yeu_cau, nhom_kh, doi_tac, dung_han, so_gio_xu_ly, xu_ly_24h_bucket, hang, nganh, ky_thuat_vien, thoi_gian_cskh_tiep_nhan, thoi_gian_hoan_thanh
        FROM case_hieu_luc
        WHERE thoi_gian_hoan_thanh >= ? AND thoi_gian_hoan_thanh < ? AND dung_han IN ('Đúng hạn', 'Quá hạn')
          AND huy_bo_at IS NULL AND tinh_vao_kpi = 1
@@ -214,6 +227,7 @@ export async function computeLuyKeMonthWithTocDo(db: D1Database, thang: string):
   const vaiTroByMaKtv = new Map(ktvList.map((r) => [r.ma_ktv, r.vai_tro_ktv]));
 
   const nam = thang.slice(0, 4);
+  const luatMoi = apLuatNhomCa(thang);
   const groups = new Map<string, LuyKeRow>();
 
   for (const c of cases) {
@@ -222,7 +236,7 @@ export async function computeLuyKeMonthWithTocDo(db: D1Database, thang: string):
     const khu_vuc = c.khu_vuc ?? "";
     const hang = c.hang ?? "";
     const nganh = c.nganh ?? "";
-    const phan_loai = classifyPhanLoai(c.nhom_yeu_cau, c.nhom_kh, c.doi_tac);
+    const phan_loai = classifyPhanLoai(c, luatMoi);
     const toc_do = classifyTocDo(gio);
     const tren_96h = classifyTren96h(gio);
     const nguon_crm = classifyNguonCrm(c.id);
@@ -239,7 +253,7 @@ export async function computeLuyKeMonthWithTocDo(db: D1Database, thang: string):
     else groups.set(key, { khu_vuc, phan_loai, dung_han: c.dung_han, toc_do, thang, tren_96h, nam, hang, doi_tuong, nganh, nguon_crm, kh_vip, sl: 1 });
   }
 
-  return { rows: [...groups.values()], tocDo: summarizeTocDoMien(cases) };
+  return { rows: [...groups.values()], tocDo: summarizeTocDoMien(cases, luatMoi) };
 }
 
 async function saveTocDoMienAuto(db: D1Database, thang: string, t: TocDoMienRow): Promise<void> {

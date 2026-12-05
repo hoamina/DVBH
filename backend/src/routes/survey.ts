@@ -542,6 +542,9 @@ const SURVEY_REPORT_DIMS: Record<string, string> = {
   ky_thuat_vien: "ky_thuat_vien",
   // Báo cáo tháng (v1.694): khu vuc x KTV trong 1 lan tinh (thay 8 lan tinh rieng gay "D1 DB is overloaded") - xem dimGroupExpr().
   khu_vuc_ktv: "khu_vuc_ktv",
+  // 2026-12-05: nhom ca B2B / ĐMX / KRF (luat chung lib/phanLoaiCa.ts) - man Bao cao chon "Nhóm ca"; Bao cao thang (tu 12/2026) dung khu vuc x nhom ca.
+  nhom_ca: "nhom_ca",
+  khu_vuc_nhom_ca: "khu_vuc_nhom_ca",
 };
 
 // KHONG them gio "00:00:00" vao bound - xem giai thich chi tiet o monthBounds() trong cases.ts
@@ -1133,7 +1136,7 @@ async function docSurveyBaoCao(c: Context<{ Bindings: Env }>) {
 
 /** "Báo cáo tháng" (routes/baoCaoThang.ts, 2026-12-02): CUNG ham + CUNG khoa cache voi tab Bao cao cua Quan ly khao sat khi chi chon
  * thang (khong loc gi them) -> so trong file Excel khop 100% man hinh. dim = khu_vuc | ky_thuat_vien. */
-export function docSurveyBaoCaoThang(db: D1Database, dim: "khu_vuc" | "ky_thuat_vien" | "khu_vuc_ktv", thang: string, scope: string[] | null, khuVuc?: string) {
+export function docSurveyBaoCaoThang(db: D1Database, dim: "khu_vuc" | "ky_thuat_vien" | "khu_vuc_ktv" | "khu_vuc_nhom_ca", thang: string, scope: string[] | null, khuVuc?: string) {
   const params: SurveyKhuVucParams = { dim, thang, khu_vuc: khuVuc };
   const key = buildReportKey("survey/bao-cao-khu-vuc-v9", params, scope);
   return cachedReport(db, key, [...SURVEY_REPORT_DOMAINS, "khao_sat_loai_tru"], () => computeSurveyKhuVucReport(db, params, scope));

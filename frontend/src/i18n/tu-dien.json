@@ -15333,5 +15333,13 @@
   "Chưa có dữ liệu": ["No data yet","Belum ada data"],
   "Lọc thêm": ["More filters","Filter lainnya"],
   "Gán kho vào Tồn kho MB / MN ngay trên từng dòng": ["Assign warehouses to MB / MN stock on each row","Tetapkan gudang ke stok MB / MN di setiap baris"],
-  "Mục cấu hình": ["Settings items","Item pengaturan"]
+  "Mục cấu hình": ["Settings items","Item pengaturan"],
+  "Tỷ lệ 24h KRF": ["24h rate KRF","Rasio 24 jam KRF"],
+  "Tỷ lệ 24h {0}": ["24h rate {0}","Rasio 24 jam {0}"],
+  "Ca đóng trong kỳ (theo ngày hoàn thành), tính KPI.": ["Cases closed in the period (by completion date), counted in KPI.","Kasus ditutup dalam periode (menurut tanggal selesai), dihitung KPI."],
+  "Nhóm ca (từ 12/2026): B2B = ca VN có mã ca chứa chữ T hoặc đối tác chứa B2B; ĐMX = Nhóm KH / Nhóm yêu cầu ĐMX hoặc tên KH / mô tả lỗi / loại yêu cầu chứa ĐMX; KRF = ca VN còn lại.": ["Case group (from 12/2026): B2B = VN cases whose case ID contains the letter T or whose partner contains B2B; ĐMX = customer group / request group ĐMX, or customer name / fault description / request type containing ĐMX; KRF = remaining VN cases.","Kelompok kasus (mulai 12/2026): B2B = kasus VN yang ID kasusnya berisi huruf T atau mitranya berisi B2B; ĐMX = grup pelanggan / grup permintaan ĐMX, atau nama pelanggan / deskripsi kerusakan / jenis permintaan berisi ĐMX; KRF = kasus VN lainnya."],
+  "24h KRF = đối tác Karofi, Korihome, Livotec, NSKX, Purastar, Simple Home; còn lại là Hãng khác.": ["24h KRF = partners Karofi, Korihome, Livotec, NSKX, Purastar, Simple Home; the rest are Other brands.","24 jam KRF = mitra Karofi, Korihome, Livotec, NSKX, Purastar, Simple Home; sisanya Merek lain."],
+  "RTAT = giờ xử lý trung bình. Tồn bình quân = số ca tồn lúc 08:00 trung bình mỗi ngày.": ["RTAT = average handling hours. Average backlog = average number of open cases at 08:00 per day.","RTAT = rata-rata jam penanganan. Rata-rata tunggakan = rata-rata kasus terbuka pukul 08:00 per hari."],
+  "Nhóm ca (B2B / ĐMX / KRF)": ["Case group (B2B / ĐMX / KRF)","Kelompok kasus (B2B / ĐMX / KRF)"],
+  "Khu vực × Nhóm ca": ["Area × Case group","Area × Kelompok kasus"]
 }

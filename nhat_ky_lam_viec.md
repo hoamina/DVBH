@@ -7435,3 +7435,17 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Chủ hệ thống chốt: 1 điểm = 1 hồng, 4 hồng = 1 vàng, 4 vàng = 1 đỏ; cả 2 tab theo ngày ghi nhận.
 - Đã làm: Điểm thẻ neo `ngay_ghi_nhan` (đổi khoá cache), quy đổi thẻ `floor(diem)`.
 - Kiểm thử: typecheck + build. Sau deploy tháng 11 tuyenlh.mb dự kiến 21 điểm = 1 thẻ đỏ + 1 thẻ vàng + 1 thẻ hồng ở cả 2 tab (chưa mở màn trên production).
+
+## 2026-12-05 — v1.729: Luật nhóm ca B2B / ĐMX / KRF chung toàn app (đợt 1)
+
+- Yêu cầu (nguyên văn): "1. Chốt logic chung cho toàn app từ tháng 12 (data cũ thì thôi): B2B = quốc gia VN và Mã ca có chữ T hoặc đối tác có chữ B2B.
+  2. Kho đmx đổi tên thành ca "ĐMX" và lấy tất cả các trường hợp tên KH hoặc "Mô tả lỗi" hoặc loại yêu cầu có chứa đmx." → "Làm đợt 1 trước".
+  Chủ hệ thống chọn: ĐMX gộp điều kiện cũ + mới; B2B xét trước ĐMX; KRF = ca VN còn lại.
+- Đã làm: `lib/phanLoaiCa.ts` (nơi định nghĩa duy nhất); Lũy kế từ 12/2026 phân loại B2B / ĐMX / SỰ CỐ, "KHO ĐMX" cũ hiện thành "ĐMX";
+  Báo cáo theo ngành kỳ từ 12/2026 tách 24h KRF / B2B / ĐMX; file Chỉ số KPI tháng từ 12/2026 tách SLA, 24h, RTAT, % KTV chủ động 120',
+  % đã gọi hẹn 120' theo B2B / KRF / ĐMX × khu vực; Quản lý khảo sát › Báo cáo thêm nhóm theo "Nhóm ca", "Khu vực × Nhóm ca";
+  Quản lý tồn "B2B ≥1 ngày" dùng luật B2B mới. Đổi khoá cache báo cáo theo ngành (v3) và file KPI (v2).
+- Kiểm thử: chạy biểu thức SQL thật trên D1 (SELECT) — ca tiếp nhận 11+12/2026: B2B 485, ĐMX 5.894, KRF 18.646, Nước khác 735, khớp số phân tích
+  trước (B2B 484 + 1 ca vừa B2B vừa ĐMX; ĐMX 816 + 4.833 + 245). Typecheck backend + frontend, `npm run build`, kiểm tra từ điển i18n (8 câu mới).
+  Chưa mở màn trên bản thật (local không có dữ liệu ca).
+- Còn lại: đợt 2 khiếu nại 48h (2 app); hài lòng chờ dữ liệu Odoo từ 07/12; KPI tính sẵn mỗi đêm + cổng API cho app Mục tiêu.

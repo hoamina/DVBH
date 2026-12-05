@@ -195,6 +195,9 @@ const SURVEY_REPORT_DIM_OPTIONS = [
   { value: "khu_vuc", label: tr("Khu vực") },
   { value: "tinh", label: tr("Tỉnh") },
   { value: "ky_thuat_vien", label: "KTV" },
+  // 2026-12-05: nhom ca B2B / ĐMX / KRF (luat chung backend lib/phanLoaiCa.ts)
+  { value: "nhom_ca", label: tr("Nhóm ca (B2B / ĐMX / KRF)") },
+  { value: "khu_vuc_nhom_ca", label: tr("Khu vực × Nhóm ca") },
 ];
 
 const SURVEY_BAO_CAO_EXPORT_LABELS: Record<string, string> = {
@@ -719,7 +722,25 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
           .sort((a, b) => soSanhTen(a.nhom, b.nhom))
       : reportDim === "khu_vuc"
         ? gopTheoKhuVuc(baoCaoKhuVuc?.rows ?? [], (r) => r.nhom, (ds, k) => gopDongBaoCao(ds, k)).map((r) => ({ ...r, _dg: r._kv }))
-        : [...(baoCaoKhuVuc?.rows ?? [])].sort((a, b) => soSanhNhom(a.nhom, b.nhom));
+        : reportDim === "khu_vuc_nhom_ca"
+          ? // 2026-12-05: nhom = "<khu vuc>\u001f<nhom ca>" -> gop ma khu vuc la theo tung nhom ca; drill-down loc theo khu vuc.
+            [...new Set((baoCaoKhuVuc?.rows ?? []).map((r) => r.nhom.split("\u001f")[1] ?? ""))]
+              .flatMap((g) =>
+                gopTheoKhuVuc(
+                  (baoCaoKhuVuc?.rows ?? []).filter((r) => (r.nhom.split("\u001f")[1] ?? "") === g),
+                  (r) => r.nhom.split("\u001f")[0] ?? "",
+                  (ds, k) => gopDongBaoCao(ds, `${k}\u001f${g}`),
+                ).map((r) => ({ ...r, nhom: `${r.nhom.split("\u001f")[0]}\u001f${g}`, _dg: r._kv })),
+              )
+              .sort((a, b) => soSanhNhom(a.nhom, b.nhom))
+          : [...(baoCaoKhuVuc?.rows ?? [])].sort((a, b) => soSanhNhom(a.nhom, b.nhom));
+  // Nhan cot dau bang bao cao: khu vuc rut gon; "khu vuc x nhom ca" hien "MB1 · B2B".
+  const nhanNhomBaoCao = (nhom: string) =>
+    reportDim === "khu_vuc"
+      ? shortKhuVuc(nhom)
+      : reportDim === "khu_vuc_nhom_ca"
+        ? `${shortKhuVuc(nhom.split("\u001f")[0] ?? "")} · ${nhom.split("\u001f")[1] ?? ""}`
+        : nhom;
   const nhanDimBaoCao = (d: string) =>
     d === "tinh" ? NHAN_CAP_1[diaGioi.mode] : d === "quan_huyen" ? NHAN_CAP_2[diaGioi.mode] : SURVEY_REPORT_DIM_OPTIONS.find((o) => o.value === d)?.label ?? "Nhóm";
   const { data: khuVucOptions } = useQuery({
@@ -914,6 +935,8 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
   // sach chi tiet voi tab tuong ung. "nguoiKhaoSatFilter" KHONG tham gia (chi anh huong tu so bang
   // bao cao, khong phai 1 dim de nhom/loc danh sach).
   function drillDown(value: string, targetTab: string) {
+    // Danh sach chua co bo loc "Nhóm ca" -> khong mo danh sach (tranh hien ca cua nhom khac).
+    if (reportDim === "nhom_ca" || reportDim === "khu_vuc_nhom_ca") return;
     if (reportDim === "khu_vuc") setKhuVucFilter(value);
     else if (reportDim === "tinh") setTinhFilter(value);
     else if (reportDim === "quan_huyen") setQuanHuyenFilter(value);
@@ -1155,7 +1178,7 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                   exportRowsToExcel(
                     sortedBaoCaoRows.map((r) => ({
                       ...r,
-                      nhom: reportDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom,
+                      nhom: nhanNhomBaoCao(r.nhom),
                       so_ktv_loai_tru: r.so_ktv_loai_tru ?? 0,
                       loai_tru: r.loai_tru ?? "",
                       ktv_loai_tru: (r.ktv_loai_tru ?? []).join("\n"),
@@ -1416,7 +1439,7 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                   )}
                   {sortedBaoCaoRows.map((r) => (
                     <tr key={r.nhom} className="border-b border-[var(--line)] last:border-0 hover:bg-slate-50 align-top">
-                      <td className="py-2 pr-3 font-semibold">{reportDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</td>
+                      <td className="py-2 pr-3 font-semibold">{nhanNhomBaoCao(r.nhom)}</td>
                       <td className="py-2 pr-3 font-mono">{r.tong_tiep_nhan}</td>
                       <td className="py-2 pr-3 font-mono">{r.tong_hoan_thanh}</td>
                       <td className="py-2 pr-3 text-xs" title={(r.ktv_loai_tru ?? []).join("\n")}>

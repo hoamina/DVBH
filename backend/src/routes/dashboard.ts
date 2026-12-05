@@ -6,7 +6,7 @@ import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
 import { scopeByKhuVuc, khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { getDailyReportWithDelta, getSnapshotForUserAnToan, isDefaultReportParams } from "../lib/dailySnapshot";
-import { type DashboardFilterParams, computeDashboardKpis, PIVOT_DIMS, computeDashboardPivot, computeBaoCaoNganh } from "../lib/dashboardCompute";
+import { type DashboardFilterParams, computeDashboardKpis, PIVOT_DIMS, computeDashboardPivot, computeBaoCaoNganh, BAO_CAO_NGANH_KEY } from "../lib/dashboardCompute";
 import { DIM_NGANH_HANG } from "../lib/backlogAgeSnapshot";
 import { getOrCompute, docCacheKemHan, nhanLamMoiTrongNgay, ghiCache, DASHBOARD_MONTHS_CACHE_KEY, DASHBOARD_SYNC_STATUS_CACHE_KEY, DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY } from "../lib/precomputedCache";
 import { cachedReport, buildReportKey, chayGomDoc } from "../lib/reportCache";
@@ -267,7 +267,7 @@ dashboard.get("/bao-cao-nganh", async (c) => {
   const re = /^\d{4}-\d{2}-\d{2}$/;
   if (!re.test(tu) || !re.test(den) || tu >= den || Date.parse(den) - Date.parse(tu) > 31 * 86400000) return c.json({ error: "INVALID_RANGE" }, 400);
   const scope = scopeByKhuVuc(c);
-  const key = buildReportKey("dashboard/bao-cao-nganh-v2", { tu_ngay: tu, den_ngay: den }, scope);
+  const key = buildReportKey(BAO_CAO_NGANH_KEY, { tu_ngay: tu, den_ngay: den }, scope);
   const dong = await cachedReport(c.env.DB, key, ["cases"], () => computeBaoCaoNganh(c.env.DB, tu, den, scope));
   const [a, b] = await c.env.DB.batch([
       c.env.DB.prepare("SELECT gia_tri, SUM(so_ca) AS so_ca FROM backlog_age_daily WHERE dim = ? AND ngay >= ? AND ngay < ? GROUP BY gia_tri").bind(DIM_NGANH_HANG, tu, den),

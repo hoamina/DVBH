@@ -12,7 +12,7 @@ import type { LuyKeRow } from "../hooks/useLuyKeChunked";
 import { tr } from "../i18n/tr";
 
 // Tab "Tốc độ theo miền" cua Bao cao luy ke (yeu cau chu he thong 2026-10-10, mau: sheet "7. TỐC ĐỘ XỬ
-// LÝ THEO THÁNG CỦA DVBH THEO MIỀN"). So ca / dung han / duoi 24h tinh tu chunk luy ke (bo "KHO ĐMX") -
+// LÝ THEO THÁNG CỦA DVBH THEO MIỀN"). So ca / dung han / duoi 24h tinh tu chunk luy ke (bo "ĐMX", ten cu "KHO ĐMX") -
 // CHOT voi chu he thong: chap nhan lech nhe so voi sheet cu (nguon khac). RTAT + "cuoi tuan" (ca CSKH
 // tiep nhan T7/CN, RTAT = so_gio_xu_ly CRM, bo dong hong) lay tu bang luy_ke_toc_do_mien (migration 0131): tu thang autoTuThang cron 08:00 tu
 // tinh, cac thang truoc Admin/TBP DVBH nhap tay.
@@ -98,7 +98,7 @@ export function LuyKeTocDoMien({ rows, canEdit }: { rows: LuyKeRow[]; canEdit: b
     const dbByThang = new Map((data?.rows ?? []).map((r) => [r.thang, r]));
     const byThang = new Map<string, Counts>();
     for (const r of rows) {
-      if (r.phan_loai === "KHO ĐMX") continue;
+      if (r.phan_loai === "ĐMX" || r.phan_loai === "KHO ĐMX") continue;
       const c = byThang.get(r.thang) ?? emptyCounts();
       const dh = r.dung_han === "Đúng hạn";
       const h24 = r.toc_do.startsWith("1.");

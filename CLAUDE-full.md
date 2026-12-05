@@ -929,3 +929,29 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - `lib/viPhamBaoCao.ts computeViPhamDiemThe`: both branches (`vi_pham`, `vi_pham_ktv`) filter `ngay_ghi_nhan` (was `ngay_chot`). Cache key renamed
   `bao-cao-vi-pham/diem-the-ghi-nhan` so old cached numbers are not served (cache is not busted by code deploys).
 - `BaoCaoViPhamModule.tsx tinhThe`: `hongUnits = floor(diem)` (was `floor(diem / 4)`), base-4 to vàng / đỏ unchanged.
+
+## Luật nhóm ca B2B / ĐMX / KRF toàn app (v1.729, 2026-12-05)
+
+- Yêu cầu (nguyên văn): "Chốt logic chung cho toàn app từ tháng 12 (data cũ thì thôi): B2B = quốc gia VN và Mã ca có chữ T hoặc đối tác có chữ B2B.
+  Kho đmx đổi tên thành ca "ĐMX" và lấy tất cả các trường hợp tên KH hoặc "Mô tả lỗi" hoặc loại yêu cầu có chứa đmx." Chủ hệ thống chọn thêm:
+  ĐMX = gộp điều kiện cũ + mới; B2B xét trước ĐMX; KRF = ca VN còn lại; báo cáo khiếu nại (đợt 2) là tab trong Báo cáo tháng.
+- Nơi định nghĩa duy nhất `backend/src/lib/phanLoaiCa.ts`: `b2bExpr(prefix)`, `dmxExpr(prefix)`, `nhomCaExpr(prefix)` ('B2B' | 'ĐMX' | 'KRF' |
+  'Nước khác'), bản JS `phanLoaiCa()` (Lũy kế tính trong Worker — giữ khớp từng điều kiện với bản SQL), `apLuatNhomCa(ky)` + mốc `2026-12`.
+  ĐMX so "dmx" sau khi đổi Đ/đ → d (LIKE của SQLite chỉ bỏ hoa thường với chữ ASCII). Frontend: `lib/nhomCa.ts` (mốc kỳ + thứ tự nhóm).
+- Kiểm dữ liệu thật (SELECT, 05/12): mã Odoo thường "SC…" không có chữ T; mọi ca mã T+số / TSC… đều có đối tác B2B. Ca tiếp nhận 11+12/2026:
+  B2B 485, ĐMX 5.894 (5.648 theo điều kiện cũ + 246 nhờ tên KH "[API ĐMX]" / mô tả lỗi), KRF 18.646, Nước khác 735.
+- Áp dụng:
+  - Lũy kế (`luyKeCompute.ts`): tháng ≥ 12/2026 phân loại B2B / ĐMX / SỰ CỐ theo luật chung (SELECT thêm quoc_gia, khach_hang, mo_ta_loi,
+    loai_yeu_cau); tháng cũ giữ luật cũ (KHO ĐMX > đối tác B2B > SỰ CỐ). `useLuyKeChunked` đổi "KHO ĐMX" → "ĐMX" khi tải chunk (1 giá trị lọc);
+    "Tốc độ theo miền" bỏ cả "ĐMX" lẫn "KHO ĐMX". Cron 08:00 chỉ tính lại tháng đang chạy → tháng cũ trên R2 không đổi.
+  - Báo cáo theo ngành (`computeBaoCaoNganh`): thêm cột `nhom_ca` vào GROUP BY, khoá cache `BAO_CAO_NGANH_KEY` = "dashboard/bao-cao-nganh-v3".
+    `BaoCaoNganhCard`: kỳ bắt đầu từ 12/2026 → cột 24h KRF / B2B / ĐMX (+ Nước khác nếu có ca); kỳ cũ giữ "đối tác KRF / Hãng khác" (cờ `krf`).
+  - Chỉ số KPI tháng (`/bao-cao-thang/kpi`, file `-v2`): tháng ≥ 12/2026 khảo sát lấy dim `khu_vuc_nhom_ca` (nhom = "<khu vực>\u001f<nhóm ca>");
+    Excel (`taiFileKpi`) thêm SLA / 24h nhóm ĐMX, RTAT cũ/mới (3e/3f a-b-c) và % KTV chủ động / % đã gọi hẹn 120' (6a1…6c2) theo nhóm ca.
+  - Quản lý khảo sát › Báo cáo: `SURVEY_REPORT_DIMS` + `dimGroupExpr` thêm `nhom_ca`, `khu_vuc_nhom_ca`; UI chọn "Nhóm ca (B2B / ĐMX / KRF)",
+    "Khu vực × Nhóm ca" (gộp mã khu vực lạ trong từng nhóm, nhãn "MB1 · B2B"); bấm số không mở danh sách (danh sách chưa có lọc nhóm ca).
+  - Quản lý tồn: `NEED_B2B_1_NGAY` dùng `b2bExpr("c.")` (áp ngay, mọi kỳ).
+- Chưa đổi (cần chủ hệ thống nói riêng): hàng đợi khảo sát loại ca ĐMX theo tên KH (`surveyConditions.ts`), `NEED_DMX_CUSTOMER` (tổng cần giải trình),
+  tên nhóm "SỰ CỐ" của Lũy kế, bộ lọc Lũy kế đã lưu trên máy có giá trị "KHO ĐMX" (cần chọn lại "ĐMX").
+- Đợt 2 (chưa làm): khiếu nại 48h — App Khiếu nại bắn API khi ghi nhận khiếu nại có ID CRM, DVBH thêm tab Khiếu nại ở Báo cáo tháng + nút kiểm tra
+  thủ công + đồng bộ khi mở chi tiết ca.

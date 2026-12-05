@@ -524,7 +524,14 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   mọi đơn bảo hành Odoo "Mã - Tên ×SL (trạng thái)"; Hình thức bảo hành đã có sẵn) (v1.698, mẫu "261130 - BC chất lượng kênh TG.xlsx"): DATA 43 cột (thông tin ca + lõi đã thay / tình trạng đặt lõi +
   cột tính: Nguồn, phân loại thời gian, tháng, phân loại KH, tuần, tại nhà / tại kho, ĐH/LN, lỗi sản xuất / lắp đặt / khách quan, tổng lỗi, nguồn chịu phí) ·
   Tổng hợp · Hướng dẫn. Chốt: ca NSKX + Minh Thành hoàn thành trong tháng; gộp nguồn gốc lỗi Odoo theo nghĩa; mốc 1 năm = ngày CSKH tiếp nhận.
-- Quyết định đã chốt: ca bị tính lỗi = vi phạm đã xác nhận; KH B2B = ngoài nhóm đối tác KRF; SLA / 24h / RTAT có cả bản cũ và mới.
+- Quyết định đã chốt: ca bị tính lỗi = vi phạm đã xác nhận; KH B2B = ngoài nhóm đối tác KRF (kỳ trước 12/2026); SLA / 24h / RTAT có cả bản cũ và mới.
+- **Luật nhóm ca chung toàn app (chốt 05/12/2026, áp dụng từ kỳ 12/2026, dữ liệu kỳ cũ giữ nguyên):**
+  - B2B = ca quốc gia VN có mã ca chứa chữ "T" hoặc Đối tác chứa "B2B". Xét trước ĐMX.
+  - ĐMX (đổi tên từ "KHO ĐMX") = điều kiện cũ (Nhóm KH / Nhóm yêu cầu ĐMX) gộp thêm Tên KH / Mô tả lỗi / Loại yêu cầu chứa "đmx".
+  - KRF = ca VN còn lại.
+  - Báo cáo tháng (Chỉ số KPI): SLA, 24h, RTAT, % KTV chủ động 120', % đã gọi hẹn 120' tách B2B / KRF / ĐMX theo khu vực.
+    Báo cáo theo ngành: 24h tách KRF / B2B / ĐMX. Quản lý khảo sát › Báo cáo: nhóm theo "Nhóm ca", "Khu vực × Nhóm ca".
+    Lũy kế: Phân loại B2B / ĐMX / SỰ CỐ. Quản lý tồn: "B2B ≥1 ngày" dùng luật B2B mới.
 - Số liệu (v1.694, chủ hệ thống: "2 báo cáo này là số cố định, chỉ cần tính 1 lần 1 ngày, tính lại nếu bấm tính lại"): mỗi ngày tính 1 lần, giữ
   cố định cả ngày; mỗi thẻ có nút "↻ Tính lại"; file ghi thời điểm tính.
 - v1.697 (nguyên văn "Các tháng cũ không tính lại tự động, chỉ tính lại tháng cũ nếu có người bấm"): tháng đã qua giữ số đã tính, không tự tính lại

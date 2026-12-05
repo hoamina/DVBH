@@ -6,6 +6,7 @@ import type * as XLSXNS from "xlsx-js-style";
 import { ghiFileExcel } from "./excelChung";
 import { khuVucGop, shortKhuVuc, soSanhNhom, gopDongTheoKhuVuc } from "./khuVucShortLabel";
 import { KHU_VUC_AN_KHOI_BAO_CAO } from "../constants";
+import { apLuatNhomCa } from "./nhomCa";
 
 type Cell = string | number | null | XLSXNS.CellObject;
 type Num = Record<string, number>;
@@ -351,7 +352,7 @@ export async function taiFileHenLich120(goc: HenLichPayload) {
 export interface KpiPayload {
   thang: string;
   tinh_luc?: string;
-  nganh: (Num & { khu_vuc: string; krf: number })[];
+  nganh: (Num & { khu_vuc: string; krf: number; nhom_ca?: string })[];
   doanhThu: (Num & { khu_vuc: string })[];
   caLap: (Num & { nhom: string })[];
   survey: (Num & { nhom: string })[];
@@ -382,13 +383,23 @@ const SLA_CU = "SLA cũ = cờ Đúng hạn/Quá hạn từ pipeline (có loại
 const SLA_MOI = "SLA mới (không loại trừ, từ 11/2026) = giờ liền 24/7 từ tiếp nhận → đóng ca so với mốc SLA Odoo 18/30/42/90h; ca không có mốc dùng SLA cũ";
 const H24_CU = "24h cũ = nhóm thời gian xử lý CRM \"0. Dưới 24h\"";
 const H24_MOI = "24h mới = giờ xử lý không loại trừ < 24";
-const KRF = "KRF = đối tác Karofi / Korihome / Livotec / NSKX / Purastar / Simple Home; B2B = mọi đối tác còn lại (Hãng khác) — chủ hệ thống chốt 02/12/2026";
+const KRF_CU = "KRF = đối tác Karofi / Korihome / Livotec / NSKX / Purastar / Simple Home; B2B = mọi đối tác còn lại (Hãng khác) — chủ hệ thống chốt 02/12/2026";
+const KRF_MOI = "Nhóm ca (từ 12/2026, chủ hệ thống chốt 05/12/2026): B2B = ca VN có mã ca chứa chữ T hoặc đối tác chứa B2B; ĐMX = Nhóm KH / Nhóm yêu cầu ĐMX hoặc tên KH / mô tả lỗi / loại yêu cầu chứa ĐMX; KRF = ca VN còn lại";
+type NhomKpi = "krf" | "b2b" | "dmx" | "all";
+const TEN_NHOM_CU: Record<NhomKpi, string> = { krf: "KH KRF", b2b: "KH B2B (ngoài KRF)", dmx: "KH ĐMX", all: "toàn bộ" };
+const TEN_NHOM_MOI: Record<NhomKpi, string> = { krf: "ca KRF", b2b: "ca B2B", dmx: "ca ĐMX", all: "toàn bộ" };
+const STT_NHOM: Record<NhomKpi, string> = { b2b: "a", krf: "b", dmx: "c", all: "" };
+/** Ten nhom ca cua server (backend lib/phanLoaiCa.ts) -> khoa nhom KPI. "Nước khác" chi cong vao Toàn bộ. */
+const KHOA_NHOM_CA: Record<string, NhomKpi | undefined> = { B2B: "b2b", "ĐMX": "dmx", KRF: "krf" };
 
-function danhSachChiSo(): ChiSo[] {
-  const sla = (nhom: "krf" | "b2b" | "all", moi: boolean): ChiSo => {
-    const ten = nhom === "krf" ? "KH KRF" : nhom === "b2b" ? "KH B2B (ngoài KRF)" : "toàn bộ";
+function danhSachChiSo(luatMoi: boolean): ChiSo[] {
+  const KRF = luatMoi ? KRF_MOI : KRF_CU;
+  const TEN = luatMoi ? TEN_NHOM_MOI : TEN_NHOM_CU;
+  const dsNhom: NhomKpi[] = luatMoi ? ["b2b", "krf", "dmx", "all"] : ["b2b", "krf", "all"];
+  const sla = (nhom: NhomKpi, moi: boolean): ChiSo => {
+    const ten = TEN[nhom];
     return {
-      stt: nhom === "b2b" ? "3a" : nhom === "krf" ? "3b" : "3 (tổng)", nhom: "Nâng cao năng lực điều phối xử lý",
+      stt: luatMoi ? (nhom === "all" ? "3 (tổng)" : `3${STT_NHOM[nhom]}`) : nhom === "b2b" ? "3a" : nhom === "krf" ? "3b" : "3 (tổng)", nhom: "Nâng cao năng lực điều phối xử lý",
       ten: `Tỷ lệ xử lý yêu cầu ${ten} đúng cam kết SLA — SLA ${moi ? "mới" : "cũ"}`, dv: "%", khop: "Khớp",
       tu: `sla_ok_${moi ? "moi" : "cu"}_${nhom}`, mau: `sla_tinh_${moi ? "moi" : "cu"}_${nhom}`,
       congThucMau: `Số yêu cầu ${ten} xử lý đúng cam kết SLA / Tổng số yêu cầu ${ten} phát sinh`,
@@ -396,10 +407,10 @@ function danhSachChiSo(): ChiSo[] {
       nguon: "Tổng quát › Báo cáo theo ngành (công tắc SLA cũ/mới)",
     };
   };
-  const h24 = (nhom: "krf" | "b2b" | "all", moi: boolean): ChiSo => {
-    const ten = nhom === "krf" ? "KH KRF" : nhom === "b2b" ? "KH B2B (ngoài KRF)" : "toàn bộ";
+  const h24 = (nhom: NhomKpi, moi: boolean): ChiSo => {
+    const ten = TEN[nhom];
     return {
-      stt: nhom === "b2b" ? "3c" : nhom === "krf" ? "3d" : "3 (tổng)", nhom: "Nâng cao năng lực điều phối xử lý",
+      stt: luatMoi ? (nhom === "all" ? "3 (tổng)" : `3d${STT_NHOM[nhom]}`) : nhom === "b2b" ? "3c" : nhom === "krf" ? "3d" : "3 (tổng)", nhom: "Nâng cao năng lực điều phối xử lý",
       ten: `Tỷ lệ xử lý yêu cầu ${ten} trong vòng 24h — ${moi ? "mới" : "cũ"}`, dv: "%", khop: "Khớp",
       tu: `d24_${moi ? "moi" : "cu"}_${nhom}`, mau: `m24_${moi ? "moi" : "cu"}_${nhom}`,
       congThucMau: `Số yêu cầu ${ten} xử lý trong vòng 24h / Tổng số yêu cầu ${ten} phát sinh`,
@@ -412,8 +423,15 @@ function danhSachChiSo(): ChiSo[] {
     { stt: "1", nhom: "Tối ưu chi phí / 1 sự vụ", ten: "Chi phí lương / ca sự vụ", dv: "VNĐ", khop: "Chưa có nguồn", congThucMau: "Tổng chi phí lương KTV, CTV, trạm / Tổng ca sự vụ của khu vực", cachTinh: "App DVBH không lưu chi phí lương KTV/CTV/trạm.", ky: "—", nguon: "Ngoài app (Báo cáo BSC / Kế toán)", luuY: "Mẫu số \"tổng ca sự vụ\" có thể lấy ở dòng Số ca hoàn thành tính KPI." },
     { stt: "2", nhom: "Nâng cao sự hài lòng khách hàng", ten: "Tỷ lệ KH end-user hài lòng sau phục vụ", dv: "%", khop: "Chưa có nguồn", congThucMau: "KH hài lòng & không ý kiến thêm / Tổng KH end-user khảo sát", cachTinh: "Khảo sát hài lòng (chốt thẻ) do CSKH làm ngoài app; app chỉ khảo sát ca nghi ngờ lỗi.", ky: "—", nguon: "Ngoài app (file chốt thẻ CSKH)" },
     { stt: "2b", nhom: "Nâng cao sự hài lòng khách hàng", ten: "Tỷ lệ ca khiếu nại KH xử lý đúng hạn", dv: "%", khop: "Chưa có nguồn", congThucMau: "Ca khiếu nại xử lý thành công đúng hạn / Tổng khiếu nại (liên quan DVBH)", cachTinh: "App có \"Tranh chấp, KN\" nhưng là ca tồn có lý do tranh chấp, không có hạn xử lý khiếu nại.", ky: "—", nguon: "Ngoài app (BC khiếu nại tháng CSKH)" },
-    sla("b2b", false), sla("b2b", true), sla("krf", false), sla("krf", true), sla("all", false), sla("all", true),
-    h24("b2b", false), h24("b2b", true), h24("krf", false), h24("krf", true), h24("all", false), h24("all", true),
+    ...dsNhom.flatMap((g) => [sla(g, false), sla(g, true)]),
+    ...dsNhom.flatMap((g) => [h24(g, false), h24(g, true)]),
+    // Tu 12/2026: RTAT tach theo nhom ca (Giam doc: "Tách RTAT riêng ca B2B, theo vùng").
+    ...(luatMoi
+      ? (["b2b", "krf", "dmx"] as const).flatMap((g): ChiSo[] => [
+          { stt: `3e${STT_NHOM[g]}`, nhom: "Nâng cao năng lực điều phối xử lý", ten: `RTAT ${TEN[g]} (giờ) — cũ`, dv: "giờ", khop: "Khớp", tu: `gio_cu_${g}`, mau: `co_gio_cu_${g}`, congThucMau: "Trung bình thời gian từ khi CSKH tiếp nhận đến khi hoàn thành", cachTinh: `Tổng số giờ xử lý / số ca tính KPI có giờ hợp lệ (0–8760h), giờ pipeline có loại trừ. ${KRF}.`, tuSo: "Tổng giờ xử lý", mauSo: "Số ca có giờ hợp lệ", ky: KY_HT, nguon: "Tổng quát › Báo cáo theo ngành" },
+          { stt: `3f${STT_NHOM[g]}`, nhom: "Nâng cao năng lực điều phối xử lý", ten: `RTAT ${TEN[g]} (giờ) — mới`, dv: "giờ", khop: "Khớp", tu: `gio_moi_${g}`, mau: `co_gio_moi_${g}`, congThucMau: "Như trên", cachTinh: `Như trên nhưng giờ không loại trừ (liền 24/7). ${KRF}.`, tuSo: "Tổng giờ xử lý", mauSo: "Số ca có giờ hợp lệ", ky: KY_HT, nguon: "Tổng quát › Báo cáo theo ngành" },
+        ])
+      : []),
     { stt: "3e", nhom: "Nâng cao năng lực điều phối xử lý", ten: "RTAT — thời gian xử lý trung bình (giờ) — cũ", dv: "giờ", khop: "Khớp", tu: "gio_cu", mau: "co_gio_cu", congThucMau: "Trung bình thời gian từ khi CSKH tiếp nhận đến khi hoàn thành (chỉ tiêu TBP)", cachTinh: "Tổng số giờ xử lý / số ca tính KPI có giờ hợp lệ (0–8760h). Giờ cũ = số giờ xử lý pipeline (có loại trừ)", tuSo: "Tổng giờ xử lý", mauSo: "Số ca có giờ hợp lệ", ky: KY_HT, nguon: "Tổng quát › Báo cáo theo ngành" },
     { stt: "3f", nhom: "Nâng cao năng lực điều phối xử lý", ten: "RTAT — thời gian xử lý trung bình (giờ) — mới", dv: "giờ", khop: "Khớp", tu: "gio_moi", mau: "co_gio_moi", congThucMau: "Như trên", cachTinh: "Như trên nhưng giờ không loại trừ (liền 24/7)", tuSo: "Tổng giờ xử lý", mauSo: "Số ca có giờ hợp lệ", ky: KY_HT, nguon: "Tổng quát › Báo cáo theo ngành" },
     { stt: "3g", nhom: "Nâng cao năng lực điều phối xử lý", ten: "Tỷ lệ ca giải trình tồn (đã giải trình / cần giải trình)", dv: "%", khop: "Gần đúng", tu: "gt_da", mau: "gt_can", congThucMau: "Số ca được giải trình kịp thời và không thiếu linh kiện / tổng ca quá hạn trong tháng (mẫu chấm điểm đúng ngày / chậm 1–4 ngày)", cachTinh: "Cộng số chốt 17:30 mỗi ngày trong tháng: đã giải trình / cần giải trình (Tổng cần giải trình 7 nhánh), bỏ Chủ nhật và ngày loại trừ của khu vực; đã gồm sửa tay của Admin. Dòng tài khoản CTV/TEST ghi nhầm khu vực bị ẩn (khớp Telegram).", tuSo: "Lũy kế lượt ca đã giải trình", mauSo: "Lũy kế lượt ca cần giải trình", ky: "Các ngày chốt trong tháng", nguon: "Quản lý tồn › Tỷ lệ giải trình theo ngày (cột Tổng)", luuY: "KHÁC mẫu: app chấm theo ngày (đã/cần), không chấm điểm trừ theo số ngày chậm, không tách riêng ca thiếu linh kiện." },
@@ -427,6 +445,13 @@ function danhSachChiSo(): ChiSo[] {
     { stt: "5c", nhom: "Tăng doanh thu linh kiện", ten: "  Số ca Hoàn thành XLSC tính KPI (mẫu số TB doanh thu / ca)", dv: "ca", khop: "Khớp", tu: "dt_so_ca", congThucMau: "Số ca hoàn thành (để tính chỉ tiêu M2 = số ca × TB doanh thu/ca theo PL 01)", cachTinh: "Số ca Hoàn thành XLSC tính KPI (dòng này); số ca có DT LK+DV > 0 xem sheet Tử số – mẫu số", ky: KY_HT, nguon: "Báo cáo doanh thu" },
     { stt: "6", nhom: "Tăng chất lượng dịch vụ", ten: "Tỷ lệ hẹn lịch KH của KTV — % KTV chủ động 120'", dv: "%", khop: "Khớp", tu: "chu_dong", mau: "tong_tiep_nhan", congThucMau: "Số KH được KTV/CTV/Trạm hẹn lịch / tổng số KH", cachTinh: "(Ca tiếp nhận − ca nghi ngờ lỗi 120') / ca tiếp nhận", tuSo: "Ca KTV tự hẹn trong 120'", mauSo: "Ca tiếp nhận", ky: KY_TN, nguon: "Quản lý khảo sát › Báo cáo (% KTV chủ động 120')", luuY: "Chi tiết theo KTV: file Báo cáo hẹn lịch 120'." },
     { stt: "6a", nhom: "Tăng chất lượng dịch vụ", ten: "Tỷ lệ hẹn lịch KH của KTV — Tỷ lệ % đã gọi hẹn 120'", dv: "%", khop: "Khớp", tu: "da_goi_hen", mau: "tong_tiep_nhan", congThucMau: "Số KH được KTV/CTV/Trạm hẹn lịch / tổng số KH", cachTinh: "(Ca tiếp nhận − (ca nghi ngờ 120' − ca gọi được & KH xác nhận đã hẹn)) / ca tiếp nhận", tuSo: "Ca KH thực sự được hẹn", mauSo: "Ca tiếp nhận", ky: KY_TN, nguon: "Quản lý khảo sát › Báo cáo (Tỷ lệ % đã gọi hẹn 120')" },
+    // Tu 12/2026: hen 120' + KTV chu dong goi hen tach theo nhom ca (Giam doc: "Tách tỷ lệ hẹn 120 phút riêng ca KRF và ca B2B", "Tách tỷ lệ KTV chủ động gọi hẹn").
+    ...(luatMoi
+      ? (["b2b", "krf", "dmx"] as const).flatMap((g): ChiSo[] => [
+          { stt: `6${STT_NHOM[g]}1`, nhom: "Tăng chất lượng dịch vụ", ten: `% KTV chủ động 120' — ${TEN[g]}`, dv: "%", khop: "Khớp", tu: `chu_dong_${g}`, mau: `tong_tiep_nhan_${g}`, congThucMau: "Số KH được KTV/CTV/Trạm hẹn lịch / tổng số KH", cachTinh: `(Ca tiếp nhận − ca nghi ngờ lỗi 120') / ca tiếp nhận. ${KRF}.`, tuSo: "Ca KTV tự hẹn trong 120'", mauSo: "Ca tiếp nhận", ky: KY_TN, nguon: "Quản lý khảo sát › Báo cáo (nhóm theo Nhóm ca)" },
+          { stt: `6${STT_NHOM[g]}2`, nhom: "Tăng chất lượng dịch vụ", ten: `Tỷ lệ % đã gọi hẹn 120' — ${TEN[g]}`, dv: "%", khop: "Khớp", tu: `da_goi_hen_${g}`, mau: `tong_tiep_nhan_${g}`, congThucMau: "Số KH được KTV/CTV/Trạm hẹn lịch / tổng số KH", cachTinh: `(Ca tiếp nhận − (ca nghi ngờ 120' − ca gọi được & KH xác nhận đã hẹn)) / ca tiếp nhận. ${KRF}.`, tuSo: "Ca KH thực sự được hẹn", mauSo: "Ca tiếp nhận", ky: KY_TN, nguon: "Quản lý khảo sát › Báo cáo (nhóm theo Nhóm ca)" },
+        ])
+      : []),
     { stt: "7", nhom: "Nâng cao tỷ lệ hoàn thành công việc (TBP)", ten: "Tỷ lệ hoàn thành công việc theo kế hoạch tháng", dv: "%", khop: "Chưa có nguồn", congThucMau: "Số công việc hoàn thành / Tổng công việc được giao", cachTinh: "App DVBH không quản lý kế hoạch công việc.", ky: "—", nguon: "Ngoài app" },
   ];
 }
@@ -445,11 +470,16 @@ export async function taiFileKpi(d: KpiPayload) {
   const cong = (o: Num | null, k: string, v: unknown) => {
     if (o) o[k] = (o[k] ?? 0) + n(v);
   };
+  const luatMoi = apLuatNhomCa(d.thang);
   for (const r of d.nganh) {
     const o = lay(r.khu_vuc);
-    const nh = r.krf ? "krf" : "b2b";
+    const nh = luatMoi ? KHOA_NHOM_CA[r.nhom_ca ?? ""] : r.krf ? "krf" : "b2b";
     cong(o, "ca_dong", r.ca_dong);
-    for (const t of [nh, "all"]) {
+    if (nh && luatMoi) {
+      cong(o, `gio_cu_${nh}`, r.tong_gio); cong(o, `co_gio_cu_${nh}`, r.co_gio);
+      cong(o, `gio_moi_${nh}`, r.tong_gio_moi); cong(o, `co_gio_moi_${nh}`, r.co_gio_moi);
+    }
+    for (const t of nh ? [nh, "all"] : ["all"]) {
       cong(o, `sla_ok_cu_${t}`, r.sla_ok); cong(o, `sla_tinh_cu_${t}`, r.sla_tinh);
       cong(o, `sla_ok_moi_${t}`, r.sla_ok_moi); cong(o, `sla_tinh_moi_${t}`, r.sla_tinh_moi);
       cong(o, `d24_cu_${t}`, r.d24_cu); cong(o, `m24_cu_${t}`, r.m24_cu);
@@ -468,10 +498,18 @@ export async function taiFileKpi(d: KpiPayload) {
     cong(o, "loi_lap", r.loi_chot); cong(o, "ra_soat", r.raSoat);
   }
   for (const r of d.survey) {
-    const o = lay(r.nhom);
+    // Tu 12/2026 server tra nhom = "<khu_vuc>\u001f<nhom ca>" -> cong vao khu vuc + them khoa rieng theo nhom ca.
+    const [kv, nhomCa] = String(r.nhom).split("\u001f");
+    const o = lay(kv);
+    const g = nhomCa !== undefined ? KHOA_NHOM_CA[nhomCa] : undefined;
+    const chuDong = n(r.tong_tiep_nhan) - n(r.nghi_ngo_120p);
+    const daGoiHen = n(r.tong_tiep_nhan) - (n(r.nghi_ngo_120p) - n(r.da_goi_120p_hen_thanh_cong));
+    if (g) {
+      cong(o, `tong_tiep_nhan_${g}`, r.tong_tiep_nhan); cong(o, `chu_dong_${g}`, chuDong); cong(o, `da_goi_hen_${g}`, daGoiHen);
+    }
     cong(o, "tong_tiep_nhan", r.tong_tiep_nhan);
-    cong(o, "chu_dong", n(r.tong_tiep_nhan) - n(r.nghi_ngo_120p));
-    cong(o, "da_goi_hen", n(r.tong_tiep_nhan) - (n(r.nghi_ngo_120p) - n(r.da_goi_120p_hen_thanh_cong)));
+    cong(o, "chu_dong", chuDong);
+    cong(o, "da_goi_hen", daGoiHen);
     cong(o, "tong_vi_pham", r.tong_vi_pham); cong(o, "ksnb_chot", r.ksnb_chot); cong(o, "goi_thanh_cong", r.goi_thanh_cong);
   }
   // Giai trinh: gop + an dong CTV/TEST nhu bang "Tỷ lệ giải trình theo ngày", bo Chu nhat + ngay loai tru.
@@ -501,7 +539,7 @@ export async function taiFileKpi(d: KpiPayload) {
     }
     return { t: "n", v: tu, z: cs.dv === "VNĐ" ? "#,##0" : "#,##0" };
   };
-  const chiSo = danhSachChiSo();
+  const chiSo = danhSachChiSo(luatMoi);
   const tv = thangVn(d.thang);
 
   const s1: Cell[][] = [

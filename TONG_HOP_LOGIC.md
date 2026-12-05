@@ -60,7 +60,7 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
   app ngoài không trả lời được → chỉ kiểm đúng dạng. Lưu vào cột cũ `ma_xuat_hang_lien_quan`. Import CSV giải trình cũ / ETX / log tự động không áp luật này.
 - **Tổng cần giải trình** (`needGiaiTrinh.ts NEED_TONG`, 7 nhánh nối HOẶC, 1 ca đếm 1 lần): lỡ kế hoạch · tái giải trình (≥3 ngày từ lần GT
   gần nhất) · khách ĐMX chưa GT ≥3 ngày · chưa GT ≥ mốc của nước (VN 5) · Điều hòa chưa GT ≥1 ngày · VIP/S.VIP chưa GT ≥24h thực ·
-  **Lọc tổng chưa GT ≥1 ngày** (thêm 20/11/2026, v1.649). Tuổi = 0h hôm nay − giờ CSKH tiếp nhận, làm tròn xuống. B2B ≥1 ngày và NSKX ≥2 ngày
+  **Lọc tổng chưa GT ≥1 ngày** (thêm 20/11/2026, v1.649). Tuổi = 0h hôm nay − giờ CSKH tiếp nhận, làm tròn xuống. B2B ≥1 ngày (ca B2B theo luật nhóm ca chung, mục 7) và NSKX ≥2 ngày
   là chỉ tiêu phụ, không cộng vào Tổng. Tỷ lệ giải trình theo ngày lấy Tổng này làm mẫu số.
 - **VIP/S.VIP ≥24h — 2 việc định kỳ (v1.669, `lib/vipTon24h.ts`)**:
   - **13:30 bổ sung**: ca VIP/S.VIP (`nhom_kh LIKE '%VIP%'`) CSKH tiếp nhận HÔM QUA từ 00:00 đến trước 12:00, lúc chốt sáng chưa đủ 24h thực nên
@@ -201,7 +201,8 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
     lỗi = dòng vi phạm "Lỗi 120 phút" mới nhất của ca đã xác nhận (QC chốt lỗi, hoặc QC chưa xét mà CSKH kết luận ≠ Không lỗi). Sheet chi tiết: ngày tạo
     log hẹn đầu tiên = `ngay_tao` nhỏ nhất trong `lich_hen` Odoo. Sheet hướng dẫn. Thứ tự sheet (v1.692): Theo khu vực (chỉ MB1..MN3 + tổng DVBH) ·
     Theo KTV (KTV trong từng khu vực DVBH — tính theo khu vực của ca, KTV 2 khu vực có 2 dòng; tổng = tổng sheet khu vực) · Số liệu (mọi KTV) · Chi tiết · Hướng dẫn.
-  - **Chỉ số KPI** theo khu vực (cột = khu vực, Toàn bộ = tổng tử / tổng mẫu): SLA + 24h (KRF / B2B = Hãng khác / toàn bộ, cũ + mới) và RTAT từ
+  - **Chỉ số KPI** theo khu vực (cột = khu vực, Toàn bộ = tổng tử / tổng mẫu): SLA + 24h (kỳ trước 12/2026: KRF / B2B = Hãng khác / toàn bộ; từ 12/2026: B2B / KRF / ĐMX / toàn bộ theo luật nhóm ca, cũ + mới) và RTAT
+    (từ 12/2026 thêm RTAT + % KTV chủ động 120' + % đã gọi hẹn 120' riêng từng nhóm ca, theo khu vực) từ
     Báo cáo theo ngành; doanh thu LK + DV (điều kiện Báo cáo doanh thu); tỷ lệ lỗi lặp (Ca lặp); hẹn lịch 120' + vi phạm (Quản lý khảo sát); giải trình
     tồn = cộng sổ chốt 17:30 đã/cần, bỏ Chủ nhật + ngày loại trừ. Chi phí lương / hài lòng / khiếu nại / hoàn thành công việc: "Chưa có nguồn".
   - **BC chất lượng kênh trả góp** (v1.698; v1.714 thêm "LK sửa" = mọi linh kiện lỗi KTV khai Odoo, "Linh kiện gửi BH" = mọi đơn bảo hành
@@ -229,7 +230,7 @@ Tổng quát (thẻ, Top 10 KTV, pivot) và QL NSKX; bảng "So sánh SLA cũ / 
 Hãng (Tổng quát + Doanh thu) và Model (Tổng quát) chọn nhiều từ v1.645: tham số `hang` / `nhom_san_pham` nối "|" → `multiValueAdHocClause` (1 giá trị vẫn `= ?`, bộ lọc / link cũ giữ nguyên), giá trị lưu trên máy vẫn "Tất cả hãng" / "Tất cả Model" hoặc các giá trị nối "|"; hãng đã lưu không còn trong danh sách nước đang xem tự bỏ.
 Tổng quát có bộ lọc Ngành (chọn nhiều, tham số `nganh` nối "|", `buildDashboardFilterClause` → `nganh IN (...)`, có lọc thì không dùng số chốt 08:00, giống Model) áp cho KPI, Top 10 KTV, pivot, so sánh SLA; thẻ Báo cáo nhanh 08:00 không đổi theo lọc.
 "Báo cáo đúng hạn theo ngành" (tab "Báo cáo theo ngành" trong menu Tổng quát; tuần/tháng chọn ngay trên báo cáo, lọc Khu vực + Ngành + Hãng, kỳ + bộ lọc lưu trên máy): 24h đối tác KRF (Đối tác Karofi/Korihome/Livotec/NSKX/
-Purastar/Simple Home) / Hãng khác, SLA, RTAT (giờ TB), tồn bình quân = TB số ca tồn 08:00 mỗi ngày (sổ chốt `backlog_age_daily` dim `nganh_hang` = Ngành × Hãng × Khu vực).
+Purastar/Simple Home) / Hãng khác (kỳ bắt đầu từ 12/2026: 24h KRF / B2B / ĐMX theo luật nhóm ca), SLA, RTAT (giờ TB), tồn bình quân = TB số ca tồn 08:00 mỗi ngày (sổ chốt `backlog_age_daily` dim `nganh_hang` = Ngành × Hãng × Khu vực).
 Khu vực lúc import: CRM/Odoo đôi khi ghi TÀI KHOẢN người (CTV/TEST/KTV) vào cột khu vực → import tự đổi về khu vực chuẩn theo mã "(…)" đầu chuỗi
 (`lib/khuVucTheoKtv.ts` `MA_KHU_VUC_TAI_KHOAN`: CTV Bắc Ninh / Hải Dương → MB3, GS TEST → KRF bán lẻ, KTV PH Denver `denverym.svph` → MM); ca cũ chuyển bằng
 migration (0177, 0182), đánh dấu như sửa tay (`khu_vuc_crm` giữ giá trị CRM). Tài khoản mới bị ghi nhầm → thêm mã vào đây + `KHU_VUC_GOP` + 1 migration.
@@ -251,6 +252,19 @@ giữ nguyên. Không tra lại được danh sách ca của một ngày quá 35
 **Danh sách tháng (ô chọn tháng, v1.684):** lưu sẵn trong `precomputed_cache` theo từng phạm vi / quốc gia, tính lại sau import. Lưới an toàn: bản lưu
 cũ hơn hôm nay (giờ VN) → vẫn trả bản cũ ngay, 1 request duy nhất / ngày / phạm vi bổ sung tháng mới ở nền (chỉ đọc ca đóng từ đầu tháng mới nhất đã có).
 Giá trị bộ lọc khu vực / hãng vẫn chỉ tính lại sau import (KHÔNG tự hết hạn — thử ở v1.683 gây quá tải D1, đã rollback).
+
+### Luật nhóm ca B2B / ĐMX / KRF (chốt 05/12/2026, áp dụng từ kỳ 12/2026)
+
+Nơi định nghĩa duy nhất: `backend/src/lib/phanLoaiCa.ts` (`b2bExpr`, `dmxExpr`, `nhomCaExpr`, bản JS `phanLoaiCa`); frontend `lib/nhomCa.ts` (mốc kỳ).
+Xét theo thứ tự, dừng ở nhóm đầu tiên khớp:
+1. **B2B** = quốc gia VN và (mã ca có chữ "T" — mã TSC… của Odoo và T+số của CRM 3T cũ — hoặc Đối tác có "B2B").
+2. **ĐMX** (tên cũ "KHO ĐMX") = Nhóm yêu cầu "XLSC kho ĐMX" hoặc Nhóm KH có "ĐMX", HOẶC Tên KH / Mô tả lỗi / Loại yêu cầu có "đmx" (không phân biệt hoa thường, cả "dmx").
+3. **KRF** = ca VN còn lại. 4. **Nước khác** = ca ngoài VN còn lại (chỉ cộng vào Toàn bộ).
+
+Dùng ở: Lũy kế (cột Phân loại: B2B / ĐMX / SỰ CỐ; tháng cũ "KHO ĐMX" hiện thành "ĐMX"; "Tốc độ theo miền" bỏ ca ĐMX), Báo cáo theo ngành và
+Chỉ số KPI tháng (kỳ từ 12/2026), Quản lý khảo sát › Báo cáo (nhóm theo "Nhóm ca" / "Khu vực × Nhóm ca", không bấm xuống danh sách được),
+Quản lý tồn "B2B ≥1 ngày" (áp ngay, không theo kỳ). Kỳ trước 12/2026 giữ cách tính cũ của từng báo cáo. Chưa đổi: hàng đợi khảo sát loại ca ĐMX
+theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
 
 ## 8. Lịch chạy tự động (UTC, `wrangler.smarttrade.jsonc`)
 

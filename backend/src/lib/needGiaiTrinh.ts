@@ -1,4 +1,5 @@
 import { ageExpr, AGE_ANCHOR } from "./ageCalc";
+import { b2bExpr } from "./phanLoaiCa";
 
 /**
  * "Giai trinh gan nhat" cua tung ca: dong giai_trinh co (ngay_giai_trinh DESC, id DESC) lon nhat - "id DESC" lam tie-breaker
@@ -86,7 +87,8 @@ export const NEED_CHUA_GT_3_NGAY = `(lg.case_id IS NULL AND ${AGE_C} >= 3)`;
 export const MOC_TON_GIAI_TRINH_EXPR = `COALESCE((SELECT qg_moc.moc_ton_giai_trinh FROM quoc_gia qg_moc WHERE qg_moc.ma = COALESCE(c.quoc_gia, 'VN')), 5)`;
 export const NEED_CHUA_GT_5_NGAY = `(lg.case_id IS NULL AND ${AGE_C} >= ${MOC_TON_GIAI_TRINH_EXPR})`;
 export const NEED_DIEU_HOA_1_NGAY = `(lg.case_id IS NULL AND c.nhom_san_pham = 'Điều hòa' AND ${AGE_C} >= 1)`;
-export const NEED_B2B_1_NGAY = `(lg.case_id IS NULL AND c.doi_tac LIKE '%b2b%' AND ${AGE_C} >= 1)`;
+// 2026-12-05: ca B2B theo luat chung lib/phanLoaiCa.ts (VN va ma ca co chu T hoac doi tac co B2B) - truoc: chi doi tac LIKE '%b2b%'.
+export const NEED_B2B_1_NGAY = `(lg.case_id IS NULL AND ${b2bExpr("c.")} AND ${AGE_C} >= 1)`;
 export const NEED_NSKX_2_NGAY = `(lg.case_id IS NULL AND c.doi_tac = 'NSKX' AND ${AGE_C} >= 2)`;
 // CHOT 2026-08-12: "chi tieu phu" moi, cung kieu B2B/NSKX (canh bao rieng theo nhom Model, KHONG
 // cong vao NEED_TONG - DOI 2026-11-20: NAY CO cong vao TONG, xem NEED_TONG) - ca CHUA giai trinh, Model = "Loc tong"
