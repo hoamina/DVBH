@@ -30,7 +30,7 @@ import { buildBaocaoTonRows, renderBaocaoTonImage } from "./reportImage";
 import { nhomTelegramCuaPhamVi, sendTelegramPhoto, TELEGRAM_BOT_ID } from "./telegram";
 import { QUOC_GIA_MAC_DINH, locLoaiTruTheoNuoc } from "./quocGia";
 import { layKhuVucQldvbh } from "./khuVucQldvbh";
-import { quocGiaCua } from "./phamVi";
+import { dbGoc, hauToPhamVi, phamViCua, quocGiaCua } from "./phamVi";
 
 export type RoleVariant = "giam_sat" | "qc" | "khac";
 
@@ -856,7 +856,7 @@ export async function getBacklogDailyForKhuVucGroup(db: D1Database, khuVucList: 
  * chotGiaiTrinhDailyLog ve ly do). */
 export async function computeTonDailyEntries(
   db: D1Database,
-): Promise<{ ngay: string; entries: [string, SnapshotBucket][]; resolvedList: number[] } | null> {
+): Promise<{ ngay: string; since: string; entries: [string, SnapshotBucket][]; resolvedList: number[] } | null> {
   const ngay = getVnDateStr();
   const scopeKey = buildSnapshotScopeKey("khac", []);
 
@@ -875,7 +875,7 @@ export async function computeTonDailyEntries(
   const daGt = await layCaDaGiaiTrinhSau(db, since);
   const resolvedList = entries.map(([, bucket]) => demDaGiaiTrinh(daGt, bucket.ids));
 
-  return { ngay, entries, resolvedList };
+  return { ngay, since, entries, resolvedList };
 }
 
 /** Chay o cron 17h30 VN (index.ts DAILY_LOG_1730_CRON) - "chot" ty le giai trinh trong ngay theo
@@ -891,7 +891,8 @@ export async function chotGiaiTrinhDailyLog(db: D1Database): Promise<void> {
     console.error("chotGiaiTrinhDailyLog: chua co snapshot 08:00 hom nay (scope khac|all) - bo qua chot 17h30");
     return;
   }
-  const { ngay, entries, resolvedList } = computed;
+  const { ngay, since, entries, resolvedList } = computed;
+  const chotLuc = nowVN();
 
   for (let i = 0; i < entries.length; i++) {
     const [khuVuc, bucket] = entries[i];
@@ -906,6 +907,24 @@ export async function chotGiaiTrinhDailyLog(db: D1Database): Promise<void> {
     } catch (err) {
       console.error(`chotGiaiTrinhDailyLog: loi khi ghi khu vuc ${khuVuc}`, err);
     }
+  }
+
+  // Luu VINH VIEN danh sach ID baseline 08:00 cua tung khu vuc (migration 0186, 2026-12-05) - phuc vu bam xem chi tiet giai trinh
+  // ngay bat ky (daily_snapshot chi giu 7 ngay). Loi o day KHONG chan chot so / Telegram.
+  try {
+    const pv = hauToPhamVi({ qg: quocGiaCua(db), pv: phamViCua(db) });
+    const goc = dbGoc(db);
+    const stmts = entries.map(([khuVuc, bucket]) =>
+      goc
+        .prepare(
+          `INSERT INTO giai_trinh_ds_id_ngay (pham_vi, ngay, khu_vuc, ids, moc_luc, chot_luc, nguon) VALUES (?, ?, ?, ?, ?, ?, 'chot')
+           ON CONFLICT(pham_vi, ngay, khu_vuc) DO NOTHING`,
+        )
+        .bind(pv, ngay, khuVuc, JSON.stringify([...new Set(bucket.ids.map(String))]), since, chotLuc),
+    );
+    for (let i = 0; i < stmts.length; i += 50) await goc.batch(stmts.slice(i, i + 50));
+  } catch (err) {
+    console.error("chotGiaiTrinhDailyLog: loi luu danh sach ID (giai_trinh_ds_id_ngay)", err);
   }
 
   // GUI ANH TOM TAT QUA TELEGRAM SAU KHI CHOT XONG (CHOT 2026-08-06 - xem lib/reportImage.ts)

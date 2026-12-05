@@ -7316,3 +7316,20 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Màn có ít dữ liệu local (doanh thu, vi phạm, tranh chấp) chỉ kiểm được vẽ ra không lỗi.
 - Còn lại: GĐ4 (kiểm tay đủ bảng kiểm rồi gỡ giao diện cũ); Đặt mua LK / Trả hàng khi bật lại.
 - **Đã lên bản thật** 05/12/2026 · v1.720 · commit `9358d5e`; `npm run deploy:smarttrade` (Version ID 9630bdd6); `/`, `/backlog`, `/revenue`, `/tranh-chap` trả 200.
+
+## 2026-12-05 (4) — v1.721 · Chi tiết giải trình theo ID khi bấm 1 ngày (bảng "Tỷ lệ giải trình theo ngày")
+
+- Yêu cầu nguyên văn: "thêm chức năng: giải thích chi tiết lịch sử giải trình theo id khi click vào 1 ngày bất kỳ. (dựa theo ds Id đã lưu từ đó kiểm tra log giải
+  trình trong ngày đó => xác định xem danh sách các case đã được giải trình, thời gian giải trình, người giải trình.... => đánh giá đã giải trình, chưa giải trình,
+  giải trình muộn".
+- 5W1H: Who — mọi vai trò xem được Quản lý tồn (Admin thêm nút sửa số); When — đối soát tỷ lệ 1 ngày, khi GS hỏi "sao thiếu 1 ca"; Where — Quản lý tồn › Báo cáo ›
+  bảng "Tỷ lệ giải trình theo ngày", bấm ô ngày của khu vực hoặc dòng Tổng cộng; What — popup liệt kê từng ca cần giải trình lúc 08:00 + đánh giá Đã GT / GT muộn /
+  Chưa GT, giờ, người, lý do, nội dung; Why — trước đây chỉ có con số x/y, không biết ca nào thiếu, ai giải trình, giải trình lúc nào; How — bấm ô → xem luồng ngang +
+  bảng (lọc / sắp xếp cột, bấm dòng mở ca, Xuất Excel).
+- Đã làm: migration 0186 `giai_trinh_ds_id_ngay` (lưu vĩnh viễn danh sách ID baseline lúc chốt 17:30 — trước đây ID chỉ nằm trong báo cáo 08:00, giữ 7 ngày);
+  ngày cũ chưa có thì lấy báo cáo 08:00 còn giữ và lưu bù khi có người bấm. API `GET /api/cases/giai-trinh-chi-tiet-ngay`. Popup `ChiTietGiaiTrinhNgayModal`;
+  ô bảng mở popup chi tiết cho mọi vai trò, Admin sửa số qua nút "✎ Sửa số" trong popup.
+- Kiểm thử (worker local + bản build): ngày 04/12 Tổng cộng 1427 ca (nguồn báo cáo 08:00, đã lưu bù 12 khu vực); thêm 2 log thử ở local: 10:15 → "Đã giải trình",
+  19:40 → "Giải trình muộn", còn lại "Chưa giải trình"; lần bấm sau đọc từ bảng 0186 (nguồn "chot"); MN2 264 ca khớp số chốt 264. Đã xoá dữ liệu thử local.
+  Typecheck 2 phía + build; i18n đủ 26 câu mới.
+- Giới hạn: ngày trước ~28/11/2026 (báo cáo 08:00 đã bị xoá) không còn danh sách ID → popup báo không còn dữ liệu.

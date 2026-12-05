@@ -709,6 +709,13 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   v1.658: `mauTyLe` nền nhạt (emerald/yellow/orange/red -50..100), viền tím `VIEN_*` = box-shadow inset (tên class viết nguyên văn — Tailwind JIT không đọc chuỗi ghép).
   v1.659: Admin sửa tay `da_giai_trinh` (PUT /api/cases/giai-trinh-daily-log, nhật ký `giai_trinh_daily_log_sua` migration 0180, 1 bảng chung có cột
   `pham_vi` = hauToPhamVi) — request ghi phải tự `bocPhamVi(dbGoc(db), {qg, pv})` từ thân (middleware chỉ bọc phạm vi cho GET).
+- **Chi tiết giải trình theo ngày (v1.721, 2026-12-05, migration 0186)**: chủ hệ thống: "giải thích chi tiết lịch sử giải trình theo id khi click vào 1 ngày bất kỳ".
+  `chotGiaiTrinhDailyLog` (17:30) ghi thêm `giai_trinh_ds_id_ngay` (pham_vi = hauToPhamVi, ngay, khu_vuc, ids JSON, moc_luc = generated_at snapshot 08:00, chot_luc,
+  nguon) qua `dbGoc`, ON CONFLICT DO NOTHING, lỗi không chặn chốt / Telegram. `computeTonDailyEntries` trả thêm `since`. API `GET /api/cases/giai-trinh-chi-tiet-ngay?ngay=&ds_khu_vuc=a,b`
+  (rỗng = mọi khu vực trong quyền): đọc 0186 → không có thì `daily_snapshot` "khac|all" ngày đó (ngày đã qua: ghi bù nguon='snapshot'; hôm nay: nguon='tam_tinh',
+  chot_luc giả định 17:30) → log `giai_trinh` theo `case_id IN json_each` + `ngay_giai_trinh > moc_luc` (< ngày+32) + `case_dvbh` theo PK + tên KTV chuẩn.
+  Không cachedReport (chỉ chạy khi bấm, đọc theo khoá). Frontend `components/ChiTietGiaiTrinhNgayModal.tsx` (LuongNgang của SuaChuaPanel + BangMay); ô bảng
+  BacklogModule mở popup này cho mọi vai trò, `sua` (OSuaGiaiTrinh) chỉ gắn khi Admin → nút "✎ Sửa số" mở SuaSoGiaiTrinhModal như cũ.
 - **Ngày loại trừ giải trình theo nước (v1.662, migration 0181)**: `settings_giai_trinh_exclude_ngay.khu_vuc` dòng "toàn bộ" = `__ALL__:<mã nước>`
   (`lib/quocGia.ts` `khuVucLoaiTruToanBo` / `nuocCuaLoaiTruToanBo` / `locLoaiTruTheoNuoc`; `__ALL__` trần = VN). Mọi chỗ đọc bảng này phải lọc qua
   `locLoaiTruTheoNuoc(rows, quocGiaCua(db))`. POST Cài đặt nhận `quocGia` (request ghi không có `?qg`). UNIQUE(ngay, khu_vuc) giữ nguyên — VN và PH

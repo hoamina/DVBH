@@ -1203,6 +1203,139 @@ cases.get("/giai-trinh-tam-tinh", async (c) => {
   return c.json({ ngay: kq.ngay, tinh_luc: kq.tinhLuc, rows });
 });
 
+// GET /api/cases/giai-trinh-chi-tiet-ngay?ngay=YYYY-MM-DD&ds_khu_vuc=a,b (2026-12-05) - bam 1 o ngay cua bang "Tỷ lệ giải trình theo ngày":
+// giai thich TUNG CA trong danh sach "can giai trinh" (baseline 08:00) cua ngay do. Nguon danh sach ID: giai_trinh_ds_id_ngay (luu luc chot
+// 17h30, migration 0186) -> neu chua co thi daily_snapshot "khac|all" cua ngay do (chi giu 7 ngay; ngay da qua thi ghi bu vao 0186).
+// Danh gia moi ca theo log giai_trinh SAU moc 08:00: lan dau <= luc chot 17h30 = "dung_han"; sau 17h30 = "muon"; khong co = "chua".
+// Ds khu vuc: ma goc (da gop B2B cu/moi), rong = moi khu vuc trong quyen. Khong cache (chi chay khi bam, doc theo PK + idx giai_trinh).
+cases.get("/giai-trinh-chi-tiet-ngay", async (c) => {
+  const ngay = (c.req.query("ngay") ?? "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ngay)) return c.json({ error: "INVALID_NGAY", message: "Ngày không hợp lệ" }, 400);
+  const db = c.env.DB;
+  const goc = dbGoc(db);
+  const pv = hauToPhamVi({ qg: quocGiaCua(db), pv: phamViCua(db) });
+  const homNay = getVnDateStr();
+  const scope = scopeByKhuVuc(c);
+  const dsYeuCau = new Set((c.req.query("ds_khu_vuc") ?? "").split(",").map((s) => s.trim()).filter(Boolean));
+  const khop = (kv: string) => (scope === null || scope.includes(kv)) && (dsYeuCau.size === 0 || dsYeuCau.has(kv));
+
+  type DongDs = { khu_vuc: string; ids: string[]; moc_luc: string; chot_luc: string };
+  let nguon: "chot" | "snapshot" | "tam_tinh" = "chot";
+  let ds: DongDs[] = [];
+  try {
+    const { results } = await goc
+      .prepare("SELECT khu_vuc, ids, moc_luc, chot_luc FROM giai_trinh_ds_id_ngay WHERE pham_vi = ? AND ngay = ?")
+      .bind(pv, ngay)
+      .all<{ khu_vuc: string; ids: string; moc_luc: string; chot_luc: string }>();
+    ds = results.map((r) => ({ khu_vuc: r.khu_vuc, ids: JSON.parse(r.ids) as string[], moc_luc: r.moc_luc, chot_luc: r.chot_luc }));
+  } catch (err) {
+    console.error("giai-trinh-chi-tiet-ngay: doc giai_trinh_ds_id_ngay loi", err);
+  }
+  if (ds.length === 0) {
+    const snap = await db
+      .prepare("SELECT generated_at, payload FROM daily_snapshot WHERE ngay = ? AND scope_key = ?")
+      .bind(ngay, buildSnapshotScopeKey("khac", []))
+      .first<{ generated_at: string; payload: string }>();
+    const theoKv = snap ? ((JSON.parse(snap.payload) as { tonCanGiaiTrinhByKhuVuc?: Record<string, { ids: string[] }> }).tonCanGiaiTrinhByKhuVuc ?? {}) : {};
+    if (!snap || Object.keys(theoKv).length === 0) {
+      return c.json({ ngay, nguon: null, khongCoDs: true, moc_luc: null, chot_luc: null, soChot: [], rows: [] });
+    }
+    const chotLuc = `${ngay} 17:30:00`;
+    ds = Object.entries(theoKv).map(([khu_vuc, b]) => ({ khu_vuc, ids: [...new Set(b.ids.map(String))], moc_luc: snap.generated_at, chot_luc: chotLuc }));
+    nguon = ngay === homNay ? "tam_tinh" : "snapshot";
+    // Ngay da qua ma chua co dong 0186 (vd truoc khi co tinh nang): ghi bu de con xem duoc sau khi daily_snapshot bi xoa (7 ngay).
+    if (ngay < homNay) {
+      try {
+        const stmts = ds.map((d) =>
+          goc
+            .prepare(
+              `INSERT INTO giai_trinh_ds_id_ngay (pham_vi, ngay, khu_vuc, ids, moc_luc, chot_luc, nguon) VALUES (?, ?, ?, ?, ?, ?, 'snapshot')
+               ON CONFLICT(pham_vi, ngay, khu_vuc) DO NOTHING`,
+            )
+            .bind(pv, ngay, d.khu_vuc, JSON.stringify(d.ids), d.moc_luc, d.chot_luc),
+        );
+        for (let i = 0; i < stmts.length; i += 50) await goc.batch(stmts.slice(i, i + 50));
+      } catch (err) {
+        console.error("giai-trinh-chi-tiet-ngay: ghi bu giai_trinh_ds_id_ngay loi", err);
+      }
+    }
+  }
+  ds = ds.filter((d) => khop(d.khu_vuc));
+
+  // So chot (giai_trinh_daily_log cua pham vi dang xem) de doi chieu voi so tinh lai tu log.
+  const { results: soChot } = await db
+    .prepare("SELECT khu_vuc, can_giai_trinh, da_giai_trinh FROM giai_trinh_daily_log WHERE ngay = ?")
+    .bind(ngay)
+    .all<{ khu_vuc: string; can_giai_trinh: number; da_giai_trinh: number }>();
+
+  const kvCuaCa = new Map<string, string>();
+  for (const d of ds) for (const id of d.ids) if (!kvCuaCa.has(id)) kvCuaCa.set(id, d.khu_vuc);
+  const ids = [...kvCuaCa.keys()];
+  const mocLuc = ds.reduce((m, d) => (m === "" || d.moc_luc < m ? d.moc_luc : m), "");
+  const chotLuc = ds.reduce((m, d) => (d.chot_luc > m ? d.chot_luc : m), "");
+  if (ids.length === 0) {
+    return c.json({ ngay, nguon, khongCoDs: false, moc_luc: mocLuc || null, chot_luc: chotLuc || null, soChot: soChot.filter((r) => khop(r.khu_vuc)), rows: [] });
+  }
+
+  // Log giai trinh sau moc 08:00 (toi da 31 ngay sau) + thong tin ca. idx_giai_trinh_case_ngay -> doc theo tung case_id.
+  const json = JSON.stringify(ids);
+  const [{ results: logs }, { results: caRows }, bangKtv] = await Promise.all([
+    db
+      .prepare(
+        `SELECT CAST(g.case_id AS TEXT) AS case_id, g.ngay_giai_trinh, g.nguoi_giai_trinh, u.ten AS ten_nguoi, g.ly_do_cham, g.noi_dung
+         FROM giai_trinh g LEFT JOIN users u ON u.email = g.nguoi_giai_trinh
+         WHERE g.case_id IN (SELECT value FROM json_each(?)) AND g.ngay_giai_trinh > ? AND g.ngay_giai_trinh < date(?, '+32 days')
+         ORDER BY g.ngay_giai_trinh ASC`,
+      )
+      .bind(json, mocLuc, ngay)
+      .all<{ case_id: string; ngay_giai_trinh: string; nguoi_giai_trinh: string; ten_nguoi: string | null; ly_do_cham: string | null; noi_dung: string | null }>(),
+    db
+      .prepare(
+        `SELECT CAST(id AS TEXT) AS id, khach_hang, ky_thuat_vien, hang, nhom_san_pham, tien_do_hoan_thanh, thoi_gian_cskh_tiep_nhan
+         FROM case_dvbh WHERE id IN (SELECT value FROM json_each(?))`,
+      )
+      .bind(json)
+      .all<{ id: string; khach_hang: string | null; ky_thuat_vien: string | null; hang: string | null; nhom_san_pham: string | null; tien_do_hoan_thanh: string | null; thoi_gian_cskh_tiep_nhan: string | null }>(),
+    layBangTenKtv(db),
+  ]);
+  const caTheoId = new Map(caRows.map((r) => [r.id, r]));
+  const logTheoCa = new Map<string, typeof logs>();
+  for (const l of logs) {
+    const arr = logTheoCa.get(l.case_id) ?? [];
+    arr.push(l);
+    logTheoCa.set(l.case_id, arr);
+  }
+  const chotCuaKv = new Map(ds.map((d) => [d.khu_vuc, d]));
+  const rows = ids.map((id) => {
+    const kv = kvCuaCa.get(id)!;
+    const moc = chotCuaKv.get(kv)!;
+    const ca = caTheoId.get(id);
+    const ls = (logTheoCa.get(id) ?? []).filter((l) => l.ngay_giai_trinh > moc.moc_luc);
+    const dau = ls[0];
+    const trongNgay = ls.filter((l) => l.ngay_giai_trinh <= moc.chot_luc).length;
+    const danhGia = !dau ? "chua" : dau.ngay_giai_trinh <= moc.chot_luc ? "dung_han" : "muon";
+    return {
+      case_id: id,
+      khu_vuc: kv,
+      khach_hang: ca?.khach_hang ?? null,
+      ktv: ca ? tenKtvChuan(bangKtv, ca.ky_thuat_vien) : null,
+      hang: ca?.hang ?? null,
+      nhom_san_pham: ca?.nhom_san_pham ?? null,
+      tien_do: ca?.tien_do_hoan_thanh ?? null,
+      tiep_nhan: ca?.thoi_gian_cskh_tiep_nhan ?? null,
+      danh_gia: danhGia,
+      gt_luc: dau?.ngay_giai_trinh ?? null,
+      gt_nguoi: dau ? dau.ten_nguoi || dau.nguoi_giai_trinh : null,
+      gt_email: dau?.nguoi_giai_trinh ?? null,
+      gt_ly_do: dau?.ly_do_cham ?? null,
+      gt_noi_dung: dau?.noi_dung ?? null,
+      so_lan_trong_ngay: trongNgay,
+      lich_su: ls.slice(0, 10).map((l) => ({ luc: l.ngay_giai_trinh, nguoi: l.ten_nguoi || l.nguoi_giai_trinh, ly_do: l.ly_do_cham, noi_dung: l.noi_dung })),
+    };
+  });
+  return c.json({ ngay, nguon, khongCoDs: false, moc_luc: mocLuc, chot_luc: chotLuc, soChot: soChot.filter((r) => khop(r.khu_vuc)), rows });
+});
+
 // GET /api/cases/man-quan-ly-ton?khu_vuc=&xu_huong=1&days=14 (2026-11-07) - man "Quan ly ton" KEO 1 LAN: gop 4 API truoc day goi
 // rieng (backlog-stats, counts, backlog-daily, giai-trinh-daily-trend) vao 1 request -> 1 lan xac thuc/doc user thay vi 4, va moi
 // lan doc cache cua ca 4 phan gom chung 1 db.batch (chayGomDoc) thay vi moi phan 1 luot xep hang doi D1. Noi dung tung phan GIONG

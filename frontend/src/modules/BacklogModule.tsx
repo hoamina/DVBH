@@ -10,6 +10,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Tabs } from "../components/ui/Tabs";
 import { Btn } from "../components/ui/Btn";
 import { SuaSoGiaiTrinhModal, type OSuaGiaiTrinh, type SuaTayGiaiTrinh } from "../components/SuaSoGiaiTrinhModal";
+import { ChiTietGiaiTrinhNgayModal, type OChiTietGiaiTrinh } from "../components/ChiTietGiaiTrinhNgayModal";
 import { Badge } from "../components/ui/Badge";
 import { mucDoBadge } from "../components/ui/MucDoBadge";
 import { Card } from "../components/ui/Card";
@@ -1463,6 +1464,8 @@ export function BacklogModule({
   // suaTayTheoO = cac lan sua theo "khu vuc chuan|ngay" de danh dau ✎ + hien lich su.
   const laAdmin = auth.status === "authenticated" && auth.user.vai_tro === "Admin";
   const [oSua, setOSua] = useState<OSuaGiaiTrinh | null>(null);
+  // 2026-12-05: bam o ngay (moi vai tro) -> chi tiet giai trinh theo ID (ChiTietGiaiTrinhNgayModal); Admin sua so tu nut "✎ Sửa số" trong do.
+  const [oChiTiet, setOChiTiet] = useState<(OChiTietGiaiTrinh & { sua?: OSuaGiaiTrinh }) | null>(null);
   const maGocGt = useMemo(() => maGocTheoKhuVuc((monthlyTrendQ.data?.rows ?? []).map((r) => r.khu_vuc)), [monthlyTrendQ.data]);
   const suaTayTheoO = useMemo(() => {
     const m = new Map<string, SuaTayGiaiTrinh[]>();
@@ -2836,7 +2839,13 @@ export function BacklogModule({
                 void queryClient.invalidateQueries({ queryKey: ["backlog-stats"] });
               }}
             />
-            {laAdmin && <div className="text-[11px] text-[var(--ink-500)] mb-1">{tr("Admin: bấm vào ô của khu vực để sửa số đã giải trình (ô đã sửa có dấu ✎).")}</div>}
+            <ChiTietGiaiTrinhNgayModal
+              o={oChiTiet}
+              onClose={() => setOChiTiet(null)}
+              onOpenCase={(id) => openCase(id)}
+              onSuaSo={oChiTiet?.sua ? () => { setOSua(oChiTiet.sua!); setOChiTiet(null); } : undefined}
+            />
+            <div className="text-[11px] text-[var(--ink-500)] mb-1">{tr("Bấm vào 1 ô ngày để xem chi tiết từng ca: đã giải trình, giải trình muộn, chưa giải trình.")}{laAdmin && <> {tr("Admin: sửa số đã giải trình bằng nút ✎ Sửa số trong chi tiết (ô đã sửa có dấu ✎).")}</>}</div>
             {monthlyTrendQ.isPending && <p>{tr("Đang tải báo cáo tháng…")}</p>}
             {monthlyTrendQ.isError && <p role="alert">{tr("Không tải được báo cáo tháng.")} <button onClick={() => void monthlyTrendQ.refetch()}>{tr("Thử lại")}</button></p>}
             <div className="overflow-x-auto">
@@ -2877,7 +2886,23 @@ export function BacklogModule({
                         // "partial" (1 so khu vuc bi loai tru) doi tu nen coral sang VIEN NET DUT (v1.655) de nen dung cho mau canh bao < 100%.
                         const cellBg = status === "full" ? `${mauLoaiTru(day)} font-normal` : `${t && t.can > 0 ? mauTyLe(t.da, t.can) : ""} ${status === "partial" ? "outline-dashed outline-2 -outline-offset-4 outline-slate-500" : ""}`;
                         return (
-                          <td key={day} className={`py-2 px-2 text-center ${VIEN_DONG_TONG} ${cellBg}`} title={status === "partial" ? tr("1 số khu vực ngày này bị loại trừ - Tổng cộng không đại diện đủ 100% khu vực") : status === "full" ? tr("Ngày loại trừ") : undefined}>
+                          <td
+                            key={day}
+                            className={`py-2 px-2 text-center ${VIEN_DONG_TONG} ${cellBg} ${status !== "full" && t && t.can > 0 ? "cursor-pointer hover:ring-2 hover:ring-inset hover:ring-indigo-400" : ""}`}
+                            title={status === "partial" ? tr("1 số khu vực ngày này bị loại trừ - Tổng cộng không đại diện đủ 100% khu vực") : status === "full" ? tr("Ngày loại trừ") : t && t.can > 0 ? tr("Bấm để xem chi tiết giải trình từng ca") : undefined}
+                            onClick={
+                              status !== "full" && t && t.can > 0
+                                ? () =>
+                                    setOChiTiet({
+                                      ngay: day,
+                                      nhan: tr("Tổng cộng"),
+                                      maGoc: sortedTrendRows.filter((r) => !isNgayExcluded(day, r.khu_vuc)).flatMap((r) => (maGocGt[r.khu_vuc] ?? r.khu_vuc).split(",")),
+                                      can: t.can,
+                                      da: t.da,
+                                    })
+                                : undefined
+                            }
+                          >
                             {status === "full" ? <OLoaiTru lyDo={lyDoNgayLoaiTru(day, null)} /> : t && t.can > 0 ? (
                               <div>
                                 <div className="font-mono">{pct(t.da, t.can)}%</div>
@@ -2904,15 +2929,30 @@ export function BacklogModule({
                         if (tam) return <TamTinhCell key={day} can={tam.can_giai_trinh} da={tam.da_giai_trinh} gio={tamTinhGio} />;
                         const lichSu = suaTayTheoO.get(`${row.khu_vuc}|${day}`) ?? [];
                         const suaDuoc = laAdmin && !!found && !excluded && found.can_giai_trinh > 0;
+                        const xemDuoc = !!found && !excluded && found.can_giai_trinh > 0;
                         const goc = lichSu[0];
                         const cuoi = lichSu[lichSu.length - 1];
                         const titleSua = goc ? tr("Đã sửa tay: gốc {0}/{1} → {2}/{1} ({3}, {4}) · {5}", goc.da_cu, goc.can_giai_trinh, cuoi.da_moi, cuoi.nguoi_sua, cuoi.sua_luc.slice(0, 16), cuoi.ly_do) : "";
                         return (
                           <td
                             key={day}
-                            className={`py-2 px-2 text-center relative ${excluded ? mauLoaiTru(day) : goc && found ? MAU_SUA_TAY : found ? mauTyLe(found.da_giai_trinh, found.can_giai_trinh) : ""} ${suaDuoc ? "cursor-pointer hover:ring-2 hover:ring-inset hover:ring-indigo-400" : ""}`}
-                            title={excluded ? tr("Ngày loại trừ - không tính vào lũy kế/tỷ lệ tháng") : [titleSua, suaDuoc ? tr("Bấm để sửa số đã giải trình (Admin)") : ""].filter(Boolean).join("\n") || undefined}
-                            onClick={suaDuoc && found ? () => setOSua({ ngay: day, nhanKhuVuc: shortKhuVuc(row.khu_vuc), maGoc: (maGocGt[row.khu_vuc] ?? row.khu_vuc).split(","), can: found.can_giai_trinh, da: found.da_giai_trinh, lichSu }) : undefined}
+                            className={`py-2 px-2 text-center relative ${excluded ? mauLoaiTru(day) : goc && found ? MAU_SUA_TAY : found ? mauTyLe(found.da_giai_trinh, found.can_giai_trinh) : ""} ${xemDuoc ? "cursor-pointer hover:ring-2 hover:ring-inset hover:ring-indigo-400" : ""}`}
+                            title={excluded ? tr("Ngày loại trừ - không tính vào lũy kế/tỷ lệ tháng") : [titleSua, xemDuoc ? tr("Bấm để xem chi tiết giải trình từng ca") : ""].filter(Boolean).join("\n") || undefined}
+                            onClick={
+                              xemDuoc && found
+                                ? () => {
+                                    const maGoc = (maGocGt[row.khu_vuc] ?? row.khu_vuc).split(",");
+                                    setOChiTiet({
+                                      ngay: day,
+                                      nhan: shortKhuVuc(row.khu_vuc),
+                                      maGoc,
+                                      can: found.can_giai_trinh,
+                                      da: found.da_giai_trinh,
+                                      sua: suaDuoc ? { ngay: day, nhanKhuVuc: shortKhuVuc(row.khu_vuc), maGoc, can: found.can_giai_trinh, da: found.da_giai_trinh, lichSu } : undefined,
+                                    });
+                                  }
+                                : undefined
+                            }
                           >
                             {goc && !excluded && <span className="absolute top-0 right-0.5 text-[9px] leading-none text-indigo-600" aria-label={tr("Đã sửa tay")}>✎</span>}
                             {excluded ? <OLoaiTru lyDo={lyDoNgayLoaiTru(day, row.khu_vuc)} /> : found ? (

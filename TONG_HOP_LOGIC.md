@@ -112,6 +112,12 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   + lý do (bảng `case_dt_sua`), Hạn bảo hành (Còn / Hết / Không tính). Tiêu đề file theo ngôn ngữ người dùng.
   Đơn LK gần nhất: ID, trạng thái, ngày đặt / duyệt / xuất / KTV nhận, mã LK của đơn, đơn đúng mã LK thiếu, cách khớp đơn, số đơn của ca.
   File chỉ giữ trường có nhãn (không bao giờ ra tên trường thô).
+- Chi tiết giải trình theo ngày (v1.721): bấm 1 ô ngày (khu vực hoặc Tổng cộng, mọi vai trò xem được báo cáo) → popup liệt kê TỪNG ca trong danh sách
+  "cần giải trình" chốt 08:00 của ngày đó. Danh sách ID lưu vĩnh viễn lúc chốt 17:30 (`giai_trinh_ds_id_ngay`, theo phạm vi quốc gia / NSKX); ngày cũ chưa có
+  thì lấy từ báo cáo 08:00 còn giữ (7 ngày) và lưu bù. Đánh giá mỗi ca theo log giải trình đầu tiên SAU mốc 08:00: ≤ lúc chốt 17:30 = **Đã giải trình**,
+  sau 17:30 = **Giải trình muộn** (kèm trễ bao lâu, xét tối đa 31 ngày sau), không có = **Chưa giải trình**. Hiện giờ, người, lý do, nội dung, số lần
+  giải trình trong ngày; đối chiếu "Tính lại từ log" với số trên bảng (lệch khi Admin sửa tay / log bị xoá / ca đổi khu vực). Admin sửa số qua nút
+  "✎ Sửa số" trong popup (trước đây bấm ô là mở thẳng popup sửa). Hôm nay chưa chốt = tạm tính đến 17:30.
 - Tỷ lệ giải trình theo ngày (Quản lý tồn): ngày loại trừ (Chủ nhật + ngày Admin thêm ở Cài đặt) hiện "Loại trừ" + lý do ngắn
   ("chủ nhật" / ghi chú Admin nhập / "ngày nghỉ"), không cộng vào lũy kế / tỷ lệ tháng. Màn Cài đặt › "Ngày loại trừ giải trình" có cột "Ngày tạo"
   (giờ VN; DB lưu UTC) và mặc định xếp ngày tạo mới nhất lên đầu; bấm tiêu đề Ngày / Ngày tạo để đổi chiều (v1.656).
