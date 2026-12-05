@@ -923,3 +923,9 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - `lib/thongBaoDaXem.ts useThongBaoChuaXem(email, tong)` → `{ soMoi, danhDauDaXem }`; `tong` = `/notifications/count` canGiaiTrinh + choQc. localStorage
   `dvbh_tb_da_xem:<email>`: first load / total drops below → baseline = total; badge = max(0, total − baseline); opening the panel sets baseline = total.
   Used by `layout/KhungMoi.tsx` (bell "+N", mobile grid button) and `layout/TopBar.tsx` (red dot). Server count / panel content unchanged.
+
+## Điểm thẻ vi phạm: 1 point = 1 pink card, month by ngay_ghi_nhan (v1.728, 2026-12-05)
+
+- `lib/viPhamBaoCao.ts computeViPhamDiemThe`: both branches (`vi_pham`, `vi_pham_ktv`) filter `ngay_ghi_nhan` (was `ngay_chot`). Cache key renamed
+  `bao-cao-vi-pham/diem-the-ghi-nhan` so old cached numbers are not served (cache is not busted by code deploys).
+- `BaoCaoViPhamModule.tsx tinhThe`: `hongUnits = floor(diem)` (was `floor(diem / 4)`), base-4 to vàng / đỏ unchanged.

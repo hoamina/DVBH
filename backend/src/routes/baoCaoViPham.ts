@@ -55,7 +55,8 @@ async function docDaChieu(c: Context<{ Bindings: Env }>) {
 async function docDiemThe(c: Context<{ Bindings: Env }>) {
   const scope = scopeByKhuVuc(c);
   const params = readParams(c);
-  const key = buildReportKey("bao-cao-vi-pham/diem-the", params, scope);
+  // "-ghi-nhan": doi moc tinh tu ngay_chot sang ngay_ghi_nhan (2026-12-05, v1.726) - khoa moi de khong tra so cache cu.
+  const key = buildReportKey("bao-cao-vi-pham/diem-the-ghi-nhan", params, scope);
   return cachedReport(c.env.DB, key, ["cases", "vi_pham", "settings"], () => computeViPhamDiemThe(c.env.DB, params, scope));
 }
 

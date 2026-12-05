@@ -342,6 +342,9 @@ export interface ViPhamDiemTheRow {
   tongDiem: number;
 }
 
+// DOI 2026-12-05 (chu he thong chot "Cả 2 theo ngày ghi nhận"): Bang diem the gio neo "ngay_ghi_nhan" GIONG Tong quan / Da chieu
+// (truoc neo "ngay_chot" -> cung thang 11 nhung 2 tab cong 2 tap vi pham khac nhau, vd tuyenlh.mb 7 vs 21 diem). Chu thich "ngay_chot"
+// ben duoi la lich su.
 // GET /bao-cao-vi-pham/diem-the - xep hang diem the theo KTV, CHI tinh tren vi_pham DA CHOT
 // (chot_bo_cap_2 = 1 - QC bo thi khong tinh diem, hop ly vi khong con la vi pham chinh thuc), neo
 // theo "ngay_chot" (thoi diem QC XAC NHAN - khac Tong quan/Da chieu neo "ngay_ghi_nhan", xem chu
@@ -366,11 +369,11 @@ export async function computeViPhamDiemThe(db: D1Database, params: ViPhamBaoCaoP
          SELECT c.ky_thuat_vien as ky_thuat_vien, c.khu_vuc as khu_vuc, 1 as cnt, ${DIEM_THE_EXPR} as diem
          FROM vi_pham v CROSS JOIN case_hieu_luc c ON c.id = v.case_id
          WHERE v.chot_bo_cap_2 = 1 AND c.ky_thuat_vien IS NOT NULL
-           AND v.ngay_chot >= ? AND v.ngay_chot < ?${caseFilter.sql}
+           AND v.ngay_ghi_nhan >= ? AND v.ngay_ghi_nhan < ?${caseFilter.sql}
          UNION ALL
          SELECT vk.ky_thuat_vien as ky_thuat_vien, vk.khu_vuc as khu_vuc, 1 as cnt, ${diemTheExpr("vk")} as diem
          FROM vi_pham_ktv vk
-         WHERE vk.chot_bo_cap_2 = 1 AND vk.ngay_chot >= ? AND vk.ngay_chot < ?${ktvFilter.sql}
+         WHERE vk.chot_bo_cap_2 = 1 AND vk.ngay_ghi_nhan >= ? AND vk.ngay_ghi_nhan < ?${ktvFilter.sql}
        )
        GROUP BY ky_thuat_vien
        ORDER BY tong_diem DESC`,

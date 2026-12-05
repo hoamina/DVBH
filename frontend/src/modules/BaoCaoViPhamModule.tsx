@@ -164,8 +164,10 @@ function parseKtv(raw: string): { id: string; ten: string } {
 // 1 icon cap cao nhat - CHOT trong ban phan tich: 1 loi 16 diem ("Để lại thông tin cá nhân cho KH")
 // nhay THANG len 1 the vang, bo qua the hong hoan toan - phai hien du breakdown de khong gay hieu
 // lam "tai sao khong co the hong nao ca".
+// DOI 2026-12-05 (chu he thong: "0.5 điểm là điểm thẻ hồng. 2 lần 0.5 = 1 thẻ hồng"): 1 DIEM = 1 the hong (truoc 4 diem), giu bac 4:
+// 4 hong = 1 vang (= 4 diem), 4 vang = 1 do (= 16 diem). Chu thich "4 diem" o tren la lich su.
 function tinhThe(diem: number): { do: number; vang: number; hong: number } {
-  const hongUnits = Math.floor(diem / 4);
+  const hongUnits = Math.floor(diem);
   const doCount = Math.floor(hongUnits / 16);
   const conLaiSauDo = hongUnits % 16;
   const vangCount = Math.floor(conLaiSauDo / 4);

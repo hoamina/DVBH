@@ -637,3 +637,10 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Nguyên nhân: huy hiệu = tổng tồn đọng (cần giải trình + chờ QC chốt) trong phạm vi xem — Admin ~1.400 → luôn "999+", không giảm khi đã xem.
 - Chốt: huy hiệu chỉ hiện **số tăng thêm** kể từ lần mở bảng Thông báo gần nhất ("+N", tối đa "+999+"); mở bảng = đã xem → mất số. Tổng giảm thì mốc hạ
   theo. Lưu theo tài khoản trên từng máy. Áp cho nút Thông báo + nút lưới điện thoại (giao diện mới) và chấm đỏ chuông (giao diện cũ). Nội dung bảng không đổi.
+
+## 25. Điểm thẻ vi phạm — quy đổi + mốc tháng (chốt 2026-12-05, v1.728)
+
+- Yêu cầu (nguyên văn): "sao 2 điểm thẻ này lại khác nhau? => trong settings 0.5 điểm là điểm thẻ hồng. 2 lần 0.5 = 1 thẻ hồng".
+- Nguyên nhân: tab Điểm thẻ neo **ngày QC chốt**, tab Đa chiều neo **ngày ghi nhận** → cùng tháng 11 cộng 2 tập vi phạm khác nhau (tuyenlh.mb: 14 vi phạm ghi nhận
+  T10 chốt T11 = 7 điểm vs 42 vi phạm ghi nhận T11 chốt T12 = 21 điểm). Quy đổi cũ 4 điểm = 1 thẻ hồng (chốt 2026-09-20).
+- Chốt: "1 điểm = 1 hồng, 4 hồng = 1 vàng, 4 vàng = 1 đỏ" · "Cả 2 theo ngày ghi nhận" (thay luật 2026-09-20).

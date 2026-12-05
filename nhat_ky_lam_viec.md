@@ -7426,3 +7426,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   bộ lọc vẽ tại chỗ, thanh việc sát đáy. Typecheck + build; `--so-sanh` = Đủ 100%.
 - Còn lại: tiêu đề thẻ trùng tên bảng ở vài màn báo cáo, tiêu đề lặp trên điện thoại (khung chung) — để đợt sau; Đợt F, G (chờ duyệt demo), H.
 - **Đã lên bản thật** 05/12/2026 · v1.727 · commit `26d1f0a`; `npm run deploy:smarttrade` (Version ID 9f4e4ecd); `/`, `/dashboard`, `/settings`, `/tranh-chap` trả 200.
+
+## 2026-12-05 — v1.728: Điểm thẻ — 1 điểm = 1 thẻ hồng, cả 2 tab tính theo ngày ghi nhận
+
+- Yêu cầu (nguyên văn): "sao 2 điểm thẻ này lại khác nhau? => trong settings 0.5 điểm là điểm thẻ hồng. 2 lần 0.5 = 1 thẻ hồng".
+- Kiểm tra (chỉ SELECT): tuyenlh.mb — tab Điểm thẻ (tháng 11 theo ngày QC chốt) = 14 vi phạm ghi nhận T10 → 7 điểm; tab Đa chiều (tháng 11 theo ngày ghi nhận)
+  = 42 vi phạm đã chốt → 21 điểm. Thẻ: luật cũ 4 điểm = 1 thẻ hồng nên 7 điểm = "1 thẻ hồng".
+- Chủ hệ thống chốt: 1 điểm = 1 hồng, 4 hồng = 1 vàng, 4 vàng = 1 đỏ; cả 2 tab theo ngày ghi nhận.
+- Đã làm: Điểm thẻ neo `ngay_ghi_nhan` (đổi khoá cache), quy đổi thẻ `floor(diem)`.
+- Kiểm thử: typecheck + build. Sau deploy tháng 11 tuyenlh.mb dự kiến 21 điểm = 1 thẻ đỏ + 1 thẻ vàng + 1 thẻ hồng ở cả 2 tab (chưa mở màn trên production).
