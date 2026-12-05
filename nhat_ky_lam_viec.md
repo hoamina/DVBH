@@ -7262,3 +7262,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   `share_url`; chi tiết ca: 11 ô hiện ảnh thật, 14 ô bấm mở link công khai; đẩy lại với chữ ký hỏng → 14 ô về minh hoạ + link `/ts/media/`, chú thích "cần đăng nhập
   OCRM". Odoo thật: link ca đóng 30/09 (quá 2 tháng) vẫn mở được — hạn nhiều khả năng tính từ lúc ký. Typecheck frontend + build.
 - Còn dở: ảnh gốc 150–450 KB / ô (tải lười); ca gửi trước khi bật cờ chỉ có link khi ca đổi lại.
+- **Đã lên bản thật** 05/12/2026 · v1.717 · commit `be77901` (Worker version b6a10a07).
