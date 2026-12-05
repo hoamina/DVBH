@@ -7473,3 +7473,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   `GET /api/muc-tieu/kpi` (khoá `MUC_TIEU_API_KEY` qua `dat-khoa`), hướng dẫn gọi ở PARTNER_API_GUIDE mục 16.
 - Kiểm thử: xem CLAUDE-full mục "API số liệu cho hệ thống Giám đốc". Typecheck + build.
 - Còn lại: hài lòng (chờ Odoo); số liệu có từ lần chốt 0h đầu tiên sau deploy (tháng 12 + tháng 11).
+- **Đã lên bản thật** 05/12/2026 · v1.731 · commit `7f4cf52`; migration 0189 smarttrade; `npm run deploy:smarttrade` (Version ID 3fb1ebba, 4 trigger, trigger cuối `0 17,20 * * *`); khoá `dvbh__MUC_TIEU_API_KEY` qua `dat-khoa` (kho trước, Cloudflare sau). Kiểm thật: không / sai khoá → 401; khoá thật → `/thang` rỗng, `/kpi` `da_chot:false` (lần chốt đầu tiên 0h 06/12, chốt tháng 12 + tháng 11).
