@@ -7450,3 +7450,16 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Chưa mở màn trên bản thật (local không có dữ liệu ca).
 - Còn lại: đợt 2 khiếu nại 48h (2 app); hài lòng chờ dữ liệu Odoo từ 07/12; KPI tính sẵn mỗi đêm + cổng API cho app Mục tiêu.
 - **Đã lên bản thật** 05/12/2026 · v1.729 · commit `1317ac0`; `npm run deploy:smarttrade` (Version ID 4d1807a3); `/`, `/dashboard`, `/luy-ke`, `/survey`, `/bao-cao-thang` trả 200. Lũy kế tháng 12 trên R2 được tính lại theo luật mới ở cron 08:00 ngày 06/12.
+
+## 2026-12-05 — v1.730: Khiếu nại 48h từ App Khiếu nại (đợt 2)
+
+- Yêu cầu (nguyên văn): "3. App khiếu nại tự động bắn API nếu ghi nhận 1 khiếu nại liên quan đến 1 ID CRM => bên dvbh báo cáo khiếu nại thêm nút bấm
+  kiểm tra thủ công với app khiếu nại. Khi mở UI chi tiết ca bị khiếu nại thì sẽ đồng bộ để xin kết quả hiện tại và thời gian tồn." → "Làm đợt 2";
+  thêm trong lúc làm: "khiếu nại có ID CRM liên kết thành công đóng thì phản hồi kết quả về app dvbh…", "khóa bí mật và key phải theo nguyên tắc để gửi
+  vào danh sách khoá cho sếp".
+- Đã làm: bảng `khieu_nai_ca` (migration 0188); route nhận bắn sang `POST /api/partner/khieu-nai`; kéo theo tháng / theo ID CRM qua Service Binding
+  `KHIEU_NAI_APP`; BC KPIs tháng thêm tab "Khiếu nại" (tỷ lệ xong ≤ 48h kèm tử / mẫu, khu vực × nhóm ca, danh sách, Excel, nút Kiểm tra ở thanh việc);
+  chi tiết ca thêm khối Khiếu nại (luồng ngang + Xem chi tiết, tự lấy kết quả mới khi mở). App Khiếu nại: bắn sau mọi thao tác ghi + API chỉ đọc
+  `GET /api/ngoai/khieu-nai` (v1.099). Khoá mới qua `dat-khoa` (kho `etx87-khoa` trước, Cloudflare sau).
+- Kiểm thử: chạy 2 app trên máy — xem CLAUDE-full mục "Khiếu nại 48h". Typecheck + build 2 app.
+- Còn lại: bắn kết quả khiếu nại sang hệ của Giám đốc (để sau); hài lòng chờ dữ liệu Odoo từ 07/12; KPI tính sẵn mỗi đêm + cổng API app Mục tiêu.

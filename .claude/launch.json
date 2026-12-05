@@ -91,6 +91,24 @@
         "docs/demo"
       ],
       "port": 8899
+    },
+    {
+      "name": "dvbh-frontend-8799",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--workspace",
+        "frontend",
+        "--",
+        "--port",
+        "5179",
+        "--strictPort"
+      ],
+      "port": 5179,
+      "env": {
+        "DVBH_API_TARGET": "http://localhost:8799"
+      }
     }
   ]
 }

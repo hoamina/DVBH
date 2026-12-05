@@ -11,6 +11,9 @@ import { Btn } from "../components/ui/Btn";
 import { Select } from "../components/ui/Select";
 import { taiFileHenLich120, taiFileKpi, taiFileChatLuongTg, type HenLichPayload, type KpiPayload, type ChatLuongTgPayload } from "../lib/baoCaoThangExcel";
 import { tr } from "../i18n/tr";
+import { Tabs } from "../components/ui/Tabs";
+import { KhieuNaiBaoCao } from "../components/KhieuNaiBaoCao";
+import { useLocalStorageState } from "../hooks/useLocalStorageState";
 
 function thangTruoc(): string {
   const d = new Date();
@@ -68,6 +71,8 @@ export function BaoCaoThangModule() {
   const [loi, setLoi] = useState<string | null>(null);
   // The dang hoi xac nhan "Tính lại" (khi so hom nay da co) - v1.695.
   const [hoiTinhLai, setHoiTinhLai] = useState<MucBaoCao["key"] | null>(null);
+  // 2026-12-05: tab "Khiếu nại" (ty le khieu nai xong trong 48h tu App Khieu nai) canh tab tai file Excel.
+  const [tab, setTab] = useLocalStorageState<"tai-file" | "khieu-nai">("bao-cao-thang:tab", "tai-file");
   const { data: monthData } = useQuery({ queryKey: ["dashboard-months"], queryFn: () => api.get<{ months: string[] }>("/dashboard/months") });
   const thangOptions = useMemo(() => {
     const ds = new Set<string>([thangTruoc(), ...(monthData?.months ?? []).filter((m) => /^\d{4}-\d{2}$/.test(m))]);
@@ -99,9 +104,18 @@ export function BaoCaoThangModule() {
 
   return (
     <div className="max-w-[1500px] mx-auto space-y-4">
+      <Tabs
+        lenTren
+        tabs={[
+          { key: "tai-file", label: tr("Tải báo cáo Excel") },
+          { key: "khieu-nai", label: tr("Khiếu nại") },
+        ]}
+        active={tab}
+        onChange={(k) => setTab(k === "khieu-nai" ? "khieu-nai" : "tai-file")}
+      />
       <Card className="p-5 flex flex-wrap items-center gap-4">
         <div className="flex-1 min-w-[240px]">
-          <div className="text-[14px] text-[var(--ink-600)]">{tr("Chọn tháng rồi bấm tải. Tháng hiện tại: số tính 1 lần mỗi ngày (lần tải đầu tiên), giữ cố định cả ngày. Tháng đã qua: số giữ cố định, chỉ tính lại khi có người bấm Tính lại. Đúng phạm vi khu vực bạn được xem.")}</div>
+          <div className="text-[14px] text-[var(--ink-600)]">{tab === "khieu-nai" ? tr("Chọn tháng để xem tỷ lệ khiếu nại xong trong 48h — số lấy từ App Khiếu nại.") : tr("Chọn tháng rồi bấm tải. Tháng hiện tại: số tính 1 lần mỗi ngày (lần tải đầu tiên), giữ cố định cả ngày. Tháng đã qua: số giữ cố định, chỉ tính lại khi có người bấm Tính lại. Đúng phạm vi khu vực bạn được xem.")}</div>
         </div>
         <LocTren className="w-56">
           <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-400)] mb-1">{tr("Tháng báo cáo")}</div>
@@ -116,8 +130,11 @@ export function BaoCaoThangModule() {
         </LocTren>
       </Card>
 
-      {loi && <div className="rounded-xl bg-[var(--coral-100)] text-[var(--coral-600)] text-sm font-medium px-4 py-3">{loi}</div>}
+      {tab === "khieu-nai" && <KhieuNaiBaoCao thang={thang} />}
 
+      {tab === "tai-file" && loi && <div className="rounded-xl bg-[var(--coral-100)] text-[var(--coral-600)] text-sm font-medium px-4 py-3">{loi}</div>}
+
+      {tab === "tai-file" && (
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {MUC.map((m) => {
           const st = trangThai?.[m.key] ?? null;
@@ -199,6 +216,7 @@ export function BaoCaoThangModule() {
           );
         })}
       </div>
+      )}
     </div>
   );
 }

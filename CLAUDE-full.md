@@ -955,3 +955,18 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   tên nhóm "SỰ CỐ" của Lũy kế, bộ lọc Lũy kế đã lưu trên máy có giá trị "KHO ĐMX" (cần chọn lại "ĐMX").
 - Đợt 2 (chưa làm): khiếu nại 48h — App Khiếu nại bắn API khi ghi nhận khiếu nại có ID CRM, DVBH thêm tab Khiếu nại ở Báo cáo tháng + nút kiểm tra
   thủ công + đồng bộ khi mở chi tiết ca.
+
+## Khiếu nại 48h từ App Khiếu nại (v1.730, 2026-12-05) — đợt 2
+
+- Yêu cầu: xem SRS mục "Khiếu nại 48h từ App Khiếu nại". Chi tiết logic: TONG_HOP_LOGIC mục "Khiếu nại từ App Khiếu nại".
+- Mã: migration `0188_khieu_nai_ca.sql`; `lib/khieuNaiCa.ts` (`ghiKhieuNai` upsert + chặn bản cũ, `keoTuAppKhieuNai`, `docKhieuNaiTheoCa`,
+  `baoCaoKhieuNaiThang`); `routes/khieuNai.ts` (`/api/khieu-nai/ca/:id`, `/ca/:id/dong-bo`, `/bao-cao`, `/kiem-tra`); `partnerApi.ts`
+  `POST /khieu-nai` (giới hạn riêng 120 lần/phút/khoá, bucket `partner-khieu-nai-key-limit`); domain cache mới `khieu_nai`.
+  Frontend: `components/KhieuNaiBaoCao.tsx` (tab), `components/KhieuNaiCaPanel.tsx` (chi tiết ca v1 + v2), `lib/khieuNai.ts` (nhãn trạng thái,
+  nhãn "Co / Khong / Chua danh gia", số ngày tồn).
+- Cấu hình: `wrangler.smarttrade.jsonc` thêm Service Binding `KHIEU_NAI_APP` → `tiepnhan` + var `KHIEU_NAI_APP_URL`; secret
+  `KHIEU_NAI_APP_API_KEY` (`dat-khoa dvbh KHIEU_NAI_APP_API_KEY --dung-chung=dvbh_tiepnhan`; bên App Khiếu nại cùng giá trị ở `DVBH_DOC_API_KEY`).
+  Chiều App Khiếu nại → DVBH dùng khoá đối tác sẵn có (`tiepnhan__DVBH_PARTNER_API_KEY` trong kho, dòng trong bảng khoá đối tác DVBH).
+- Kiểm thử local (wrangler dev 2 app, khoá thử chỉ trên máy): API chỉ đọc App Khiếu nại thiếu / sai khoá → 401, thiếu tham số → 400, theo tháng trả đúng cột;
+  DVBH "Kiểm tra" kéo 16 khiếu nại; bắn sang: khoá sai 401, thân sai 400, ghi 2, bản cũ không đè; báo cáo 2 đã kết thúc / 1 xong ≤ 48h;
+  đồng bộ khi mở ca lần 2 trong 60 giây → bỏ qua; giao diện tab + khối chi tiết ca (1440px, 390px không tràn ngang).

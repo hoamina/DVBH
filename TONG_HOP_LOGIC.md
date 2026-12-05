@@ -266,6 +266,22 @@ Chỉ số KPI tháng (kỳ từ 12/2026), Quản lý khảo sát › Báo cáo 
 Quản lý tồn "B2B ≥1 ngày" (áp ngay, không theo kỳ). Kỳ trước 12/2026 giữ cách tính cũ của từng báo cáo. Chưa đổi: hàng đợi khảo sát loại ca ĐMX
 theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
 
+### Khiếu nại từ App Khiếu nại — tỷ lệ xong trong 48h (v1.730, 05/12/2026)
+
+- Bảng `khieu_nai_ca` (1 dòng / 1 khiếu nại, khoá = mã khiếu nại bên App Khiếu nại; `case_id` = ID CRM liên kết, có thể trống). Chỉ lưu trạng thái và
+  kết quả (trạng thái, ngày tiếp nhận / kết thúc / huỷ, nguồn, nhóm yêu cầu / vấn đề, mức độ, kết luận, 4 mục lỗi, đánh giá QL, giờ xử lý hệ thống),
+  không lưu tên / SĐT khách. Bản cũ hơn (ngày thay đổi bên App Khiếu nại nhỏ hơn bản đang lưu) không ghi đè.
+- 3 đường cập nhật: (1) App Khiếu nại **tự bắn** `POST /api/partner/khieu-nai` sau mọi thao tác ghi (tạo, sửa, tiếp nhận, đóng, chốt, mở lại, huỷ…),
+  dùng khoá đối tác sẵn có của App Khiếu nại; (2) nút **"Kiểm tra với App Khiếu nại"** ở BC KPIs tháng › tab Khiếu nại kéo cả tháng
+  (`GET /api/ngoai/khieu-nai?thang=` bên App Khiếu nại, Service Binding `KHIEU_NAI_APP` → Worker `tiepnhan`, secret `KHIEU_NAI_APP_API_KEY`);
+  (3) mở chi tiết ca có khiếu nại → tự kéo theo ID CRM (bỏ qua nếu vừa đồng bộ < 60 giây).
+- **Tỷ lệ xong trong 48h** (giống màn SLA của App Khiếu nại): tập tháng = khác "Huy" và (ngày kết thúc trong tháng, hoặc tháng hiện tại còn mở);
+  mẫu số = khiếu nại "Da ket thuc"; tử số = "Da ket thuc" có ngày kết thúc − ngày tiếp nhận ≤ 2 ngày (giờ lịch liên tục). Chia khu vực (gộp mã như
+  mọi báo cáo) × nhóm ca B2B / ĐMX / KRF theo ca DVBH liên kết; khiếu nại không có ID CRM / ca chưa về DVBH nằm ở dòng "(Chưa liên kết ca DVBH)".
+  Giám sát chỉ thấy khiếu nại của ca thuộc khu vực mình. Cache `khieu-nai/bao-cao-v1`, domain `khieu_nai` + `cases`.
+- Chi tiết ca (v1 cột thông tin, v2 đầu trang): khối "Khiếu nại" chỉ hiện khi ca có khiếu nại — luồng ngang Tiếp nhận → Đang xử lý → Chờ chốt kết thúc →
+  Đã kết thúc (huỷ = mốc đỏ), huy hiệu "Xử lý N ngày · trong / quá 48h" hoặc "Tồn N ngày", "▾ Xem chi tiết" xổ đủ kết quả.
+
 ## 8. Lịch chạy tự động (UTC, `wrangler.smarttrade.jsonc`)
 
 | Lịch | Việc |

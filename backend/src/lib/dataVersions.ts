@@ -45,7 +45,7 @@
 // mỗi lần GS sửa 1 ca sẽ làm hết hạn cache toàn hệ thống). Chỉ báo cáo có đọc dt_* khai báo: revenue.ts, dailyReport.ts (banner DT).
 // "case_mo_rong" (2026-11-17, migration 0173): bang mo rong case_dvbh_mo_rong (trang thai con Odoo...) ghi luc import - chi CaseDetail
 // doc (CASE_DETAIL_DOMAINS); danh sach Quan ly ton doc song (khong cache). Bump khi summary.MO_RONG > 0.
-const ALL_DOMAINS = ["blacklist", "canh_bao_ton_log", "case_mo_rong", "cases", "dat_mua_lk", "doanh_thu", "don_bao_hanh_odoo", "giai_trinh", "giai_trinh_lap", "hd_bh", "ket_qua_goi", "khao_sat_loai_tru", "lada", "nap_gas_danh_gia", "po_dat_hang", "settings", "ton_kho", "tranh_chap", "users", "vi_pham", "vi_pham_giai_trinh"] as const;
+const ALL_DOMAINS = ["blacklist", "canh_bao_ton_log", "case_mo_rong", "cases", "dat_mua_lk", "doanh_thu", "don_bao_hanh_odoo", "giai_trinh", "giai_trinh_lap", "hd_bh", "ket_qua_goi", "khieu_nai", "khao_sat_loai_tru", "lada", "nap_gas_danh_gia", "po_dat_hang", "settings", "ton_kho", "tranh_chap", "users", "vi_pham", "vi_pham_giai_trinh"] as const;
 export type DataDomain = (typeof ALL_DOMAINS)[number];
 
 /** Tang version them 1 cho tung domain trong danh sach (1 cau UPSERT nhieu dong VALUES) - goi ngay

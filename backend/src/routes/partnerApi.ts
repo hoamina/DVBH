@@ -35,6 +35,7 @@ import { khuVucAdHocClause, dimAdHocClause } from "../lib/filterParams";
 import { getThongKeKtv } from "../lib/thongKeKtv";
 import { capNhatPoHangVe } from "../lib/poHangVeMien";
 import { ghiDonHoaDon, DON_HOA_DON_TOI_DA, type DonHoaDonVao } from "../lib/hoaDonLk";
+import { ghiKhieuNai, KHIEU_NAI_TOI_DA_MOI_LAN, type KhieuNaiVao } from "../lib/khieuNaiCa";
 
 /**
  * API cho doi tac ben ngoai quet dinh ky lay du lieu CRM (xem PARTNER_API_GUIDE.md) - khong dung
@@ -659,6 +660,26 @@ async function requirePartnerKey(c: Context<{ Bindings: Env }>) {
 // kien" (nguon su that cho danh ba nay tu sau khi tach he - xem CLAUDE.md he do). Dung LAI dung ham
 // processKtvImportRows() cua routes/settings.ts (Admin dung khi tu import Excel tay) - upsert theo
 // ma_ktv + tu cap tai khoan placeholder cho dong co email_dang_nhap, khong nhan doi logic.
+// POST /api/partner/khieu-nai - { rows: KhieuNaiVao[] } (2026-12-05) - App Khieu nai (Worker "tiepnhan") tu day sau moi thay doi cua khieu nai
+// (tao / sua / tiep nhan / dong / chot / huy...), dung khoa doi tac san co cua app do. Upsert khieu_nai_ca (lib/khieuNaiCa.ts) - ban cu hon
+// ban dang luu bi bo qua. Gioi han rieng 120 lan/phut/khoa (CSKH thao tac lien tuc, khong dung chung xo 20/phut cua /sync/*).
+const KHIEU_NAI_KEY_LIMIT_PER_MIN = 120;
+partnerApi.post("/khieu-nai", async (c) => {
+  const apiKey = c.req.header("X-API-Key")!;
+  const keyRow = await findActivePartnerKey(c.env.DB, apiKey);
+  if (!keyRow) {
+    await rejectInvalidKey(c, apiKey);
+    return c.json({ error: "INVALID_API_KEY" }, 401);
+  }
+  const ok = await checkPerKeyRateLimit("partner-khieu-nai-key-limit", keyRow.id, KHIEU_NAI_KEY_LIMIT_PER_MIN, (p) => c.executionCtx.waitUntil(p));
+  if (!ok) return c.json({ error: "TOO_MANY_REQUESTS_KEY" }, 429);
+  const body = await c.req.json<{ rows?: KhieuNaiVao[] }>().catch(() => null);
+  if (!body || !Array.isArray(body.rows)) return c.json({ error: "INVALID_BODY" }, 400);
+  if (body.rows.length > KHIEU_NAI_TOI_DA_MOI_LAN) return c.json({ error: "TOO_MANY_ROWS", max: KHIEU_NAI_TOI_DA_MOI_LAN }, 400);
+  const daGhi = await ghiKhieuNai(c.env.DB, body.rows, `day:${keyRow.ten_doi_tac}`);
+  return c.json({ ok: true, da_ghi: daGhi });
+});
+
 partnerApi.post("/sync/ktv", async (c) => {
   const keyRow = await requirePartnerKey(c);
   if (keyRow === "RATE_LIMITED") return c.json({ error: "TOO_MANY_REQUESTS_KEY" }, 429);

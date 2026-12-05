@@ -651,3 +651,14 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Nguyên nhân: tab Điểm thẻ neo **ngày QC chốt**, tab Đa chiều neo **ngày ghi nhận** → cùng tháng 11 cộng 2 tập vi phạm khác nhau (tuyenlh.mb: 14 vi phạm ghi nhận
   T10 chốt T11 = 7 điểm vs 42 vi phạm ghi nhận T11 chốt T12 = 21 điểm). Quy đổi cũ 4 điểm = 1 thẻ hồng (chốt 2026-09-20).
 - Chốt: "1 điểm = 1 hồng, 4 hồng = 1 vàng, 4 vàng = 1 đỏ" · "Cả 2 theo ngày ghi nhận" (thay luật 2026-09-20).
+
+## Khiếu nại 48h từ App Khiếu nại (chốt 05/12/2026)
+
+- Nguyên văn: "App khiếu nại tự động bắn API nếu ghi nhận 1 khiếu nại liên quan đến 1 ID CRM => bên dvbh báo cáo khiếu nại thêm nút bấm kiểm tra thủ công
+  với app khiếu nại. Khi mở UI chi tiết ca bị khiếu nại thì sẽ đồng bộ để xin kết quả hiện tại và thời gian tồn." · "khiếu nại có ID CRM liên kết thành công
+  đóng thì phản hồi kết quả về app dvbh. để app dvbh luôn có kết quả khiếu nại mới nhất => sau này chúng ta sẽ bắn api sang cho giám đốc".
+- Màn: BC KPIs tháng › tab "Khiếu nại" (quyền module bao-cao-thang): thẻ tỷ lệ xong ≤ 48h (tử / mẫu) + số đang xử lý; bảng khu vực × nhóm ca; danh sách
+  khiếu nại trong tháng; Xuất Excel; thanh việc "↻ Kiểm tra với App Khiếu nại". Chi tiết ca: khối Khiếu nại (chỉ khi có), tự lấy kết quả mới khi mở.
+- Cách tính 48h giữ đúng số App Khiếu nại đang hiện (giờ lịch, không trừ Chủ nhật / lễ).
+- Khoá: tạo bằng `dat-khoa` (kho `etx87-khoa` trước, Cloudflare sau); không ghi giá trị khoá vào tài liệu / git / chat.
+- Để sau: bắn kết quả khiếu nại sang hệ của Giám đốc.

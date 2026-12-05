@@ -108,6 +108,7 @@ import {
   parseLoaiKhaoSat,
 } from "../types";
 import { tr } from "../i18n/tr";
+import { KhieuNaiCaPanel } from "../components/KhieuNaiCaPanel";
 import { ChiTietCaV2, type KhoiNoiDung } from "./chiTietCaV2/ChiTietCaV2";
 import { tinhBuocQuyTrinh } from "../lib/buocQuyTrinh";
 
@@ -2802,6 +2803,9 @@ export function CaseDetail({
         <CacheBanner cachedAt={entry.cachedAt} onSync={() => syncCaseMutation.mutate()} isSyncing={syncCaseMutation.isPending} />
       )}
 
+      {/* 2026-12-05: khieu nai tu App Khieu nai - chi hien khi ca co khieu nai, mo ca tu xin ket qua moi nhat. */}
+      <KhieuNaiCaPanel caseId={String(c.id)} />
+
       {renderCaseFieldsGrid(
         c,
         caLap?.serialBlacklisted ? (
@@ -3263,6 +3267,8 @@ export function CaseDetail({
 
         {c && giaoDienCt === "v2" && (
           <div className={`cdv2-root flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-5 ${viewMode === "compact" ? "bg-[var(--bg)]" : ""}`}>
+            {/* 2026-12-05: khieu nai tu App Khieu nai - chi hien khi ca co khieu nai. */}
+            <KhieuNaiCaPanel caseId={String(c.id)} className="mb-3 rounded-[20px] bg-[var(--surface)] p-4 shadow-[var(--shadow)]" />
             <ChiTietCaV2
               c={c}
               kq={ketQuaBuoc}

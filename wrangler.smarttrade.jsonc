@@ -53,7 +53,10 @@
     { "binding": "THEODOI_APP", "service": "theodoidoimay" },
     // 2026-11-06: "SUACHUA_APP" - Worker "suachua" (Gui bao hanh linh kien), luong gui BH cua 1 ca
     // (lib/suaChuaTimeline.ts). SUACHUA_APP_API_KEY dat qua "wrangler secret put".
-    { "binding": "SUACHUA_APP", "service": "suachua" }
+    { "binding": "SUACHUA_APP", "service": "suachua" },
+    // 2026-12-05: "KHIEU_NAI_APP" - Worker "tiepnhan" (App Khieu nai): keo khieu nai theo ID CRM / theo thang
+    // (lib/khieuNaiCa.ts). KHIEU_NAI_APP_API_KEY dat qua "dat-khoa dvbh KHIEU_NAI_APP_API_KEY" (kho etx87-khoa).
+    { "binding": "KHIEU_NAI_APP", "service": "tiepnhan" }
   ],
 
   "vars": {
@@ -66,6 +69,7 @@
     "VIPHAM_APP_URL": "https://vipham.dichvu3t.workers.dev",
     "LINHKIEN_APP_URL": "https://linhkien.dichvu3t.workers.dev",
     "THEODOI_APP_URL": "https://theodoidoimay.dichvu3t.workers.dev",
-    "SUACHUA_APP_URL": "https://suachua.dichvu3t.workers.dev"
+    "SUACHUA_APP_URL": "https://suachua.dichvu3t.workers.dev",
+    "KHIEU_NAI_APP_URL": "https://tiepnhan.dichvu3t.workers.dev"
   }
 }

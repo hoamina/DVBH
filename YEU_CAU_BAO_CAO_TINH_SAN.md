@@ -65,6 +65,7 @@ Lưu ý: KHÔNG bọc các endpoint trả danh sách phân trang (GET /cases, /m
 | GET /dashboard/pivot | dashboard.ts | cases — key `dashboard/pivot-v2` (2026-10-22: dim KTV = COALESCE(ktv_trien_khai, ky_thuat_vien)) |
 | GET /survey/loai-tru/theo-doi | survey.ts | cases, khao_sat_loai_tru (domain mới 2026-10-17, chỉ POST/DELETE /survey/loai-tru bump; key chung mọi scope, lọc khu vực trong JS) |
 | GET /survey/bao-cao-khu-vuc (thêm 2026-07-30) | survey.ts | cases, vi_pham, ket_qua_goi |
+| GET /khieu-nai/bao-cao (thêm 2026-12-05 — tab Khiếu nại, BC KPIs tháng; key `khieu-nai/bao-cao-v1` kèm ngày khi xem tháng hiện tại) | khieuNai.ts | khieu_nai (bump mỗi lần ghi `khieu_nai_ca`: App Khiếu nại bắn sang, nút Kiểm tra, mở chi tiết ca), cases |
 | GET /survey (field `totalCases`, thêm 2026-09-15) | survey.ts | cases, vi_pham (+ `vi_pham_giai_trinh` khi filter `co_giai_trinh=true`) |
 | GET /vi-pham/funnel (thêm ket_qua_goi 2026-08-22 — 8 chỉ số mới đọc luôn ket_qua_cuoc_goi) | viPham.ts | cases, vi_pham, ket_qua_goi |
 | GET /vi-pham/leaderboard | viPham.ts | cases, vi_pham |

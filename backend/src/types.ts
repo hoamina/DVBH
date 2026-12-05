@@ -124,6 +124,11 @@ export interface Env {
   SUACHUA_APP_URL?: string;
   SUACHUA_APP_API_KEY?: string;
   SUACHUA_APP?: Fetcher;
+  // App Khieu nai (tiepnhan.dichvu3t.workers.dev, 2026-12-05) - keo khieu nai theo ID CRM / thang qua GET /api/ngoai/khieu-nai
+  // (lib/khieuNaiCa.ts). Optional: thieu thi nut "Kiem tra" / dong bo khi mo ca tra configured=false.
+  KHIEU_NAI_APP_URL?: string;
+  KHIEU_NAI_APP_API_KEY?: string;
+  KHIEU_NAI_APP?: Fetcher;
   // Khoa "pham vi toan bo" cua API doi tac ETX (doc duoc nhat ky giai trinh ton cua MOI doi tac B2B,
   // xem lib/etxGiaiTrinhSync.ts + "API_B2B_giaitrinh v2.md") - optional vi local dev khong can goi
   // API that; thieu bien nay thi cron tu bo qua (xem syncGiaiTrinhTonB2B "MISSING_API_KEY").
