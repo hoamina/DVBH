@@ -662,3 +662,10 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Cách tính 48h giữ đúng số App Khiếu nại đang hiện (giờ lịch, không trừ Chủ nhật / lễ).
 - Khoá: tạo bằng `dat-khoa` (kho `etx87-khoa` trước, Cloudflare sau); không ghi giá trị khoá vào tài liệu / git / chat.
 - Để sau: bắn kết quả khiếu nại sang hệ của Giám đốc.
+
+## API số liệu báo cáo cho hệ thống Giám đốc (chốt 05/12/2026)
+
+- Nguyên văn: "tôi cần 1 API để bên hệ thống của giám đốc gọi và kéo tất cả các thông tin báo cáo này"; chủ hệ thống chọn: thêm số từng ngày; tồn CEO /
+  tồn ≥ 7 ngày = số chốt 08:00 gần nhất; "chỉ cần theo khu vực và chốt vào 0 giờ sáng hàng ngày"; "không cần chi tiết chỉ cần số liệu".
+- Chỉ số: tỷ lệ 24h, SLA (cũ / mới), RTAT, % KTV chủ động 120', % đã gọi hẹn 120', khiếu nại xong 48h — tử số / mẫu số / tỷ lệ, theo khu vực × nhóm ca,
+  lũy kế tháng + từng ngày; tồn, tồn ≥ 7 ngày, 5 chỉ tiêu tồn cấp CEO; hài lòng để trống chờ Odoo. Khoá tạo bằng `dat-khoa`.

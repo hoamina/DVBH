@@ -15,6 +15,8 @@ import importViPhamRoutes from "./routes/importViPham";
 import baoCaoViPhamRoutes from "./routes/baoCaoViPham";
 import baoCaoThangRoutes from "./routes/baoCaoThang";
 import khieuNaiRoutes from "./routes/khieuNai";
+import mucTieuRoutes from "./routes/mucTieu";
+import { chotKpiDem } from "./lib/kpiNgay";
 import importRoutes from "./routes/importRoute";
 import importGiaiTrinhRoutes from "./routes/importGiaiTrinh";
 import importGiaiTrinhLapRoutes from "./routes/importGiaiTrinhLap";
@@ -84,6 +86,9 @@ app.use("/api/*", async (c, next) => {
 });
 // Cua so thong tin eOffice (2026-11-24, lib/cuaSoThongTin.ts): khong can dang nhap - hien ca o man dang nhap.
 app.get("/api/cua-so", async (c) => c.json(await layCuaSoThongTin(c.env.CUA_SO_KHOA)));
+
+// 2026-12-05: API so lieu cho he thong Giam doc (khoa rieng MUC_TIEU_API_KEY, khong can dang nhap) - routes/mucTieu.ts.
+app.route("/api/muc-tieu", mucTieuRoutes);
 
 app.use("/api/*", phamViMiddleware);
 
@@ -197,7 +202,9 @@ const CHOT_0730_1730_CRON = "30,40 0,6,10 * * *";
 // bug cung ngay). Archive van CHI chay 1 lan/thang - dung new Date().getUTCDate() === 1 lam guard
 // TRONG CODE (thay vi dua vao truong "ngay" cua bieu thuc cron) de giu dung y nghia "ngay 1 UTC = 03h
 // VN ngay 2" nhu cu, khong doi lich archive.
-const VI_PHAM_SHEET_SYNC_CRON = "0 20 * * *";
+// 2026-12-05: them gio 17 UTC = 0h VN vao CUNG trigger nay (van 4 trigger) - chot KPI ngay cho API he thong Giam doc (lib/kpiNgay.ts).
+// Nhanh 17 UTC chi chot KPI roi return - KHONG chay dong bo sheet / archive (archive guard getUTCDate()===1 se chay 2 lan neu khong tach).
+const VI_PHAM_SHEET_SYNC_CRON = "0 17,20 * * *";
 const VI_PHAM_SHEET_SYNC_ACTOR_EMAIL = "he-thong-tu-dong@dvbh.internal";
 
 // Chay 1 sync, ghi log neu that bai (nuot loi - KHONG throw) de 1 sync loi khong chan cac sync con
@@ -293,6 +300,14 @@ export default {
     }
 
     if (event.cron === VI_PHAM_SHEET_SYNC_CRON) {
+      if (new Date(event.scheduledTime).getUTCHours() === 17) {
+        try {
+          await chotKpiDem(env.DB);
+        } catch (err) {
+          console.error("[kpi-0h] loi:", err instanceof Error ? err.message : String(err));
+        }
+        return;
+      }
       await runSheetSync("vi_pham_ngoai", () => syncViPhamFromSheet(env, VI_PHAM_SHEET_SYNC_ACTOR_EMAIL));
       // Tu them ngay le PH vao "Ngày loại trừ giải trình" (lib/ngayLeTuDong.ts, 2026-11-27) - 2 fetch Nager.Date, chi ghi ngay moi.
       try {

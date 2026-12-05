@@ -129,6 +129,8 @@ export interface Env {
   KHIEU_NAI_APP_URL?: string;
   KHIEU_NAI_APP_API_KEY?: string;
   KHIEU_NAI_APP?: Fetcher;
+  // API so lieu cho he thong Giam doc (routes/mucTieu.ts, 2026-12-05) - dat bang "dat-khoa dvbh MUC_TIEU_API_KEY". Thieu -> 503.
+  MUC_TIEU_API_KEY?: string;
   // Khoa "pham vi toan bo" cua API doi tac ETX (doc duoc nhat ky giai trinh ton cua MOI doi tac B2B,
   // xem lib/etxGiaiTrinhSync.ts + "API_B2B_giaitrinh v2.md") - optional vi local dev khong can goi
   // API that; thieu bien nay thi cron tu bo qua (xem syncGiaiTrinhTonB2B "MISSING_API_KEY").

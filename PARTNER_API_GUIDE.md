@@ -906,3 +906,26 @@ Tập ca = **đang tồn** + **hoàn thành từ (hôm nay giờ VN − `so_ngay
 "Bỏ trống" (luôn rỗng), "ĐÚNG SLA" (= `dung_han`), "Kỹ thuật viên" = KTV phụ trách (`ktv_trien_khai`) nếu có,
 không thì Trạm phụ trách (`ky_thuat_vien`) — từ 2026-11-05; "Độ ưu tiên" = `muc_do` (chỉ ca Odoo có). Thời gian dạng
 `YYYY-MM-DD HH:MM:SS` giờ VN. Sắp theo ID, phân trang (`pageSize` tối đa 5000).
+
+## 16. Số liệu báo cáo cho hệ thống Giám đốc (`GET /api/muc-tieu/kpi`) — thêm 2026-12-05
+
+Chỉ số liệu tổng hợp theo khu vực (không có danh sách ca / tên khách). Khoá riêng (không dùng bảng khoá đối tác ở mục trên):
+header `X-API-Key: <khoá MUC_TIEU_API_KEY>` — khoá nằm trong kho `etx87-khoa`, tên `dvbh__MUC_TIEU_API_KEY`. Sai / thiếu khoá → 401.
+
+```
+GET https://dvbh.dichvu3t.workers.dev/api/muc-tieu/kpi?thang=2026-12            (lũy kế tháng + từng ngày)
+GET https://dvbh.dichvu3t.workers.dev/api/muc-tieu/kpi?thang=2026-12&theo_ngay=0 (chỉ lũy kế tháng, nhẹ ~30 KB)
+GET https://dvbh.dichvu3t.workers.dev/api/muc-tieu/thang                         (các tháng đã chốt)
+```
+
+- `thang` bỏ trống = tháng của hôm qua. Số **chốt lúc 0h mỗi ngày** (giờ VN), mỗi đêm tính lại cả tháng; kết quả giữ đệm 5 phút.
+  Lúc 0h DVBH chưa có ca đóng sau đợt import 15h hôm trước → số của hôm qua được bù đủ ở lần chốt đêm sau.
+- Kết quả: `thang`, `da_chot`, `chot_luc`, `so_lieu_den_ngay`, `dinh_nghia` (công thức từng chỉ số), `toan_bo`, `khu_vuc[]`. Mỗi khu vực
+  (MB1…MN3, B2B MB/MN, KDDV, SCVP…; mã gốc ở `khu_vuc`, tên ngắn ở `ten_ngan`) có:
+  - `luy_ke_thang` và `luy_ke_thang_theo_nhom_ca` (`B2B` / `KRF` / `ĐMX` / `Nước khác`; `—` = khiếu nại chưa liên kết ca);
+  - `theo_ngay[]`: `{ ngay, chi_so, theo_nhom_ca }`;
+  - `ton_chot_0800`: `tong_ton`, `ton_tu_7_ngay`, `canh_bao_cap_2_ceo` (5 chỉ tiêu CEO — 1 ca có thể nằm ở nhiều chỉ tiêu) — số chốt 08:00 gần nhất.
+- Mỗi `chi_so`: `so_ca_dong_tinh_kpi`; `ty_le_24h.cu|moi`, `ty_le_sla.cu|moi` = `{ tu_so, mau_so, ty_le }` (%); `rtat_gio.cu|moi` =
+  `{ tong_gio, so_ca, trung_binh }`; `hen_120_phut` = `{ so_ca_tiep_nhan, ktv_chu_dong, da_goi_hen }`; `khieu_nai_xong_48h`; `hai_long` = null (chờ dữ liệu Odoo).
+  Tỷ lệ cộng dồn = cộng tử số / mẫu số rồi chia (không lấy trung bình các tỷ lệ).
+- 24h tính theo **giờ lịch** liên tục (bản `moi`); bản `cu` = nhóm thời gian xử lý của CRM (có loại trừ khi KH hẹn lại).

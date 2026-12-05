@@ -282,6 +282,17 @@ theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
 - Chi tiết ca (v1 cột thông tin, v2 đầu trang): khối "Khiếu nại" chỉ hiện khi ca có khiếu nại — luồng ngang Tiếp nhận → Đang xử lý → Chờ chốt kết thúc →
   Đã kết thúc (huỷ = mốc đỏ), huy hiệu "Xử lý N ngày · trong / quá 48h" hoặc "Tồn N ngày", "▾ Xem chi tiết" xổ đủ kết quả.
 
+### API số liệu cho hệ thống Giám đốc (v1.731, 05/12/2026)
+
+- `GET /api/muc-tieu/kpi?thang=YYYY-MM[&theo_ngay=0]`, khoá riêng `MUC_TIEU_API_KEY` (không cần đăng nhập), chỉ số liệu theo khu vực × nhóm ca
+  (B2B / KRF / ĐMX), lũy kế tháng + từng ngày, kèm tồn chốt 08:00 gần nhất (tổng tồn, tồn ≥ 7 ngày từ sổ chốt `khac|all`; 5 chỉ tiêu Cảnh báo tồn
+  Cấp 2 CEO từ `canh_bao_ton_daily_log`). Hướng dẫn gọi: PARTNER_API_GUIDE mục 16.
+- Bảng `kpi_ngay_khu_vuc` (ngày × khu vực × nhóm ca, chỉ tử số / mẫu số) + `kpi_chot_thang` (lần chốt, số tồn). Cron 0h VN (giờ 17 UTC thêm vào trigger
+  03:00 sẵn có — vẫn 4 trigger) tính lại CẢ THÁNG của hôm qua; tháng trước tính thêm trong 3 ngày đầu tháng hoặc khi chưa từng chốt.
+  Admin đăng nhập gọi `POST /api/muc-tieu/chot-lai?thang=` để tính lại 1 tháng.
+- Công thức giữ đúng màn gốc: 24h / SLA / RTAT = Báo cáo theo ngành (ca đóng theo ngày hoàn thành); hẹn 120' = Quản lý khảo sát (ca theo ngày tiếp
+  nhận); khiếu nại 48h = tab Khiếu nại (theo ngày kết thúc). Hài lòng = null tới khi có dữ liệu Odoo.
+
 ## 8. Lịch chạy tự động (UTC, `wrangler.smarttrade.jsonc`)
 
 | Lịch | Việc |

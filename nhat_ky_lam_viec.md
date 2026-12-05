@@ -7464,3 +7464,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: chạy 2 app trên máy — xem CLAUDE-full mục "Khiếu nại 48h". Typecheck + build 2 app.
 - Còn lại: bắn kết quả khiếu nại sang hệ của Giám đốc (để sau); hài lòng chờ dữ liệu Odoo từ 07/12; KPI tính sẵn mỗi đêm + cổng API app Mục tiêu.
 - **Đã lên bản thật** 05/12/2026 · v1.730 · commit `cbf238a`; migration 0188 smarttrade; `npm run deploy:smarttrade` (Version ID a94bf717); khoá `KHIEU_NAI_APP_API_KEY` qua `dat-khoa` (kho trước, Cloudflare sau). App Khiếu nại v1.099 deploy (Version ID 30fb8cd5). Kiểm thật: thiếu khoá → 401 cả 2 chiều; khoá thật: App Khiếu nại trả 333 khiếu nại T12 (233 có ID CRM, 222 đã kết thúc), DVBH nhận khoá App Khiếu nại (danh sách rỗng, không ghi). Bảng `khieu_nai_ca` trên bản thật còn trống tới khi có thao tác bên App Khiếu nại hoặc bấm "Kiểm tra".
+
+## 2026-12-05 — v1.731: API số liệu báo cáo cho hệ thống Giám đốc
+
+- Yêu cầu (nguyên văn): "tôi cần 1 API để bên hệ thống của giám đốc gọi và kéo tất cả các thông tin báo cáo này"; chọn: thêm số từng ngày, tồn = số chốt
+  08:00 gần nhất, "chỉ cần theo khu vực và chốt vào 0 giờ sáng hàng ngày", "không cần chi tiết chỉ cần số liệu".
+- Đã làm: bảng chốt KPI ngày × khu vực × nhóm ca (migration 0189), chốt 0h mỗi đêm (giờ 17 UTC thêm vào trigger 03:00 sẵn có, vẫn 4 trigger),
+  `GET /api/muc-tieu/kpi` (khoá `MUC_TIEU_API_KEY` qua `dat-khoa`), hướng dẫn gọi ở PARTNER_API_GUIDE mục 16.
+- Kiểm thử: xem CLAUDE-full mục "API số liệu cho hệ thống Giám đốc". Typecheck + build.
+- Còn lại: hài lòng (chờ Odoo); số liệu có từ lần chốt 0h đầu tiên sau deploy (tháng 12 + tháng 11).

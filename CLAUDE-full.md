@@ -970,3 +970,13 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - Kiểm thử local (wrangler dev 2 app, khoá thử chỉ trên máy): API chỉ đọc App Khiếu nại thiếu / sai khoá → 401, thiếu tham số → 400, theo tháng trả đúng cột;
   DVBH "Kiểm tra" kéo 16 khiếu nại; bắn sang: khoá sai 401, thân sai 400, ghi 2, bản cũ không đè; báo cáo 2 đã kết thúc / 1 xong ≤ 48h;
   đồng bộ khi mở ca lần 2 trong 60 giây → bỏ qua; giao diện tab + khối chi tiết ca (1440px, 390px không tràn ngang).
+
+## API số liệu cho hệ thống Giám đốc (v1.731, 2026-12-05)
+
+- Mã: migration `0189_kpi_ngay_khu_vuc.sql`; `lib/kpiNgay.ts` (`chotKpiThang` 3 câu GROUP BY ngày × khu vực × nhóm ca rồi xoá + ghi lại cả tháng;
+  `docTonChot0800`; `chotKpiDem` cho cron; `docKpiThangApi` gộp 2 mã B2B cũ / mới, tên ngắn, thứ tự khu vực cố định, `DINH_NGHIA_KPI`);
+  `routes/mucTieu.ts` (`/api/muc-tieu/kpi`, `/thang` khoá `MUC_TIEU_API_KEY` so khớp thời gian hằng số, đệm Cache API 5 phút; `/chot-lai` Admin).
+  Mount TRƯỚC `phamViMiddleware`. Cron: `VI_PHAM_SHEET_SYNC_CRON` = "0 17,20 * * *" ở CẢ 2 wrangler config; nhánh giờ 17 UTC chỉ chốt KPI rồi return
+  (tránh archive ngày 1 chạy 2 lần).
+- Kiểm thử local (khoá thử chỉ trên máy): chốt lại không đăng nhập 401, Admin chốt tháng 07/2026 = 228 dòng; không khoá 401; tháng sai 400; kết quả có
+  đủ khu vực / nhóm ca / từng ngày / tồn; `theo_ngay=0` ~26 KB so với ~250 KB.
