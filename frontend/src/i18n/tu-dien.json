@@ -15330,5 +15330,8 @@
   "MT chịu phí": ["MT bears cost","MT menanggung biaya"],
   "TỔNG": ["TOTAL","TOTAL"],
   "1. Phạm vi": ["1. Scope","1. Cakupan"],
-  "Chưa có dữ liệu": ["No data yet","Belum ada data"]
+  "Chưa có dữ liệu": ["No data yet","Belum ada data"],
+  "Lọc thêm": ["More filters","Filter lainnya"],
+  "Gán kho vào Tồn kho MB / MN ngay trên từng dòng": ["Assign warehouses to MB / MN stock on each row","Tetapkan gudang ke stok MB / MN di setiap baris"],
+  "Mục cấu hình": ["Settings items","Item pengaturan"]
 }

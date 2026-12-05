@@ -616,7 +616,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   bảng xem trước trong popup, bảng phụ trong hồ sơ / chi tiết ca.
   Đánh giá lần 2 (05/12/2026) ra 20 điểm, kế hoạch 5 đợt D–H. Đợt D (v1.726): nút / huy hiệu viên thuốc, icon nét thay emoji trên nút, ô chọn iOS cho mọi chọn
   chế độ 2–4 lựa chọn, màu biểu đồ hệ thống iOS + "Chưa có dữ liệu", thẻ số bỏ vạch màu trái. Còn: E (công cụ lên trên / tác động xuống thanh việc từng màn),
-  F (6 bộ lọc chọn 1 còn sót ở Tranh chấp, Khảo sát), G (gom 18 thẻ số Quản lý tồn — chờ duyệt demo), H (bảng ma trận theo ngày / tiêu đề 2 tầng).
+  F (6 bộ lọc chọn 1 còn sót ở Tranh chấp, Khảo sát). Đợt E (v1.727): bộ lọc của màn lên dải 2 (chính) + "≡ Lọc thêm" (phụ), bảng chính
+  của tab báo cáo lên dải trên, nút tác động của tab con xuống thanh việc, Settings chuyển mục cấu hình sang cột 2. Còn, G (gom 18 thẻ số Quản lý tồn — chờ duyệt demo), H (bảng ma trận theo ngày / tiêu đề 2 tầng).
 - Giai đoạn 4 (chưa làm): kiểm tay đủ bảng kiểm rồi mới gỡ giao diện cũ + cờ Mới / Cũ + gam màu cá nhân.
 - Giai đoạn sau: bảng dùng chung kiểu kit (vẫn phân trang / lọc phía server), rồi chuyển từng module (Quản lý tồn → Chi tiết ca → Khảo sát → Tranh chấp …),
   cuối cùng gỡ bản cũ + cờ khi bảng kiểm đạt 100%.

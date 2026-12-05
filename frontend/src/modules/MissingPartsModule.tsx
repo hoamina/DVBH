@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { LocTren } from "../components/LocTren";
 import { BangMay } from "../components/ui/BangMay";
 import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { ThanhViec } from "../components/ThanhViec";
@@ -383,7 +384,7 @@ function LinhKienThieuTab({ rows, isLoading }: { rows: LinhKienThieuRow[]; isLoa
             )}
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <LocTren className="flex items-center gap-2">
           {/* GĐ3 (v1.712): khung mới -> "Đồng bộ PO" ở thanh việc đáy */}
           {!KHUNG_MOI && (
           <Btn size="sm" variant="ghost" onClick={dongBoPo} disabled={syncingPo || isSyncing}>
@@ -409,7 +410,7 @@ function LinhKienThieuTab({ rows, isLoading }: { rows: LinhKienThieuRow[]; isLoa
           />
           <Btn size="sm" variant="ghost" onClick={xuatExcel}>
             {tr("⬇ Xuất Excel")}</Btn>
-        </div>
+        </LocTren>
       </div>
       {tonKho && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
@@ -447,6 +448,7 @@ function LinhKienThieuTab({ rows, isLoading }: { rows: LinhKienThieuRow[]; isLoa
         isLoading={isLoading}
         rowKey={(r) => r.ma_lk}
         onRowClick={(r) => moHoSo?.(r.ma_lk, r.ten_lk)}
+        chinh
         storageKey="missing-parts-lk-thieu"
         tieuDe={tr("Linh kiện đang thiếu")}
         emptyText={enriched.length === 0 ? tr("Không có linh kiện nào đang thiếu.") : tr("Không tìm thấy linh kiện phù hợp.")}
@@ -932,7 +934,7 @@ export function MissingPartsModule({
               <div className="font-display font-bold text-sm">{tr("Báo cáo linh kiện tồn theo")} {REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label.toLowerCase()}</div>
               <div className="text-xs text-[var(--ink-400)] mt-0.5">{tr("Bấm vào 1 ô số để lọc thẳng xuống danh sách chi tiết.")}</div>
             </div>
-            <div className="flex items-center gap-2">
+            <LocTren className="flex items-center gap-2">
               <Select value={reportDim} onChange={setReportDim} options={REPORT_DIM_OPTIONS} />
               <Btn
                 variant="ghost"
@@ -947,13 +949,14 @@ export function MissingPartsModule({
                 }
               >
                 {tr("⬇ Xuất Excel")}</Btn>
-            </div>
+            </LocTren>
           </div>
           {/* Đợt C (v1.720): bảng dùng chung + dòng tổng theo dòng sau lọc cột ("Số mã linh kiện" không cộng được -> —); bấm số = mở danh sách */}
           <BangMay<(typeof sortedKhuVucRows)[number] & { tong?: boolean }>
             key={reportDim}
             rows={sortedKhuVucRows}
             rowKey={(r) => r.nhom}
+            chinh
             storageKey="missing-parts-bao-cao"
             tieuDe={REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label}
             soDongTrang={50}

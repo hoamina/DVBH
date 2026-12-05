@@ -1,4 +1,5 @@
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
+import { LocTren, LocPhu } from "../components/LocTren";
 import { useThangHopLe } from "../lib/thangHopLe";
 import { dl } from "../lib/banDichDuLieu";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -1026,13 +1027,17 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
           </div>
         );
       })()}
-      {KHUNG_MOI && (canSurvey || (isLead && effectiveView === "danh-sach" && tab === "can-khao-sat")) && (
+      {KHUNG_MOI && (canSurvey || effectiveView === "bao-cao" || (isLead && effectiveView === "danh-sach" && tab === "can-khao-sat")) && (
         <ThanhViec
           buoc={visibleViews.find((v) => v.key === effectiveView)?.label ?? tr("Quản lý khảo sát")}
           vaiTro={role ?? undefined}
           moTa={tr("Gọi lần lượt theo hàng đợi — ghi kết quả ngay sau mỗi cuộc")}
           chinh={canSurvey ? { label: tr("🎧 Vào chế độ gọi"), title: tr("🎧 Vào chế độ gọi khảo sát"), onClick: () => setWorkspaceOpen(true) } : null}
-          phu={effectiveView === "danh-sach" && tab === "can-khao-sat" && isLead ? [{ label: tr("⇄ Gán CSKH hàng loạt"), onClick: () => setBulkAssignOpen(true) }] : []}
+          phu={[
+            // Đợt E (v1.727): "Cập nhật báo cáo" xuống thanh việc ở tab Báo cáo
+            ...(effectiveView === "bao-cao" ? [{ label: isRefreshingReport ? tr("⏳ Đang cập nhật...") : tr("🔄 Cập nhật báo cáo"), onClick: () => { if (!isRefreshingReport) void refreshReport(); } }] : []),
+            ...(effectiveView === "danh-sach" && tab === "can-khao-sat" && isLead ? [{ label: tr("⇄ Gán CSKH hàng loạt"), onClick: () => setBulkAssignOpen(true) }] : []),
+          ]}
         />
       )}
 
@@ -1041,9 +1046,11 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
       {effectiveView === "bao-cao" ? (
         <div className="mt-4">
           <div className="flex items-center gap-3 mb-4">
+            {!KHUNG_MOI && (
             <Btn size="sm" onClick={refreshReport} disabled={isRefreshingReport}>
               {isRefreshingReport ? tr("⏳ Đang cập nhật...") : tr("🔄 Cập nhật báo cáo")}
             </Btn>
+            )}
             <span className="text-xs text-[var(--ink-400)]">
               {reportLastUpdated
                 ? tr("Cập nhật lần cuối: {0} {1}", reportLastUpdated.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }), reportLastUpdated.toLocaleDateString("vi-VN"))
@@ -1162,7 +1169,7 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                 {tr("⬇ Xuất Excel")}</Btn>
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap mb-3">
+            <LocTren className="flex items-center gap-2 flex-wrap mb-3">
               <Select
                 value={reportDim}
                 onChange={(v) => {
@@ -1174,17 +1181,22 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                   ...(tinhFilter ? [{ value: "quan_huyen", label: nhanDimBaoCao("quan_huyen") }] : []),
                 ]}
               />
+              <LocPhu dangLoc={!!tinhFilter}>
               <TinhHuyenFilterControl
                 tinh={tinhFilter}
                 quanHuyen={quanHuyenFilter}
                 onTinhChange={setTinhFilter}
                 onQuanHuyenChange={setQuanHuyenFilter}
               />
+              </LocPhu>
+              <LocPhu dangLoc={!!ktvFilter}>
               <Select
                 value={ktvFilter}
                 onChange={setKtvFilter}
                 options={[{ value: "", label: tr("Tất cả KTV") }, ...(khuVucOptions?.kyThuatVien ?? []).map((k) => ({ value: k, label: k }))]}
               />
+              </LocPhu>
+              <LocPhu dangLoc={!!nguonCrmFilter}>
               <Select seg
                 value={nguonCrmFilter}
                 onChange={(v) => {
@@ -1197,6 +1209,8 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                   { value: "crm_krf", label: "CRM KRF" },
                 ]}
               />
+              </LocPhu>
+              <LocPhu dangLoc={!!nguoiKhaoSatFilter}>
               {isLead && (
                 <Select
                   value={nguoiKhaoSatFilter}
@@ -1204,12 +1218,14 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                   options={[{ value: "", label: tr("Tất cả CSKH khảo sát") }, ...(cskhList?.rows ?? []).map((u) => ({ value: u.email, label: u.ten ?? u.email }))]}
                 />
               )}
+              </LocPhu>
               <input
                 type="month"
                 value={thangReport}
                 onChange={(e) => setThangReport(e.target.value)}
                 className="focus-ring border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm"
               />
+              <LocPhu dangLoc={!!ngayGoiTuReport || !!ngayGoiDenReport}>
               <div className="flex flex-wrap items-center gap-1">
                 <span className="text-xs text-[var(--ink-400)]">{tr("Từ ngày")}</span>
                 <input
@@ -1247,7 +1263,8 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                     {tr("✖ Xóa lọc ngày")}</button>
                 )}
               </div>
-            </div>
+              </LocPhu>
+            </LocTren>
 
             <div className="overflow-x-auto">
               <table className="dense w-full text-sm">
@@ -1530,7 +1547,7 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
 
           {bulkAssignOpen && <BulkAssignModal onClose={() => setBulkAssignOpen(false)} canKhaoSatRows={canKhaoSatRows} onDataChanged={refetchCandidates} />}
 
-          <div className="flex items-center gap-4 mb-3 flex-wrap bg-slate-50 p-2.5 rounded-lg border border-[var(--line)]">
+          <LocTren className="flex items-center gap-4 mb-3 flex-wrap bg-slate-50 p-2.5 rounded-lg border border-[var(--line)]">
             {(tab === "can-khao-sat" || tab === "qua-han-khao-sat" || tab === "lich-su-khao-sat") && (
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-semibold text-[var(--ink-600)]">{tr("Tháng:")}</span>
@@ -1563,6 +1580,7 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
               />
             </div>
 
+            <LocPhu dangLoc={!!localKtvFilter}>
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-semibold text-[var(--ink-600)]">{tr("KTV trong danh sách:")}</span>
               <Select
@@ -1574,7 +1592,9 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                 ]}
               />
             </div>
+            </LocPhu>
 
+            <LocPhu dangLoc={!!localLoaiLoiFilter}>
             {tab !== "lich-su-khao-sat" && (
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-semibold text-[var(--ink-600)]">{tr("Loại lỗi nghi ngờ:")}</span>
@@ -1588,7 +1608,9 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                 />
               </div>
             )}
+            </LocPhu>
 
+            <LocPhu dangLoc={coGiaiTrinhFilter}>
             {(tab === "cho-qc" || tab === "da-xu-ly" || tab === "vi-pham-da-chot") && (
               <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-600)] cursor-pointer">
                 <input
@@ -1598,7 +1620,9 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                 />
                 {tr("Danh sách đã có giải trình vi phạm")}</label>
             )}
+            </LocPhu>
 
+            <LocPhu dangLoc={!!localPhanLoaiFilter}>
             {(tab === "can-khao-sat" || tab === "qua-han-khao-sat") && (
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-semibold text-[var(--ink-600)]">{tr("Phân loại:")}</span>
@@ -1614,7 +1638,9 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                 />
               </div>
             )}
+            </LocPhu>
 
+            <LocPhu dangLoc={!!localKetQuaFilter}>
             {tab === "lich-su-khao-sat" && (
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-semibold text-[var(--ink-600)]">{tr("Kết quả cuộc gọi:")}</span>
@@ -1628,7 +1654,9 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                 />
               </div>
             )}
+            </LocPhu>
 
+            <LocPhu dangLoc={!!localNguoiGoiFilter}>
             {tab === "lich-su-khao-sat" && (
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-semibold text-[var(--ink-600)]">{tr("Người gọi:")}</span>
@@ -1642,7 +1670,9 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                 />
               </div>
             )}
+            </LocPhu>
 
+            <LocPhu dangLoc={!!localLoaiKhaoSatFilter}>
             {tab === "lich-su-khao-sat" && (
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-semibold text-[var(--ink-600)]">{tr("Loại khảo sát:")}</span>
@@ -1656,7 +1686,9 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                 />
               </div>
             )}
+            </LocPhu>
 
+            <LocPhu dangLoc={!!localNgayTuFilter || !!localNgayDenFilter}>
             <div className="flex items-center gap-1.5">
               {/* CHOT 2026-08-05: 1 filter dung chung nhung loc theo 2 truong KHAC NHAU tuy tab (xem
                   filteredRows/filteredGroupedViPham/filteredCallHistory ben tren) - "Can khao sat"/
@@ -1679,6 +1711,7 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                 className="px-2 py-1 text-xs border border-[var(--line)] rounded bg-white text-[var(--ink-800)] focus:outline-none focus:border-[var(--ocean-500)]"
               />
             </div>
+            </LocPhu>
 
             {(localKtvFilter || localLoaiLoiFilter || localPhanLoaiFilter || localNgayTuFilter || localNgayDenFilter || localThangViPhamFilter || localIdFilter || localKetQuaFilter || localNguoiGoiFilter || localLoaiKhaoSatFilter || coGiaiTrinhFilter) && (
               <button
@@ -1708,7 +1741,7 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
               )}
               {!KHUNG_MOI && nutExcelKs}
             </div>
-          </div>
+          </LocTren>
           {tab === "qua-han-khao-sat" && (
             <div className="text-xs text-[var(--ink-400)] mb-2">{tr("Ca đã hoàn thành quá 3 ngày mà chưa khảo sát — có thể gọi hoặc bỏ qua nếu đã quá muộn.")}</div>
           )}

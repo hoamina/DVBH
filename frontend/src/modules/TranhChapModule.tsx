@@ -1,4 +1,5 @@
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
+import { LocTren, LocPhu } from "../components/LocTren";
 import { BangMay, type CotMay } from "../components/ui/BangMay";
 import { dl } from "../lib/banDichDuLieu";
 import { useState, useMemo, useEffect } from "react";
@@ -1198,7 +1199,7 @@ export function TranhChapModule({
             {tr("Ca có")} <b>{tr("\"Nghi ngờ tranh chấp\"")}</b>  {tr("(điền bởi CRM khi đóng ca) hoặc")} <b>{tr("đã xác nhận thuộc diện \"Theo dõi đổi trả\"")}</b>{tr(", nhưng")} <b>{tr("chưa từng tạo tiến trình xử lý")}</b>{tr(". Sắp theo số ngày chờ giảm dần — ưu tiên xử lý ca chờ lâu nhất.")}</div>
           {/* GĐ3 (v1.711, khung Apple mới): bộ lọc + "Tải danh sách chi tiết" lên dải công cụ bảng; "Import tranh chấp theo ID" ở thanh việc đáy. */}
           {!KHUNG_MOI && (
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          <LocTren className="flex items-center gap-2 flex-wrap mb-4">
             {locChoXuLy}
             {canImportTranhChap && (
               <Btn variant="ghost" size="sm" onClick={() => setShowImport((v) => !v)}>
@@ -1208,7 +1209,7 @@ export function TranhChapModule({
             <Btn variant="subtle" size="sm" onClick={handleExport} disabled={isExporting} className={canImportTranhChap ? "" : "ml-auto"}>
               {isExporting ? tr("📥 Đang tải...") : tr("📥 Tải danh sách chi tiết")}
             </Btn>
-          </div>
+          </LocTren>
           )}
           {KHUNG_MOI && canImportTranhChap && (
             <ThanhViec
@@ -1401,12 +1402,12 @@ export function TranhChapModule({
         <div className="mt-4">
           <div className="text-sm text-[var(--ink-600)] mb-4">
             {tr("Tất cả tiến trình tranh chấp có phân loại")} <b>"{DOI_MAY_PHAN_LOAI}"</b>  {tr("— nhóm rủi ro cao cần theo dõi sát (chi phí đổi máy, ảnh hưởng tồn kho).")}</div>
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          <LocTren className="flex items-center gap-2 flex-wrap mb-4">
             <KhuVucFilterControl value={dmKhuVuc} onChange={(v) => { setDmKhuVuc(v); setDmPage(1); }} options={khuVucSelectOptions} myAreas={myAreas} />
-            <MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={dmTinh} onChange={(v) => { setDmTinh(v); setDmPage(1); }} options={tinhSelectOptions} />
-            <MultiSelectFilter label={tr("Nhóm KH")} value={dmNhomKh} onChange={(v) => { setDmNhomKh(v); setDmPage(1); }} options={nhomKhSelectOptions} />
+            <LocPhu dangLoc={!!dmTinh}><MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={dmTinh} onChange={(v) => { setDmTinh(v); setDmPage(1); }} options={tinhSelectOptions} /></LocPhu>
+            <LocPhu dangLoc={!!dmNhomKh}><MultiSelectFilter label={tr("Nhóm KH")} value={dmNhomKh} onChange={(v) => { setDmNhomKh(v); setDmPage(1); }} options={nhomKhSelectOptions} /></LocPhu>
             <IdSerialSearchInput value={dmIdSearch} onChange={(v) => { setDmIdSearch(v); setDmPage(1); }} />
-          </div>
+          </LocTren>
 
           <div className="flex flex-wrap gap-3 mb-4">
             <StatCard label={tr("Đang mở")} value={dmStats?.dangMo ?? 0} tone="ocean" active={dmTrangThai === "" && dmHan === ""} onClick={() => resetDmFilterTo({})} />
@@ -1501,7 +1502,7 @@ export function TranhChapModule({
           <div className="text-sm text-[var(--ink-600)] mb-4">
             {tr("Ca tranh chấp, khiếu nại chưa được tiếp nhận xử lý quá {0} ngày kể từ khi hoàn thành — đã rời khỏi \"Chờ xử lý\" và không tính vào số đếm. Mở ca để tiếp nhận nếu vẫn cần xử lý.", bqData?.soNgay ?? 60)}
           </div>
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          <LocTren className="flex items-center gap-2 flex-wrap mb-4">
             <KhuVucFilterControl value={bqKhuVuc} onChange={(v) => { setBqKhuVuc(v); setBqPage(1); }} options={khuVucSelectOptions} myAreas={myAreas} />
             <IdSerialSearchInput
               value={bqIdSearch}
@@ -1511,7 +1512,7 @@ export function TranhChapModule({
               }}
             />
             {bqData?.vuotTran && <span className="text-xs text-[var(--amber-500)]">{tr("Chỉ hiện 2000 ca mới nhất — lọc khu vực / tìm ID để xem ca cũ hơn.")}</span>}
-          </div>
+          </LocTren>
           <PaginatedTable
             columns={bqColumns}
             rows={bqRowsSorted.slice((bqPage - 1) * 20, bqPage * 20)}
@@ -1537,10 +1538,10 @@ export function TranhChapModule({
           <div className="text-sm text-[var(--ink-600)] mb-4">
             Ca do <b>{tr("AI phát hiện")}</b>  {tr("có khả năng là tranh chấp (")}<code className="font-mono text-xs">nghi_ngo_tranh_chap = 2</code>{tr(") nhưng")} <b>{tr("chưa được con người xác nhận")}</b>{tr(". Bấm")}{" "}
             <b>{tr("\"Đúng là tranh chấp\"")}</b>  {tr("để chuyển ca sang danh sách \"Chờ xử lý\" như bình thường, hoặc")} <b>{tr("\"Không phải tranh chấp\"")}</b>  {tr("để loại bỏ vĩnh viễn (ca sẽ không hiện lại ở đây kể cả khi AI phát hiện lại).")}</div>
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          <LocTren className="flex items-center gap-2 flex-wrap mb-4">
             <KhuVucFilterControl value={aiKhuVuc} onChange={(v) => { setAiKhuVuc(v); setAiPage(1); }} options={khuVucSelectOptions} myAreas={myAreas} />
-            <MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={aiTinh} onChange={(v) => { setAiTinh(v); setAiPage(1); }} options={tinhSelectOptions} />
-            <MultiSelectFilter label={tr("Nhóm KH")} value={aiNhomKh} onChange={(v) => { setAiNhomKh(v); setAiPage(1); }} options={nhomKhSelectOptions} />
+            <LocPhu dangLoc={!!aiTinh}><MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={aiTinh} onChange={(v) => { setAiTinh(v); setAiPage(1); }} options={tinhSelectOptions} /></LocPhu>
+            <LocPhu dangLoc={!!aiNhomKh}><MultiSelectFilter label={tr("Nhóm KH")} value={aiNhomKh} onChange={(v) => { setAiNhomKh(v); setAiPage(1); }} options={nhomKhSelectOptions} /></LocPhu>
             <IdSerialSearchInput
               value={aiIdSearch}
               onChange={(v) => {
@@ -1548,7 +1549,7 @@ export function TranhChapModule({
                 setAiPage(1);
               }}
             />
-          </div>
+          </LocTren>
           <PaginatedTable
             columns={choXacNhanAiColumns}
             rows={aiData?.rows ?? []}
@@ -1604,10 +1605,10 @@ export function TranhChapModule({
             <Btn size="sm" variant={ddSubView === "da-xac-nhan" ? "primary" : "ghost"} onClick={() => setDdSubView("da-xac-nhan")}>
               {tr("Đã xác nhận")}</Btn>
           </div>
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          <LocTren className="flex items-center gap-2 flex-wrap mb-4">
             <KhuVucFilterControl value={ddKhuVuc} onChange={(v) => { setDdKhuVuc(v); setDdPage(1); }} options={khuVucSelectOptions} myAreas={myAreas} />
-            <MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={ddTinh} onChange={(v) => { setDdTinh(v); setDdPage(1); }} options={tinhSelectOptions} />
-            <MultiSelectFilter label={tr("Nhóm KH")} value={ddNhomKh} onChange={(v) => { setDdNhomKh(v); setDdPage(1); }} options={nhomKhSelectOptions} />
+            <LocPhu dangLoc={!!ddTinh}><MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={ddTinh} onChange={(v) => { setDdTinh(v); setDdPage(1); }} options={tinhSelectOptions} /></LocPhu>
+            <LocPhu dangLoc={!!ddNhomKh}><MultiSelectFilter label={tr("Nhóm KH")} value={ddNhomKh} onChange={(v) => { setDdNhomKh(v); setDdPage(1); }} options={nhomKhSelectOptions} /></LocPhu>
             <IdSerialSearchInput
               value={ddIdSearch}
               onChange={(v) => {
@@ -1615,7 +1616,7 @@ export function TranhChapModule({
                 setDdPage(1);
               }}
             />
-          </div>
+          </LocTren>
           {ddSubView === "cho-danh-gia" ? (
             <>
               <PaginatedTable
@@ -1674,10 +1675,10 @@ export function TranhChapModule({
         <div className="mt-4">
           <div className="text-sm text-[var(--ink-600)] mb-4">
             {tr("Các ca có")} <b>{tr("luồng mail đổi trả")}</b> (CC <span className="font-mono">theodoidoimay@gmail.com</span>{tr("): Phát sinh → Karofi tiếp nhận → Đề xuất đổi → Duyệt → Giao xử lý → SO/DO → Mở ca đổi → Đổi trả thành công. Bấm 1 dòng để mở ca ở tab")} <b>{tr("\"Đổi trả\"")}</b>  {tr("(kết thúc luồng, gán ca đổi thủ công).")}</div>
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          <LocTren className="flex items-center gap-2 flex-wrap mb-4">
             <KhuVucFilterControl value={ldKhuVuc} onChange={(v) => { setLdKhuVuc(v); setLdPage(1); }} options={khuVucSelectOptions} myAreas={myAreas} />
-            <MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={ldTinh} onChange={(v) => { setLdTinh(v); setLdPage(1); }} options={tinhSelectOptions} />
-            <MultiSelectFilter label={tr("Nhóm KH")} value={ldNhomKh} onChange={(v) => { setLdNhomKh(v); setLdPage(1); }} options={nhomKhSelectOptions} />
+            <LocPhu dangLoc={!!ldTinh}><MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={ldTinh} onChange={(v) => { setLdTinh(v); setLdPage(1); }} options={tinhSelectOptions} /></LocPhu>
+            <LocPhu dangLoc={!!ldNhomKh}><MultiSelectFilter label={tr("Nhóm KH")} value={ldNhomKh} onChange={(v) => { setLdNhomKh(v); setLdPage(1); }} options={nhomKhSelectOptions} /></LocPhu>
             <Select seg
               value={ldTrangThai}
               onChange={(v) => { setLdTrangThai(v); setLdPage(1); }}
@@ -1687,11 +1688,13 @@ export function TranhChapModule({
                 { value: "", label: tr("Tất cả") },
               ]}
             />
+            <LocPhu dangLoc={!!ldBuoc}>
             <Select
               value={ldBuoc}
               onChange={(v) => { setLdBuoc(v); setLdPage(1); }}
               options={[{ value: "", label: tr("Tất cả bước") }, ...Object.entries(TRANG_THAI_LUONG).map(([value, x]) => ({ value, label: x.label }))]}
             />
+            </LocPhu>
             <IdSerialSearchInput
               value={ldIdSearch}
               onChange={(v) => {
@@ -1699,7 +1702,7 @@ export function TranhChapModule({
                 setLdPage(1);
               }}
             />
-          </div>
+          </LocTren>
           {ldData?.error && <div className="text-xs text-red-600 italic mb-2">{tr("Không tải được dữ liệu từ hệ Theo dõi đổi máy (")}{ldData.error}).</div>}
           <PaginatedTable
             columns={luongDoiTraColumns}
@@ -1720,10 +1723,11 @@ export function TranhChapModule({
         </div>
       ) : (
         <div className="mt-4">
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          <LocTren className="flex items-center gap-2 flex-wrap mb-4">
             <KhuVucFilterControl value={ttKhuVuc} onChange={(v) => { setTtKhuVuc(v); setTtPage(1); }} options={khuVucSelectOptions} myAreas={myAreas} />
-            <MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={ttTinh} onChange={(v) => { setTtTinh(v); setTtPage(1); }} options={tinhSelectOptions} />
-            <MultiSelectFilter label={tr("Nhóm KH")} value={ttNhomKh} onChange={(v) => { setTtNhomKh(v); setTtPage(1); }} options={nhomKhSelectOptions} />
+            <LocPhu dangLoc={!!ttTinh}><MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={ttTinh} onChange={(v) => { setTtTinh(v); setTtPage(1); }} options={tinhSelectOptions} /></LocPhu>
+            <LocPhu dangLoc={!!ttNhomKh}><MultiSelectFilter label={tr("Nhóm KH")} value={ttNhomKh} onChange={(v) => { setTtNhomKh(v); setTtPage(1); }} options={nhomKhSelectOptions} /></LocPhu>
+            <LocPhu dangLoc={!!ttPhanLoai || !!ttMucDo}>
             <Select
               value={ttPhanLoai}
               onChange={(v) => { setTtPhanLoai(v); setTtPage(1); }}
@@ -1734,6 +1738,7 @@ export function TranhChapModule({
               onChange={(v) => { setTtMucDo(v); setTtPage(1); }}
               options={[{ value: "", label: tr("Tất cả mức độ") }, ...MUC_DO_OPTIONS]}
             />
+            </LocPhu>
             <Select
               value={ttTrangThai}
               onChange={(v) => { setTtTrangThai(v); setTtPage(1); }}
@@ -1744,7 +1749,10 @@ export function TranhChapModule({
                 { value: Object.keys(TRANG_THAI_LABELS).join(","), label: tr("Tất cả (gồm đã đóng)") },
               ]}
             />
+            <LocPhu dangLoc={!!ttHan}>
             <Select value={ttHan} onChange={(v) => { setTtHan(v); setTtPage(1); }} options={HAN_OPTIONS} />
+            </LocPhu>
+            <LocPhu dangLoc={!!ttNguoiDangXuLy}>
             <Select
               value={ttNguoiDangXuLy}
               onChange={(v) => {
@@ -1777,6 +1785,7 @@ export function TranhChapModule({
                 ]}
               />
             )}
+            </LocPhu>
             <Btn
               variant={ttCuaToi ? "primary" : "ghost"}
               size="sm"
@@ -1793,7 +1802,7 @@ export function TranhChapModule({
                 setTtPage(1);
               }}
             />
-          </div>
+          </LocTren>
 
           {/* CHOT 2026-08-06: them "active" (dong bo voi tab "Cho xu ly" o tren) - truoc bam vao 1 the
               o day khong co phan hoi thi giac nao cho biet dang loc theo tieu chi nao. */}

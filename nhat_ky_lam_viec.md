@@ -7408,3 +7408,20 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Chưa kiểm được màu biểu đồ có dữ liệu trên màn thật (local không có số liệu biểu đồ) — xem lại trên bản thật.
 - Còn lại: Đợt E, F, G (chờ duyệt demo), H; 3 câu hỏi chờ chủ hệ thống (dòng tổng đầu / cuối, gom thẻ Quản lý tồn, thanh việc cho màn báo cáo).
 - **Đã lên bản thật** 05/12/2026 · v1.726 · commit `bb98443`; `npm run deploy:smarttrade` (Version ID e92efaa5); `/`, `/dashboard`, `/backlog` trả 200.
+
+## 2026-12-05 (5) — v1.727 · Chuẩn hoá giao diện Apple — Đợt E: công cụ lên trên, tác động xuống dưới
+
+- Yêu cầu nguyên văn: "Làm Đợt E".
+- Đã làm (Who: mọi người dùng giao diện mới; Where: 15 màn; Why: luật chủ hệ thống 03–04/12 — tìm / lọc ở thanh trên, tác động ở thanh việc đáy; đánh giá lần 2 thấy
+  bộ lọc vẫn thành khối giữa trang, 12 bảng báo cáo không lên dải trên, nút tác động nằm trong thẻ; What/How: bản cũ giữ nguyên):
+  - `LocTren` / `LocPhu`: bộ lọc chính lên dải 2, bộ lọc phụ vào "≡ Lọc thêm (n)" (tấm trượt); điện thoại vẽ tại chỗ. Áp cho FilterBar (Tổng quát, Doanh thu),
+    Lũy kế, Tranh chấp 7 tab, Khảo sát (Báo cáo, Danh sách, Theo dõi KTV loại trừ), Nạp gas, Ca lặp, Danh sách tổng, Sửa DT, BC KPIs tháng, Users.
+  - 14 bảng báo cáo chính (`BangMay chinh`) + hàng công cụ thẻ (nhóm theo, tìm, Excel) lên dải trên.
+  - `useViecThem`: Đặt lõi hàng loạt, Thêm HĐ thủ công, Đồng bộ đơn hóa đơn, Đồng bộ tồn kho, Cập nhật báo cáo xuống thanh việc; Cấu hình kho có thanh việc.
+  - Settings: mục cấu hình sang cột 2 (`MucConHoacTab`), tên bảng = tên mục. Icon nét thêm cho 🛒 / ⇄.
+- Kiểm thử (worker local + bản build, 1440px): Settings 17 mục ở cột 2, không còn tab trong trang, dải trên "LỜI CHÀO 10 dòng", thanh việc + Thêm GIF / lời chào;
+  Tổng quát: dải 2 = Khu vực, Tháng/Tuần, kỳ, ≡ Lọc thêm, Nhóm theo, Excel, tên bảng pivot; Lọc thêm mở tấm (Hãng / Model / Ngành), chọn 1 hãng -> nút "Lọc thêm 1",
+  xoá -> về 0; Tranh chấp › Quản lý tiến trình: 0 ô chọn còn giữa trang; Khảo sát Báo cáo: thanh việc có "Cập nhật báo cáo"; QL NSKX: "Đặt lõi hàng loạt" ở thanh
+  việc, không còn trong trang. Bản cũ: Settings tab + "+ Thêm lý do" tại chỗ, Lũy kế 13 ô lọc + Xóa lọc tại chỗ, không có "Lọc thêm". 390px: 7 màn không tràn,
+  bộ lọc vẽ tại chỗ, thanh việc sát đáy. Typecheck + build; `--so-sanh` = Đủ 100%.
+- Còn lại: tiêu đề thẻ trùng tên bảng ở vài màn báo cáo, tiêu đề lặp trên điện thoại (khung chung) — để đợt sau; Đợt F, G (chờ duyệt demo), H.

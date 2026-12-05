@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { LocTren } from "../components/LocTren";
 import { BangMay } from "../components/ui/BangMay";
 import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
@@ -479,11 +480,11 @@ export function BaoCaoViPhamModule({ openCase, headerExtra }: { openCase: (id: s
       {tab === "da-chieu" && (
         <Card className="p-4">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-            <div className="flex items-center gap-2">
+            <LocTren className="flex items-center gap-2">
               <div className="font-display font-bold text-sm">{tr("Phân tích theo")}</div>
               <Select value={nhom} onChange={setNhom} options={NHOM_OPTIONS} />
-            </div>
-            <Btn
+            </LocTren>
+            <LocTren className="contents"><Btn
               variant="ghost"
               size="sm"
               onClick={() =>
@@ -508,13 +509,14 @@ export function BaoCaoViPhamModule({ openCase, headerExtra }: { openCase: (id: s
                 )
               }
             >
-              {tr("⬇ Xuất Excel")}</Btn>
+              {tr("⬇ Xuất Excel")}</Btn></LocTren>
           </div>
           {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột; ô màu nhiệt giữ dạng viên trong ô */}
           <BangMay<DaChieuRow>
             key={nhom}
             rows={daChieu?.rows ?? []}
             rowKey={(r) => r.nhom}
+            chinh
             storageKey="bao-cao-vi-pham-da-chieu"
             tieuDe={tr("Phân tích theo")}
             emptyText={tr("Không có dữ liệu.")}
@@ -541,7 +543,7 @@ export function BaoCaoViPhamModule({ openCase, headerExtra }: { openCase: (id: s
         <Card className="p-4">
           <div className="flex items-center justify-between mb-3">
             <div className="font-display font-bold text-sm">{tr("Bảng xếp hạng điểm thẻ theo KTV")}</div>
-            <Btn
+            <LocTren className="contents"><Btn
               variant="ghost"
               size="sm"
               onClick={() =>
@@ -556,7 +558,7 @@ export function BaoCaoViPhamModule({ openCase, headerExtra }: { openCase: (id: s
                 )
               }
             >
-              {tr("⬇ Xuất Excel")}</Btn>
+              {tr("⬇ Xuất Excel")}</Btn></LocTren>
           </div>
           {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột */}
           <BangMay<DiemTheRow>

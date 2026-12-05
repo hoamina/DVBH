@@ -23,6 +23,8 @@ const BANG: [RegExp, TenIcon][] = [
   [/^(📄|📑)\s*/u, "file"],
   [/^(⏳|⌛)\s*/u, "clock"],
   [/^(📊|📈)\s*/u, "trend"],
+  [/^(🛒|🏷️?)\s*/u, "tag"],
+  [/^(⇄|🔁)\s*/u, "users"],
   [/^(🔔)\s*/u, "bell"],
   [/^(📅|🗓️?)\s*/u, "calendar"],
   [/^(📨|✉️?|📧)\s*/u, "send"],

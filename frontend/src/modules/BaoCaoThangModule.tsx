@@ -3,6 +3,7 @@
 //  2) Chỉ số KPI tháng theo khu vực, doi chieu mau "Bộ KPI của TBP, TNGS và doanh thu" (KPI · tu/mau · giai thich) - GET /bao-cao-thang/kpi.
 // So lieu server tinh bang dung ham cua man goc; dung file o lib/baoCaoThangExcel.ts. Quyen: module "bao-cao-thang".
 import { useMemo, useState } from "react";
+import { LocTren } from "../components/LocTren";
 import { useQuery } from "@tanstack/react-query";
 import { api, buildQuery, ApiError } from "../api/client";
 import { Card } from "../components/ui/Card";
@@ -102,7 +103,7 @@ export function BaoCaoThangModule() {
         <div className="flex-1 min-w-[240px]">
           <div className="text-[14px] text-[var(--ink-600)]">{tr("Chọn tháng rồi bấm tải. Tháng hiện tại: số tính 1 lần mỗi ngày (lần tải đầu tiên), giữ cố định cả ngày. Tháng đã qua: số giữ cố định, chỉ tính lại khi có người bấm Tính lại. Đúng phạm vi khu vực bạn được xem.")}</div>
         </div>
-        <div className="w-56">
+        <LocTren className="w-56">
           <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-400)] mb-1">{tr("Tháng báo cáo")}</div>
           <Select
             value={thang}
@@ -112,7 +113,7 @@ export function BaoCaoThangModule() {
             }}
             options={thangOptions}
           />
-        </div>
+        </LocTren>
       </Card>
 
       {loi && <div className="rounded-xl bg-[var(--coral-100)] text-[var(--coral-600)] text-sm font-medium px-4 py-3">{loi}</div>}

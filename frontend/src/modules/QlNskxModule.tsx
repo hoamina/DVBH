@@ -1,6 +1,7 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { LocTren } from "../components/LocTren";
 import { BangMay } from "../components/ui/BangMay";
-import { ThanhViec } from "../components/ThanhViec";
+import { ThanhViec, useViecThem } from "../components/ThanhViec";
 // Menu "QL NSKX" (2026-11-11) - moi ca doi tac NSKX (VN) theo thang tiep nhan. 3 tab:
 //  - Danh sach: loc/sap xep kieu Excel tren tieu de cot (server-side, backend routes/qlNskx.ts GET /danh-sach).
 //  - Danh gia loi loc: GS khu vuc xac nhan co thay / khong thay loi, thay loi gi (de xuat tu linh kien sua chua co chu "lõi",
@@ -754,7 +755,7 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
 
   return (
     <Card className="p-3">
-      <div className="flex items-center gap-2 flex-wrap mb-3">
+      <LocTren className="flex items-center gap-2 flex-wrap mb-3">
         <Select seg
           value={dim}
           onChange={(v) => setDim(v as "khu_vuc" | "ktv")}
@@ -788,7 +789,7 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
             {tr("⬇ Xuất Excel")}
           </Btn>
         </div>
-      </div>
+      </LocTren>
       {isLoading ? (
         <div className="text-sm text-[var(--ink-400)]">{tr("Đang tải…")}</div>
       ) : isError ? (
@@ -799,6 +800,7 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
           key={dim}
           rows={rows}
           rowKey={(r) => r._kv ?? r.nhom ?? ""}
+          chinh
           storageKey={`ql-nskx-bao-cao-${dim}`}
           tieuDe={dim === "khu_vuc" ? tr("Khu vực") : "KTV"}
           soDongTrang={50}
@@ -875,11 +877,15 @@ function DatLoiHangLoatNut({ params }: { params: Record<string, unknown> }) {
     else toast(tr("Không có ca nào thuộc khu vực bạn phụ trách."));
   };
 
+  // Đợt E (v1.727, khung mới): nút xuống thanh việc đáy của màn (useViecThem); bản cũ giữ nút tại chỗ
+  useViecThem("ql-nskx-dat-loi-hang-loat", KHUNG_MOI ? { label: dangTai ? tr("Đang tải…") : tr("🛒 Đặt lõi hàng loạt theo bộ lọc"), title: tr("Đặt lõi cho các ca trong danh sách đang lọc: đã xác nhận “Có thay lõi”, chưa có đơn TG12, tiếp nhận từ 11/2026"), onClick: () => void bam() } : null);
   return (
     <>
+      {!KHUNG_MOI && (
       <Btn size="sm" onClick={bam} loading={dangTai} title={tr("Đặt lõi cho các ca trong danh sách đang lọc: đã xác nhận “Có thay lõi”, chưa có đơn TG12, tiếp nhận từ 11/2026")}>
         {tr("🛒 Đặt lõi hàng loạt theo bộ lọc")}
       </Btn>
+      )}
       {hoi && (
         <Modal
           open

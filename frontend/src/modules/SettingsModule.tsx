@@ -1,4 +1,5 @@
 import { PhReportGroupSettings } from "../components/PhReportGroupSettings";
+import { MucConHoacTab } from "../components/MucCon";
 import { useQuocGiaDangXem } from "../lib/phamVi";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
@@ -1143,6 +1144,29 @@ export function SettingsModule() {
         ]),
   ];
 
+  // Đợt E (v1.727): danh sách mục cấu hình dùng chung cho cột 2 (MucConHoacTab) + tên bảng trên dải trên (tenMuc)
+  const dsTab = [
+        ...(isPH ? [{ key: "nhom-tram-ph", label: tr("Nhóm trạm PH (cục bộ)") }] : []),
+        { key: "ly-do", label: tr("Lý do chậm") },
+        { key: "loai-vi-pham", label: tr("Loại lỗi vi phạm") },
+        { key: "ktv-lien-he", label: tr("Danh sách KTV") },
+        { key: "phan-loai-tranh-chap", label: tr("Phân loại tranh chấp") },
+        { key: "ket-qua-xu-ly-tranh-chap", label: tr("Kết quả xử lý tranh chấp") },
+        { key: "ly-do-ton-tranh-chap", label: tr("Lý do tồn tranh chấp") },
+        { key: "loai-yeu-cau-bo-qua-lap", label: tr("Bỏ qua đánh giá lặp") },
+        { key: "theo-doi-doi-tra", label: tr("Theo dõi đổi trả") },
+        { key: "loi-chao", label: tr("Lời chào") },
+        { key: "giai-trinh-exclude-ngay", label: tr("Ngày loại trừ giải trình") },
+        { key: "sheet-urls", label: tr("Link đồng bộ Google Sheet") },
+        { key: "partner-keys", label: tr("API đối tác") },
+        { key: "etx-giai-trinh-sync-log", label: tr("Đồng bộ giải trình B2B (ETX)") },
+        { key: "mua-hang", label: tr("Mua hàng") },
+        { key: "google-drive", label: "Google Drive" },
+        { key: "quy-doi-tinh", label: tr("Quy đổi tỉnh") },
+        { key: "quoc-gia", label: tr("Quốc gia") },
+  ];
+  const tenMuc = dsTab.find((x) => x.key === tab)?.label ?? tr("Danh sách");
+
   return (
     <ThemCtx.Provider value={KHUNG_MOI ? dangKyThem : null}>
     <div className="anim-in">
@@ -1154,29 +1178,11 @@ export function SettingsModule() {
           phu={dsThem.slice(1).map((x) => ({ label: x.label, onClick: x.onClick }))}
         />
       )}
-      <Tabs
+      <MucConHoacTab
+        tieuDe={tr("Mục cấu hình")}
         active={tab}
         onChange={setTab}
-        tabs={[
-          ...(isPH ? [{ key: "nhom-tram-ph", label: tr("Nhóm trạm PH (cục bộ)") }] : []),
-          { key: "ly-do", label: tr("Lý do chậm") },
-          { key: "loai-vi-pham", label: tr("Loại lỗi vi phạm") },
-          { key: "ktv-lien-he", label: tr("Danh sách KTV") },
-          { key: "phan-loai-tranh-chap", label: tr("Phân loại tranh chấp") },
-          { key: "ket-qua-xu-ly-tranh-chap", label: tr("Kết quả xử lý tranh chấp") },
-          { key: "ly-do-ton-tranh-chap", label: tr("Lý do tồn tranh chấp") },
-          { key: "loai-yeu-cau-bo-qua-lap", label: tr("Bỏ qua đánh giá lặp") },
-          { key: "theo-doi-doi-tra", label: tr("Theo dõi đổi trả") },
-          { key: "loi-chao", label: tr("Lời chào") },
-          { key: "giai-trinh-exclude-ngay", label: tr("Ngày loại trừ giải trình") },
-          { key: "sheet-urls", label: tr("Link đồng bộ Google Sheet") },
-          { key: "partner-keys", label: tr("API đối tác") },
-          { key: "etx-giai-trinh-sync-log", label: tr("Đồng bộ giải trình B2B (ETX)") },
-          { key: "mua-hang", label: tr("Mua hàng") },
-          { key: "google-drive", label: "Google Drive" },
-          { key: "quy-doi-tinh", label: tr("Quy đổi tỉnh") },
-          { key: "quoc-gia", label: tr("Quốc gia") },
-        ]}
+        tabs={dsTab}
       />
       {isPH && tab === "nhom-tram-ph" && <PhReportGroupSettings />}
       {tab === "quy-doi-tinh" && <TinhQuyDoiSettings />}
@@ -1243,6 +1249,7 @@ export function SettingsModule() {
             onPageChange={setLyDoPage}
             rowKey={(r) => r.id}
             emptyText={tr("Chưa có lý do chậm nào.")}
+            tieuDe={tenMuc}
             storageKey="settings-ly-do"
           />
         </div>
@@ -1265,6 +1272,7 @@ export function SettingsModule() {
             onPageChange={setLoaiViPhamPage}
             rowKey={(r) => r.id}
             emptyText={tr("Chưa có loại lỗi vi phạm nào.")}
+            tieuDe={tenMuc}
             storageKey="settings-loai-vi-pham"
           />
         </div>
@@ -1348,6 +1356,7 @@ export function SettingsModule() {
             onPageChange={setKtvPage}
             rowKey={(r) => r.ma_ktv}
             emptyText={tr("Chưa có số điện thoại KTV nào.")}
+            tieuDe={tenMuc}
             storageKey="settings-ktv-lien-he"
           />
         </div>
@@ -1372,6 +1381,7 @@ export function SettingsModule() {
             onPageChange={setPhanLoaiPage}
             rowKey={(r) => r.id}
             emptyText={tr("Chưa có phân loại tranh chấp nào.")}
+            tieuDe={tenMuc}
             storageKey="settings-phan-loai-tranh-chap"
           />
         </div>
@@ -1395,6 +1405,7 @@ export function SettingsModule() {
             onPageChange={setLyDoTonPage}
             rowKey={(r) => r.id}
             emptyText={tr("Chưa có lý do tồn tranh chấp nào.")}
+            tieuDe={tenMuc}
             storageKey="settings-ly-do-ton-tranh-chap"
           />
         </div>
@@ -1419,6 +1430,7 @@ export function SettingsModule() {
             onPageChange={setKetQuaPage}
             rowKey={(r) => r.id}
             emptyText={tr("Chưa có kết quả xử lý nào.")}
+            tieuDe={tenMuc}
             storageKey="settings-ket-qua-xu-ly-tranh-chap"
           />
         </div>
@@ -1442,6 +1454,7 @@ export function SettingsModule() {
             onPageChange={setLoaiYeuCauBoQuaLapPage}
             rowKey={(r) => r.id}
             emptyText={tr("Chưa có loại yêu cầu nào bị bỏ qua.")}
+            tieuDe={tenMuc}
             storageKey="settings-loai-yeu-cau-bo-qua-lap"
           />
         </div>
@@ -1473,6 +1486,7 @@ export function SettingsModule() {
                 onPageChange={setLoaiYeuCauDoiTraPage}
                 rowKey={(r) => r.id}
                 emptyText={tr("Chưa có loại yêu cầu nào.")}
+                tieuDe={tenMuc}
                 storageKey="settings-loai-yeu-cau-doi-tra"
               />
             </>
@@ -1492,6 +1506,7 @@ export function SettingsModule() {
                 onPageChange={setLuuYLoiLinhKienDoiTraPage}
                 rowKey={(r) => r.id}
                 emptyText={tr("Chưa có giá trị nào.")}
+                tieuDe={tenMuc}
                 storageKey="settings-luu-y-loi-linh-kien-doi-tra"
               />
             </>
@@ -1519,6 +1534,7 @@ export function SettingsModule() {
               onPageChange={setGreetingGifPage}
               rowKey={(r) => r.id}
               emptyText={tr("Chưa có GIF nào.")}
+              tieuDe={tenMuc}
               storageKey="settings-greeting-gif"
             />
           </div>
@@ -1538,6 +1554,7 @@ export function SettingsModule() {
               onPageChange={setGreetingMessagePage}
               rowKey={(r) => r.id}
               emptyText={tr("Chưa có lời chào nào.")}
+              tieuDe={tenMuc}
               storageKey="settings-greeting-message"
             />
           </div>
@@ -1575,6 +1592,7 @@ export function SettingsModule() {
             onPageChange={() => {}}
             rowKey={(r) => r.id}
             emptyText={tr("Chưa có ngày loại trừ nào ngoài Chủ nhật.")}
+            tieuDe={tenMuc}
             storageKey="settings-giai-trinh-exclude-ngay"
             sortBy={excludeNgaySort.by}
             sortDir={excludeNgaySort.dir}
@@ -1635,6 +1653,7 @@ export function SettingsModule() {
             onPageChange={setPartnerKeyPage}
             rowKey={(r) => r.id}
             emptyText={tr("Chưa cấp key nào cho đối tác.")}
+            tieuDe={tenMuc}
             storageKey="settings-partner-keys"
           />
         </div>
@@ -1671,6 +1690,7 @@ export function SettingsModule() {
             onPageChange={setEtxSyncLogPage}
             rowKey={(r) => r.id}
             emptyText={tr("Chưa có lượt đồng bộ nào.")}
+            tieuDe={tenMuc}
             storageKey="settings-etx-giai-trinh-sync-log"
           />
         </div>
@@ -1716,6 +1736,7 @@ export function SettingsModule() {
                 onPageChange={setLyDoChamPage}
                 rowKey={(r) => r.id}
                 emptyText={tr("Chưa có lý do chậm nào.")}
+                tieuDe={tenMuc}
                 storageKey="settings-ly-do-cham"
               />
             </div>

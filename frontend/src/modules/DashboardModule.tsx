@@ -1,4 +1,5 @@
 import { useQuocGiaDangXem } from "../lib/phamVi";
+import { LocTren } from "../components/LocTren";
 import { ONhom } from "../components/ui/ONhom";
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import { BangMay } from "../components/ui/BangMay";
@@ -334,6 +335,7 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
       {/* 2026-11-18 (chu he thong): ky xem RO RANG - cong tac Thang | Tuan; che do Tuan AN o chon thang. 2026-11-20: bo o "Đang xem"
           rieng - chinh o ky ghi day du "Tháng 11/2026 (tháng hiện tại)" / "Tuần 47/2026 · 17/11–23/11 (tuần này)". */}
       <FilterBar
+        soPhuDangLoc={(modelFilter !== ALL_MODEL ? 1 : 0) + (nganhFilter ? 1 : 0)}
         compact
         filters={filters}
         setFilters={setFilters}
@@ -438,7 +440,7 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
       <Card className="p-4">
         <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
           <div className="font-display font-bold text-sm">{tr("Bảng pivot phân tích đa chiều")}</div>
-          <div className="flex items-center gap-2 text-sm">
+          <LocTren className="flex items-center gap-2 text-sm">
             <span className="text-[var(--ink-400)] text-xs font-semibold">{tr("Nhóm theo:")}</span>
             <Select
               value={pivotDim}
@@ -509,7 +511,7 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
               }
             >
               {tr("⬇ Xuất Excel")}</Btn>
-          </div>
+          </LocTren>
         </div>
         <p className="text-xs text-[var(--ink-400)] mb-2">
           {laSlaMoi
@@ -521,6 +523,7 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
           key={pivotDim}
           rows={sortedPivotRows}
           rowKey={(r) => r.nhom}
+          chinh
           storageKey="dashboard-pivot"
           tieuDe={tr("Bảng pivot phân tích đa chiều")}
           soDongTrang={50}

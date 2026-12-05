@@ -896,6 +896,9 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **Đợt B (v1.719)**: bộ lọc danh sách dùng `MultiSelectFilter` (giá trị nối `|`, có `nhanTatCa`); server dùng `multiValueAdHocClause` / `dimAdHocClause`
   (đã nhận nhiều giá trị) / `ktvLocClause` (nhiều KTV, ≤25). Không dùng `<Select>` 1 giá trị cho lọc mới. Settings: nút thêm mới viết
   `<NutThem label={tr("+ Thêm …")} onClick={…} />` (khung mới tự xuống thanh việc; máy kiểm kê nhận mẫu này).
+- **Đợt E (v1.727)**: bộ lọc mới của màn -> bọc `<LocTren className="<class cũ>">…</LocTren>` (bộ lọc phụ bọc `<LocPhu dangLoc={…}>`); không đặt khối lọc giữa
+  trang. Bảng chính của tab: `<BangMay chinh …>`. Nút tác động ở component con: `useViecThem("id-duy-nhat", KHUNG_MOI ? { label, onClick } : null)` + ẩn nút tại chỗ
+  ở khung mới (màn phải có `ThanhViec`). Màn nhiều mục con: `<MucConHoacTab>` (cột 2).
 - **Đợt D (v1.726)**: nút dùng `Btn` (khung mới tự thành viên thuốc; nhãn bắt đầu bằng emoji quen dùng tự thành icon nét — thêm emoji mới vào bảng
   `lib/iconNut.tsx`). Chọn chế độ 2–4 lựa chọn: `<ONhom value onChange options />` hoặc `<Select seg …/>` — KHÔNG tự viết nhóm nút nền xanh. Lọc theo danh
   sách vẫn dùng `MultiSelectFilter`. Màu biểu đồ: truyền màu cũ cũng được (`ChartCanvas` tự đổi sang màu iOS ở khung mới), màu mới nên dùng thẳng màu iOS.

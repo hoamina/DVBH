@@ -1,4 +1,5 @@
 import { ExplanationReasonReport } from "../components/ExplanationReasonReport";
+import { LocTren } from "../components/LocTren";
 import { BangMay } from "../components/ui/BangMay";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
 import { useEffect, useMemo, useState } from "react";
@@ -2706,11 +2707,11 @@ export function BacklogModule({
                 <div className="font-display font-bold text-sm">{tr("Báo cáo tồn theo")} {REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label.toLowerCase()}</div>
                 <div className="text-xs text-[var(--ink-400)] mt-0.5">{tr("Bấm vào 1 ô số để lọc thẳng xuống danh sách chi tiết.")}</div>
               </div>
-              <div className="flex items-center gap-2 text-sm">
+              <LocTren className="flex items-center gap-2 text-sm">
                 <Select value={reportDim} onChange={setReportDim} options={REPORT_DIM_OPTIONS} />
                 <Btn variant="ghost" size="sm" onClick={() => exportRowsToExcel(exportKhuVucRows, "bao_cao_ton.xlsx", "Data", pivotExportLabels())}>
                   {tr("⬇ Xuất Excel")}</Btn>
-              </div>
+              </LocTren>
             </div>
             {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột; dòng Tổng cộng tính lại theo dòng sau lọc, bấm được
                 (drill không lọc chiều - như cũ); bấm 1 ô số = lọc thẳng xuống danh sách chi tiết như cũ. */}
@@ -2737,6 +2738,7 @@ export function BacklogModule({
                   key={`${reportDim}-${showDailyCols ? "ngay" : "song"}`}
                   rows={displayKhuVucRows}
                   rowKey={(r) => r.nhom}
+                  chinh
                   storageKey={`backlog-bao-cao-ton${showDailyCols ? "-ngay" : ""}`}
                   tieuDe={REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label}
                   soDongTrang={50}

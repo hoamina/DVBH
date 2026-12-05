@@ -195,6 +195,8 @@ export function KhungMoi({
                 </button>,
               ];
             })}
+            {/* Đợt E (v1.727): ô cho màn đưa mục con vào cột 2 (vd Settings: 21 mục cấu hình) — components/MucCon.tsx */}
+            <div id="side-con" />
           </aside>
 
           {/* ---------- cột 3 ---------- */}

@@ -375,3 +375,13 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 
 `GET /api/cua-so` (không cần đăng nhập) → Worker gọi `csApi` eOffice bằng secret `CUA_SO_KHOA`, đệm 60 giây, kèm tranh SVG. Frontend `CuaSoThongTin` hiện mỗi lần mở app (và khi quay lại sau ≥ 10 phút ẩn), nút "Vào app" khoá theo `khoaNutGiay`. Lỗi / chậm / chưa có khoá → không hiện, vào app bình thường. Cùng 1 bộ mã ở mọi app hệ DVBH (bản gốc ở linh-kien-app).
+- **Đợt E "công cụ lên trên, tác động xuống dưới" (v1.727)** — chỉ khung mới, máy tính (điện thoại vẽ tại chỗ 1 hàng gọn), bản cũ không đổi:
+  `components/LocTren.tsx` đưa khối bộ lọc của màn lên dải 2 dưới thanh trên (ô `.dai2 .tb-module`); bộ lọc phụ (`them` hoặc bọc `<LocPhu dangLoc>`) vào nút
+  "≡ Lọc thêm (n)" mở tấm trượt. Áp: `FilterBar` (Tổng quát, Doanh thu: Khu vực + kỳ trên dải 2; Hãng / Model / Ngành vào Lọc thêm), Lũy kế (Tháng / Khu vực /
+  Hãng trên; 8 chiều còn lại + chọn nhanh + Xóa lọc vào Lọc thêm), Tranh chấp 7 tab (Khu vực, trạng thái, Của tôi, ID trên; tỉnh / nhóm KH / phân loại / mức độ
+  / hạn / người xử lý / bước vào Lọc thêm), Khảo sát (Báo cáo: chiều xem + tháng; Danh sách: tháng + ID; còn lại vào Lọc thêm), Nạp gas, Ca lặp, Danh sách tổng,
+  Sửa DT, BC KPIs tháng, Users › Lịch sử đăng nhập, Theo dõi KTV loại trừ. 14 bảng báo cáo chính của tab (`BangMay chinh`) đưa tên + số dòng + Cột lên dải
+  trên; hàng công cụ của thẻ (nhóm theo, tìm, ↓ Excel) lên theo. Thanh việc: `useViecThem(id, viec)` cho component con thêm nút vào thanh việc của màn —
+  "Đặt lõi hàng loạt" (QL NSKX), "Thêm HĐ thủ công" + "Đồng bộ đơn hóa đơn" (Sửa DT), "Đồng bộ tồn kho" (Ca thiếu LK, Cấu hình kho có thanh việc riêng),
+  "Cập nhật báo cáo" (Khảo sát). Giữ tại chỗ: nút của từng thẻ nguồn (Import "Đồng bộ ngay" theo từng sheet, "Tính lại" từng báo cáo KPIs) và nút lưu của form.
+  Settings: 17–21 mục cấu hình vào CỘT 2 (`components/MucCon.tsx`, ô `#side-con` trong KhungMoi; cột 2 thu gọn / điện thoại -> tab như cũ), tên bảng = tên mục.

@@ -1,5 +1,5 @@
 // Chep tu skill khung-giao-dien-3t (kit/components/ThanhViec.tsx) 04/12/2026; chuoi giao dien boc tr().
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { TamTruot, gocGd, useDangKyDock } from "../gd/ThanhTren";
 import { tr } from "../i18n/tr";
@@ -12,7 +12,43 @@ import { iconNut } from "../lib/iconNut";
  * position fixed (CSS demo), left = var(--dl) cua .app. Trang co thanh viec: .main bo class nodock (khung tu chua day 110px).
  */
 export interface ViecPhu { label: ReactNode; onClick: () => void; nguyHiem?: boolean; title?: string }
-export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, buocXanh, trong, z }: {
+/**
+ * Đợt E (v1.727): VIỆC THÊM do component con đăng ký vào thanh việc của màn (nút tác động nằm sâu trong 1 tab / thẻ con không với tới
+ * ThanhViec của màn — vd "Đặt lõi hàng loạt", "Thêm HĐ thủ công", "Đồng bộ tồn kho"). Thanh việc ghim đáy (không `trong`) gộp các việc
+ * này vào cuối phần thao tác phụ. onClick giữ qua ref (không cũ). Chỉ dùng ở khung mới; bản cũ component con tự vẽ nút như trước.
+ */
+const viecThem = new Map<string, { v: ViecPhu; t: number }>();
+const ngheViecThem = new Set<() => void>();
+let demViecThem = 0;
+export function useViecThem(id: string, viec: ViecPhu | null) {
+  const ref = useRef(viec);
+  ref.current = viec;
+  const coViec = !!viec;
+  const nhan = typeof viec?.label === "string" ? viec.label : id;
+  useEffect(() => {
+    if (!coViec) return;
+    viecThem.set(id, { v: { label: nhan, title: ref.current?.title, nguyHiem: ref.current?.nguyHiem, onClick: () => ref.current?.onClick() }, t: ++demViecThem });
+    ngheViecThem.forEach((f) => f());
+    return () => {
+      viecThem.delete(id);
+      ngheViecThem.forEach((f) => f());
+    };
+  }, [id, coViec, nhan]);
+}
+function useDsViecThem(bat: boolean): ViecPhu[] {
+  const [, ve] = useState(0);
+  useEffect(() => {
+    if (!bat) return;
+    const f = () => ve((x) => x + 1);
+    ngheViecThem.add(f);
+    return () => {
+      ngheViecThem.delete(f);
+    };
+  }, [bat]);
+  return bat ? [...viecThem.values()].sort((a, b) => a.t - b.t).map((x) => x.v) : [];
+}
+
+export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu: phuGoc = [], hienPhu = 3, buocXanh, trong, z }: {
   buoc: ReactNode; vaiTro?: ReactNode; moTa?: ReactNode;
   chinh?: { label: ReactNode; onClick: () => void; title?: string; tat?: boolean } | null;
   phu?: ViecPhu[];
@@ -26,6 +62,8 @@ export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, bu
   z?: number;
 }) {
   useDangKyDock();
+  const them = useDsViecThem(!trong);
+  const phu = them.length ? [...phuGoc, ...them] : phuGoc;
   const [mo, setMo] = useState<null | "may" | "dt">(null);
   const chay = (x: ViecPhu) => { setMo(null); x.onClick(); };
   // Đợt A (v1.718): thanh cố định đáy màn hình -> gắn thẳng vào khung .app (portal), KHÔNG nằm trong khối nội dung module có hiệu ứng

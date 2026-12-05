@@ -4,6 +4,7 @@
 // Nhom KRF = Đối tác KAROFI / KORIHOME / LIVOTEC / NSKX / PURASTAR / SIMPLE HOME (backend DOI_TAC_KRF_EXPR); con lai = Hãng khác.
 // Ton binh quan = tong so ca ton luc 08:00 cac ngay trong ky / so ngay co so chot (tuan = 7 ngay; thang hien tai = so ngay da chot).
 import { useMemo } from "react";
+import { LocTren } from "./LocTren";
 import { BangMay } from "./ui/BangMay";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "./ui/Card";
@@ -170,14 +171,14 @@ export function BaoCaoNganhCard({ tuNgay, denNgay, kyLabel, sla }: { tuNgay: str
         <div className="font-display font-bold text-sm">
           {tr("Báo cáo đúng hạn theo ngành")} <span className="font-normal text-xs text-[var(--ink-400)]">— {kyLabel}</span>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <LocTren className="flex items-center gap-2 flex-wrap">
           <MultiSelectFilter label={tr("Khu vực")} value={locKv} onChange={setLocKv} options={dsKv.map((v) => ({ value: v, label: shortKhuVuc(v) }))} />
           <MultiSelectFilter label={tr("Ngành")} value={locNganh} onChange={setLocNganh} options={dsNganh.map((v) => ({ value: v, label: nhanNganh(v) }))} />
           <MultiSelectFilter label={tr("Hãng")} value={locHang} onChange={setLocHang} options={dsHang.map((v) => ({ value: v, label: v || TRONG }))} />
           <Btn variant="ghost" size="sm" disabled={q.isFetching} onClick={xuat}>
             {tr("⬇ Xuất Excel")}
           </Btn>
-        </div>
+        </LocTren>
       </div>
       <p className="text-xs text-[var(--ink-400)] mb-2">
         {tr("Ca đóng trong kỳ (theo ngày hoàn thành), tính KPI. 24h KRF = đối tác Karofi, Korihome, Livotec, NSKX, Purastar, Simple Home; còn lại là Hãng khác. RTAT = giờ xử lý trung bình. Tồn bình quân = số ca tồn lúc 08:00 trung bình mỗi ngày.")}{" "}
@@ -192,6 +193,7 @@ export function BaoCaoNganhCard({ tuNgay, denNgay, kyLabel, sla }: { tuNgay: str
           rows={dongs}
           isLoading={q.isLoading}
           rowKey={(d) => d.nganh}
+          chinh
           storageKey="bao-cao-nganh"
           tieuDe={tr("Ngành")}
           emptyText={tr("Không có dữ liệu.")}

@@ -1,4 +1,7 @@
 import { useMemo, useState } from "react";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec, useViecThem } from "./ThanhViec";
+import { LocTren } from "./LocTren";
 import { BangMay } from "./ui/BangMay";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
@@ -128,6 +131,8 @@ export function TonKhoSyncBar() {
   });
   const meta = data?.meta ?? null;
   const cu = !!meta?.phien_ban && !meta.phien_ban.startsWith(vnToday());
+  // Đợt E (v1.727, khung mới): nút "Đồng bộ tồn kho" xuống thanh việc đáy của màn
+  useViecThem("ton-kho-dong-bo", KHUNG_MOI ? { label: sync.isPending ? tr("⏳ Đang đồng bộ…") : tr("🔄 Đồng bộ tồn kho"), onClick: () => { if (!sync.isPending) sync.mutate(false); } } : null);
 
   return (
     <div className="flex items-center gap-2 flex-wrap text-xs">
@@ -141,9 +146,11 @@ export function TonKhoSyncBar() {
         </span>
       )}
       {meta?.loi && <span className="text-[var(--coral-500)]" title={meta.loi}>{tr("⚠ Lần đồng bộ gần nhất lỗi")}</span>}
+      {!KHUNG_MOI && (
       <Btn size="sm" variant="ghost" onClick={() => sync.mutate(false)} disabled={sync.isPending}>
         {sync.isPending ? tr("⏳ Đang đồng bộ…") : tr("🔄 Đồng bộ tồn kho")}
       </Btn>
+      )}
     </div>
   );
 }
@@ -202,6 +209,7 @@ export function TonKhoCauHinhTab() {
 
   return (
     <Card className="p-3 mt-3">
+      {KHUNG_MOI && <ThanhViec buoc={tr("Cấu hình kho")} moTa={tr("Gán kho vào Tồn kho MB / MN ngay trên từng dòng")} />}
       <div className="mb-3 flex items-start justify-between gap-2 flex-wrap">
         <div>
           <div className="font-display font-bold text-sm">{tr("Cấu hình kho tính tồn MB / MN")}</div>
@@ -210,10 +218,10 @@ export function TonKhoCauHinhTab() {
           </div>
           <div className="mt-1.5"><TonKhoSyncBar /></div>
         </div>
-        <div className="flex items-center gap-2">
+        <LocTren className="flex items-center gap-2">
           <Select value={loc} onChange={setLoc} options={LOC_OPTIONS} />
           <IdSerialSearchInput value={search} onChange={setSearch} placeholder={tr("Tìm mã/tên kho…")} />
-        </div>
+        </LocTren>
       </div>
       <div className="grid sm:grid-cols-2 gap-2 mb-3 text-xs">
         <div className="rounded-lg border border-[var(--line)] p-2">
@@ -228,6 +236,7 @@ export function TonKhoCauHinhTab() {
         rows={filtered}
         isLoading={isLoading}
         rowKey={(r) => r.ma_kho}
+        chinh
         storageKey="ton-kho-lk-cau-hinh-kho"
         tieuDe={tr("Kho")}
         emptyText={rows.length === 0 ? tr("Chưa có dữ liệu tồn kho — bấm \"Đồng bộ tồn kho\".") : tr("Không có kho phù hợp.")}

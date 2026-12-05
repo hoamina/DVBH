@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { LocTren } from "../components/LocTren";
 import { BangMay } from "../components/ui/BangMay";
 import { ThanhViec } from "../components/ThanhViec";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
@@ -266,10 +267,10 @@ export function NapGasModule({ openCase }: { openCase: (id: string, tab?: string
 
       {view === "tong-quan" ? (
         <div className="mt-4">
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          <LocTren className="flex items-center gap-2 flex-wrap mb-4">
             {khuVucFilterSelect}
             {thangSelect}
-          </div>
+          </LocTren>
 
           <div className="flex flex-wrap gap-3 mb-4">
             <StatCard label={tr("Tổng ca nghi ngờ nạp gas")} value={tongQuanKpi.tong} tone="amber" sub={tr("Hoàn thành XLSC trong tháng đã chọn")} />
@@ -283,7 +284,7 @@ export function NapGasModule({ openCase }: { openCase: (id: string, tab?: string
                 <div className="font-display font-bold text-sm">{tr("Báo cáo nghi ngờ nạp gas theo")} {REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label.toLowerCase()}</div>
                 <div className="text-xs text-[var(--ink-400)] mt-0.5">{tr("Bấm vào 1 ô số để lọc thẳng xuống danh sách chi tiết.")}</div>
               </div>
-              <div className="flex items-center gap-2">
+              <LocTren className="flex items-center gap-2">
                 <Select value={reportDim} onChange={setReportDim} options={REPORT_DIM_OPTIONS} />
                 <Btn
                   variant="ghost"
@@ -298,13 +299,14 @@ export function NapGasModule({ openCase }: { openCase: (id: string, tab?: string
                   }
                 >
                   {tr("⬇ Xuất Excel")}</Btn>
-              </div>
+              </LocTren>
             </div>
             {/* Đợt C (v1.720): bảng dùng chung + dòng tổng theo dòng sau lọc cột; bấm số = mở danh sách ca như cũ */}
             <BangMay<KhuVucRow & { _dg?: string; laTong?: boolean }>
               key={reportDim}
               rows={sortedKhuVucRows}
               rowKey={(r) => r.nhom}
+              chinh
               storageKey="nap-gas-bao-cao"
               tieuDe={REPORT_DIM_OPTIONS.find((d) => d.value === reportDim)?.label}
               soDongTrang={50}
@@ -322,7 +324,7 @@ export function NapGasModule({ openCase }: { openCase: (id: string, tab?: string
         </div>
       ) : (
         <div className="mt-4">
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          <LocTren className="flex items-center gap-2 flex-wrap mb-4">
             {khuVucFilterSelect}
             {thangSelect}
             {trangThaiSelect}
@@ -333,7 +335,7 @@ export function NapGasModule({ openCase }: { openCase: (id: string, tab?: string
                 setPage(1);
               }}
             />
-          </div>
+          </LocTren>
 
           {/* GĐ3 (v1.713): khung mới -> Xuất Excel ở dải công cụ bảng */}
           {!KHUNG_MOI && (

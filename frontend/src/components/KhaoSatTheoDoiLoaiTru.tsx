@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { LocTren } from "./LocTren";
 import { MultiSelectFilter } from "./MultiSelectFilter";
 import { useQuery } from "@tanstack/react-query";
 import { api, buildQuery } from "../api/client";
@@ -262,7 +263,7 @@ export function KhaoSatTheoDoiLoaiTruTab({ khuVucFilter }: { khuVucFilter: strin
         {tr("So sánh")} <b>{tr("tỷ lệ nghi ngờ")}</b>  {tr("(số ca bị hệ thống gắn cờ lỗi / số ca tiếp nhận) của từng KTV trong danh sách loại trừ:")} <b>{tr("trong kỳ loại trừ")}</b>  {tr("so với")} <b>{soNgayTruoc}  {tr("ngày ngay trước khi loại trừ")}</b>{tr(", đúng loại lỗi được loại trừ, theo ngày CSKH tiếp nhận ca. So tỷ lệ chứ không so số lượng vì 2 kỳ dài khác nhau. Không so vi phạm xác nhận vì ca của KTV được loại trừ không còn được gọi khảo sát.")}</div>
 
       <Card className="p-4 mb-4">
-        <div className="flex flex-wrap items-end gap-3 text-sm">
+        <LocTren className="flex flex-wrap items-end gap-3 text-sm">
           <div>
             <div className="text-xs text-[var(--ink-400)] mb-1">Xem theo</div>
             <Select seg value={xemTheo} onChange={(v) => { setXemTheo(v as "ktv" | "khu_vuc"); setPage(1); }} options={[{ value: "ktv", label: "KTV" }, { value: "khu_vuc", label: tr("Khu vực") }]} />
@@ -301,7 +302,7 @@ export function KhaoSatTheoDoiLoaiTruTab({ khuVucFilter }: { khuVucFilter: strin
             <Btn variant="ghost" size="sm" onClick={xuatExcel} disabled={dongLoc.length === 0}>
               {tr("⬇ Xuất Excel")}</Btn>
           </div>
-        </div>
+        </LocTren>
       </Card>
 
       <div className="flex flex-wrap gap-3 mb-4">

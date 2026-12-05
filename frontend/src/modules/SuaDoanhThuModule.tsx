@@ -1,6 +1,7 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { LocTren } from "../components/LocTren";
 import { BangMay } from "../components/ui/BangMay";
-import { ThanhViec } from "../components/ThanhViec";
+import { ThanhViec, useViecThem } from "../components/ThanhViec";
 // Module "Sửa DT · HĐ · BH" (2026-11-14, migration 0170, backend routes/suaDoanhThu.ts). 3 tab:
 //  - Ca đã sửa doanh thu: DT CRM gốc vs DT chuẩn, chênh lệch, người sửa, lý do.
 //  - Đơn xuất hóa đơn: đơn có yêu cầu HĐ từ app Đặt mua linh kiện (đẩy khi Kế toán chốt + nút Đồng bộ) + ca GS đánh giá tay.
@@ -109,7 +110,7 @@ export function SuaDoanhThuModule({ openCase }: { openCase: OpenCase }) {
         tabs={VIEWS}
         lenTren
         extra={
-          <div className="flex items-center gap-2">
+          <LocTren className="flex items-center gap-2">
             <Select
               value={thang}
               onChange={setThang}
@@ -120,7 +121,7 @@ export function SuaDoanhThuModule({ openCase }: { openCase: OpenCase }) {
               {tr("⇩ Import Excel sửa DT / HĐ / BH")}
             </Btn>
             )}
-          </div>
+          </LocTren>
         }
       />
       {view === "hoa-don" ? <HoaDonTab openCase={openCase} thang={thang} /> : view === "bao-hanh" ? <BaoHanhTab openCase={openCase} thang={thang} /> : <DoanhThuTab openCase={openCase} thang={thang} />}
@@ -619,10 +620,13 @@ function HoaDonTab({ openCase, thang }: { openCase: OpenCase; thang: string }) {
     { key: "doanh_thu", header: tr("DT ca"), kieu: "number", render: (r) => fmtVND(r.doanh_thu) },
   ];
   const db = data?.dongBo;
+  // Đợt E (v1.727, khung mới): "Thêm HĐ thủ công" + "Đồng bộ đơn hóa đơn" xuống thanh việc đáy
+  useViecThem("sua-dt-them-hd", KHUNG_MOI && data?.duocSua ? { label: tr("＋ Thêm HĐ thủ công"), onClick: () => setMoThem(true) } : null);
+  useViecThem("sua-dt-dong-bo-hd", KHUNG_MOI && data?.duocSua ? { label: dangDb ? tr("Đang đồng bộ…") : tr("⟳ Đồng bộ đơn hóa đơn từ app linh kiện"), onClick: () => void dongBo() } : null);
   return (
     <Card className="p-3">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-500)]">
-        {data?.duocSua && (
+        {data?.duocSua && !KHUNG_MOI && (
           <>
             <Btn size="sm" onClick={() => setMoThem(true)}>
               {tr("＋ Thêm HĐ thủ công")}

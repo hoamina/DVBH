@@ -9,6 +9,8 @@ import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { QLDVBH_FILTER_VALUE, CURRENT_MONTH_VALUE } from "../constants";
 import { tr } from "../i18n/tr";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { LocTren } from "./LocTren";
 
 export interface DashboardFilters {
   khu_vuc: string;
@@ -26,6 +28,7 @@ export function FilterBar({
   renderThang,
   compact = false,
   children,
+  soPhuDangLoc = 0,
 }: {
   filters: DashboardFilters;
   setFilters: (f: DashboardFilters) => void;
@@ -37,6 +40,8 @@ export function FilterBar({
   compact?: boolean;
   /** Bo loc phu nam CUNG DONG sau o Hang (vd Model, Ngành cua Tong quat). */
   children?: ReactNode;
+  /** Đợt E (v1.727): số bộ lọc phụ (children) đang bật - hiện trên nút "≡ Lọc thêm" ở khung mới. */
+  soPhuDangLoc?: number;
 }) {
   const auth = useAuth();
   const myAreas = auth.status === "authenticated" ? auth.user.khu_vuc_phu_trach : [];
@@ -96,6 +101,18 @@ export function FilterBar({
   );
   const oThang = <Select value={filters.thang} onChange={(v) => setFilters({ ...filters, thang: v })} options={thangOptions} />;
   const oKy = renderThang ? renderThang(oThang) : oThang;
+  // Đợt E (v1.727, khung mới): Khu vực + kỳ (+ Excel) lên dải 2 dưới thanh trên; Hãng + bộ lọc phụ vào "≡ Lọc thêm" (tấm trượt).
+  if (KHUNG_MOI)
+    return (
+      <LocTren them={<>{oHang}{children}</>} soThem={(filters.hang !== ALL_HANG ? 1 : 0) + soPhuDangLoc}>
+        <KhuVucFilterControl value={khuVucHienThi} onChange={(v) => setFilters({ ...filters, khu_vuc: v })} options={khuVucOptions} myAreas={myAreas} />
+        {oKy}
+        {onExport && (
+          <Btn variant="ghost" size="sm" onClick={onExport}>
+            {tr("⬇ Xuất Excel")}</Btn>
+        )}
+      </LocTren>
+    );
   if (compact)
     return (
       <div className="flex flex-wrap items-center gap-2 mb-3 py-1.5 md:sticky md:top-16 md:z-20 bg-[var(--bg)]">

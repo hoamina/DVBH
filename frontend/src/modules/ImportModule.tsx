@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { LocTren } from "../components/LocTren";
 import { BangMay } from "../components/ui/BangMay";
 import { ThanhViec } from "../components/ThanhViec";
 import { useState } from "react";
@@ -87,7 +88,7 @@ function ImportHistoryCard({ loai, exportFileName }: { loai: string; exportFileN
     <Card className="p-4">
       <div className="flex items-center justify-between mb-3">
         <div className="font-display font-bold text-sm">{tr("Lịch sử import")}</div>
-        <Btn
+        <LocTren className="contents"><Btn
           variant="ghost"
           size="sm"
           disabled={exportRunner.busy}
@@ -107,12 +108,13 @@ function ImportHistoryCard({ loai, exportFileName }: { loai: string; exportFileN
           })}
         >
           {exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}
-        </Btn>
+        </Btn></LocTren>
       </div>
       {/* Đợt C (v1.720): bảng dùng chung (lọc / sắp xếp trên tiêu đề cột, 20 dòng / trang) thay <table> tự viết */}
       <BangMay<ImportHistoryRow>
         rows={history?.rows ?? []}
         rowKey={(h) => h.id}
+        chinh
         storageKey="import-lich-su"
         tieuDe={tr("Lịch sử import")}
         emptyText={tr("Chưa có lịch sử import.")}

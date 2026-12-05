@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { LocTren } from "../components/LocTren";
 import { BangMay, type CotMay } from "../components/ui/BangMay";
 import { useQuery } from "@tanstack/react-query";
 import { BaoCaoDangTai } from "../components/ui/BaoCaoDangTai";
@@ -224,7 +225,7 @@ export function RevenueModule() {
             </div>
             <div className="text-xs text-[var(--ink-400)] mt-0.5">{tr("Tất cả ca tính KPI (kể cả chưa gán KTV), sắp theo doanh thu · bấm 1 tỉnh để lọc bảng KTV bên dưới")}</div>
           </div>
-          <Btn
+          <LocTren className="contents"><Btn
             variant="ghost"
             size="sm"
             onClick={() =>
@@ -242,7 +243,7 @@ export function RevenueModule() {
               )
             }
           >
-            {tr("⬇ Xuất Excel")}</Btn>
+            {tr("⬇ Xuất Excel")}</Btn></LocTren>
         </div>
         {/* Đợt C (v1.720): bảng dùng chung + dòng tổng (tính lại theo dòng sau lọc cột); bấm 1 tỉnh = lọc bảng KTV như cũ */}
         <BangMay<DongTinh>
@@ -250,6 +251,7 @@ export function RevenueModule() {
           rowKey={(r) => r.tinh}
           onRowClick={(r) => toggleTinh(r.tinh)}
           rowClassName={(r) => (tinhChon.has(r.tinh) ? "bg-[var(--ocean-100)]" : "")}
+          chinh
           storageKey="revenue-theo-tinh"
           tieuDe={tr("Doanh thu theo tỉnh")}
           soDongTrang={100}

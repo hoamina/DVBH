@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState } from "react";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { LocTren } from "../components/LocTren";
 import { PHAM_VI_LABEL, usePhamVi } from "../lib/phamVi";
 import { useMutation } from "@tanstack/react-query";
 import type { ChartOptions } from "chart.js";
@@ -508,6 +510,38 @@ export function LuyKeModule() {
             </Card>
           ) : (
             <>
+              {/* Đợt E (v1.727, khung mới): Tháng / Khu vực / Hãng lên dải 2; các chiều còn lại + chọn nhanh vào "≡ Lọc thêm" */}
+              {KHUNG_MOI && (() => {
+                const o = (d: (typeof FILTER_DIMS)[number]) => {
+                  const options = [...new Set(rows.map((r) => String(r[d.field])))]
+                    .sort((a, b) => a.localeCompare(b, "vi"))
+                    .map((x) => ({ value: x, label: labelFor(d.field, x) }));
+                  return <MultiSelectFilter key={d.key} label={d.label} value={filters[d.key]} onChange={(v) => setFilters({ ...filters, [d.key]: v })} options={options} />;
+                };
+                const chinh = FILTER_DIMS.filter((_, i) => i === 0 || i === 1 || i === 6);
+                const phu = FILTER_DIMS.filter((d) => !chinh.includes(d));
+                return (
+                  <LocTren
+                    soThem={phu.filter((d) => !!filters[d.key]).length}
+                    them={
+                      <>
+                        {phu.map(o)}
+                        <div className="flex items-center gap-1.5">
+                          <Btn variant="ghost" size="sm" onClick={() => selectLastMonths(3)}>
+                            {tr("3 tháng gần nhất")}</Btn>
+                          <Btn variant="ghost" size="sm" onClick={selectSameCycle}>
+                            {tr("Cùng kỳ")}</Btn>
+                          <Btn variant="ghost" size="sm" onClick={() => setFilters(DEFAULT_FILTERS)}>
+                            {tr("Xóa lọc")}</Btn>
+                        </div>
+                      </>
+                    }
+                  >
+                    {chinh.map(o)}
+                  </LocTren>
+                );
+              })()}
+              {!KHUNG_MOI && (
               <div className="flex flex-wrap items-end gap-2 mb-4">
                 {FILTER_DIMS.map(({ key, label, field }) => {
                   const options = [...new Set(rows.map((r) => String(r[field])))]
@@ -526,6 +560,7 @@ export function LuyKeModule() {
                     {tr("Xóa lọc")}</Btn>
                 </div>
               </div>
+              )}
 
               <div className="flex flex-wrap gap-3 mb-4">
                 <StatCard label={tr("Tổng SL")} value={totals.tong.toLocaleString("vi-VN")} tone="ocean" />

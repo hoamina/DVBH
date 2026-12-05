@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { LocTren } from "../components/LocTren";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Tabs } from "../components/ui/Tabs";
@@ -374,7 +375,7 @@ export function UsersModule() {
       />
       {tab === "login-log" ? (
         <>
-          <div className="flex items-center gap-2 mt-3 mb-1">
+          <LocTren className="flex items-center gap-2 mt-3 mb-1">
             <input
               value={logEmailFilter}
               onChange={(e) => {
@@ -384,7 +385,7 @@ export function UsersModule() {
               placeholder={tr("Lọc theo email…")}
               className="focus-ring border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm w-64"
             />
-          </div>
+          </LocTren>
           <PaginatedTable
             columns={loginLogColumns}
             rows={loginLog?.rows ?? []}

@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { LocTren } from "../components/LocTren";
 import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { ThanhViec } from "../components/ThanhViec";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
@@ -176,7 +177,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
     <div className="anim-in">
       <div className="text-sm text-[var(--ink-600)] mb-4">
         {tr("Danh sách ca đã đóng theo từng tháng bất kỳ (kể cả tháng cũ đã lưu trữ) và ca đang tồn đọng — chọn tháng ở bộ lọc bên dưới, mỗi lượt xem là 1 tệp riêng, dùng để đối chiếu hoặc làm báo cáo.")}</div>
-      <div className="flex items-center gap-2 flex-wrap mb-1">
+      <LocTren className="flex items-center gap-2 flex-wrap mb-1">
         <KhuVucFilterControl
           value={khuVucFilter}
           onChange={(v) => {
@@ -217,7 +218,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
             setPage(1);
           }}
         />
-      </div>
+      </LocTren>
       <Tabs
         active={tab}
         onChange={(k) => {

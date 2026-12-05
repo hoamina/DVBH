@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { LocTren } from "../components/LocTren";
 import { BangMay } from "../components/ui/BangMay";
 import { ThanhViec } from "../components/ThanhViec";
 import { useMemo, useState } from "react";
@@ -489,10 +490,10 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
 
       {view === "tong-quan" && (
         <div className="mt-4">
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          <LocTren className="flex items-center gap-2 flex-wrap mb-4">
             {khuVucFilterSelect}
             {thangSelect}
-          </div>
+          </LocTren>
 
           <div className="flex flex-wrap gap-3 mb-4">
             <StatCard label={tr("Tổng ca cần rà soát")} value={tq?.kpi.tongCanRaSoat ?? 0} tone="ocean" sub={tr("Ca đã đóng trong kỳ đã chọn")} />
@@ -514,7 +515,7 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
                 <div className="font-display font-bold text-sm">{tr("Báo cáo theo khu vực")}</div>
                 <div className="text-xs text-[var(--ink-400)] mt-0.5">{tr("Sắp xếp theo tên khu vực (A-Z)")}</div>
               </div>
-              <Btn
+              <LocTren className="contents"><Btn
                 variant="ghost"
                 size="sm"
                 onClick={() =>
@@ -526,12 +527,13 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
                   )
                 }
               >
-                {tr("⬇ Xuất Excel")}</Btn>
+                {tr("⬇ Xuất Excel")}</Btn></LocTren>
             </div>
             {/* Đợt C (v1.720): bảng dùng chung + dòng tổng (cộng theo dòng sau lọc cột; "Serial lặp" không cộng được -> —) */}
             <BangMay<KhuVucRow & { tong?: boolean }>
               rows={sortedKhuVucRows}
               rowKey={(r) => r.nhom}
+              chinh
               storageKey="ca-lap-khu-vuc"
               tieuDe={tr("Khu vực")}
               soDongTrang={50}
@@ -656,7 +658,7 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
 
       {view === "danh-sach" && (
         <div className="mt-4">
-          <div className="flex items-center gap-2 flex-wrap mb-4">
+          <LocTren className="flex items-center gap-2 flex-wrap mb-4">
             {khuVucFilterSelect}
             {thangSelect}
             <IdSerialSearchInput
@@ -666,7 +668,7 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
                 setPage(1);
               }}
             />
-          </div>
+          </LocTren>
 
           <div className="flex flex-wrap gap-3 mb-4">
             <StatCard label={tr("Tổng ca lặp (≤45 ngày)")} value={kpi?.tongLap ?? 0} tone="coral" />
