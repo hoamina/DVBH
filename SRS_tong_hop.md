@@ -598,6 +598,10 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   dưới thanh trên, điện thoại dạng thẻ + nút xem dạng bảng (không mất cột nào). Bảng tự viết riêng trong từng màn (`<table>` thô) chuyển ở GĐ3 cùng màn đó.
 - Giai đoạn 3 (từ v1.708, từng màn 1 lần lên bản thật): tab chính lên thanh trên, bộ lọc + Excel lên dải 2, thao tác (đồng bộ, tạm tính, duyệt…) xuống thanh việc đáy.
   Đã chuyển: Quản lý tồn (v1.708), Chi tiết ca (v1.709 — giữ dạng popup, thao tác gom xuống thanh việc đáy popup). Quản lý khảo sát (v1.710). Tranh chấp, KN (v1.711). Ca thiếu linh kiện, Danh mục linh kiện (v1.712). Nạp gas, Ca lặp, QL NSKX, Danh sách tổng, Sửa DT · HĐ · BH (v1.713). Tổng quát, BC lũy kế, BC vi phạm (v1.715; BC doanh thu, BC KPIs tháng giữ bố cục thẻ). Import data, Quản lý User (v1.716; Settings, Cài đặt cá nhân giữ bố cục). GĐ3 xong cho mọi màn đang bật; còn Đặt mua LK / Trả hàng (đang ẩn).
+- Sau đánh giá theo skill (05/12/2026): Đợt A da chung (v1.718). Đợt B (v1.719): bộ lọc theo danh sách còn chọn 1 → chọn nhiều có checkbox (Danh sách tổng: Hãng;
+  Ca thiếu LK: Model, Đối tác; BC vi phạm: KTV, Nhóm KH, Trạng thái; Theo dõi loại trừ: Loại lỗi; Lý do giải trình PH: Nhóm PH) — nhiều giá trị = HOẶC, lọc phía server
+  với bảng phân trang server; giữ chọn 1 cho kỳ, cách xem / nhóm theo / sắp xếp, có / không, ngưỡng tuổi tồn, "Nhóm" của Quản lý tồn, Tỉnh → Huyện lồng nhau.
+  Settings khung mới: nút "+ Thêm …" xuống thanh việc đáy. Đợt C (chưa làm): bảng tự viết còn lại → bảng dùng chung.
 - Giai đoạn 4 (chưa làm): kiểm tay đủ bảng kiểm rồi mới gỡ giao diện cũ + cờ Mới / Cũ + gam màu cá nhân.
 - Giai đoạn sau: bảng dùng chung kiểu kit (vẫn phân trang / lọc phía server), rồi chuyển từng module (Quản lý tồn → Chi tiết ca → Khảo sát → Tranh chấp …),
   cuối cùng gỡ bản cũ + cờ khi bảng kiểm đạt 100%.

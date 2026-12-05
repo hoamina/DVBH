@@ -15248,5 +15248,11 @@
   "⟳ Đồng bộ đơn lõi lọc": ["⟳ Sync filter-core orders","⟳ Sinkronkan pesanan inti filter"],
   "Blacklist serial": ["Serial blacklist","Daftar hitam serial"],
   "Import CRM hằng ngày, cập nhật cột, hủy ca, import dữ liệu cũ": ["Daily CRM import, column updates, case cancellation, legacy data import","Impor CRM harian, pembaruan kolom, pembatalan kasus, impor data lama"],
-  "Import data": ["Import data","Impor data"]
+  "Import data": ["Import data","Impor data"],
+  "Xoá lọc {0}": ["Clear {0} filter","Hapus filter {0}"],
+  "{0} đã chọn": ["{0} selected","{0} dipilih"],
+  "Model": ["Model","Model"],
+  "Nhóm PH": ["PH group","Grup PH"],
+  "Danh mục": ["Catalog","Katalog"],
+  "Thêm dòng mới vào danh mục của tab đang mở": ["Add a new row to the catalog of the open tab","Tambah baris baru ke katalog tab yang terbuka"]
 }

@@ -315,13 +315,21 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   BC KPIs tháng (1 thẻ chọn tháng + Tải Excel / Tính lại — chính là nội dung màn) giữ nguyên bố cục trong khung mới. "Nhập RTAT" (lũy kế) là nút từng dòng, giữ tại chỗ.
 - **Nhóm Hệ thống (v1.716)**: Import data — thanh việc đáy "🔄 Làm mới báo cáo" (chính) + "🩹 Tự vá ngay" (Admin; 2 thẻ giải thích giữ lại), 7 tab tên dài giữ trong
   trang (không vừa thanh trên); Quản lý User — 5 tab lên thanh trên, ô tìm email / tên + vai trò + màn hình + ⬇ Xuất Excel lên dải công cụ bảng, Duyệt / Từ chối /
-  Phân quyền giữ trên từng dòng; Settings — ~27 tab giữ trong trang (tự xuống dòng), nút thêm / Excel của từng mục cấu hình giữ trong mục; Cài đặt cá nhân — không đổi.
+  Phân quyền giữ trên từng dòng; Settings — ~27 tab giữ trong trang (tự xuống dòng), nút Excel của từng mục cấu hình giữ trong mục, nút "+ Thêm …" xuống thanh việc đáy (Đợt B); Cài đặt cá nhân — không đổi.
 - **Tình trạng GĐ3 (v1.716)**: mọi màn trên menu đã chạy trong khung mới theo khuôn trên; còn Đặt mua LK / Đơn trả hàng (tạm ẩn toàn hệ thống — chuyển khi bật lại).
 - **Đợt A "da chung" (v1.718, sau đánh giá theo skill giao-dien-apple 05/12/2026)** — chỉ khung mới, bản cũ không đổi: ô nhập / select / textarea trong nội dung
   module, dải 2, tấm trượt, popup và chi tiết ca: không viền, nền xám, bo 10px, focus nền trắng + vòng xanh; 2 ô tìm trên thanh trên kiểu viên thuốc. Tab con trong trang
   (`Tabs` không `lenTren`): viên thuốc, tab chọn nền đen, tự xuống dòng (Settings hết bị cắt). `StatCard` cỡ thường số 21px, đệm gọn; spotlight = nền tím nhạt
   (bỏ gradient + quầng sáng); thẻ "Cảnh báo tồn" của Quản lý tồn = thẻ trắng số 21px tô cam / đỏ (bỏ khối gradient đặc). Popup (`Modal`) + chi tiết ca: lớp phủ đen 28%
   + mờ 8px, tiêu đề kính mờ, nút đóng tròn 30px. Thanh việc đáy (`ThanhViec`, không `trong`) gắn thẳng vào `#gd-goc > .app` (portal) — không còn nháy sai chỗ khi mở màn.
+- **Đợt B "lọc chọn nhiều" (v1.719)** — cả 2 bản giao diện: các bộ lọc theo danh sách còn chọn 1 nay dùng `MultiSelectFilter` (tìm không dấu, Chọn tất cả /
+  Bỏ chọn tất cả, số đã chọn, nút × xoá ngay trên ô, tóm tắt "Giá trị A +2"; khung mới = ô viên thuốc, đang lọc tô xanh). Giá trị nối `|`, nhiều giá trị = HOẶC,
+  giá trị đơn cũ (đã lưu trên máy) vẫn chạy. Danh sách tổng: Hãng (server `/cases/tong-hop` lọc IN; tab tháng lọc trên máy). Ca thiếu linh kiện: Model, Đối tác
+  (`dimAdHocClause` nhận nhiều giá trị -> mọi chỗ khoan theo 1 chiều cũng nhận được). Báo cáo vi phạm: KTV (`ktvLocClause` HOẶC từng KTV, mỗi KTV vẫn khớp mọi tên
+  cùng mã; tối đa 25 KTV / lần lọc), Nhóm KH, Trạng thái (danh sách — HOẶC các điều kiện trạng thái, cả nhánh vi phạm gán KTV). Theo dõi loại trừ (khảo sát): Loại lỗi.
+  Lý do giải trình (PH): Nhóm PH. Giữ chọn 1 (ngoại lệ của luật): tháng / tuần / kỳ, "xem theo / nhóm theo / sắp xếp", bộ lọc có / không, ngưỡng "Trên N ngày",
+  "Nhóm" của Quản lý tồn (chọn nguồn dữ liệu — snapshot 08:00 hay tính sống), Tỉnh → Huyện lồng nhau ở Khảo sát. Settings khung mới: nút "+ Thêm …" của tab đang
+  mở xuống thanh việc đáy (nút đầu = nút chính, còn lại = thao tác phụ), bản cũ giữ tại chỗ.
   Gỡ bản cũ (GĐ4) chỉ khi bảng kiểm `docs/chuyen-doi-giao-dien/BANG_KIEM_CHUC_NANG.md` tick đủ (kiểm tay từng chức năng nghiệp vụ trên khung mới).
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)

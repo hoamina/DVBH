@@ -11,7 +11,7 @@ import { loadUser } from "../middleware/loadUser";
 import { requireRole } from "../middleware/requireRole";
 import { scopeByKhuVuc, khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { ageExpr, ageFilterClause as ageFilterClauseFor } from "../lib/ageCalc";
-import { khuVucAdHocClause, REPORT_DIMS, dimAdHocClause, sharedReportFilters, QLDVBH_FILTER_VALUE, khuVucReportExclusionClause, diaGioiLoc, dimGroupExpr } from "../lib/filterParams";
+import { khuVucAdHocClause, REPORT_DIMS, dimAdHocClause, sharedReportFilters, QLDVBH_FILTER_VALUE, khuVucReportExclusionClause, diaGioiLoc, dimGroupExpr, multiValueAdHocClause } from "../lib/filterParams";
 import { getDaDongManifest, getDaDongChunks, getDaDongReasons, getDaDongRowsTuD1 } from "../lib/daDongDayChunks";
 import { checkAndConsumeDownloadQuota } from "../lib/r2DownloadRateLimit";
 import { findExistingCaseIds, runBatched, logImportHistory } from "../lib/backfillImportProcessor";
@@ -1413,7 +1413,8 @@ cases.get("/tong-hop", async (c) => {
   const scopeClause = khuVucWhereClause(scope, "c.khu_vuc");
   const khuVucClause = khuVucAdHocClause("c.khu_vuc", c.req.query("khu_vuc"));
   const hang = c.req.query("hang");
-  const hangClause: { sql: string; binds: unknown[] } = hang ? { sql: " AND c.hang = ?", binds: [hang] } : { sql: "", binds: [] };
+  // Đợt B (v1.719): hãng chọn nhiều (nối "|").
+  const hangClause = multiValueAdHocClause("c.hang", hang);
   const trangThai = c.req.query("trang_thai");
   const trangThaiClause = trangThai === "dang-ton" ? " AND c.thoi_gian_hoan_thanh IS NULL" : trangThai === "da-dong" ? " AND c.thoi_gian_hoan_thanh IS NOT NULL" : "";
   // CHOT 2026-08-12: o tim ID/Serial rieng cho tab "Ca dang ton" (giong pattern idClause cua GET "/"

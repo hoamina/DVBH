@@ -84,10 +84,23 @@ export function gopDongTheoKtv<T extends object>(
 
 /** Dieu kien loc "dung KTV nay" khop MOI ten cua cung ma (ten cu + ten moi): co "(ma)" -> so khop tien to "(ma)", khong thi so bang. */
 export function ktvLocClause(cot: string, giaTri: string): { sql: string; binds: unknown[] } {
-  const ma = extractMaKtv(giaTri);
-  if (!ma) return { sql: ` AND ${cot} = ?`, binds: [giaTri] };
-  const tienTo = `(${ma})`;
-  return { sql: ` AND (${cot} = ? OR substr(${cot}, 1, ?) = ?)`, binds: [giaTri, tienTo.length, tienTo] };
+  // Đợt B (v1.719): nhiều KTV nối "|" (bộ lọc chọn nhiều) -> HOẶC giữa các KTV. Tối đa 25 KTV (3 bind/KTV, D1 giới hạn 100 bind/câu).
+  const ds = giaTri.split("|").map((v) => v.trim()).filter(Boolean).slice(0, 25);
+  if (ds.length === 0) return { sql: "", binds: [] };
+  const dk: string[] = [];
+  const binds: unknown[] = [];
+  for (const g of ds) {
+    const ma = extractMaKtv(g);
+    if (!ma) {
+      dk.push(`${cot} = ?`);
+      binds.push(g);
+      continue;
+    }
+    const tienTo = `(${ma})`;
+    dk.push(`${cot} = ? OR substr(${cot}, 1, ?) = ?`);
+    binds.push(g, tienTo.length, tienTo);
+  }
+  return { sql: ` AND (${dk.join(" OR ")})`, binds };
 }
 
 /** Cap nhat bang ten tu cac dong import (moi dong hop le, ke ca BO_QUA): moi ma lay dong co thoi_gian_cskh_tiep_nhan lon nhat.

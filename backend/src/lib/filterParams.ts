@@ -216,7 +216,8 @@ export const REPORT_DIMS: Record<string, string> = {
  */
 export function dimAdHocClause(column: string, dimKey: string | undefined, value: string | undefined): { sql: string; binds: unknown[] } {
   if (!dimKey || !value || dimKey === "khu_vuc" || !(dimKey in REPORT_DIMS)) return { sql: "", binds: [] };
-  return { sql: ` AND ${column} = ?`, binds: [value] };
+  // Đợt B (v1.719): nhận NHIỀU giá trị nối "|" (bộ lọc chọn nhiều) - 1 giá trị vẫn ra "= ?" như cũ.
+  return multiValueAdHocClause(column, value);
 }
 
 /**

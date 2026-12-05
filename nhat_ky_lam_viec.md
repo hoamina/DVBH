@@ -7278,3 +7278,22 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn lại (theo đánh giá): Đợt B — bộ lọc danh sách 1 giá trị → chọn nhiều (có sửa server); nút "+ Thêm …" của Settings xuống thanh việc. Đợt C — ~18 bảng tự viết → bảng chung.
 - Ghi chú: phiên khác đã lên v1.717 (ảnh Odoo) trước đợt này — đợt này lấy v1.718.
 - **Đã lên bản thật** 05/12/2026 · v1.718 · commit `ececdca`; `npm run deploy:smarttrade` (Version ID b16c769f); `/`, `/backlog`, `/settings` trả 200.
+
+## 2026-12-05 (2) — v1.719 · Chuyển giao diện Apple — Đợt B: lọc chọn nhiều + nút Thêm của Settings xuống thanh việc
+
+- Yêu cầu nguyên văn: "Làm Đợt B".
+- Đã làm (Who: mọi vai trò dùng các màn dưới; When/Where: khi lọc danh sách / báo cáo; Why: luật chung "bộ lọc mặc định tick chọn nhiều" — trước đây 7 ô
+  lọc còn chọn 1 giá trị, muốn xem 2 hãng / 2 đối tác phải xem 2 lần):
+  - `MultiSelectFilter` dùng chung: tìm không dấu, Chọn tất cả / Bỏ chọn tất cả, số đã chọn, × xoá nhanh trên ô, tóm tắt "A +2", khung mới dạng viên thuốc.
+  - Đổi sang chọn nhiều: Danh sách tổng › Hãng; Ca thiếu linh kiện › Model, Đối tác; BC vi phạm › KTV, Nhóm KH, Trạng thái; Theo dõi loại trừ › Loại lỗi;
+    Lý do giải trình (PH) › Nhóm PH. Server: `/cases/tong-hop` hãng lọc IN; `dimAdHocClause` nhận "a|b" (IN); `ktvLocClause` HOẶC từng KTV (≤25);
+    `computeViPhamDanhSach` trạng thái HOẶC. Giá trị đơn cũ lưu trên máy vẫn chạy.
+  - Giữ chọn 1 (ngoại lệ đúng luật / rủi ro): kỳ tháng / tuần, cách xem / nhóm theo / sắp xếp, có / không, "Trên N ngày", "Nhóm" Quản lý tồn (quyết định nguồn
+    snapshot 08:00 hay tính sống — gộp nhiều nhóm phải viết lại server), Tỉnh → Huyện của Khảo sát (ô huyện phụ thuộc 1 tỉnh).
+  - Settings (khung mới): 14 nút "+ Thêm …" (NutThem) tự đăng ký lên 1 thanh việc đáy theo tab đang mở; tab không có nút thêm thì không có thanh; bản cũ giữ tại chỗ.
+  - Máy kiểm kê nhận `<NutThem label=…>` là nút (nút vẫn còn, chỉ dời chỗ).
+- Kiểm thử (worker 8788 + bản build): `/cases/tong-hop` 1 hãng 53 ca, 2 hãng 1402 ca; vi phạm danh-sach / man / tong-quan với 2 KTV + 2 trạng thái trả 200;
+  missing-parts by-khu-vuc 2 đối tác 200. Giao diện: Danh sách tổng tìm "karofi" ra KAROFI, chọn 2 hãng → ô "KAROFI +1 ×", lưu "KAROFI|HÃNG KHÁC", × xoá về rỗng.
+  Settings: thanh việc "+ Thêm lý do" (Lý do chậm), "+ Thêm loại yêu cầu" (Theo dõi đổi trả), không có ở Quốc gia; bấm mở đúng popup "Thêm lý do chậm mới";
+  0 nút "+ Thêm" còn trong trang. Typecheck 2 phía + build; `--so-sanh` = Đủ 100%.
+- Còn lại: Đợt C — ~18 bảng tự viết → bảng chung; "Nhóm" Quản lý tồn chọn nhiều (cần sửa server, làm riêng nếu chủ hệ thống muốn).

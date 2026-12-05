@@ -1,6 +1,8 @@
 import { PhReportGroupSettings } from "../components/PhReportGroupSettings";
 import { useQuocGiaDangXem } from "../lib/phamVi";
-import { useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { ThanhViec } from "../components/ThanhViec";
 import { BanDichCell } from "../components/BanDichCell";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Tabs } from "../components/ui/Tabs";
@@ -135,7 +137,31 @@ function cotBanDich<T>(bang: string, queryKey: string[], truong: "ban_dich" | "n
   };
 }
 
+// Đợt B (v1.719): khung mới -> các nút "+ Thêm …" của tab đang mở xuống THANH VIỆC ĐÁY (nút đầu = nút chính vàng, còn lại = thao tác phụ).
+// Mỗi NutThem tự đăng ký vào SettingsModule qua context; bản cũ (không có context) vẽ nút tại chỗ như trước.
+type ViecThem = { id: string; label: string; onClick: () => void };
+const ThemCtx = createContext<((id: string, v: ViecThem | null) => void) | null>(null);
+function NutThem({ label, onClick }: { label: string; onClick: () => void }) {
+  const dk = useContext(ThemCtx);
+  const id = useId();
+  const ref = useRef(onClick);
+  ref.current = onClick;
+  useEffect(() => {
+    if (!dk) return;
+    dk(id, { id, label, onClick: () => ref.current() });
+    return () => dk(id, null);
+  }, [dk, id, label]);
+  if (dk) return null;
+  return (
+    <Btn size="sm" onClick={onClick}>
+      {label}
+    </Btn>
+  );
+}
+
 export function SettingsModule() {
+  const [dsThem, setDsThem] = useState<ViecThem[]>([]);
+  const dangKyThem = useCallback((id: string, v: ViecThem | null) => setDsThem((ds) => (v ? [...ds.filter((x) => x.id !== id), v] : ds.filter((x) => x.id !== id))), []);
   const quocGiaDangXem = useQuocGiaDangXem();
   const isPH = quocGiaDangXem === "PH";
   const [tab, setTab] = useState("ly-do");
@@ -1118,7 +1144,16 @@ export function SettingsModule() {
   ];
 
   return (
+    <ThemCtx.Provider value={KHUNG_MOI ? dangKyThem : null}>
     <div className="anim-in">
+      {KHUNG_MOI && dsThem.length > 0 && (
+        <ThanhViec
+          buoc={tr("Danh mục")}
+          moTa={tr("Thêm dòng mới vào danh mục của tab đang mở")}
+          chinh={{ label: dsThem[0].label, onClick: dsThem[0].onClick }}
+          phu={dsThem.slice(1).map((x) => ({ label: x.label, onClick: x.onClick }))}
+        />
+      )}
       <Tabs
         active={tab}
         onChange={setTab}
@@ -1194,8 +1229,7 @@ export function SettingsModule() {
                 }
               >
                 {tr("⬇ Xuất Excel")}</Btn>
-              <Btn size="sm" onClick={() => setAddOpen(true)}>
-                {tr("+ Thêm lý do")}</Btn>
+              <NutThem label={tr("+ Thêm lý do")} onClick={() => setAddOpen(true)} />
             </div>
           </div>
           <PaginatedTable
@@ -1218,8 +1252,7 @@ export function SettingsModule() {
           <div className="flex items-center justify-between mb-3">
             <div className="text-sm text-[var(--ink-600)]">
               {tr("Danh mục \"Loại lỗi vi phạm\" — CSKH chọn từ đây khi kết luận cấp 1 cho từng lỗi trong màn hình gọi khảo sát. Tắt 1 dòng sẽ ẩn khỏi danh sách chọn nhưng KHÔNG đổi dữ liệu đã ghi trước đó.")}</div>
-            <Btn size="sm" onClick={openAddLoaiViPham}>
-              {tr("+ Thêm loại lỗi")}</Btn>
+            <NutThem label={tr("+ Thêm loại lỗi")} onClick={openAddLoaiViPham} />
           </div>
           <PaginatedTable
             columns={loaiViPhamColumns}
@@ -1275,15 +1308,11 @@ export function SettingsModule() {
                 {backfillUsersMutation.isPending ? tr("Đang cấp...") : tr("🔑 Cấp tài khoản trước cho KTV chưa đăng nhập")}
               </Btn>
               {!KTV_LIST_LOCKED && (
-                <Btn
-                  size="sm"
-                  onClick={() => {
+                <NutThem label={tr("+ Thêm SĐT")} onClick={() => {
                     setEditingKtvMa(null);
                     setKtvForm({ ma_ktv: "", ten_hien_thi: "", sdt: "", ghi_chu: "", gmail: "", vai_tro_ktv: "", giam_sat_quan_ly: "", email_dang_nhap: "" });
                     setKtvModalOpen(true);
-                  }}
-                >
-                  {tr("+ Thêm SĐT")}</Btn>
+                  }} />
               )}
             </div>
           </div>
@@ -1330,8 +1359,7 @@ export function SettingsModule() {
             <div className="text-sm text-[var(--ink-600)]">
               {tr("Danh mục phân loại dùng khi KSNB Đối tác \"Tiếp nhận\" 1 ca tranh chấp (module")} <b>{tr("Tranh chấp, KN")}</b>).
             </div>
-            <Btn size="sm" onClick={() => setAddPhanLoaiOpen(true)}>
-              {tr("+ Thêm phân loại")}</Btn>
+            <NutThem label={tr("+ Thêm phân loại")} onClick={() => setAddPhanLoaiOpen(true)} />
           </div>
           <PaginatedTable
             columns={phanLoaiColumns}
@@ -1354,8 +1382,7 @@ export function SettingsModule() {
           <div className="flex items-center justify-between mb-3">
             <div className="text-sm text-[var(--ink-600)]">
               {tr("Danh mục bắt buộc chọn khi ghi log xử lý trong")} <b>{tr("Tranh chấp, KN")}</b>  {tr("(trừ khi log đóng tiến trình) — trả lời câu hỏi \"vì sao ca vẫn còn tồn ở lần cập nhật này\".")}</div>
-            <Btn size="sm" onClick={() => setAddLyDoTonOpen(true)}>
-              {tr("+ Thêm lý do")}</Btn>
+            <NutThem label={tr("+ Thêm lý do")} onClick={() => setAddLyDoTonOpen(true)} />
           </div>
           <PaginatedTable
             columns={lyDoTonColumns}
@@ -1379,8 +1406,7 @@ export function SettingsModule() {
             <div className="text-sm text-[var(--ink-600)]">
               {tr("Danh mục \"Kết quả xử lý\" bắt buộc chọn khi đóng 1 tiến trình tranh chấp với trạng thái \"Đã kết thúc tranh chấp\" (module")} <b>{tr("Tranh chấp, KN")}</b>).
             </div>
-            <Btn size="sm" onClick={() => setAddKetQuaOpen(true)}>
-              {tr("+ Thêm kết quả")}</Btn>
+            <NutThem label={tr("+ Thêm kết quả")} onClick={() => setAddKetQuaOpen(true)} />
           </div>
           <PaginatedTable
             columns={ketQuaColumns}
@@ -1403,8 +1429,7 @@ export function SettingsModule() {
           <div className="flex items-center justify-between mb-3">
             <div className="text-sm text-[var(--ink-600)]">
               {tr("Case có \"Loại yêu cầu\" trong danh sách này (vd: Dán tem, poster siêu thị…) sẽ được loại hoàn toàn khỏi phạm vi xét")} <b>{tr("Ca lặp")}</b>  {tr("— không tính vào \"cần rà soát\" và không tham gia ghép cặp lặp, giống điều kiện \"Hình thức bảo hành ≠ Gọi điện tư vấn\" có sẵn.")}</div>
-            <Btn size="sm" onClick={() => setAddLoaiYeuCauBoQuaLapOpen(true)}>
-              {tr("+ Thêm loại yêu cầu")}</Btn>
+            <NutThem label={tr("+ Thêm loại yêu cầu")} onClick={() => setAddLoaiYeuCauBoQuaLapOpen(true)} />
           </div>
           <PaginatedTable
             columns={loaiYeuCauBoQuaLapColumns}
@@ -1435,8 +1460,7 @@ export function SettingsModule() {
           {ddSettingsSub === "loai-yeu-cau" ? (
             <>
               <div className="flex items-center justify-end mb-3">
-                <Btn size="sm" onClick={() => setAddLoaiYeuCauDoiTraOpen(true)}>
-                  {tr("+ Thêm loại yêu cầu")}</Btn>
+                <NutThem label={tr("+ Thêm loại yêu cầu")} onClick={() => setAddLoaiYeuCauDoiTraOpen(true)} />
               </div>
               <PaginatedTable
                 columns={loaiYeuCauDoiTraColumns}
@@ -1455,8 +1479,7 @@ export function SettingsModule() {
           ) : (
             <>
               <div className="flex items-center justify-end mb-3">
-                <Btn size="sm" onClick={() => setAddLuuYLoiLinhKienDoiTraOpen(true)}>
-                  {tr("+ Thêm giá trị")}</Btn>
+                <NutThem label={tr("+ Thêm giá trị")} onClick={() => setAddLuuYLoiLinhKienDoiTraOpen(true)} />
               </div>
               <PaginatedTable
                 columns={luuYLoiLinhKienDoiTraColumns}
@@ -1483,8 +1506,7 @@ export function SettingsModule() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <div className="text-sm font-semibold">{tr("Danh sách GIF")}</div>
-              <Btn size="sm" onClick={() => setAddGreetingGifOpen(true)}>
-                {tr("+ Thêm GIF")}</Btn>
+              <NutThem label={tr("+ Thêm GIF")} onClick={() => setAddGreetingGifOpen(true)} />
             </div>
             <PaginatedTable
               columns={greetingGifColumns}
@@ -1503,8 +1525,7 @@ export function SettingsModule() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <div className="text-sm font-semibold">{tr("Danh sách lời chào")}</div>
-              <Btn size="sm" onClick={() => setAddGreetingMessageOpen(true)}>
-                {tr("+ Thêm lời chào")}</Btn>
+              <NutThem label={tr("+ Thêm lời chào")} onClick={() => setAddGreetingMessageOpen(true)} />
             </div>
             <PaginatedTable
               columns={greetingMessageColumns}
@@ -1540,8 +1561,7 @@ export function SettingsModule() {
                   {ngayLeTuDongMutation.isPending ? tr("Đang cập nhật…") : tr("↻ Cập nhật ngày lễ PH")}
                 </Btn>
               )}
-              <Btn size="sm" onClick={() => setAddExcludeNgayOpen(true)}>
-                {tr("+ Thêm ngày loại trừ")}</Btn>
+              <NutThem label={tr("+ Thêm ngày loại trừ")} onClick={() => setAddExcludeNgayOpen(true)} />
             </div>
           </div>
           <PaginatedTable
@@ -1683,8 +1703,7 @@ export function SettingsModule() {
                   {tr("Danh sách lý do chậm dùng khi tác nghiệp (TN) bấm \"Chờ hàng\"/\"Từ chối\" trên 1 dòng đơn đặt mua linh kiện. \"Hệ thống sử dụng\" quyết định lý do có hiện ra hay không tuỳ luồng (hiện chỉ luồng Mua hàng đang dùng). Bật \"Tự tạo ticket Thiếu LK\" để chọn lý do đó tự động chuyển dòng sang trạng thái")}{" "}
                   <b>{tr("Chờ hàng")}</b>  {tr("+ tạo phiếu bên module")} <b>{tr("Ca thiếu linh kiện")}</b>{tr("; tắt thì chọn lý do đó là từ chối thường (")}<b>{tr("TN từ chối")}</b>).
                 </div>
-                <Btn size="sm" onClick={openAddLyDoCham}>
-                  {tr("+ Thêm lý do")}</Btn>
+                <NutThem label={tr("+ Thêm lý do")} onClick={openAddLyDoCham} />
               </div>
               <PaginatedTable
                 columns={lyDoChamColumns}
@@ -1706,8 +1725,7 @@ export function SettingsModule() {
           <div className="flex items-center justify-between mb-1 gap-3">
             <div className="text-sm text-[var(--ink-600)]">
               {tr("Danh sách loại đề xuất dùng khi tạo phiếu đặt mua linh kiện. Mỗi nhóm có thể gán cho nhiều vai trò/flag khác nhau.")}</div>
-            <Btn size="sm" onClick={() => { setEditingNhomId(null); setNhomForm({ ten_nhom: "", vai_tro_flags: [], bat_tat: true }); setLdeNhomOpen(true); }}>
-              {tr("+ Thêm nhóm")}</Btn>
+            <NutThem label={tr("+ Thêm nhóm")} onClick={() => { setEditingNhomId(null); setNhomForm({ ten_nhom: "", vai_tro_flags: [], bat_tat: true }); setLdeNhomOpen(true); }} />
           </div>
           {(ldeNhomData?.rows ?? []).map((nhom) => {
             const nhomOptions = (ldeOptionsData?.rows ?? []).filter((o) => o.nhom_id === nhom.id).sort((a, b) => a.stt - b.stt || a.id - b.id);
@@ -2455,5 +2473,6 @@ export function SettingsModule() {
       </Modal>
 
     </div>
+    </ThemCtx.Provider>
   );
 }

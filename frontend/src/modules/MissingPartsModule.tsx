@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { ThanhViec } from "../components/ThanhViec";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
 import { useMemo, useState } from "react";
@@ -851,28 +852,27 @@ export function MissingPartsModule({
               ]}
               myAreas={myAreas}
             />
-            <Select
+            {/* Đợt B (v1.719): Model / Đối tác chọn nhiều (nối "|", server lọc IN) */}
+            <MultiSelectFilter
+              label="Model"
+              nhanTatCa={tr("Tất cả Model")}
               value={modelFilter}
               onChange={(v) => {
                 setModelFilter(v);
                 setQuickFilterLocTongBcn(false);
                 setPage(1);
               }}
-              options={[
-                { value: "", label: tr("Tất cả Model") },
-                ...(khuVucOptions?.nhomSanPham.filter((v): v is string => !!v).map((v) => ({ value: v, label: v })) ?? []),
-              ]}
+              options={(khuVucOptions?.nhomSanPham.filter((v): v is string => !!v) ?? []).map((v) => ({ value: v, label: v }))}
             />
-            <Select
+            <MultiSelectFilter
+              label={tr("Đối tác")}
+              nhanTatCa={tr("Tất cả đối tác")}
               value={doiTacFilter}
               onChange={(v) => {
                 setDoiTacFilter(v);
                 setPage(1);
               }}
-              options={[
-                { value: "", label: tr("Tất cả đối tác") },
-                ...(khuVucOptions?.doiTac.filter((v): v is string => !!v).map((v) => ({ value: v, label: v })) ?? []),
-              ]}
+              options={(khuVucOptions?.doiTac.filter((v): v is string => !!v) ?? []).map((v) => ({ value: v, label: v }))}
             />
             {view === "danh-sach" && trangThai !== "da-dong" && (
               <>

@@ -46,7 +46,7 @@ export function ExplanationReasonReport({ khuVuc }: { khuVuc: string }) {
     const result = new Map<string, { nhom: string; ly_do: string; phan_loai: string; so_ca: number }>();
     for (const r of q.data?.rows ?? []) {
       const group = phGroupForStation(r.tram, groups);
-      if (isPH && groupFilter && group !== groupFilter) continue;
+      if (isPH && groupFilter && !groupFilter.split("|").includes(group)) continue;
       if (!quaLocPL(r.ly_do)) continue;
       const nhom = isPH && dim === "nhom" ? group : dim === "tram" ? r.tram ?? tr("Chưa phân công") : r.khu_vuc ? khuVucGop(r.khu_vuc) : tr("Chưa có khu vực"); // 2026-11-20: gop ma la ve khu vuc chuan
       const key = JSON.stringify([nhom, r.ly_do]);
@@ -63,7 +63,7 @@ export function ExplanationReasonReport({ khuVuc }: { khuVuc: string }) {
     const out: LyDoDong[] = [];
     for (const r of q.data?.rows ?? []) {
       const group = phGroupForStation(r.tram, groups);
-      if (isPH && groupFilter && group !== groupFilter) continue;
+      if (isPH && groupFilter && !groupFilter.split("|").includes(group)) continue;
       if (!quaLocPL(r.ly_do)) continue;
       out.push({ nhom: theoNhomPh ? group : (r.khu_vuc ? khuVucGop(r.khu_vuc) : tr("Chưa có khu vực")), ly_do: r.ly_do, so_ca: r.so_ca });
     }
@@ -76,7 +76,7 @@ export function ExplanationReasonReport({ khuVuc }: { khuVuc: string }) {
     const theoNhom = new Map<string, Map<string, number>>();
     for (const r of q.data?.rows ?? []) {
       const group = phGroupForStation(r.tram, groups);
-      if (isPH && groupFilter && group !== groupFilter) continue;
+      if (isPH && groupFilter && !groupFilter.split("|").includes(group)) continue;
       const pl = phanLoaiCua(r.ly_do);
       const nhom = theoNhomPh ? group : r.khu_vuc ? khuVucGop(r.khu_vuc) : tr("Chưa có khu vực");
       tong.set(pl, (tong.get(pl) ?? 0) + r.so_ca);
@@ -95,7 +95,8 @@ export function ExplanationReasonReport({ khuVuc }: { khuVuc: string }) {
       <b>{tr("Lý do giải trình cuối cùng theo tháng")}</b>
       <input aria-label={tr("Tháng báo cáo lý do")} type="month" value={month} onChange={(e) => { if (e.target.value) setMonth(e.target.value); }} className="border rounded-lg p-1.5" />
       <Select value={dim} onChange={setDim} options={[{ value: "khu_vuc", label: tr("Theo khu vực") }, { value: "tram", label: tr("Theo trạm") }, ...(isPH ? [{ value: "nhom", label: tr("Theo nhóm PH") }] : [])]} />
-      {isPH && <Select value={groupFilter} onChange={setGroupFilter} options={[{ value: "", label: tr("Tất cả nhóm PH") }, "KRF", ...groups.map((g) => g.name)]} />}
+      {/* Đợt B (v1.719): nhóm PH chọn nhiều (nối "|") */}
+      {isPH && <MultiSelectFilter label={tr("Nhóm PH")} nhanTatCa={tr("Tất cả nhóm PH")} value={groupFilter} onChange={setGroupFilter} options={["KRF", ...groups.map((g) => g.name)].map((v) => ({ value: v, label: v }))} />}
       <MultiSelectFilter label={tr("Phân loại")} value={locPhanLoai} onChange={setLocPhanLoai} options={PHAN_LOAI_DS.map((p) => ({ value: p, label: tr(p) }))} />
       <Btn variant="ghost" size="sm" disabled={!q.data || q.isFetching} onClick={() => exportRowsToExcel(dim === "khu_vuc" ? rows.map((r) => ({ ...r, nhom: shortKhuVuc(r.nhom) })) : rows, `ly_do_giai_trinh_${month}.xlsx`, "Data", { nhom: tr("Khu vực / Nhóm / Trạm"), ly_do: tr("Lý do cuối cùng"), phan_loai: tr("Phân loại"), so_ca: tr("Số ca") })}>{tr("⬇ Xuất Excel")}</Btn>
     </div>

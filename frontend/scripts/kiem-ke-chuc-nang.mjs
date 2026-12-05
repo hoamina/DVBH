@@ -121,6 +121,8 @@ function buttons(src) {
     const l = labelOf(block) || (titleAttr ? clean(titleAttr[1]) : "");
     if (l && /[\p{L}\p{N}]/u.test(l)) out.push(l);
   }
+  // Đợt B (v1.719): <NutThem label={tr("...")} onClick=... /> (Settings) - nút "+ Thêm" vẫn còn, khung mới chỉ dời xuống thanh việc đáy.
+  for (const n of src.matchAll(/<NutThem\s+label=\{tr\(\s*"([^"]+)"\s*\)\}\s+onClick=/g)) out.push(clean(n[1]));
   return out;
 }
 

@@ -869,6 +869,11 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   `node frontend/scripts/i18n-them.mjs file.json`; (5) tick bảng kiểm + `--so-sanh`. headerExtra của module tự nằm ở dải 2.
 - **Chi tiết ca GĐ3 (v1.709)**: popup giữ nguyên; khung mới thêm lớp `.gd` vào gốc popup + `ThanhViec trong z={70}` ở đáy (lớp > popup z-50 để tấm ⋯ nổi trên).
   Thêm nút thao tác mới cho chi tiết ca → thêm vào `phu` của ThanhViec này (chỉ khi `KHUNG_MOI`) và giữ bản cũ ở chỗ cũ.
+- **Đợt A (v1.718)**: da chung khung mới nằm ở `gd/xanh-dvbh.css` (ô nhập không viền, `.tab-vien`, `.gd-modal*`); `Tabs` không `lenTren` = viên thuốc;
+  `ThanhViec` (không `trong`) portal vào `#gd-goc > .app`.
+- **Đợt B (v1.719)**: bộ lọc danh sách dùng `MultiSelectFilter` (giá trị nối `|`, có `nhanTatCa`); server dùng `multiValueAdHocClause` / `dimAdHocClause`
+  (đã nhận nhiều giá trị) / `ktvLocClause` (nhiều KTV, ≤25). Không dùng `<Select>` 1 giá trị cho lọc mới. Settings: nút thêm mới viết
+  `<NutThem label={tr("+ Thêm …")} onClick={…} />` (khung mới tự xuống thanh việc; máy kiểm kê nhận mẫu này).
 
 ## Odoo public media links in case detail (v1.717, 2026-12-05)
 

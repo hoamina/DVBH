@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { MultiSelectFilter } from "./MultiSelectFilter";
 import { useQuery } from "@tanstack/react-query";
 import { api, buildQuery } from "../api/client";
 import { Badge } from "./ui/Badge";
@@ -123,7 +124,7 @@ export function KhaoSatTheoDoiLoaiTruTab({ khuVucFilter }: { khuVucFilter: strin
   const dongLoc = useMemo(
     () =>
       dongKtv
-        .filter((d) => !loaiLoi || d.loai_loi === loaiLoi)
+        .filter((d) => !loaiLoi || loaiLoi.split("|").includes(d.loai_loi))
         .filter((d) => hieuLuc === "tat_ca" || d.dangHieuLuc)
         .filter((d) => !khuVucChon || d.khu_vuc === khuVucChon)
         .filter((d) => !chiDotBien || d.danhGia === "dot_bien")
@@ -134,7 +135,7 @@ export function KhaoSatTheoDoiLoaiTruTab({ khuVucFilter }: { khuVucFilter: strin
   // Gộp theo khu vực (khu vực chính của từng KTV) - không lọc "chỉ đột biến"/khu vực chọn để vẫn thấy toàn cảnh.
   const dongKhuVuc = useMemo(() => {
     const m = new Map<string, { khu_vuc: string; soMuc: number; soDotBien: number; soItDuLieu: number; tnTruoc: number; nnTruoc: number; tnTrong: number; nnTrong: number }>();
-    for (const d of dongKtv.filter((x) => (!loaiLoi || x.loai_loi === loaiLoi) && (hieuLuc === "tat_ca" || x.dangHieuLuc))) {
+    for (const d of dongKtv.filter((x) => (!loaiLoi || loaiLoi.split("|").includes(x.loai_loi)) && (hieuLuc === "tat_ca" || x.dangHieuLuc))) {
       let k = m.get(d.khu_vuc);
       if (!k) {
         k = { khu_vuc: d.khu_vuc, soMuc: 0, soDotBien: 0, soItDuLieu: 0, tnTruoc: 0, nnTruoc: 0, tnTrong: 0, nnTrong: 0 };
@@ -268,10 +269,13 @@ export function KhaoSatTheoDoiLoaiTruTab({ khuVucFilter }: { khuVucFilter: strin
           </div>
           <div>
             <div className="text-xs text-[var(--ink-400)] mb-1">{tr("Loại lỗi")}</div>
-            <Select
+            {/* Đợt B (v1.719): loại lỗi chọn nhiều (nối "|") */}
+            <MultiSelectFilter
+              label={tr("Loại lỗi")}
+              nhanTatCa={tr("Tất cả loại lỗi")}
               value={loaiLoi}
               onChange={(v) => { setLoaiLoi(v); setPage(1); }}
-              options={[{ value: "", label: tr("Tất cả loại lỗi") }, ...LOAI_TRU_LOAI_LOI.map((l) => ({ value: l, label: LOAI_LOI_META[l].label }))]}
+              options={LOAI_TRU_LOAI_LOI.map((l) => ({ value: l, label: LOAI_LOI_META[l].label }))}
             />
           </div>
           <div>

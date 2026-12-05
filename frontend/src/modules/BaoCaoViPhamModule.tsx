@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
 import { useEffect, useMemo, useState } from "react";
@@ -440,8 +441,9 @@ export function BaoCaoViPhamModule({ openCase, headerExtra }: { openCase: (id: s
         const boLoc = (
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <KhuVucFilterControl value={khuVucHienThi} onChange={(v) => setFilters({ ...filters, khu_vuc: v })} options={khuVucOptions} myAreas={myAreas} />
-        <Select value={filters.ky_thuat_vien} onChange={(v) => setFilters({ ...filters, ky_thuat_vien: v })} options={ktvOptions} />
-        <Select value={filters.nhom_kh} onChange={(v) => setFilters({ ...filters, nhom_kh: v })} options={nhomKhOptions} />
+        {/* Đợt B (v1.719): KTV / Nhóm KH chọn nhiều (nối "|"); "" <-> giá trị "Tất cả" cũ của state */}
+        <MultiSelectFilter label="KTV" nhanTatCa={tr(ALL_KTV)} value={filters.ky_thuat_vien === ALL_KTV ? "" : filters.ky_thuat_vien} onChange={(v) => setFilters({ ...filters, ky_thuat_vien: v || ALL_KTV })} options={ktvOptions.slice(1).map((v) => ({ value: v, label: v }))} />
+        <MultiSelectFilter label={tr("Nhóm KH")} nhanTatCa={tr(ALL_NHOM_KH)} value={filters.nhom_kh === ALL_NHOM_KH ? "" : filters.nhom_kh} onChange={(v) => setFilters({ ...filters, nhom_kh: v || ALL_NHOM_KH })} options={nhomKhOptions.slice(1).map((v) => ({ value: v, label: v }))} />
         <Select value={filters.nguon_crm} onChange={(v) => setFilters({ ...filters, nguon_crm: v })} options={[ALL_NGUON_CRM, { value: "crm_3t", label: "CRM 3T" }, { value: "crm_krf", label: "CRM KRF" }]} />
         <Select value={filters.thang} onChange={(v) => setFilters({ ...filters, thang: v })} options={thangOptions} />
       </div>
@@ -623,7 +625,7 @@ export function BaoCaoViPhamModule({ openCase, headerExtra }: { openCase: (id: s
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-[var(--ink-600)]">{tr("Trạng thái:")}</span>
-              <Select value={trangThai} onChange={setTrangThai} options={TRANG_THAI_OPTIONS} />
+              <MultiSelectFilter label={tr("Trạng thái")} nhanTatCa={tr("Tất cả trạng thái")} value={trangThai} onChange={setTrangThai} options={TRANG_THAI_OPTIONS.filter((o) => o.value)} />
             </div>
             <div className="flex items-center gap-2">
               <div ref={setColSettingsSlot} />
@@ -651,7 +653,7 @@ export function BaoCaoViPhamModule({ openCase, headerExtra }: { openCase: (id: s
             emptyText={tr("Không có dữ liệu.")}
             storageKey="bao-cao-vi-pham-danh-sach"
             tieuDe={tr("Tất cả vi phạm")}
-            locTren={KHUNG_MOI ? <span className="flex items-center gap-2"><span className="text-xs font-semibold text-[var(--ink-600)]">{tr("Trạng thái:")}</span><Select value={trangThai} onChange={setTrangThai} options={TRANG_THAI_OPTIONS} /></span> : undefined}
+            locTren={KHUNG_MOI ? <span className="flex items-center gap-2"><span className="text-xs font-semibold text-[var(--ink-600)]">{tr("Trạng thái:")}</span><MultiSelectFilter label={tr("Trạng thái")} nhanTatCa={tr("Tất cả trạng thái")} value={trangThai} onChange={setTrangThai} options={TRANG_THAI_OPTIONS.filter((o) => o.value)} /></span> : undefined}
             congCuTren={KHUNG_MOI ? <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExportDanhSach)} disabled={exportRunner.busy}>{exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}</Btn> : undefined}
             columnSettingsContainer={colSettingsSlot}
           />

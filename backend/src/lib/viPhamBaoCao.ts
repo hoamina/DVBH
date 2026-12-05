@@ -488,8 +488,10 @@ export async function computeViPhamDanhSach(db: D1Database, params: ViPhamBaoCao
   const cap1Filter = ketQuaCap1Filter(params, "v");
   const ktvFilter = buildKtvFilter(params, scope);
   const cap1FilterKtv = ketQuaCap1Filter(params, "vk");
-  const trangThaiSql = params.trang_thai && TRANG_THAI_CLAUSES[params.trang_thai] ? ` AND ${TRANG_THAI_CLAUSES[params.trang_thai]}` : "";
-  const trangThaiSqlKtv = params.trang_thai && TRANG_THAI_CLAUSES_KTV[params.trang_thai] ? ` AND ${TRANG_THAI_CLAUSES_KTV[params.trang_thai]}` : "";
+  // Đợt B (v1.719): trạng thái chọn nhiều (nối "|") -> HOẶC giữa các trạng thái; khoá lạ bị bỏ qua như cũ.
+  const ttDs = (params.trang_thai ?? "").split("|").filter((k) => k in TRANG_THAI_CLAUSES);
+  const trangThaiSql = ttDs.length ? ` AND ((${ttDs.map((k) => TRANG_THAI_CLAUSES[k]).join(") OR (")}))` : "";
+  const trangThaiSqlKtv = ttDs.length ? ` AND ((${ttDs.map((k) => TRANG_THAI_CLAUSES_KTV[k]).join(") OR (")}))` : "";
   const limit = params.export === "true" ? 5000 : 500;
   const binds = [start, end, ...caseFilter.binds, ...cap1Filter.binds, start, end, ...ktvFilter.binds, ...cap1FilterKtv.binds, limit];
 

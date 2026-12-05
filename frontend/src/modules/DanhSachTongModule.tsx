@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { ThanhViec } from "../components/ThanhViec";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
 import { useMemo, useState } from "react";
@@ -120,7 +121,9 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
       rows = rows.filter((r) => r.khu_vuc && set.has(r.khu_vuc));
     }
     if (hangFilter) {
-      rows = rows.filter((r) => r.hang === hangFilter);
+      // Đợt B (v1.719): hãng chọn nhiều (nối "|") - HOẶC giữa các hãng.
+      const dsHang = new Set(hangFilter.split("|").filter(Boolean));
+      rows = rows.filter((r) => !!r.hang && dsHang.has(r.hang));
     }
     const q = idSearch.trim().toLowerCase();
     if (q) rows = rows.filter((r) => r.id.toLowerCase().includes(q) || (r.seri_san_pham ?? "").toLowerCase().includes(q));
@@ -187,13 +190,15 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
           ]}
           myAreas={myAreas}
         />
-        <Select
+        <MultiSelectFilter
+          label={tr("Hãng")}
+          nhanTatCa={tr("Tất cả hãng")}
           value={hangFilter}
           onChange={(v) => {
             setHangFilter(v);
             setPage(1);
           }}
-          options={[{ value: "", label: tr("Tất cả hãng") }, ...(filterOptions?.hang.map((h) => ({ value: h, label: h })) ?? [])]}
+          options={(filterOptions?.hang ?? []).map((h) => ({ value: h, label: h }))}
         />
         {tab === "thang" && (
           <Select
