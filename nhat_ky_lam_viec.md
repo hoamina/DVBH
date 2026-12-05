@@ -7380,3 +7380,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử (worker local + bản build, bắt file tải về trong trình duyệt): QL NSKX › Báo cáo tháng 07/2026 — tiếng Việt: dòng 1 kiểu tiêu đề xanh, viền,
   dòng xen kẽ, lọc A1:S6; tiếng Anh: "Region, Total cases, …, 1. Under 4h, 2. 4–6h, …, Within-6h rate", dòng "Total". Đã trả ngôn ngữ tài khoản thử về VI.
   Typecheck + build.
+
+## 2026-12-05 — v1.725: Huy hiệu Thông báo tự xoá khi đã xem
+
+- Yêu cầu (nguyên văn): "sao thông báo lúc nào cũng +999. thông báo này tự clear đi".
+- Nguyên nhân: huy hiệu = tổng tồn đọng (cần giải trình + chờ QC chốt), không phải số chưa đọc → Admin luôn "999+".
+- Đã làm: `lib/thongBaoDaXem.ts` — huy hiệu chỉ đếm phần tăng thêm từ lần mở bảng Thông báo gần nhất ("+N"); mở bảng = đã xem; tổng giảm thì mốc hạ theo.
+  Áp cho khung mới (nút Thông báo, nút lưới điện thoại) và thanh trên cũ (chấm đỏ chuông).
+- Kiểm thử: typecheck + build; local: lần đầu tải lưu mốc 1427, không có số; hạ mốc còn 1412 → hiện "+15"; bấm mở bảng → mất số, mốc về 1427.
+- **Đã lên bản thật** 05/12/2026 · v1.724 · commit `7fa1570`; `npm run deploy:smarttrade` (Version ID f6b5bcfe); `/`, `/ql-nskx` trả 200.
