@@ -7365,3 +7365,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Cách hiểu: cột Excel "3. Từ 4-8h" hiểu là 6–8h (liền mạch sau 4–6h). Mẫu số = ca tính KPI, đã hoàn thành, có số giờ xử lý (như tỷ lệ 24h kiểu mới).
 - Kiểm thử (worker local + bản build): tháng 07/2026 Tổng cộng: Dưới 4h 44, 12–24h 1, Trên 24h 34 → Trong 6h 44, tỷ lệ 55,7% (44/79); MB2 2/2 = 100%;
   tháng 10/2026 MN3: 3 + 5 = 8 = số ca có giờ. Typecheck 2 phía + build; i18n đủ.
+- **Đã lên bản thật** 05/12/2026 · v1.723 · commit `29081d2`; `npm run deploy:smarttrade` (Version ID ed5732f4); `/`, `/ql-nskx` trả 200.
