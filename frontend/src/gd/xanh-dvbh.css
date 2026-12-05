@@ -130,3 +130,31 @@
 .gd .dai2 .tb-noi{flex-wrap:wrap;row-gap:6px;white-space:normal}
 .gd .dai2 .tb-noi>*,.gd .dai2 .tb-module>*{flex:none}
 .gd .dai2 .tb-noi .sec,.gd .dai2 .tb-noi .cnt{white-space:nowrap}
+
+/* ===== Đợt A "da chung" (v1.718): thành phần trong nội dung module theo skill giao-dien-apple ===== */
+/* 1) Ô nhập / select / textarea: không viền, nền xám, bo 10, focus nền trắng + vòng xanh. Áp trong nội dung module, dải 2, tấm trượt và popup (.gd-modal) */
+:is(.gd .noi-dung-cu, .gd .dai2, .gd .rsheet, .gd-modal, .gd.ct-noi) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]), select, textarea){
+  border:0;background-color:rgba(118,118,128,.12);border-radius:10px;box-shadow:none;color:var(--ink)}
+:is(.gd .noi-dung-cu, .gd .dai2, .gd .rsheet, .gd-modal, .gd.ct-noi) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]), select, textarea):focus{
+  outline:none;background-color:#fff;box-shadow:0 0 0 3px rgba(0,113,227,.3)}
+:is(.gd .noi-dung-cu, .gd .dai2, .gd .rsheet, .gd-modal, .gd.ct-noi) :is(input, select, textarea):disabled{opacity:.5}
+:is(.gd .noi-dung-cu, .gd .dai2, .gd-modal) input[type=checkbox]{accent-color:var(--brand)}
+
+/* 3) Tab con trong trang: viên thuốc, tab đang chọn nền đen chữ trắng, số đếm viên nhỏ; xuống dòng (không cắt như Settings ~27 tab) */
+.tab-vien{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px}
+.tab-vien button{border:0;background:rgba(0,0,0,.05);border-radius:980px;padding:6px 14px;font-size:13.5px;font-weight:500;color:var(--ink7);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:background .15s}
+.tab-vien button:hover{background:rgba(0,0,0,.09)}
+.tab-vien button.on{background:#1d1d1f;color:#fff;font-weight:600}
+.tab-vien .c{min-width:18px;height:18px;border-radius:99px;background:var(--coral-500);color:#fff;font-size:10.5px;font-weight:700;display:inline-grid;place-items:center;padding:0 5px}
+.tab-vien button.on .c{background:#fff;color:#1d1d1f}
+.tab-vien-hang{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+.tab-vien-hang>.tab-vien{flex:1;min-width:0}
+
+/* 4) Popup (components/ui/Modal) ở khung mới: tiêu đề kính mờ, nút đóng tròn */
+.gd-modal .gd-modal-dau{background:rgba(251,251,253,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom-color:rgba(0,0,0,.07)}
+.gd-modal .gd-modal-dau h3{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.gd-modal .gd-modal-dong{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.06);display:grid;place-items:center;color:var(--ink5)}
+.gd-modal .gd-modal-dong:hover{background:rgba(0,0,0,.1)}
+/* 1b) 2 ô tìm chung trên thanh trên (Tra cứu ID/Serial, Tra tồn LK): kiểu ô tìm viên thuốc của kit */
+.gd .top .cong-cu-cu input{border:0;background-color:rgba(118,118,128,.12);border-radius:980px;box-shadow:none}
+.gd .top .cong-cu-cu input:focus{outline:none;background-color:#fff;box-shadow:0 0 0 3px rgba(0,113,227,.3)}

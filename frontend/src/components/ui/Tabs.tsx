@@ -40,6 +40,27 @@ export function Tabs({ tabs, active, onChange, extra, lenTren }: { tabs: TabItem
         {extra && <div className="flex justify-end mb-2">{extra}</div>}
       </>
     );
+  // Đợt A (v1.718): khung mới + tab con trong trang -> viên thuốc kiểu kit (tab chọn nền đen), xuống dòng thay vì cắt / cuộn ngang.
+  if (KHUNG_MOI) {
+    const hang = (
+      <div className="tab-vien" role="tablist">
+        {tabs.map((t) => (
+          <button key={t.key} type="button" role="tab" aria-selected={active === t.key} className={active === t.key ? "on" : ""} onClick={() => onChange(t.key)}>
+            {t.label}
+            {!!t.count && <span className="c">{t.count > 99 ? "99+" : t.count}</span>}
+          </button>
+        ))}
+      </div>
+    );
+    return extra ? (
+      <div className="tab-vien-hang">
+        {hang}
+        <div className="shrink-0 pt-1">{extra}</div>
+      </div>
+    ) : (
+      hang
+    );
+  }
   if (extra)
     return (
       <div className="flex items-end gap-2 border-b border-[var(--line)] mb-4">

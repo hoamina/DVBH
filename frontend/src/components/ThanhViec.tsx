@@ -1,5 +1,5 @@
 // Chep tu skill khung-giao-dien-3t (kit/components/ThanhViec.tsx) 04/12/2026; chuoi giao dien boc tr().
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { TamTruot, gocGd, useDangKyDock } from "../gd/ThanhTren";
 import { tr } from "../i18n/tr";
@@ -27,7 +27,14 @@ export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, bu
   useDangKyDock();
   const [mo, setMo] = useState<null | "may" | "dt">(null);
   const chay = (x: ViecPhu) => { setMo(null); x.onClick(); };
-  return (
+  // Đợt A (v1.718): thanh cố định đáy màn hình -> gắn thẳng vào khung .app (portal), KHÔNG nằm trong khối nội dung module có hiệu ứng
+  // (transform của .anim-in làm position:fixed bám theo khối đó, thanh nháy sai chỗ khi mở màn). Thanh "trong" (đáy popup) giữ tại chỗ.
+  const [goc, setGoc] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!trong) setGoc(document.querySelector<HTMLElement>("#gd-goc > .app"));
+  }, [trong]);
+  if (!trong && !goc) return null;
+  const thanh = (
     <div className={`dock gd-p${trong ? " dock-trong" : ""}`} role="region" aria-label={tr("Việc cần làm")}>
       <div className="dinfo">
         <div className="drow"><span className={`stepp${buocXanh ? " blue" : ""}`}>{buoc}</span>{vaiTro && <span className="role">{vaiTro}</span>}</div>
@@ -56,4 +63,5 @@ export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, bu
       </>, gocGd())}
     </div>
   );
+  return trong || !goc ? thanh : createPortal(thanh, goc);
 }

@@ -317,6 +317,11 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   trang (không vừa thanh trên); Quản lý User — 5 tab lên thanh trên, ô tìm email / tên + vai trò + màn hình + ⬇ Xuất Excel lên dải công cụ bảng, Duyệt / Từ chối /
   Phân quyền giữ trên từng dòng; Settings — ~27 tab giữ trong trang (tự xuống dòng), nút thêm / Excel của từng mục cấu hình giữ trong mục; Cài đặt cá nhân — không đổi.
 - **Tình trạng GĐ3 (v1.716)**: mọi màn trên menu đã chạy trong khung mới theo khuôn trên; còn Đặt mua LK / Đơn trả hàng (tạm ẩn toàn hệ thống — chuyển khi bật lại).
+- **Đợt A "da chung" (v1.718, sau đánh giá theo skill giao-dien-apple 05/12/2026)** — chỉ khung mới, bản cũ không đổi: ô nhập / select / textarea trong nội dung
+  module, dải 2, tấm trượt, popup và chi tiết ca: không viền, nền xám, bo 10px, focus nền trắng + vòng xanh; 2 ô tìm trên thanh trên kiểu viên thuốc. Tab con trong trang
+  (`Tabs` không `lenTren`): viên thuốc, tab chọn nền đen, tự xuống dòng (Settings hết bị cắt). `StatCard` cỡ thường số 21px, đệm gọn; spotlight = nền tím nhạt
+  (bỏ gradient + quầng sáng); thẻ "Cảnh báo tồn" của Quản lý tồn = thẻ trắng số 21px tô cam / đỏ (bỏ khối gradient đặc). Popup (`Modal`) + chi tiết ca: lớp phủ đen 28%
+  + mờ 8px, tiêu đề kính mờ, nút đóng tròn 30px. Thanh việc đáy (`ThanhViec`, không `trong`) gắn thẳng vào `#gd-goc > .app` (portal) — không còn nháy sai chỗ khi mở màn.
   Gỡ bản cũ (GĐ4) chỉ khi bảng kiểm `docs/chuyen-doi-giao-dien/BANG_KIEM_CHUC_NANG.md` tick đủ (kiểm tay từng chức năng nghiệp vụ trên khung mới).
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)

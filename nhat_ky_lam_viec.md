@@ -7263,3 +7263,17 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   OCRM". Odoo thật: link ca đóng 30/09 (quá 2 tháng) vẫn mở được — hạn nhiều khả năng tính từ lúc ký. Typecheck frontend + build.
 - Còn dở: ảnh gốc 150–450 KB / ô (tải lười); ca gửi trước khi bật cờ chỉ có link khi ca đổi lại.
 - **Đã lên bản thật** 05/12/2026 · v1.717 · commit `be77901` (Worker version b6a10a07).
+
+## 2026-12-05 (1) — v1.718: Đợt A "da chung" — sửa thành phần dùng chung theo đánh giá skill Apple
+
+- Yêu cầu (nguyên văn): "kiểm tra lại skill apple và so sánh với từng màn hình của web để đánh giá xem đã triển khai đúng yêu cầu chưa" → đánh giá 19 màn (đo tự động
+  1440 / 390px + ảnh chụp): khung + vị trí công cụ ĐẠT; nội dung còn ô nhập có viền, `<select>` 1 giá trị, thẻ số to / viền màu, bảng tự viết, tab con kiểu cũ, popup kiểu cũ.
+  Rồi: "Sửa da chung trước".
+- Đã làm (chỉ `KHUNG_MOI`): `gd/xanh-dvbh.css` (ô nhập / select / textarea, ô tìm thanh trên, `.tab-vien`, `.gd-modal`); `Tabs` (tab con viên thuốc); `Modal` (lớp phủ, tiêu đề,
+  nút đóng, lớp `.gd-modal`); `StatCard` (số 21px, spotlight nhạt); `BacklogModule` (thẻ Cảnh báo tồn + thẻ ĐMX spotlight); `CaseDetail` (lớp phủ kit + lớp `ct-noi`);
+  `ThanhViec` (portal vào `.app`).
+- Kiểm thử (worker 8788 + bản build): đo lại 19 màn (mọi tab) — ô nhập có viền 0, số ≥ 24px 0, tab gạch dưới cũ 0, khối gradient 0, Settings 17 tab viên thuốc không bị cắt;
+  popup "Thêm lý do": lớp phủ rgba(0,0,0,.28) + blur 8px, tiêu đề blur 20px, nút đóng tròn, ô nhập 0px viền / bo 10px; 390px: 10 màn không tràn, thanh việc sát đáy NGAY khi
+  mở (không đợi hiệu ứng); bản cũ: tab cũ 17, ô nhập có viền, popup cũ, không nạp CSS mới. Typecheck + build; `--so-sanh` = Đủ 100%.
+- Còn lại (theo đánh giá): Đợt B — bộ lọc danh sách 1 giá trị → chọn nhiều (có sửa server); nút "+ Thêm …" của Settings xuống thanh việc. Đợt C — ~18 bảng tự viết → bảng chung.
+- Ghi chú: phiên khác đã lên v1.717 (ảnh Odoo) trước đợt này — đợt này lấy v1.718.

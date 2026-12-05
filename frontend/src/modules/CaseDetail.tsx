@@ -3217,8 +3217,8 @@ export function CaseDetail({
   );
 
   return (
-    <div className={`${viewMode === "expanded" ? "fixed inset-0 z-50 flex items-center justify-center bg-[rgba(6,32,51,0.45)] backdrop-blur-[2px]" : "fixed inset-0 z-50"}${KHUNG_MOI ? " gd" : ""}`}>
-      {viewMode === "compact" && <div onClick={onClose} className="absolute inset-0 bg-[rgba(6,32,51,0.45)]"></div>}
+    <div className={`${viewMode === "expanded" ? (KHUNG_MOI ? "fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.28)] backdrop-blur-[8px]" : "fixed inset-0 z-50 flex items-center justify-center bg-[rgba(6,32,51,0.45)] backdrop-blur-[2px]") : "fixed inset-0 z-50"}${KHUNG_MOI ? " gd ct-noi" : ""}`}>
+      {viewMode === "compact" && <div onClick={onClose} className={KHUNG_MOI ? "absolute inset-0 bg-[rgba(0,0,0,0.28)] backdrop-blur-[8px]" : "absolute inset-0 bg-[rgba(6,32,51,0.45)]"}></div>}
 
       <div
         className={

@@ -692,10 +692,15 @@ function DmxBreakdownCard({
   return (
     <Card
       className="group relative p-1.5 flex-1 min-w-[110px]"
-      style={{
-        background: "linear-gradient(135deg, var(--indigo-100), color-mix(in srgb, var(--violet-500) 25%, white) 55%, var(--indigo-100))",
-        boxShadow: "0 0 0 1.5px var(--violet-600), 0 6px 16px -4px color-mix(in srgb, var(--violet-600) 60%, transparent)",
-      }}
+      style={
+        // Đợt A (v1.718, khung mới): đồng bộ với StatCard spotlight mới - nền tím nhạt + viền mảnh, bỏ gradient + quầng sáng
+        KHUNG_MOI
+          ? { background: "var(--violet-100, #f5ebfc)", boxShadow: "0 0 0 1px color-mix(in srgb, var(--violet-600, #af52de) 35%, transparent)" }
+          : {
+              background: "linear-gradient(135deg, var(--indigo-100), color-mix(in srgb, var(--violet-500) 25%, white) 55%, var(--indigo-100))",
+              boxShadow: "0 0 0 1.5px var(--violet-600), 0 6px 16px -4px color-mix(in srgb, var(--violet-600) 60%, transparent)",
+            }
+      }
     >
       <div className="flex items-start justify-between gap-1">
         <span className="text-[10px] font-semibold text-[var(--indigo-700)] uppercase tracking-wide leading-tight">{tr("✦ Chưa giải trình >3 (ĐMX)")}</span>
@@ -1100,6 +1105,35 @@ function CanhBaoTonStatCard({
 }) {
   const active = value > 0;
   const colorVar = tone === "amber" ? "--amber-500" : "--coral-500";
+  // Đợt A (v1.718, khung mới): thẻ trắng + số 21px tô màu (cam / đỏ) thay khối gradient màu đặc (skill giao-dien-apple: không tô khối màu lớn, thẻ số gọn)
+  if (KHUNG_MOI)
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="relative flex-1 min-w-[150px] rounded-2xl bg-white px-3.5 py-2.5 text-left cursor-pointer transition-transform hover:-translate-y-0.5"
+        style={{ boxShadow: "0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05)" }}
+      >
+        {progress && (
+          <div
+            className="absolute top-2 right-2.5 text-right text-[10px] leading-tight font-semibold text-[var(--ink-400)]"
+            title={tr("Đã GT hôm nay: {0} · Đã kết thúc: {1} · Hiện tại còn: {2}", progress.daGtHomNay, progress.daKetThuc, progress.hienTaiCon)}
+          >
+            <div>GT: {progress.daGtHomNay}</div>
+            <div>KT: {progress.daKetThuc}</div>
+            <div>{tr("Còn:")} {progress.hienTaiCon}</div>
+          </div>
+        )}
+        <div className="text-[11px] font-semibold uppercase tracking-wide mb-1 pr-11 text-[var(--ink-400)]">{label}</div>
+        <div
+          className="text-[21px] font-bold tabular-nums tracking-[-0.02em] leading-tight"
+          style={{ color: active ? (tone === "amber" ? "var(--amber-600)" : "var(--coral-600)") : "var(--ink-400)" }}
+        >
+          {value}
+        </div>
+        {sub && <div className={`text-xs mt-1 font-semibold ${sub.className}`}>{sub.text}</div>}
+      </button>
+    );
   return (
     <button
       type="button"
