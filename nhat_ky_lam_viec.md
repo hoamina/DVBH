@@ -7463,3 +7463,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   `GET /api/ngoai/khieu-nai` (v1.099). Khoá mới qua `dat-khoa` (kho `etx87-khoa` trước, Cloudflare sau).
 - Kiểm thử: chạy 2 app trên máy — xem CLAUDE-full mục "Khiếu nại 48h". Typecheck + build 2 app.
 - Còn lại: bắn kết quả khiếu nại sang hệ của Giám đốc (để sau); hài lòng chờ dữ liệu Odoo từ 07/12; KPI tính sẵn mỗi đêm + cổng API app Mục tiêu.
+- **Đã lên bản thật** 05/12/2026 · v1.730 · commit `cbf238a`; migration 0188 smarttrade; `npm run deploy:smarttrade` (Version ID a94bf717); khoá `KHIEU_NAI_APP_API_KEY` qua `dat-khoa` (kho trước, Cloudflare sau). App Khiếu nại v1.099 deploy (Version ID 30fb8cd5). Kiểm thật: thiếu khoá → 401 cả 2 chiều; khoá thật: App Khiếu nại trả 333 khiếu nại T12 (233 có ID CRM, 222 đã kết thúc), DVBH nhận khoá App Khiếu nại (danh sách rỗng, không ghi). Bảng `khieu_nai_ca` trên bản thật còn trống tới khi có thao tác bên App Khiếu nại hoặc bấm "Kiểm tra".
