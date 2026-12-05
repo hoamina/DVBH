@@ -7297,3 +7297,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Settings: thanh việc "+ Thêm lý do" (Lý do chậm), "+ Thêm loại yêu cầu" (Theo dõi đổi trả), không có ở Quốc gia; bấm mở đúng popup "Thêm lý do chậm mới";
   0 nút "+ Thêm" còn trong trang. Typecheck 2 phía + build; `--so-sanh` = Đủ 100%.
 - Còn lại: Đợt C — ~18 bảng tự viết → bảng chung; "Nhóm" Quản lý tồn chọn nhiều (cần sửa server, làm riêng nếu chủ hệ thống muốn).
+- **Đã lên bản thật** 05/12/2026 · v1.719 · commit `cfa0824`; `npm run deploy:smarttrade` (Version ID 0a79499d); `/`, `/danh-sach-tong`, `/settings` trả 200.
