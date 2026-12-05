@@ -7353,3 +7353,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   hiện "Chốt 12h00: GT 1 · KT 0 · Còn 1", "Chốt 17h30: chưa chốt"; bấm thẻ → danh sách 2 ca đúng tập chốt; ghi trùng mốc bị bỏ qua (không gửi trùng).
   Dữ liệu thử local đã xoá. Typecheck 2 phía + build; i18n đủ.
 - Lưu ý: hôm deploy, thẻ báo "chưa lấy được" tới lần chạy cron giờ kế tiếp (vá snapshot), rồi 12:00 / 17:30 chốt bình thường.
+- **Đã lên bản thật** 05/12/2026 · v1.722 · commit `8d9ff7d`; `npm run db:migrate:smarttrade` (0187) + `npm run deploy:smarttrade` (Version ID e1b39d77); `/`, `/backlog` trả 200, API xem trước trả 401 khi chưa đăng nhập.
