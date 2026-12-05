@@ -12,7 +12,11 @@
   Google OAuth tự triển khai, tài khoản mới chờ Admin duyệt + gán vai trò / khu vực. Đa ngôn ngữ VI / EN / ID, đa quốc gia (VN, ID…).
   File Excel tải về (v1.682): tiêu đề cột VÀ giá trị lựa chọn hệ thống (lý do tồn / quá hạn / giải trình, trạng thái CRM… — cùng bản dịch `gt()` của màn hình,
   ô ghép "A; B" dịch từng phần) theo ngôn ngữ người tải; chữ tự do / tên / mã giữ nguyên. Giữ tiếng Việt: Mẫu tính lương, Mẫu tính báo cáo, 52 cột mẫu Form tồn,
-  file mẫu để điền rồi tải lên lại (Loại trừ khảo sát).
+  file mẫu để điền rồi tải lên lại (Loại trừ khảo sát, Sửa DT · HĐ · BH).
+  Từ v1.724 MỌI file Excel tải về đi qua 1 điểm ghi (`ghiFileExcel`): (1) dịch mọi ô chữ có trong từ điển / bản dịch lựa chọn theo ngôn ngữ đang
+  chọn (kể cả 3 file BC KPIs tháng; nhãn đánh số "1. Dưới 4h" dịch phần sau số); (2) sheet chưa tự tô thì tô kiểu báo cáo: dòng tiêu đề nền xanh
+  chữ trắng đậm xuống dòng, viền mọi ô, dòng xen kẽ xám nhạt, dòng "Tổng…" đậm nền xanh nhạt, độ rộng cột theo nội dung, lọc trên tiêu đề.
+  File rất lớn (> 400 nghìn ô) chỉ tô dòng tiêu đề + độ rộng cột để trình duyệt không treo. 3 file BC KPIs tháng giữ kiểu riêng sẵn có.
 
 ## 2. Vai trò
 

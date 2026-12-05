@@ -26,6 +26,7 @@ import { useLocalStorageState } from "../hooks/useLocalStorageState";
 import { shortKhuVuc } from "../lib/khuVucShortLabel";
 import { HAN_BH_TU_NGAY, NHAN_BH, type TrangThaiBh } from "../lib/hanBaoHanh";
 import { tr } from "../i18n/tr";
+import { ghiFileExcel, napXlsxGhi } from "../lib/excelChung";
 
 type OpenCase = (id: string, tab?: string) => void;
 // 2026-11-16: giữ dữ liệu 30 phút sau khi rời module -> vào lại hiện ngay, rồi hỏi lại server ngầm. Server trả ETag theo version dữ liệu:
@@ -785,14 +786,15 @@ function ImportModal({ open, onClose }: { open: boolean; onClose: () => void }) 
   const [dang, setDang] = useState(false);
 
   async function taiMau() {
-    const XLSX = await import("xlsx");
+    const XLSX = await napXlsxGhi();
     const ws = XLSX.utils.json_to_sheet(
       [{ "ID ca": "SC0012345", "DT sản phẩm": 0, "DT linh kiện": 350000, "DT dịch vụ": 150000, "Lý do": "Khảo sát KH thực trả", "Xuất hóa đơn": "Có", "Bảo hành": "Hết" }],
       { header: ["ID ca", "DT sản phẩm", "DT linh kiện", "DT dịch vụ", "Lý do", "Xuất hóa đơn", "Bảo hành"] },
     );
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Sua DT");
-    XLSX.writeFile(wb, "mau_sua_doanh_thu_hd_bh.xlsx");
+    // File mau de tai len lai: tieu de / gia tri giu tieng Viet (bo doc nhan tieu de tieng Viet) - chi to mau.
+    ghiFileExcel(XLSX, wb, "mau_sua_doanh_thu_hd_bh.xlsx", { khongDich: true });
   }
   async function docFile(file: File) {
     const XLSX = await import("xlsx");

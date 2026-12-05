@@ -6,7 +6,7 @@ import { exportTemplateKey } from "./exportTemplate";
 import { taoSheetMauTinhLuong } from "./exportMauTinhLuong";
 import { taoSheetMauTinhBaoCao } from "./exportMauTinhBaoCao";
 import { COT_DG_1, COT_DG_2, cotFormTon } from "./exportMauFormTon";
-import { taoSheetTuDong } from "./excelChung";
+import { ghiFileExcel, napXlsxGhi, taoSheetTuDong } from "./excelChung";
 import { tr } from "../i18n/tr";
 import { DiaGioiIndex, NHAN_CAP_1, NHAN_CAP_2, coTienTo, diaGioiModeHienTai, khoaTen, type QuyDoiRow } from "./diaGioi";
 
@@ -34,7 +34,8 @@ export async function exportRowsToExcel<T extends object>(
   headerLabels?: Record<string, string>,
   options?: { includeFields?: string[]; skipColumnPicker?: boolean },
 ) {
-  const XLSX = await import("xlsx");
+  // Ghi bang xlsx-js-style (giu kieu o) - moi file qua ghiFileExcel: to mau + vien + dich theo ngon ngu (excelChung.ts, 2026-12-05).
+  const XLSX = await napXlsxGhi();
   // "Mẫu tính lương" (2026-10-28) doc tu dong THO (truoc khi loai cot/doi nhan) - chi danh sach CA moi co.
   const laDanhSachCa = laDongCa(rows[0] as Record<string, unknown> | undefined);
   let cleanedRows = rows.map((row) => omitExcludedFields(row, options?.includeFields ?? []));
@@ -92,20 +93,20 @@ export async function exportRowsToExcel<T extends object>(
       });
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, taoSheetTuDong(XLSX, dong, [...tieuDeMau, ...noiThem], new Set(tieuDeMau)), sheetName);
-      XLSX.writeFile(wb, filename.replace(/(\.xlsx)?$/i, "_form_ton.xlsx"));
+      ghiFileExcel(XLSX, wb, filename.replace(/(\.xlsx)?$/i, "_form_ton.xlsx"));
       return;
     }
     if ("preset" in picked && picked.preset === "tinh-bao-cao") {
       // "Mẫu tính báo cáo" (2026-11-21): 67 cot co dinh cua file mau, doc tu dong ca THO nhu Mẫu tính lương.
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, taoSheetMauTinhBaoCao(XLSX, rows as Record<string, unknown>[]), "Sheet1");
-      XLSX.writeFile(wb, filename.replace(/(\.xlsx)?$/i, "_mau_tinh_bao_cao.xlsx"));
+      ghiFileExcel(XLSX, wb, filename.replace(/(\.xlsx)?$/i, "_mau_tinh_bao_cao.xlsx"), { khongDich: true });
       return;
     }
     if ("preset" in picked) {
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, taoSheetMauTinhLuong(XLSX, rows as Record<string, unknown>[]), "Sheet1");
-      XLSX.writeFile(wb, filename.replace(/(\.xlsx)?$/i, "_mau_tinh_luong.xlsx"));
+      ghiFileExcel(XLSX, wb, filename.replace(/(\.xlsx)?$/i, "_mau_tinh_luong.xlsx"), { khongDich: true });
       return;
     }
     header = picked.cols;
@@ -113,7 +114,7 @@ export async function exportRowsToExcel<T extends object>(
   const worksheet = taoSheetTuDong(XLSX, exportRows, header);
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
-  XLSX.writeFile(workbook, filename);
+  ghiFileExcel(XLSX, workbook, filename);
 }
 
 /** 2026-11-11 (chu he thong: "data tai ve khong tach danh sach linh kien ra nua"): cot JSON "linh_kien_loi" ghi thanh 1 cot

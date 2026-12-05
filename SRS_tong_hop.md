@@ -260,6 +260,8 @@ kho" cho kéo thủ công (ép kéo lại cùng phiên bản: Admin/TBP DVBH).
   theo chế độ; chi tiết ca cũ hiện thêm "tỉnh mới (quy đổi)". Dữ liệu cache/snapshot cũ chỉ có tỉnh cũ vẫn đọc được (client tự
   quy đổi).
 
+- (v1.724, 2026-12-05) Mọi file Excel tải về: tô màu tiêu đề, viền ô, dòng xen kẽ, dòng tổng in đậm, độ rộng cột tự động, lọc trên tiêu đề;
+  tiêu đề + giá trị lựa chọn theo ngôn ngữ đang chọn (VI/EN/ID). File mẫu để tải lên lại và Mẫu tính lương / báo cáo / Form tồn giữ tiếng Việt.
 - Xuất Excel (2026-10-14): bảng báo cáo gộp theo tỉnh xuất đúng như màn hình; file danh sách ca có thêm 2 cột theo chế độ
   đang chọn (Cũ: "Tỉnh cũ" + "Quận/Huyện"; Mới: "Tỉnh mới" + "Xã/Phường mới", đã chuẩn hóa + quy đổi), cột địa chỉ thô giữ
   lại với tên "(gốc)" / "(Odoo)".

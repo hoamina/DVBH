@@ -793,6 +793,10 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **Excel dịch giá trị (v1.682, 2026-11-30)**: `lib/excelChung.ts` `giaTriExcel()` dịch ô chuỗi qua `gt()` khi ngôn ngữ ≠ vi (ô ghép "; " / ", " dịch từng phần).
   `taoSheetTuDong(..., giuTieuDe, giuGiaTri)`: cột trong `giuTieuDe` (mẫu Form tồn) giữ cả giá trị; `giuGiaTri=true` cho file MẪU sẽ được tải lên lại
   (KhaoSatLoaiTru). File mẫu mới để nhập lại phải truyền `giuGiaTri=true`. Mẫu tính lương / báo cáo không qua hàm này nên giữ tiếng Việt.
+- **Excel tô màu + dịch toàn app (v1.724, 2026-12-05)**: KHÔNG gọi `XLSX.writeFile` trực tiếp nữa — dùng `ghiFileExcel(XLSX, wb, ten, { khongDich? })`
+  (`lib/excelChung.ts`) với `XLSX = await napXlsxGhi()` (xlsx-js-style; đọc file vẫn dùng "xlsx"). Hàm: `dichSheet` (tieuDeExcel → giaTriExcel mọi ô chuỗi,
+  bỏ khi vi / khongDich) + `lamDepSheet` nếu sheet chưa có ô nào mang `.s` (sheet tự tô như baoCaoThangExcel giữ nguyên). File mẫu tải lên lại / Mẫu tính
+  lương / báo cáo truyền `khongDich: true`. `NGUONG_TO_TUNG_O = 400k` ô. `tieuDeExcel` nay dịch nhãn đánh số "N. …".
 
 - **Giải trình thiếu LK bỏ đơn huỷ / từ chối (v1.700, 2026-12-03)**: `CaseDetail.tsx` danh sách chọn mã đơn lọc `donLkHuyTuChoi` (`lib/linhKienTimeline.ts`,
   trạng thái đơn linh-kien-app chuẩn hoá: da_huy / ke_toan_huy / tn_tu_choi / tu_choi / thieu_lk_huy_bo) + `donBhHuyTuChoi` (`lib/suaChuaTimeline.ts`: trang_thai_cha

@@ -9,7 +9,7 @@ import { useToast } from "./ui/Toast";
 import { LOAI_LOI_META, fmtDate, fmtDateTime, type LoaiLoi } from "../types";
 import { extractMaKtv } from "../lib/ktvPhone";
 import { napCacBanDichTieuDe, tr } from "../i18n/tr";
-import { taoSheetTuDong } from "../lib/excelChung";
+import { ghiFileExcel, napXlsxGhi, taoSheetTuDong } from "../lib/excelChung";
 
 // Tab "Danh sách loại trừ" - Quản lý khảo sát (2026-10-09, backend routes/survey.ts /loai-tru, migration 0128).
 // TN CSKH / TBP CSKH khai bao KTV + nhom loi + khoang ngay (theo NGAY CSKH TIEP NHAN ca) khong bat buoc khao sat.
@@ -159,7 +159,7 @@ export function KhaoSatLoaiTruTab({ kyThuatVienOptions }: { kyThuatVienOptions: 
   const [preview, setPreview] = useState<{ ok: NewRow[]; loi: string[]; tenFile: string } | null>(null);
 
   async function taiMau() {
-    const XLSX = await import("xlsx");
+    const XLSX = await napXlsxGhi();
     // Tieu de theo ngon ngu nguoi dung (CHOT 2026-11-03) - docFile nhan tieu de ca 3 ngon ngu; o giu nguyen nhu cu.
     const ws = taoSheetTuDong(
       XLSX,
@@ -173,7 +173,7 @@ export function KhaoSatLoaiTruTab({ kyThuatVienOptions }: { kyThuatVienOptions: 
     );
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Loai tru");
-    XLSX.writeFile(wb, "mau_danh_sach_loai_tru_khao_sat.xlsx");
+    ghiFileExcel(XLSX, wb, "mau_danh_sach_loai_tru_khao_sat.xlsx", { khongDich: true });
   }
 
   async function docFile(file: File) {

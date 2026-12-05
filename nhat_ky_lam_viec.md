@@ -7366,3 +7366,17 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử (worker local + bản build): tháng 07/2026 Tổng cộng: Dưới 4h 44, 12–24h 1, Trên 24h 34 → Trong 6h 44, tỷ lệ 55,7% (44/79); MB2 2/2 = 100%;
   tháng 10/2026 MN3: 3 + 5 = 8 = số ca có giờ. Typecheck 2 phía + build; i18n đủ.
 - **Đã lên bản thật** 05/12/2026 · v1.723 · commit `29081d2`; `npm run deploy:smarttrade` (Version ID ed5732f4); `/`, `/ql-nskx` trả 200.
+
+## 2026-12-05 (7) — v1.724 · Mọi file Excel tải về: tô màu + viền + đúng ngôn ngữ đang chọn
+
+- Yêu cầu nguyên văn: "Các file excel tải về đều tô màu và tạo viền báo cáo cho đẹp. ngôn ngữ tải về đúng theo ngôn ngữ đang lựa chọn."
+- 5W1H: Who — mọi người dùng tải Excel (mọi vai trò); When — mỗi lần bấm ⬇ Xuất / Tải Excel, tải file mẫu, BC KPIs tháng; Where — mọi nút tải Excel
+  của app (44 chỗ dùng hàm chung + 3 file BC KPIs tháng + 2 file mẫu); What — tiêu đề nền xanh chữ trắng đậm, viền ô, dòng xen kẽ, dòng tổng đậm, độ
+  rộng cột tự động, lọc trên tiêu đề; tiêu đề + giá trị lựa chọn dịch theo VI/EN/ID; Why — file tải về trước đây trơn, khó đọc khi gửi báo cáo, và vài
+  nhãn / file (BC KPIs tháng, nhãn đánh số) vẫn ra tiếng Việt khi chọn EN/ID; How — tải như cũ, file tự đẹp + đúng ngôn ngữ.
+- Đã làm: `ghiFileExcel` + `lamDepSheet` + `dichSheet` + `napXlsxGhi` ở `lib/excelChung.ts`; thay mọi `XLSX.writeFile` (exportExcel 4 chỗ, BC KPIs tháng 3,
+  mẫu Loại trừ khảo sát, mẫu Sửa DT); thêm 30 câu dịch thiếu (BC KPIs tháng, "TỔNG CỘNG"…); nhãn "1. Dưới 4h" dịch phần sau số.
+- Giữ tiếng Việt có chủ ý: Mẫu tính lương / Mẫu tính báo cáo / 52 cột Form tồn, file mẫu để điền rồi tải lên lại (bộ đọc cần tiêu đề tiếng Việt).
+- Kiểm thử (worker local + bản build, bắt file tải về trong trình duyệt): QL NSKX › Báo cáo tháng 07/2026 — tiếng Việt: dòng 1 kiểu tiêu đề xanh, viền,
+  dòng xen kẽ, lọc A1:S6; tiếng Anh: "Region, Total cases, …, 1. Under 4h, 2. 4–6h, …, Within-6h rate", dòng "Total". Đã trả ngôn ngữ tài khoản thử về VI.
+  Typecheck + build.

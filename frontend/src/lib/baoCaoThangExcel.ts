@@ -3,6 +3,7 @@
 // o day chi gop theo ma KTV / khu vuc chuan (giong cac man khac: lib/khuVucShortLabel.ts) va tinh ty le tu tong tu / mau.
 // Noi dung file (tieu de, giai thich) giu tieng Viet theo mau KPI cua cong ty.
 import type * as XLSXNS from "xlsx-js-style";
+import { ghiFileExcel } from "./excelChung";
 import { khuVucGop, shortKhuVuc, soSanhNhom, gopDongTheoKhuVuc } from "./khuVucShortLabel";
 import { KHU_VUC_AN_KHOI_BAO_CAO } from "../constants";
 
@@ -343,7 +344,7 @@ export async function taiFileHenLich120(goc: HenLichPayload) {
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s1, [16, 44, 10, 18, 14, 14, 14, 16, 14, 16, 12, 34], { boCuoi: 2, cotTyLe: [5, 6], cotLoi: [10] }), "Số liệu");
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s2, [12, 28, 16, 10, 36, 36, 17, 17, 17, 22, 18, 26, 16, 22, 17, 22, 17, 40]), "Chi tiết ca bị tính lỗi");
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [160], { hangTieuDe: 0 }), "Hướng dẫn");
-  XLSX.writeFile(wb, `bao_cao_hen_lich_120_${d.thang}.xlsx`);
+  ghiFileExcel(XLSX as unknown as Parameters<typeof ghiFileExcel>[0], wb as unknown as Parameters<typeof ghiFileExcel>[1], `bao_cao_hen_lich_120_${d.thang}.xlsx`);
 }
 
 // ======================================= FILE 2: CHI SO KPI =======================================
@@ -535,7 +536,7 @@ export async function taiFileKpi(d: KpiPayload) {
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s1, [6, 30, 62, 6, 13, ...dsKv.map(() => 12), 14], { cotKhop: 4, cotTong: 5 + dsKv.length }), "KPI theo khu vực");
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s2, [6, 60, 12, 16, 40, 14, 34, 12]), "Tử số - mẫu số");
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, s3, [6, 50, 13, 6, 50, 70, 26, 26, 30, 36, 50], { hangTieuDe: 7, cotKhop: 2 }), "Giải thích cách tính");
-  XLSX.writeFile(wb, `chi_so_kpi_thang_${d.thang}.xlsx`);
+  ghiFileExcel(XLSX as unknown as Parameters<typeof ghiFileExcel>[0], wb as unknown as Parameters<typeof ghiFileExcel>[1], `chi_so_kpi_thang_${d.thang}.xlsx`);
 }
 
 // ======================================= FILE 3: BC CHAT LUONG KENH TRA GOP (v1.698) =======================================
@@ -668,5 +669,5 @@ export async function taiFileChatLuongTg(d: ChatLuongTgPayload) {
   );
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, sTong, [18, ...nguonDs.map(() => 16), 10], { boCuoi: 2, mauTheoGiaTri: [{ cot: 0, mau: MAU_CHIU_PHI }] }), "Tổng hợp");
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, sHd, [160], { hangTieuDe: 0 }), "Hướng dẫn");
-  XLSX.writeFile(wb, `bc_chat_luong_kenh_tg_${d.thang}.xlsx`);
+  ghiFileExcel(XLSX as unknown as Parameters<typeof ghiFileExcel>[0], wb as unknown as Parameters<typeof ghiFileExcel>[1], `bc_chat_luong_kenh_tg_${d.thang}.xlsx`);
 }
