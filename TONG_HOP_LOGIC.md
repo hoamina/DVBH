@@ -108,6 +108,9 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
 - **PO đặt hàng**: nhận từ app EO mua hàng (mỗi dòng EO = 1 PO).
 - **QL NSKX**: báo cáo ca đối tác NSKX theo tháng tiếp nhận, đánh giá lõi lọc (Có / Không thay), đặt lõi sang app Đặt linh kiện bằng tài
   khoản người bấm (đơn "HỖ TRỢ NGOÀI BẢO HÀNH TG12-NSKX"), đồng bộ trạng thái đơn lõi.
+  Báo cáo (v1.723) thêm phân bổ giờ xử lý như sheet Excel "10.Tỷ lệ SVIP": Dưới 4h · 4–6h · 6–8h · 8–12h · 12–24h · Trên 24h, Trong 6h (= dưới 6h) và
+  Tỷ lệ trong 6h = Trong 6h / tổng 6 mốc. Chỉ đếm ca tính KPI, đã hoàn thành, có số giờ xử lý hợp lệ; SLA cũ dùng số giờ có loại trừ, SLA mới số giờ
+  không loại trừ (theo công tắc SLA). Kết hợp ô chọn SVIP = đúng sheet "Tỷ lệ SVIP". Các cột giờ là số thuần (không bấm xem danh sách).
 - Chi tiết ca, tab PO: PO theo ID CRM / mã LK thiếu + PO có "ID đặt hàng" trùng mã đặt hàng của ca (đơn LK, mã xuất hàng trong giải trình,
   ID Lada). PO liên quan trực tiếp (ID CRM = ID ca hoặc trùng ID đặt hàng) xếp trên cùng kèm lý do; còn lại là PO cùng mã LK thiếu.
 - Hồ sơ linh kiện, cột "PO cho ca này" / ô "Ca thiếu đã có PO riêng" (v1.648): tách mọi mã trong "ID CRM" + "ID đặt hàng" của PO (ô có thể ghi

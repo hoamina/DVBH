@@ -7354,3 +7354,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Dữ liệu thử local đã xoá. Typecheck 2 phía + build; i18n đủ.
 - Lưu ý: hôm deploy, thẻ báo "chưa lấy được" tới lần chạy cron giờ kế tiếp (vá snapshot), rồi 12:00 / 17:30 chốt bình thường.
 - **Đã lên bản thật** 05/12/2026 · v1.722 · commit `8d9ff7d`; `npm run db:migrate:smarttrade` (0187) + `npm run deploy:smarttrade` (Version ID e1b39d77); `/`, `/backlog` trả 200, API xem trước trả 401 khi chưa đăng nhập.
+
+## 2026-12-05 (6) — v1.723 · QL NSKX › Báo cáo: thêm phân bổ giờ xử lý (Dưới 4h … Trên 24h, Trong 6h, Tỷ lệ trong 6h)
+
+- Yêu cầu nguyên văn: "báo cáo "QL NSKX" thêm chỉ tiêu như trong ảnh excel" (ảnh sheet "10.Tỷ lệ SVIP": Tổng, 1. Dưới 4h, 2. Từ 4-6h, 3. Từ 4-8h,
+  4. Từ 8-12h, 5. Từ 12h-24h, 6. Trên 24h, Trong 6h, Tỷ lệ trong 6h).
+- 5W1H: Who — người có menu QL NSKX (Admin, TBP, GS…); When — xem chất lượng xử lý ca NSKX theo tháng; Where — Vận hành › QL NSKX › Báo cáo (theo khu vực
+  hoặc KTV, kết hợp ô SVIP); What — đếm ca theo khoảng giờ xử lý + tỷ lệ xử lý trong 6h; Why — trước đây phải làm tay sheet Excel; How — mở Báo cáo, cuộn
+  sang phải xem 8 cột mới, đổi SLA cũ / mới để đổi cách tính giờ, Xuất Excel có đủ cột.
+- Cách hiểu: cột Excel "3. Từ 4-8h" hiểu là 6–8h (liền mạch sau 4–6h). Mẫu số = ca tính KPI, đã hoàn thành, có số giờ xử lý (như tỷ lệ 24h kiểu mới).
+- Kiểm thử (worker local + bản build): tháng 07/2026 Tổng cộng: Dưới 4h 44, 12–24h 1, Trên 24h 34 → Trong 6h 44, tỷ lệ 55,7% (44/79); MB2 2/2 = 100%;
+  tháng 10/2026 MN3: 3 + 5 = 8 = số ca có giờ. Typecheck 2 phía + build; i18n đủ.

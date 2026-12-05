@@ -15290,5 +15290,14 @@
   "Cảnh báo tồn — Cấp 1: NSKX tồn ≥1 ngày": ["Backlog alert — Level 1: NSKX backlog ≥1 day","Peringatan tunggakan — Level 1: NSKX ≥1 hari"],
   "Chốt lúc {0} · Đã GT {1} · Đã KT {2} · Còn {3} / {4}": ["Locked at {0} · Explained {1} · Closed {2} · Remaining {3} / {4}","Dikunci {0} · Dijelaskan {1} · Selesai {2} · Sisa {3} / {4}"],
   "Chốt {0}:": ["Lock {0}:","Kunci {0}:"],
-  "chưa chốt": ["not locked yet","belum dikunci"]
+  "chưa chốt": ["not locked yet","belum dikunci"],
+  "Dưới 4h": ["Under 4h","Di bawah 4 jam"],
+  "Từ 4–6h": ["4–6h","4–6 jam"],
+  "Từ 6–8h": ["6–8h","6–8 jam"],
+  "Từ 8–12h": ["8–12h","8–12 jam"],
+  "Từ 12–24h": ["12–24h","12–24 jam"],
+  "Trên 24h": ["Over 24h","Di atas 24 jam"],
+  "Trong 6h": ["Within 6h","Dalam 6 jam"],
+  "Tỷ lệ trong 6h": ["Within-6h rate","Rasio dalam 6 jam"],
+  "Tính trên {0} ca đã hoàn thành, tính KPI, có số giờ xử lý": ["Based on {0} completed KPI cases with processing hours","Dari {0} kasus selesai yang dihitung KPI dan punya jam proses"]
 }

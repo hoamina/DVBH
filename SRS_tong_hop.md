@@ -372,6 +372,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   chỉ khu vực mình); bảng lõi dự kiến đặt nhóm theo KTV (mã, số ca, tổng SL, dự kiến tự duyệt / thiếu hàng / bị chặn).
 - **SVIP** (v1.705, chủ hệ thống 03/12/2026): KH mua trong 2 tháng (tháng lịch) tính đến ngày tiếp nhận ca, cộng thêm nhóm KH có "SVIP" từ CRM/Odoo; không
   có ngày mua → không SVIP. Tab Danh sách: cột SVIP + Ngày mua, lọc kiểu Excel + nút lọc nhanh. Tab Báo cáo: ô chọn Tất cả KH / SVIP / Không SVIP, cột "Ca SVIP".
+- (v1.723, 2026-12-05) Tab Báo cáo thêm cột: 1. Dưới 4h · 2. Từ 4–6h · 3. Từ 6–8h · 4. Từ 8–12h · 5. Từ 12–24h · 6. Trên 24h · Trong 6h · Tỷ lệ trong 6h
+  (mẫu sheet Excel "10.Tỷ lệ SVIP"); theo công tắc SLA cũ / mới; có trong file Xuất Excel.
 - Tab **Báo cáo**: theo khu vực / KTV (`ky_thuat_vien`): tổng ca, đã hoàn thành, tỷ lệ 24h, tỷ lệ SLA (cùng công thức Tổng quát — trên ca
   tính KPI), đã đặt lõi, không thay lõi, chưa đặt lõi, chưa đánh giá lõi; bấm số → mở Danh sách đã lọc đúng nhóm.
 

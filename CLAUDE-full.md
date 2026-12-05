@@ -855,6 +855,10 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   ca của nhánh trước); `laCaQlNskx` xét mo_ta_loi; PHIEN_BAN_FILE chat-luong-tg "-v3".
 - v1.705 (QL NSKX): `SVIP_EXPR` export ở routes/qlNskx.ts — ngày mua ≥ date(tiếp nhận, '-2 months') OR nhom_kh LIKE '%SVIP%'; COT_NSKX `svip` (list) +
   `ngay_mua` (date); /bao-cao `?svip=` + cột `ca_svip`; frontend QlNskxModule cột SVIP, lọc nhanh, BaoCaoTab ô chọn SVIP + drill mang lọc svip.
+  (v1.723: `SVIP_EXPR`/`DK_NSKX` nay định nghĩa ở lib/nskxDatLoi.ts, qlNskx.ts re-export.)
+- v1.723 (QL NSKX › Báo cáo): `MOC_GIO_SQL` trong qlNskx.ts thêm `gio_lt4, gio_4_6, gio_6_8, gio_8_12, gio_12_24, gio_tren24, gio_co` (so_gio_xu_ly) + bản `_moi`
+  (COALESCE(so_gio_xu_ly_klt, so_gio_xu_ly)); điều kiện tinh_vao_kpi=1, đã hoàn thành, 0 ≤ giờ < 8760. Frontend BaoCaoTab: rowsTheoSla thay bộ `_moi`
+  khi SLA mới, `trong6h = lt4 + 4_6`, `ty_6h = trong6h / gio_co`; cột giờ không drill.
 - v1.714: chat-luong-tg đọc `don_bh` = json_group_array đơn `don_bao_hanh_odoo` theo case_id (mọi đơn, kể cả huỷ / lưu trữ); `lk_sua`, `lk_gui_bh`
   (TT_DON_BH = nhãn DON_BH_TRANG_THAI frontend); PHIEN_BAN_FILE chat-luong-tg "-v4".
 - Định dạng (v1.693): file Báo cáo tháng dùng `xlsx-js-style` (import động qua `napXlsx()` — gói CommonJS, lấy `default` khi cần), cell `.s` style;

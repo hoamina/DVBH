@@ -389,6 +389,19 @@ qlNskx.post("/dong-bo-don", async (c) => {
   return c.json({ ok: true, ...tomTat });
 });
 
+// v1.723 (chu he thong 2026-12-05 "báo cáo QL NSKX thêm chỉ tiêu như trong ảnh excel" - sheet "10.Tỷ lệ SVIP"): phan bo thoi gian xu ly theo moc
+// Dưới 4h / 4–6h / 6–8h / 8–12h / 12–24h / Trên 24h + "Trong 6h" (= <6h) va ty le trong 6h. Mau so (gio_co) = ca tinh KPI, da hoan thanh, co so gio
+// hop le (0 .. <8760, cung dieu kien co_tinh_24h_moi). 2 bo: SLA cu (so_gio_xu_ly, co loai tru) va SLA moi (_moi: so gio khong loai tru) - cong tac
+// SLA cu/moi tren UI doi bo nhu cot Tỷ lệ 24h.
+const MOC_GIO: [string, number, number][] = [["gio_lt4", 0, 4], ["gio_4_6", 4, 6], ["gio_6_8", 6, 8], ["gio_8_12", 8, 12], ["gio_12_24", 12, 24], ["gio_tren24", 24, 8760]];
+const mocGioSql = (expr: string, hauTo: string) =>
+  [
+    ...MOC_GIO.map(([k, tu, den]) => `SUM(CASE WHEN c.tinh_vao_kpi = 1 AND c.thoi_gian_hoan_thanh IS NOT NULL AND ${expr} >= ${tu} AND ${expr} < ${den} THEN 1 ELSE 0 END) AS ${k}${hauTo}`),
+    `SUM(CASE WHEN c.tinh_vao_kpi = 1 AND c.thoi_gian_hoan_thanh IS NOT NULL AND ${expr} >= 0 AND ${expr} < 8760 THEN 1 ELSE 0 END) AS gio_co${hauTo}`,
+  ].join(", ");
+const MOC_GIO_SQL = `${mocGioSql("c.so_gio_xu_ly", "")},
+       ${mocGioSql("COALESCE(c.so_gio_xu_ly_klt, c.so_gio_xu_ly)", "_moi")}`;
+
 qlNskx.get("/bao-cao", async (c) => {
   const scope = scopeByKhuVuc(c);
   const thang = thangBounds(c.req.query("thang"));
@@ -417,7 +430,8 @@ qlNskx.get("/bao-cao", async (c) => {
        SUM(CASE WHEN ${TT_DON_EXPR} = 'chua_len_don' THEN 1 ELSE 0 END) AS chua_dat_loi,
        SUM(CASE WHEN ${TT_DON_EXPR} = 'khong_ap_dung' THEN 1 ELSE 0 END) AS khong_ap_dung,
        SUM(CASE WHEN ${TT_LOI_LOC_EXPR} = 'chua_danh_gia' THEN 1 ELSE 0 END) AS chua_danh_gia,
-       SUM(CASE WHEN ${SVIP_EXPR} = 'co' THEN 1 ELSE 0 END) AS ca_svip
+       SUM(CASE WHEN ${SVIP_EXPR} = 'co' THEN 1 ELSE 0 END) AS ca_svip,
+       ${MOC_GIO_SQL}
      ${FROM_NSKX} ${goc.sql}${locSvip.sql} GROUP BY 1 ORDER BY tong_ca DESC, 1`,
   )
     .bind(...goc.binds, ...locSvip.binds)

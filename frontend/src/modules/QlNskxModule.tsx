@@ -109,7 +109,26 @@ interface BaoCaoRow {
   khong_ap_dung: number;
   chua_danh_gia: number;
   ca_svip: number;
+  // v1.723: phan bo gio xu ly (sheet Excel "10.Tỷ lệ SVIP") - bo SLA cu; "_moi" = SLA moi, cong tac doi vao bo khong hau to.
+  gio_lt4: number;
+  gio_4_6: number;
+  gio_6_8: number;
+  gio_8_12: number;
+  gio_12_24: number;
+  gio_tren24: number;
+  gio_co: number;
+  gio_lt4_moi?: number;
+  gio_4_6_moi?: number;
+  gio_6_8_moi?: number;
+  gio_8_12_moi?: number;
+  gio_12_24_moi?: number;
+  gio_tren24_moi?: number;
+  gio_co_moi?: number;
 }
+const MOC_GIO_KEYS = ["gio_lt4", "gio_4_6", "gio_6_8", "gio_8_12", "gio_12_24", "gio_tren24", "gio_co"] as const;
+const GIO_ZERO = { gio_lt4: 0, gio_4_6: 0, gio_6_8: 0, gio_8_12: 0, gio_12_24: 0, gio_tren24: 0, gio_co: 0 };
+/** Trong 6h = dưới 4h + 4–6h. */
+const trong6h = (r: BaoCaoRow) => (r.gio_lt4 ?? 0) + (r.gio_4_6 ?? 0);
 
 const DE_XUAT: Record<string, string> = { co: tr("Có đề xuất lõi"), khong: tr("Không có") };
 
@@ -610,7 +629,9 @@ function DanhSachNskx({
   );
 }
 
-type CotBaoCao = "nhom" | "tong_ca" | "da_hoan_thanh" | "ty_24h" | "ty_sla" | "da_dat_loi" | "khong_thay_loi" | "chua_dat_loi" | "khong_ap_dung" | "chua_danh_gia" | "ca_svip";
+type CotBaoCao =
+  | "nhom" | "tong_ca" | "da_hoan_thanh" | "ty_24h" | "ty_sla" | "da_dat_loi" | "khong_thay_loi" | "chua_dat_loi" | "khong_ap_dung" | "chua_danh_gia" | "ca_svip"
+  | (typeof MOC_GIO_KEYS)[number] | "trong_6h" | "ty_6h";
 
 function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; onDrill: (nhom: string | null, dim: "khu_vuc" | "ktv", tt?: string, svip?: string) => void }) {
   const [dim, setDim] = useLocalStorageState<"khu_vuc" | "ktv">("filters:ql-nskx-bao-cao-dim", "khu_vuc");
@@ -628,14 +649,23 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
     if (cot === "nhom") return r.nhom ?? "";
     if (cot === "ty_24h") return r.co_tinh_24h ? r.duoi_24h / r.co_tinh_24h : -1;
     if (cot === "ty_sla") return r.co_tinh_sla ? r.dung_han / r.co_tinh_sla : -1;
-    return r[cot];
+    if (cot === "trong_6h") return trong6h(r);
+    if (cot === "ty_6h") return r.gio_co ? trong6h(r) / r.gio_co : -1;
+    return r[cot] ?? 0;
   };
   const rows = useMemo(() => {
     const boDau = (v: string) => v.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").toLowerCase();
     const q = boDau(timNhom.trim());
     const goc = (data?.rows ?? []).map((r) =>
       sla.apDung === "moi"
-        ? { ...r, dung_han: r.dung_han_moi ?? 0, co_tinh_sla: r.co_tinh_sla_moi ?? 0, duoi_24h: r.duoi_24h_moi ?? 0, co_tinh_24h: r.co_tinh_24h_moi ?? 0 }
+        ? {
+            ...r,
+            dung_han: r.dung_han_moi ?? 0,
+            co_tinh_sla: r.co_tinh_sla_moi ?? 0,
+            duoi_24h: r.duoi_24h_moi ?? 0,
+            co_tinh_24h: r.co_tinh_24h_moi ?? 0,
+            ...Object.fromEntries(MOC_GIO_KEYS.map((k) => [k, (r[`${k}_moi` as keyof BaoCaoRow] as number | undefined) ?? 0])),
+          }
         : r,
     );
     // 2026-11-20: xem theo Khu vuc -> gop ma la (B2B ma cu/moi, CTV/TEST) ve khu vuc chuan.
@@ -650,7 +680,7 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
     });
   }, [data, timNhom, sapXep, sla.apDung, dim]);
   const tong = useMemo(() => {
-    const t: BaoCaoRow = { nhom: null, khu_vuc: null, tong_ca: 0, da_hoan_thanh: 0, duoi_24h: 0, co_tinh_24h: 0, dung_han: 0, co_tinh_sla: 0, da_dat_loi: 0, khong_thay_loi: 0, chua_dat_loi: 0, khong_ap_dung: 0, chua_danh_gia: 0, ca_svip: 0 };
+    const t: BaoCaoRow = { nhom: null, khu_vuc: null, tong_ca: 0, da_hoan_thanh: 0, duoi_24h: 0, co_tinh_24h: 0, dung_han: 0, co_tinh_sla: 0, da_dat_loi: 0, khong_thay_loi: 0, chua_dat_loi: 0, khong_ap_dung: 0, chua_danh_gia: 0, ca_svip: 0, ...GIO_ZERO };
     for (const r of rows) for (const k of Object.keys(t) as (keyof BaoCaoRow)[]) if (typeof r[k] === "number") (t[k] as number) += r[k] as number;
     return t;
   }, [rows]);
@@ -666,10 +696,22 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
     { cot: "khong_ap_dung", label: tr("Không áp dụng"), tt: "khong_ap_dung" },
     { cot: "chua_danh_gia", label: tr("Chưa đánh giá lõi"), tt: "chua_danh_gia" },
     { cot: "ca_svip", label: tr("Ca SVIP"), tt: "svip" },
+    { cot: "gio_lt4", label: tr("Dưới 4h") },
+    { cot: "gio_4_6", label: tr("Từ 4–6h") },
+    { cot: "gio_6_8", label: tr("Từ 6–8h") },
+    { cot: "gio_8_12", label: tr("Từ 8–12h") },
+    { cot: "gio_12_24", label: tr("Từ 12–24h") },
+    { cot: "gio_tren24", label: tr("Trên 24h") },
+    { cot: "trong_6h", label: tr("Trong 6h") },
+    { cot: "ty_6h", label: tr("Tỷ lệ trong 6h") },
   ];
+  // Cot gio xu ly: so thuan (khong bam xem danh sach - danh sach chua loc theo so gio).
+  const COT_GIO = new Set<CotBaoCao>([...MOC_GIO_KEYS, "trong_6h"]);
   const o = (r: BaoCaoRow, c: (typeof COTS)[number], laTong: boolean) => {
     if (c.cot === "ty_24h") return pct(r.duoi_24h, r.co_tinh_24h);
     if (c.cot === "ty_sla") return pct(r.dung_han, r.co_tinh_sla);
+    if (c.cot === "ty_6h") return pct(trong6h(r), r.gio_co);
+    if (COT_GIO.has(c.cot)) return <span title={tr("Tính trên {0} ca đã hoàn thành, tính KPI, có số giờ xử lý", r.gio_co)}>{c.cot === "trong_6h" ? trong6h(r) : (r[c.cot as keyof BaoCaoRow] as number) ?? 0}</span>;
     const v = r[c.cot as keyof BaoCaoRow] as number;
     return (
       <button type="button" className="hover:underline text-[var(--ocean-700)]" onClick={() => onDrill(laTong ? null : ((r as { _kv?: string })._kv ?? r.nhom ?? ""), dim, c.cot === "tong_ca" ? undefined : c.tt, svip)}>
@@ -692,10 +734,20 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
         khong_ap_dung: r.khong_ap_dung,
         chua_danh_gia: r.chua_danh_gia,
         ca_svip: r.ca_svip,
+        gio_lt4: r.gio_lt4,
+        gio_4_6: r.gio_4_6,
+        gio_6_8: r.gio_6_8,
+        gio_8_12: r.gio_8_12,
+        gio_12_24: r.gio_12_24,
+        gio_tren24: r.gio_tren24,
+        trong_6h: trong6h(r),
+        ty_6h: pct(trong6h(r), r.gio_co),
       })),
       `bao_cao_nskx_${thang}${svip ? `_svip_${svip}` : ""}${sla.apDung === "moi" ? "_sla_moi" : ""}.xlsx`,
       "Data",
-      { nhom: dim === "khu_vuc" ? "Khu vực" : "KTV", tong_ca: "Tổng ca", da_hoan_thanh: "Đã hoàn thành", ty_24h: sla.apDung === "moi" ? "Tỷ lệ 24h (SLA mới)" : "Tỷ lệ 24h", ty_sla: sla.apDung === "moi" ? "Tỷ lệ SLA mới (không loại trừ)" : "Tỷ lệ SLA", da_dat_loi: "Đã đặt lõi", khong_thay_loi: "Không thay lõi", chua_dat_loi: "Chưa đặt lõi", khong_ap_dung: "Không áp dụng", chua_danh_gia: "Chưa đánh giá lõi", ca_svip: "Ca SVIP" },
+      { nhom: dim === "khu_vuc" ? "Khu vực" : "KTV", tong_ca: "Tổng ca", da_hoan_thanh: "Đã hoàn thành", ty_24h: sla.apDung === "moi" ? "Tỷ lệ 24h (SLA mới)" : "Tỷ lệ 24h", ty_sla: sla.apDung === "moi" ? "Tỷ lệ SLA mới (không loại trừ)" : "Tỷ lệ SLA", da_dat_loi: "Đã đặt lõi", khong_thay_loi: "Không thay lõi", chua_dat_loi: "Chưa đặt lõi", khong_ap_dung: "Không áp dụng", chua_danh_gia: "Chưa đánh giá lõi", ca_svip: "Ca SVIP",
+        gio_lt4: "1. Dưới 4h", gio_4_6: "2. Từ 4–6h", gio_6_8: "3. Từ 6–8h", gio_8_12: "4. Từ 8–12h", gio_12_24: "5. Từ 12–24h", gio_tren24: "6. Trên 24h",
+        trong_6h: "Trong 6h", ty_6h: sla.apDung === "moi" ? "Tỷ lệ trong 6h (SLA mới)" : "Tỷ lệ trong 6h" },
       { skipColumnPicker: true },
     );
   }
@@ -751,7 +803,7 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
           tieuDe={dim === "khu_vuc" ? tr("Khu vực") : "KTV"}
           soDongTrang={50}
           dongTong={(ds) => {
-            const t: BaoCaoRow & { _tong?: boolean } = { nhom: tr("Tổng cộng"), khu_vuc: null, tong_ca: 0, da_hoan_thanh: 0, duoi_24h: 0, co_tinh_24h: 0, dung_han: 0, co_tinh_sla: 0, da_dat_loi: 0, khong_thay_loi: 0, chua_dat_loi: 0, khong_ap_dung: 0, chua_danh_gia: 0, ca_svip: 0, _tong: true };
+            const t: BaoCaoRow & { _tong?: boolean } = { nhom: tr("Tổng cộng"), khu_vuc: null, tong_ca: 0, da_hoan_thanh: 0, duoi_24h: 0, co_tinh_24h: 0, dung_han: 0, co_tinh_sla: 0, da_dat_loi: 0, khong_thay_loi: 0, chua_dat_loi: 0, khong_ap_dung: 0, chua_danh_gia: 0, ca_svip: 0, ...GIO_ZERO, _tong: true };
             for (const r of ds) for (const k of Object.keys(t) as (keyof BaoCaoRow)[]) if (typeof r[k] === "number") (t[k] as number) += r[k] as number;
             return t;
           }}
