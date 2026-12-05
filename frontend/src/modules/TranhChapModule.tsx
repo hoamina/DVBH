@@ -1678,7 +1678,7 @@ export function TranhChapModule({
             <KhuVucFilterControl value={ldKhuVuc} onChange={(v) => { setLdKhuVuc(v); setLdPage(1); }} options={khuVucSelectOptions} myAreas={myAreas} />
             <MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={ldTinh} onChange={(v) => { setLdTinh(v); setLdPage(1); }} options={tinhSelectOptions} />
             <MultiSelectFilter label={tr("Nhóm KH")} value={ldNhomKh} onChange={(v) => { setLdNhomKh(v); setLdPage(1); }} options={nhomKhSelectOptions} />
-            <Select
+            <Select seg
               value={ldTrangThai}
               onChange={(v) => { setLdTrangThai(v); setLdPage(1); }}
               options={[

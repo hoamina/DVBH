@@ -158,3 +158,18 @@
 /* 1b) 2 ô tìm chung trên thanh trên (Tra cứu ID/Serial, Tra tồn LK): kiểu ô tìm viên thuốc của kit */
 .gd .top .cong-cu-cu input{border:0;background-color:rgba(118,118,128,.12);border-radius:980px;box-shadow:none}
 .gd .top .cong-cu-cu input:focus{outline:none;background-color:#fff;box-shadow:0 0 0 3px rgba(0,113,227,.3)}
+/* Đợt D (v1.726): ô chọn iOS dùng chung (components/ui/ONhom.tsx) + nút tròn ◀ ▶ (.nut-tron) */
+.o-nhom{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9px;background:rgba(118,118,128,.12);flex:none;max-width:100%;overflow-x:auto}
+.o-nhom button{border:0;background:transparent;border-radius:7px;padding:5px 12px;font-size:13px;font-weight:500;color:#1d1d1f;white-space:nowrap;cursor:pointer;line-height:1.35;transition:background .15s}
+.o-nhom button:hover:not(.on):not(:disabled){background:rgba(0,0,0,.05)}
+.o-nhom button.on{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.o-nhom button:disabled{opacity:.4;cursor:not-allowed}
+.o-nhom.nho button{padding:3px 10px;font-size:12px}
+.nut-tron{width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.05);display:inline-grid;place-items:center;color:#1d1d1f;cursor:pointer;flex:none;font-size:12px}
+.nut-tron:hover:not(:disabled){background:rgba(0,0,0,.09)}
+.nut-tron:disabled{opacity:.35;cursor:not-allowed}
+/* Đợt D: 3 ô chọn trên thanh trên (Địa giới, Quốc gia, Ngôn ngữ - role=radiogroup) -> kiểu ô chọn iOS */
+.gd [role=radiogroup]{border:0!important;background:rgba(118,118,128,.12)!important;border-radius:9px!important;padding:2px!important;gap:2px}
+.gd [role=radiogroup]>button{border-radius:7px!important;background:transparent!important;color:#1d1d1f!important;font-weight:500!important}
+.gd [role=radiogroup]>button:hover:not(:disabled){background:rgba(0,0,0,.05)!important}
+.gd [role=radiogroup]>button[aria-checked=true]{background:#fff!important;font-weight:600!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}

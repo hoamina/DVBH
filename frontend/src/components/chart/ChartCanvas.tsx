@@ -1,5 +1,59 @@
 import { useEffect, useRef } from "react";
 import { Chart, type ChartData, type ChartOptions, type ChartType, type Plugin, registerables } from "chart.js";
+import { KHUNG_MOI } from "../../lib/giaoDienKhung";
+import { tr } from "../../i18n/tr";
+
+// Đợt D chuẩn hoá giao diện (v1.726): khung Apple mới -> đổi bảng màu cũ (xanh ngọc, cam đất, đỏ gạch…) sang màu hệ thống iOS theo
+// đúng nghĩa (xanh dương = chuỗi chính, xanh lá = xong, cam = đang xử lý, đỏ = lỗi, tím / chàm = loại đặc biệt, xám = khác) - đổi TẠI
+// ĐÂY cho mọi biểu đồ, không sửa từng màn. Nhận "#rrggbb" và "rgba(r,g,b,a)" (giữ độ trong). Bản cũ giữ nguyên màu.
+const MAU_IOS: Record<string, string> = {
+  "21,156,147": "0,113,227", "14,124,107": "0,113,227", "20,184,166": "0,113,227", "13,148,136": "0,113,227", "21,128,61": "52,199,89",
+  "47,143,91": "52,199,89", "22,163,74": "52,199,89", "34,197,94": "52,199,89",
+  "201,122,43": "255,149,0", "217,138,31": "255,149,0", "184,134,11": "255,149,0", "245,158,11": "255,149,0", "217,119,6": "255,149,0",
+  "216,76,76": "255,59,48", "232,96,76": "255,59,48", "220,38,38": "255,59,48", "239,68,68": "255,59,48",
+  "15,61,92": "88,86,214", "30,58,95": "88,86,214", "99,102,241": "88,86,214", "79,70,229": "88,86,214",
+  "107,114,128": "142,142,147", "148,163,184": "142,142,147", "156,163,175": "142,142,147", "203,213,225": "199,199,204",
+  "14,165,233": "50,173,230", "59,130,246": "0,113,227", "37,99,235": "0,113,227", "139,92,246": "175,82,222", "168,85,247": "175,82,222",
+};
+function doiMau(c: unknown): unknown {
+  if (typeof c !== "string") return c;
+  const hex = c.trim().match(/^#([0-9a-f]{6})$/i);
+  if (hex) {
+    const n = parseInt(hex[1], 16);
+    const moi = MAU_IOS[`${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`];
+    if (!moi) return c;
+    const [r, g, b] = moi.split(",").map(Number);
+    return "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  const rgba = c.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(,\s*[\d.]+\s*)?\)$/i);
+  if (rgba) {
+    const moi = MAU_IOS[`${rgba[1]},${rgba[2]},${rgba[3]}`];
+    return moi ? `rgba(${moi}${rgba[4] ?? ",1"})` : c;
+  }
+  return c;
+}
+function chuanMauData(data: ChartData): ChartData {
+  if (!KHUNG_MOI) return data;
+  return {
+    ...data,
+    datasets: (data.datasets ?? []).map((d) => {
+      const x = d as unknown as Record<string, unknown>;
+      const m = (v: unknown) => (Array.isArray(v) ? v.map(doiMau) : doiMau(v));
+      return { ...d, backgroundColor: m(x.backgroundColor), borderColor: m(x.borderColor), pointBackgroundColor: m(x.pointBackgroundColor) } as typeof d;
+    }),
+  } as ChartData;
+}
+const FONT_HE = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif';
+if (KHUNG_MOI) {
+  Chart.defaults.font.family = FONT_HE;
+  Chart.defaults.color = "#86868b";
+}
+/** Biểu đồ không có số nào (mọi giá trị trống / 0) -> khung mới hiện chữ "Chưa có dữ liệu" gọn thay trục trống. */
+function rongData(data: ChartData): boolean {
+  const ds = data.datasets ?? [];
+  if (!ds.length) return true;
+  return ds.every((d) => (d.data as unknown[]).every((v) => v === null || v === undefined || v === 0 || (typeof v === "object" && v !== null && !("y" in v))));
+}
 
 // So nguyen (SL/dem) dung dau "." ngan cach nghin (vd 10000 -> "10.000", khop quy uoc toLocaleString
 // "vi-VN" dung o StatCard/bang chi tiet toan he thong) - so thap phan (thuong la %) GIU NGUYEN dang
@@ -45,8 +99,8 @@ const valueLabelsPlugin: Plugin = {
         const pos = (element as unknown as { tooltipPosition: () => { x: number; y: number } }).tooltipPosition();
 
         ctx.save();
-        ctx.font = "10px Inter, sans-serif";
-        ctx.fillStyle = "#4c6478";
+        ctx.font = KHUNG_MOI ? `600 10.5px ${FONT_HE}` : "10px Inter, sans-serif";
+        ctx.fillStyle = KHUNG_MOI ? "#6e6e73" : "#4c6478";
         if (isPieLike) {
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -89,7 +143,7 @@ export function ChartCanvas({
 
     chartRef.current = new Chart(ctx, {
       type,
-      data,
+      data: chuanMauData(data),
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -100,7 +154,7 @@ export function ChartCanvas({
           type === "doughnut"
             ? {}
             : {
-                y: { beginAtZero: true, grid: { color: "#EEF3F7" }, ticks: { font: { size: 10 } } },
+                y: { beginAtZero: true, grid: { color: KHUNG_MOI ? "#f0f0f3" : "#EEF3F7" }, border: KHUNG_MOI ? { display: false } : undefined, ticks: { font: { size: 10 } } },
                 x: { grid: { display: false }, ticks: { font: { size: 10 } } },
               },
         ...options,
@@ -117,9 +171,11 @@ export function ChartCanvas({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type, JSON.stringify(data), JSON.stringify(options)]);
 
+  const trong = KHUNG_MOI && rongData(data);
   return (
-    <div style={{ height }}>
-      <canvas ref={canvasRef}></canvas>
+    <div style={{ height, position: "relative" }}>
+      <canvas ref={canvasRef} style={trong ? { visibility: "hidden" } : undefined}></canvas>
+      {trong && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "var(--ink-400)", fontSize: 13 }}>{tr("Chưa có dữ liệu")}</div>}
     </div>
   );
 }

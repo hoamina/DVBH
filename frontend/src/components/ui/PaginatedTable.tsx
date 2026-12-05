@@ -503,6 +503,8 @@ export function PaginatedTable<T>({
             </div>
           ))}
         </div>
+        {/* Đợt D (v1.726): bảng trống -> ẩn dải phân trang (tránh "0 dòng" lặp 2 lần, trạng thái trống gọn) */}
+        {total > 0 && (
         <div className="tpg">
           <span className="muted">
             {total > 0 ? tr("Hiển thị {0}–{1} / {2}", (page - 1) * pageSize + 1, Math.min(total, page * pageSize), total) : t("common.rows", { count: 0 })}
@@ -514,6 +516,7 @@ export function PaginatedTable<T>({
           <button type="button" className="btn sm" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} aria-label={tr("Trang sau")}>›</button>
           <button type="button" className="btn sm" disabled={page >= totalPages} onClick={() => onPageChange(totalPages)} aria-label={tr("Trang cuối")}>»</button>
         </div>
+        )}
         {tamCot && (
           <TamTruot tieuDe={tr("Chọn cột hiển thị")} onClose={() => setTamCot(false)}>
             <div className="muted" style={{ fontSize: 12.5, marginBottom: 8 }}>{t("table.dragHelp")}</div>

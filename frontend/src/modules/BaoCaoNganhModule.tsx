@@ -3,6 +3,8 @@
 // NGAY TREN BAO CAO. Ky + bo loc Ngành / Hãng / Khu vực deu luu tren may (localStorage, khoa rieng "filters:bao-cao-nganh-*").
 // Quyen: theo menu Tong quat (dashboard).
 import { Select } from "../components/ui/Select";
+import { ONhom } from "../components/ui/ONhom";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import { BaoCaoNganhCard } from "../components/BaoCaoNganhCard";
 import { SlaCheDoToggle, useSlaCheDo } from "../components/SlaCheDoToggle";
 import { useLocalStorageState } from "../hooks/useLocalStorageState";
@@ -64,11 +66,14 @@ export function BaoCaoNganhModule() {
     cheDoKy === "tuan"
       ? `${tr("Tuần {0}/{1}", w, y)} · ${ngayVn(ky.tu)} → ${ngayVn(truNgay(ky.den, 1))}`
       : tr("Tháng {0}", `${thang.slice(5, 7)}/${thang.slice(0, 4)}`);
-  const nutO = "px-2 py-1.5 rounded-lg border border-[var(--line)] text-sm hover:bg-[var(--surface-100)] disabled:opacity-40";
+  const nutO = KHUNG_MOI ? "nut-tron" : "px-2 py-1.5 rounded-lg border border-[var(--line)] text-sm hover:bg-[var(--surface-100)] disabled:opacity-40";
 
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2 mb-3">
+        {KHUNG_MOI ? (
+          <ONhom ariaLabel={tr("Xem theo")} value={cheDoKy} onChange={setCheDoKy} options={[{ value: "tuan" as const, label: tr("Theo tuần") }, { value: "thang" as const, label: tr("Theo tháng") }]} />
+        ) : (
         <div className="inline-flex rounded-lg border border-[var(--line)] overflow-hidden text-sm" role="group" aria-label={tr("Xem theo")}>
           {(["tuan", "thang"] as const).map((k) => (
             <button
@@ -81,6 +86,7 @@ export function BaoCaoNganhModule() {
             </button>
           ))}
         </div>
+        )}
         {cheDoKy === "tuan" ? (
           <>
             <button type="button" className={nutO} title={tr("Tuần trước")} onClick={() => doiTuan(-1)}>◀</button>

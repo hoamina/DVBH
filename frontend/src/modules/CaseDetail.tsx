@@ -1,4 +1,5 @@
 import { dl, gt, gtCachThuc } from "../lib/banDichDuLieu";
+import { ONhom } from "../components/ui/ONhom";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge, statusTone, type BadgeTone, type AnyBadgeTone } from "../components/ui/Badge";
@@ -727,6 +728,16 @@ function renderCaseFieldsGrid(
               <div className="w-full sm:w-auto sm:flex-1 min-w-0">
                 <Tabs active={active} onChange={xuLyTabs.onChange} tabs={tabs} />
               </div>
+              {KHUNG_MOI ? (
+                <ONhom<string>
+                  nho
+                  className="mt-1.5 order-first sm:order-none ml-auto sm:ml-0"
+                  ariaLabel={tr("Kiểu xem")}
+                  value={String(layout)}
+                  onChange={(v) => xuLyTabs.onLayoutChange(Number(v) as CaseInfoLayout)}
+                  options={([1, 2, 3] as CaseInfoLayout[]).map((l) => ({ value: String(l), label: `${tr("Kiểu")} ${l}`, title: CASE_INFO_LAYOUT_HINT[l] }))}
+                />
+              ) : (
               <div className="flex shrink-0 rounded-lg border border-[var(--line)] overflow-hidden mt-1.5 order-first sm:order-none ml-auto sm:ml-0" role="group" aria-label={tr("Kiểu xem")}>
                 {([1, 2, 3] as CaseInfoLayout[]).map((l) => (
                   <button
@@ -742,6 +753,7 @@ function renderCaseFieldsGrid(
                   </button>
                 ))}
               </div>
+              )}
               <div className="order-first sm:order-none"><CaseInfoFieldSettings an={xuLyTabs.an} onChange={xuLyTabs.onAnChange} /></div>
             </div>
             {active === "co-ban" && coBanGrid}
@@ -3032,7 +3044,18 @@ export function CaseDetail({
   );
 
   // Chon giao dien v1 (tab cu) / v2 (8 buoc) - hien ca tren dien thoai, luu rieng may.
-  const giaoDienToggle = (
+  const giaoDienToggle = KHUNG_MOI ? (
+    <ONhom<GiaoDienCt>
+      nho
+      ariaLabel={tr("Giao diện chi tiết ca")}
+      value={giaoDienCt}
+      onChange={changeGiaoDienCt}
+      options={[
+        { value: "v1", label: "v1", title: tr("Giao diện cũ (các tab)") },
+        { value: "v2", label: "v2", title: tr("Giao diện 8 bước quy trình") },
+      ]}
+    />
+  ) : (
     <div className="flex items-center rounded-lg border border-[var(--line)] overflow-hidden text-xs font-semibold shrink-0" role="group" aria-label={tr("Giao diện chi tiết ca")}>
       {(["v1", "v2"] as GiaoDienCt[]).map((v) => (
         <button

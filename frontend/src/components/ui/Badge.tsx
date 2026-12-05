@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { KHUNG_MOI } from "../../lib/giaoDienKhung";
 
 export type BadgeTone = "ocean" | "teal" | "amber" | "coral" | "orange" | "gray";
 // Them 2026-08-22 - rieng cho tab "Tien trinh chung" (CaseDetail.tsx): can gan MOI nguon log 1 mau
@@ -25,8 +26,9 @@ const TONE_MAP: Record<AnyBadgeTone, [string, string]> = {
 };
 
 export function Badge({ children, tone = "ocean", solid = false }: { children: ReactNode; tone?: AnyBadgeTone; solid?: boolean }) {
-  const cls = TONE_MAP[tone][solid ? 1 : 0];
-  return <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold ${cls}`}>{children}</span>;
+  const cls = TONE_MAP[tone][solid && !KHUNG_MOI ? 1 : 0]; // khung mới: không khối màu đặc chữ trắng
+  // Đợt D (v1.726, khung mới): huy hiệu viên thuốc (skill: pill nền nhạt + chữ đậm cùng tông)
+  return <span className={`inline-flex items-center gap-1 py-0.5 text-xs font-semibold ${KHUNG_MOI ? "px-2.5 rounded-full whitespace-nowrap" : "px-2 rounded-md"} ${cls}`}>{children}</span>;
 }
 
 /** Suy ra tong mau tu chuoi trang thai vi pham (khop voi mockup statusTone). */

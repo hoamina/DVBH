@@ -1,4 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { KHUNG_MOI } from "../../lib/giaoDienKhung";
+import { iconNut } from "../../lib/iconNut";
 
 export type BtnVariant = "primary" | "ghost" | "subtle" | "danger" | "success";
 export type BtnSize = "sm" | "md";
@@ -16,6 +18,20 @@ const VARIANTS: Record<BtnVariant, string> = {
   success: "bg-[var(--teal-500)] text-white hover:opacity-90",
 };
 
+// Đợt D (v1.726, khung Apple mới): nút viên thuốc không viền (skill giao-dien-apple): thường = nền xám nhạt chữ đen 500; chính = #0071e3;
+// nguy hiểm = nền đỏ nhạt chữ đỏ; bấm co .97. Emoji đầu nhãn -> icon nét (lib/iconNut). Bản cũ giữ SIZES / VARIANTS cũ.
+const SIZES_MOI: Record<BtnSize, string> = {
+  sm: "px-3 h-[30px] text-[13px]",
+  md: "px-4 h-[34px] text-[14px]",
+};
+const VARIANTS_MOI: Record<BtnVariant, string> = {
+  primary: "bg-[#0071e3] text-white hover:bg-[#0077ed] font-semibold",
+  ghost: "bg-[rgba(0,0,0,0.05)] text-[var(--ink-900)] hover:bg-[rgba(0,0,0,0.09)] font-medium",
+  subtle: "bg-[var(--ocean-100)] text-[#0071e3] hover:bg-[#dbe9fb] font-semibold",
+  danger: "bg-[var(--coral-100)] text-[var(--coral-600)] hover:bg-[#ffd9d6] font-semibold",
+  success: "bg-[var(--teal-100)] text-[var(--teal-600)] hover:bg-[#d3f0da] font-semibold",
+};
+
 interface BtnProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "size"> {
   children: ReactNode;
   variant?: BtnVariant;
@@ -31,7 +47,11 @@ export function Btn({ children, variant = "primary", size = "md", className = ""
     <button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`focus-ring inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${SIZES[size]} ${VARIANTS[variant]} ${className}`}
+      className={
+        KHUNG_MOI
+          ? `focus-ring inline-flex items-center justify-center gap-1.5 rounded-full whitespace-nowrap transition-[background-color,transform] active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed ${SIZES_MOI[size]} ${VARIANTS_MOI[variant]} ${className}`
+          : `focus-ring inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${SIZES[size]} ${VARIANTS[variant]} ${className}`
+      }
       {...rest}
     >
       {loading && (
@@ -40,7 +60,7 @@ export function Btn({ children, variant = "primary", size = "md", className = ""
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
         </svg>
       )}
-      {children}
+      {iconNut(children)}
     </button>
   );
 }

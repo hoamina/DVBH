@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Card } from "./Card";
 import type { BadgeTone } from "./Badge";
+import { KHUNG_MOI } from "../../lib/giaoDienKhung";
 
 export type HeroTone = BadgeTone | "indigo";
 
@@ -28,7 +29,8 @@ export function HeroStat({
   return (
     <Card
       className={`p-1.5 flex-1 min-w-[110px] ${onClick ? "cursor-pointer hover:-translate-y-0.5 transition-transform" : ""}`}
-      style={{ backgroundColor: tint, borderLeft: `4px solid ${accent}`, borderRadius: "16px" }}
+      // Đợt D (v1.726, khung mới): bỏ vạch màu trái 4px (skill: không viền màu dày) - giữ nền nhạt + số tô màu
+      style={KHUNG_MOI ? { backgroundColor: tint, borderRadius: "16px" } : { backgroundColor: tint, borderLeft: `4px solid ${accent}`, borderRadius: "16px" }}
       onClick={onClick}
     >
       <div className="text-[10px] font-semibold uppercase tracking-wide leading-tight" style={{ color: text, opacity: 0.85 }}>

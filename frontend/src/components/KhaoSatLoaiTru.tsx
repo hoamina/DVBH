@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState } from "react";
+import { ONhom } from "./ui/ONhom";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import { BangMay } from "./ui/BangMay";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
@@ -262,7 +264,7 @@ export function KhaoSatLoaiTruTab({ kyThuatVienOptions }: { kyThuatVienOptions: 
                           else n.add(l);
                           setLoaiChon(n);
                         }}
-                        className={`focus-ring px-3 py-1.5 rounded-lg border text-xs font-semibold ${on ? "bg-[var(--ocean-500)] text-white border-[var(--ocean-500)]" : "border-[var(--line)] text-[var(--ink-600)] hover:bg-slate-50"}`}
+                        className={KHUNG_MOI ? `focus-ring px-3 py-1.5 rounded-full text-xs font-semibold ${on ? "bg-[var(--ocean-100)] text-[#0071e3] ring-1 ring-[rgba(0,113,227,0.35)]" : "bg-[rgba(0,0,0,0.05)] text-[var(--ink-700)] hover:bg-[rgba(0,0,0,0.09)]"}` : `focus-ring px-3 py-1.5 rounded-lg border text-xs font-semibold ${on ? "bg-[var(--ocean-500)] text-white border-[var(--ocean-500)]" : "border-[var(--line)] text-[var(--ink-600)] hover:bg-slate-50"}`}
                       >
                         {on ? "✓ " : ""}
                         {LOAI_LOI_META[l].label}
@@ -352,6 +354,9 @@ export function KhaoSatLoaiTruTab({ kyThuatVienOptions }: { kyThuatVienOptions: 
           </div>
           <div className="flex items-center gap-2">
             <input value={timKtv} onChange={(e) => setTimKtv(e.target.value)} placeholder={tr("Tìm KTV…")} className="rounded-lg border border-[var(--line)] px-3 py-1.5 text-sm focus-ring" />
+            {KHUNG_MOI ? (
+              <ONhom nho value={locHieuLuc} onChange={setLocHieuLuc} options={[{ value: "con-hieu-luc" as const, label: tr("Còn hiệu lực") }, { value: "tat-ca" as const, label: tr("Tất cả") }]} />
+            ) : (
             <div className="flex rounded-lg border border-[var(--line)] overflow-hidden text-xs font-semibold">
               {(
                 [
@@ -364,6 +369,7 @@ export function KhaoSatLoaiTruTab({ kyThuatVienOptions }: { kyThuatVienOptions: 
                 </button>
               ))}
             </div>
+            )}
           </div>
         </div>
         {/* Đợt C (v1.720): bảng dùng chung - lọc / sắp xếp trên tiêu đề cột */}

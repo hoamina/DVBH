@@ -1,4 +1,6 @@
 import { useQuocGiaDangXem } from "../lib/phamVi";
+import { ONhom } from "../components/ui/ONhom";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import { BangMay } from "../components/ui/BangMay";
 import { usePhReportGroups, phGroupForStation, sumReportRows } from "../lib/phReportGroups";
 import { isoWeekOf, isoWeekRange, isoWeeksInYear } from "../lib/isoWeek";
@@ -337,6 +339,14 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
         setFilters={setFilters}
         renderThang={(oThang) => (
           <div className="flex flex-wrap items-center gap-2">
+            {KHUNG_MOI ? (
+              <ONhom
+                ariaLabel={tr("Xem theo")}
+                value={week ? "tuan" : "thang"}
+                onChange={(k) => (k === "thang" ? setWeek("") : !week && chonTuan(isoWeekOf()))}
+                options={[{ value: "thang" as const, label: tr("Tháng") }, { value: "tuan" as const, label: tr("Tuần"), title: tr("tính theo ngày hoàn thành") }]}
+              />
+            ) : (
             <div className="inline-flex rounded-lg border border-[var(--line)] overflow-hidden text-sm" role="group" aria-label={tr("Xem theo")}>
               {(["thang", "tuan"] as const).map((k) => (
                 <button
@@ -350,11 +360,12 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
                 </button>
               ))}
             </div>
+            )}
             {!week ? (
               oThang
             ) : (
               <>
-                <button type="button" className="px-2 py-1.5 rounded-lg border border-[var(--line)] text-sm hover:bg-[var(--surface-100)]" title={tr("Tuần trước")} onClick={() => doiTuan(-1)}>◀</button>
+                <button type="button" className={KHUNG_MOI ? "nut-tron" : "px-2 py-1.5 rounded-lg border border-[var(--line)] text-sm hover:bg-[var(--surface-100)]"} title={tr("Tuần trước")} onClick={() => doiTuan(-1)}>◀</button>
                 <Select
                   value={`${weekYear}-${week}`}
                   onChange={(v) => {
@@ -363,7 +374,7 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
                   }}
                   options={tuanOptions}
                 />
-                <button type="button" className="px-2 py-1.5 rounded-lg border border-[var(--line)] text-sm hover:bg-[var(--surface-100)] disabled:opacity-40" title={tr("Tuần sau")} disabled={laTuanNay} onClick={() => doiTuan(1)}>▶</button>
+                <button type="button" className={KHUNG_MOI ? "nut-tron" : "px-2 py-1.5 rounded-lg border border-[var(--line)] text-sm hover:bg-[var(--surface-100)] disabled:opacity-40"} title={tr("Tuần sau")} disabled={laTuanNay} onClick={() => doiTuan(1)}>▶</button>
                 {!laTuanNay && (
                   <button type="button" className="px-2 py-1.5 rounded-lg text-sm font-semibold text-[var(--ocean-600)] hover:underline" onClick={() => chonTuan(tuanNay)}>
                     {tr("Tuần này")}

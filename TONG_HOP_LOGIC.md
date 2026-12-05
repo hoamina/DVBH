@@ -363,6 +363,14 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   2 tầng của Khảo sát, bảng nhập liệu cấu hình (Quốc gia, Quy đổi tỉnh, option Mua hàng trong Settings), bảng xem trước trong popup (Đặt lõi NSKX),
   kết quả ô tìm tồn kho, bảng phân tầng Khu vực / Nhóm / Trạm của Lý do giải trình, các bảng phụ trong Hồ sơ linh kiện / LK tương đương / NSKX của chi tiết ca.
   Gỡ bản cũ (GĐ4) chỉ khi bảng kiểm `docs/chuyen-doi-giao-dien/BANG_KIEM_CHUC_NANG.md` tick đủ (kiểm tay từng chức năng nghiệp vụ trên khung mới).
+- **Đợt D "thành phần chung" (v1.726, sau đánh giá lần 2 theo skill 05/12/2026)** — chỉ khung mới, bản cũ không đổi: `Btn` = viên thuốc không viền (thường nền
+  rgba(0,0,0,.05) chữ đen 500; chính #0071e3; nguy hiểm nền đỏ nhạt; bấm co .97); `Badge` viên thuốc, bỏ kiểu khối màu đặc chữ trắng (`solid`); emoji đầu nhãn
+  nút (⬇ 🔄 🗑 ✏️ ＋ ✓ ⏳…) của `Btn` + thanh việc đổi thành icon nét của `lib/icons.tsx` (`lib/iconNut.tsx`, chuỗi tr() giữ nguyên). Ô chọn iOS dùng chung
+  `components/ui/ONhom.tsx` (rãnh xám, mục chọn nền trắng) thay 9 nhóm nút tự viết (SLA cũ / mới, Tháng / Tuần, Theo tuần / tháng, Số ca / %, Số ca tồn / Biến
+  động, Còn hiệu lực / Tất cả, v1 / v2 + Kiểu 1-3 của chi tiết ca) và 14 ô chọn chế độ ≤ 4 lựa chọn (`<Select seg>`: cách xem, nguồn CRM, có / không, trạng
+  thái 2 chiều…); 3 ô chọn trên thanh trên (Địa giới, Quốc gia, Ngôn ngữ) theo kiểu iOS bằng CSS. Nút ◀ ▶ chọn tuần = nút tròn. Biểu đồ (`ChartCanvas`): bảng
+  màu cũ tự đổi sang màu hệ thống iOS theo nghĩa (chuỗi chính xanh dương, xong xanh lá, đang xử lý cam, lỗi đỏ, đặc biệt chàm / tím, khác xám), phông hệ
+  thống, số trên cột xám #6e6e73, biểu đồ không có số hiện "Chưa có dữ liệu". `HeroStat` bỏ vạch màu trái 4px. Bảng trống ẩn dải phân trang.
 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 

@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { tr } from "../../i18n/tr";
+import { KHUNG_MOI } from "../../lib/giaoDienKhung";
+import { ONhom } from "./ONhom";
 
 export type SelectOption = string | { value: string; label: string };
 
@@ -26,13 +28,18 @@ export function Select({
   options,
   className = "",
   disabled = false,
+  seg = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   options: SelectOption[];
   className?: string;
   disabled?: boolean;
+  /** Đợt D (v1.726): ô chọn CHẾ ĐỘ (cách xem, nguồn, có / không…) - khung mới vẽ thành ô chọn iOS khi ≤ 4 lựa chọn. */
+  seg?: boolean;
 }) {
+  if (seg && KHUNG_MOI && options.length <= 4 && !disabled)
+    return <ONhom nho value={value} onChange={onChange} options={options.map((o) => ({ value: optValue(o), label: optLabel(o) }))} className={className} />;
   if (options.length > SEARCHABLE_THRESHOLD) {
     return <SearchableSelect value={value} onChange={onChange} options={options} className={className} disabled={disabled} />;
   }

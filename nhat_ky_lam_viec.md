@@ -7389,3 +7389,21 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Áp cho khung mới (nút Thông báo, nút lưới điện thoại) và thanh trên cũ (chấm đỏ chuông).
 - Kiểm thử: typecheck + build; local: lần đầu tải lưu mốc 1427, không có số; hạ mốc còn 1412 → hiện "+15"; bấm mở bảng → mất số, mốc về 1427.
 - **Đã lên bản thật** 05/12/2026 · v1.724 · commit `7fa1570`; `npm run deploy:smarttrade` (Version ID f6b5bcfe); `/`, `/ql-nskx` trả 200.
+
+## 2026-12-05 (4) — v1.726 · Chuẩn hoá giao diện Apple — đánh giá lần 2 + Đợt D: thành phần dùng chung
+
+- Yêu cầu nguyên văn: "kiểm tra lại toàn bộ các màn hình 1 lượt => so sánh với skill giao diện apple => đưa ra các vấn đề chưa chuẩn => lập kế hoạch chuẩn hóa
+  lại giao diện", sau đó "Làm Đợt D".
+- Đánh giá lần 2 (máy đo 55 màn / tab ở 1440px + ảnh chụp + 390px): 20 điểm chưa chuẩn, kế hoạch 5 đợt D–H (ghi ở SRS mục 22).
+- Đã làm Đợt D (Who: mọi người dùng giao diện mới; Where: mọi màn; Why: nút vuông viền xám, 3 kiểu nút chọn chế độ khác nhau, emoji thay icon, biểu đồ màu cũ
+  lệch skill; What/How: sửa ở component dùng chung nên cả app đổi theo, bản cũ giữ nguyên):
+  - `Btn` viên thuốc không viền (thường / chính #0071e3 / nguy hiểm / phụ), `Badge` viên thuốc + bỏ khối màu đặc, `HeroStat` bỏ vạch trái 4px.
+  - `lib/iconNut.tsx`: emoji đầu nhãn nút (`Btn` + thanh việc) -> icon nét `lib/icons.tsx`.
+  - `ONhom` (ô chọn iOS) thay 9 nhóm nút tự viết + `<Select seg>` cho 14 ô chọn chế độ; 3 ô chọn thanh trên (radiogroup) kiểu iOS; nút ◀ ▶ tròn.
+  - `ChartCanvas`: đổi bảng màu cũ -> màu iOS theo nghĩa, phông hệ thống, "Chưa có dữ liệu" khi không có số; bảng trống ẩn dải phân trang.
+- Kiểm thử (worker local + bản build): Tổng quát 0 nút có viền / 0 nút emoji, nút Excel có icon, 2 ô chọn iOS, biểu đồ trống hiện "Chưa có dữ liệu"; thẻ đỏ
+  Quản lý tồn không còn vạch trái; chi tiết ca: v1/v2 thành ô chọn iOS, huy hiệu bo tròn hẳn; thanh việc có icon; hàm đổi màu kiểm riêng (#159C93 -> #0071e3,
+  #C97A2B -> #ff9500, #D84C4C -> #ff3b30, rgba(14,124,107,.12) -> rgba(0,113,227,.12), màu lạ giữ nguyên); bản cũ: nút "⬇ Xuất Excel" bo 12 viền, SLA xanh lá
+  như trước; 390px: Danh mục LK / Tổng quát / Khảo sát / QL NSKX không tràn, ô chọn iOS nằm gọn. Typecheck + build; `--so-sanh` = Đủ 100%.
+  Chưa kiểm được màu biểu đồ có dữ liệu trên màn thật (local không có số liệu biểu đồ) — xem lại trên bản thật.
+- Còn lại: Đợt E, F, G (chờ duyệt demo), H; 3 câu hỏi chờ chủ hệ thống (dòng tổng đầu / cuối, gom thẻ Quản lý tồn, thanh việc cho màn báo cáo).

@@ -755,7 +755,7 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
   return (
     <Card className="p-3">
       <div className="flex items-center gap-2 flex-wrap mb-3">
-        <Select
+        <Select seg
           value={dim}
           onChange={(v) => setDim(v as "khu_vuc" | "ktv")}
           options={[
@@ -770,7 +770,7 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
           placeholder={dim === "ktv" ? tr("Lọc KTV…") : tr("Lọc khu vực…")}
           className="focus-ring w-44 border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm"
         />
-        <Select
+        <Select seg
           value={svip}
           onChange={setSvip}
           options={[

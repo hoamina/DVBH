@@ -94,7 +94,7 @@ export function ExplanationReasonReport({ khuVuc }: { khuVuc: string }) {
     <div className="flex flex-wrap gap-2 items-center mb-3">
       <b>{tr("Lý do giải trình cuối cùng theo tháng")}</b>
       <input aria-label={tr("Tháng báo cáo lý do")} type="month" value={month} onChange={(e) => { if (e.target.value) setMonth(e.target.value); }} className="border rounded-lg p-1.5" />
-      <Select value={dim} onChange={setDim} options={[{ value: "khu_vuc", label: tr("Theo khu vực") }, { value: "tram", label: tr("Theo trạm") }, ...(isPH ? [{ value: "nhom", label: tr("Theo nhóm PH") }] : [])]} />
+      <Select seg value={dim} onChange={setDim} options={[{ value: "khu_vuc", label: tr("Theo khu vực") }, { value: "tram", label: tr("Theo trạm") }, ...(isPH ? [{ value: "nhom", label: tr("Theo nhóm PH") }] : [])]} />
       {/* Đợt B (v1.719): nhóm PH chọn nhiều (nối "|") */}
       {isPH && <MultiSelectFilter label={tr("Nhóm PH")} nhanTatCa={tr("Tất cả nhóm PH")} value={groupFilter} onChange={setGroupFilter} options={["KRF", ...groups.map((g) => g.name)].map((v) => ({ value: v, label: v }))} />}
       <MultiSelectFilter label={tr("Phân loại")} value={locPhanLoai} onChange={setLocPhanLoai} options={PHAN_LOAI_DS.map((p) => ({ value: p, label: tr(p) }))} />

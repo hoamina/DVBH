@@ -265,7 +265,7 @@ export function KhaoSatTheoDoiLoaiTruTab({ khuVucFilter }: { khuVucFilter: strin
         <div className="flex flex-wrap items-end gap-3 text-sm">
           <div>
             <div className="text-xs text-[var(--ink-400)] mb-1">Xem theo</div>
-            <Select value={xemTheo} onChange={(v) => { setXemTheo(v as "ktv" | "khu_vuc"); setPage(1); }} options={[{ value: "ktv", label: "KTV" }, { value: "khu_vuc", label: tr("Khu vực") }]} />
+            <Select seg value={xemTheo} onChange={(v) => { setXemTheo(v as "ktv" | "khu_vuc"); setPage(1); }} options={[{ value: "ktv", label: "KTV" }, { value: "khu_vuc", label: tr("Khu vực") }]} />
           </div>
           <div>
             <div className="text-xs text-[var(--ink-400)] mb-1">{tr("Loại lỗi")}</div>
@@ -280,7 +280,7 @@ export function KhaoSatTheoDoiLoaiTruTab({ khuVucFilter }: { khuVucFilter: strin
           </div>
           <div>
             <div className="text-xs text-[var(--ink-400)] mb-1">{tr("Kỳ loại trừ")}</div>
-            <Select
+            <Select seg
               value={hieuLuc}
               onChange={(v) => { setHieuLuc(v as "dang" | "tat_ca"); setPage(1); }}
               options={[{ value: "dang", label: tr("Đang hiệu lực") }, { value: "tat_ca", label: tr("Tất cả (gồm đã hết hạn ≤120 ngày)") }]}

@@ -1185,7 +1185,7 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                 onChange={setKtvFilter}
                 options={[{ value: "", label: tr("Tất cả KTV") }, ...(khuVucOptions?.kyThuatVien ?? []).map((k) => ({ value: k, label: k }))]}
               />
-              <Select
+              <Select seg
                 value={nguonCrmFilter}
                 onChange={(v) => {
                   setNguonCrmFilter(v);

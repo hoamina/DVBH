@@ -247,7 +247,7 @@ export function NapGasModule({ openCase }: { openCase: (id: string, tab?: string
     />
   );
   const trangThaiSelect = (
-    <Select
+    <Select seg
       value={trangThai}
       onChange={(v) => {
         setTrangThai(v);

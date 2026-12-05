@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { TamTruot, gocGd, useDangKyDock } from "../gd/ThanhTren";
 import { tr } from "../i18n/tr";
+import { iconNut } from "../lib/iconNut";
 
 /**
  * THANH VIEC GHIM DAY - v0.177 DUNG markup .dock cua demo (updDock): trai = buoc (.stepp den) + vai tro (.role cam) + mo ta 1 dong (.msg);
@@ -40,23 +41,23 @@ export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, bu
         <div className="drow"><span className={`stepp${buocXanh ? " blue" : ""}`}>{buoc}</span>{vaiTro && <span className="role">{vaiTro}</span>}</div>
         {moTa && <span className="msg">{moTa}</span>}
       </div>
-      {chinh && <button className="btn pri sm" disabled={chinh.tat} onClick={chinh.onClick} title={chinh.title}>{chinh.label}</button>}
+      {chinh && <button className="btn pri sm" disabled={chinh.tat} onClick={chinh.onClick} title={chinh.title}>{iconNut(chinh.label)}</button>}
       <div className="sp" />
       <div className="dact">
-        {phu.slice(0, hienPhu).map((x, i) => <button key={i} className={`btn sm${x.nguyHiem ? " warn-o" : ""}`} title={x.title} onClick={x.onClick}>{x.label}</button>)}
+        {phu.slice(0, hienPhu).map((x, i) => <button key={i} className={`btn sm${x.nguyHiem ? " warn-o" : ""}`} title={x.title} onClick={x.onClick}>{iconNut(x.label)}</button>)}
         {phu.length > hienPhu && <button className="btn sm" onClick={() => setMo("may")}>⋯</button>}
       </div>
       {phu.length > 0 && <button className="more" aria-label={tr("Thao tác khác")} onClick={() => setMo("dt")}>⋯</button>}
       {mo === "may" && (
         <TamTruot tieuDe={<>{buoc} — {tr("thao tác khác")}</>} onClose={() => setMo(null)} z={z}>
-          <div className="alist">{phu.map((x, i) => <button key={i} className={`btn${x.nguyHiem ? " warn-o" : ""}`} onClick={() => chay(x)}>{x.label}</button>)}</div>
+          <div className="alist">{phu.map((x, i) => <button key={i} className={`btn${x.nguyHiem ? " warn-o" : ""}`} onClick={() => chay(x)}>{iconNut(x.label)}</button>)}</div>
         </TamTruot>
       )}
       {mo === "dt" && createPortal(<>
         <div className="scrim open" onClick={() => setMo(null)} style={z ? { zIndex: z - 1 } : undefined} />
         <div className="sheet gd-p open" style={z ? { zIndex: z } : undefined} role="dialog" aria-label={tr("Thao tác khác")}><div className="grab" /><h5>{buoc} — {tr("thao tác khác")}</h5>
           <div className="alist">
-            {phu.map((x, i) => <button key={i} className={`btn${x.nguyHiem ? " warn-o" : ""}`} onClick={() => chay(x)}>{x.label}</button>)}
+            {phu.map((x, i) => <button key={i} className={`btn${x.nguyHiem ? " warn-o" : ""}`} onClick={() => chay(x)}>{iconNut(x.label)}</button>)}
             <button className="btn" style={{ fontWeight: 600, marginTop: 4 }} onClick={() => setMo(null)}>{tr("Huỷ")}</button>
           </div>
         </div>

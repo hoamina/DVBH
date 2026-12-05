@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { ONhom } from "../components/ui/ONhom";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "../components/ui/Card";
 import { Btn } from "../components/ui/Btn";
@@ -299,6 +301,9 @@ export function TonTheoKtvCard({ khuVucFilter, filterLabel }: { khuVucFilter: st
       )}
 
       <div className="flex items-center gap-2 flex-wrap mb-2">
+        {KHUNG_MOI ? (
+          <ONhom nho value={mode} onChange={setMode} options={[{ value: "so" as const, label: tr("Số ca tồn") }, { value: "bien-dong" as const, label: tr("Biến động so với ngày trước") }]} />
+        ) : (
         <div className="inline-flex rounded-lg border border-[var(--line)] overflow-hidden text-xs font-semibold">
           {(
             [
@@ -311,6 +316,7 @@ export function TonTheoKtvCard({ khuVucFilter, filterLabel }: { khuVucFilter: st
             </button>
           ))}
         </div>
+        )}
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}

@@ -896,6 +896,9 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **Đợt B (v1.719)**: bộ lọc danh sách dùng `MultiSelectFilter` (giá trị nối `|`, có `nhanTatCa`); server dùng `multiValueAdHocClause` / `dimAdHocClause`
   (đã nhận nhiều giá trị) / `ktvLocClause` (nhiều KTV, ≤25). Không dùng `<Select>` 1 giá trị cho lọc mới. Settings: nút thêm mới viết
   `<NutThem label={tr("+ Thêm …")} onClick={…} />` (khung mới tự xuống thanh việc; máy kiểm kê nhận mẫu này).
+- **Đợt D (v1.726)**: nút dùng `Btn` (khung mới tự thành viên thuốc; nhãn bắt đầu bằng emoji quen dùng tự thành icon nét — thêm emoji mới vào bảng
+  `lib/iconNut.tsx`). Chọn chế độ 2–4 lựa chọn: `<ONhom value onChange options />` hoặc `<Select seg …/>` — KHÔNG tự viết nhóm nút nền xanh. Lọc theo danh
+  sách vẫn dùng `MultiSelectFilter`. Màu biểu đồ: truyền màu cũ cũng được (`ChartCanvas` tự đổi sang màu iOS ở khung mới), màu mới nên dùng thẳng màu iOS.
 - **Đợt C (v1.720)**: bảng mới có dữ liệu đã tải hết về máy → `<BangMay rows cot={[{ key, header, kieu, lay?, render }]} rowKey storageKey tieuDe dongTong? chinh? />`
   (`components/ui/BangMay.tsx`); bảng phân trang server → `PaginatedTable`. Không viết `<table>` tay cho danh sách / báo cáo. Dòng tổng: `dongTong={(dsSauLoc) => …}`
   (đánh dấu dòng tổng bằng 1 cờ riêng — đừng dùng tên trùng cột dữ liệu, vd Nạp gas có cột `tong`). Bảng trong thẻ / tab phụ để mặc định (không `chinh`) —

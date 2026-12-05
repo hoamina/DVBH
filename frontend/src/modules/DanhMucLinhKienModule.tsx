@@ -535,15 +535,15 @@ export function DanhMucLinhKienModule() {
       />
       <span className="flex items-center gap-1 text-xs text-[var(--ink-500)]">
         <span>{tr("Đặc thù:")}</span>
-        <Select value={filterDacThu} onChange={(v) => { setFilterDacThu(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
+        <Select seg value={filterDacThu} onChange={(v) => { setFilterDacThu(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
       </span>
       <span className="flex items-center gap-1 text-xs text-[var(--ink-500)]">
         <span>{tr("Only sửa chữa:")}</span>
-        <Select value={filterChiSuaChua} onChange={(v) => { setFilterChiSuaChua(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
+        <Select seg value={filterChiSuaChua} onChange={(v) => { setFilterChiSuaChua(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
       </span>
       <span className="flex items-center gap-1 text-xs text-[var(--ink-500)]">
         <span>{tr("Hiển thị:")}</span>
-        <Select value={filterBatTat} onChange={(v) => { setFilterBatTat(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
+        <Select seg value={filterBatTat} onChange={(v) => { setFilterBatTat(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
       </span>
     </>
   );
@@ -634,15 +634,15 @@ export function DanhMucLinhKienModule() {
         />
         <div className="flex items-center gap-1 text-xs text-[var(--ink-500)]">
           <span>{tr("Đặc thù:")}</span>
-          <Select value={filterDacThu} onChange={(v) => { setFilterDacThu(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
+          <Select seg value={filterDacThu} onChange={(v) => { setFilterDacThu(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
         </div>
         <div className="flex items-center gap-1 text-xs text-[var(--ink-500)]">
           <span>{tr("Only sửa chữa:")}</span>
-          <Select value={filterChiSuaChua} onChange={(v) => { setFilterChiSuaChua(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
+          <Select seg value={filterChiSuaChua} onChange={(v) => { setFilterChiSuaChua(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
         </div>
         <div className="flex items-center gap-1 text-xs text-[var(--ink-500)]">
           <span>{tr("Hiển thị:")}</span>
-          <Select value={filterBatTat} onChange={(v) => { setFilterBatTat(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
+          <Select seg value={filterBatTat} onChange={(v) => { setFilterBatTat(v); setPage(1); }} options={BOOL_FILTER_OPTIONS} />
         </div>
       </div>
       )}

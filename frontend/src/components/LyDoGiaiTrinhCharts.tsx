@@ -4,6 +4,8 @@
 //     mau theo khu vuc (So ca | % trong ly do); chon 1 ly do -> cot theo tung khu vuc, giam dan.
 // Du lieu = dung cac dong API /cases/giai-trinh-ly-do-thang ma bang ben duoi da tai (khong goi them API / D1).
 import { useMemo, useState } from "react";
+import { ONhom } from "./ui/ONhom";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import type { TooltipItem } from "chart.js";
 import { ChartCanvas } from "./chart/ChartCanvas";
 import { Select } from "./ui/Select";
@@ -98,7 +100,10 @@ export function LyDoGiaiTrinhCharts({ dong, nhanNhom }: { dong: LyDoDong[]; nhan
             onChange={setLyDoChon}
             options={[{ value: "", label: tr("Top {0} lý do (chồng theo khu vực)", Math.min(TOP_LY_DO, theoLyDo.length)) }, ...theoLyDo.map((r) => ({ value: r.ly_do, label: `${catNgan(r.ly_do)} (${r.so_ca})` }))]}
           />
-          {!motLyDo && (
+          {!motLyDo && KHUNG_MOI && (
+            <ONhom nho value={cheDo} onChange={setCheDo} options={[{ value: "so_ca" as const, label: tr("Số ca") }, { value: "pct" as const, label: tr("% trong lý do") }]} />
+          )}
+          {!motLyDo && !KHUNG_MOI && (
             <div className="inline-flex rounded-lg border border-[var(--line)] overflow-hidden text-xs">
               {(["so_ca", "pct"] as const).map((k) => (
                 <button key={k} type="button" onClick={() => setCheDo(k)} className={`px-2 py-1 ${cheDo === k ? "bg-[var(--ocean-600)] text-white font-semibold" : "bg-white text-[var(--ink-600)]"}`}>

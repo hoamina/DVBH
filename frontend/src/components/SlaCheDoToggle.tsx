@@ -4,6 +4,8 @@
 //           < moc = Dung han); ca khong co moc dung luon ket qua SLA cu. Gio moi = COALESCE(so_gio_xu_ly_klt, so_gio_xu_ly).
 // Bao cao SLA moi chi tinh tu thang 11/2026 -> ky truoc do cong tac bi khoa o "SLA cũ".
 import { useLocalStorageState } from "../hooks/useLocalStorageState";
+import { ONhom } from "./ui/ONhom";
+import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import { tr } from "../i18n/tr";
 
 export type SlaCheDo = "cu" | "moi";
@@ -25,6 +27,21 @@ export function useSlaCheDo(ky: string | undefined | null): { cheDo: SlaCheDo; a
 }
 
 export function SlaCheDoToggle({ value, onChange, khoa }: { value: SlaCheDo; onChange: (v: SlaCheDo) => void; khoa?: boolean }) {
+  // Đợt D (v1.726): khung mới = ô chọn iOS dùng chung (bỏ nút xanh lá đặc)
+  if (KHUNG_MOI)
+    return (
+      <ONhom<SlaCheDo>
+        nho
+        ariaLabel={tr("Cách tính SLA")}
+        title={khoa ? tr("SLA mới (không loại trừ) chỉ tính từ tháng 11/2026") : undefined}
+        value={khoa ? "cu" : value}
+        onChange={onChange}
+        options={[
+          { value: "cu", label: tr("SLA cũ (có loại trừ)"), title: tr("SLA cũ: có loại trừ yếu tố khách quan (KH hẹn lại lịch, Odoo tính lại hạn)") },
+          { value: "moi", label: tr("SLA mới (không loại trừ)"), disabled: khoa, title: tr("SLA mới: giờ từ lúc tiếp nhận đến đóng ca so với mốc SLA Odoo (18/30/42/90h); ca không có mốc dùng SLA cũ") },
+        ]}
+      />
+    );
   return (
     <div
       className="inline-flex rounded-lg border border-[var(--line)] overflow-hidden text-xs"

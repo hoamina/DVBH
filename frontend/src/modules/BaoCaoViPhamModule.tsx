@@ -445,7 +445,7 @@ export function BaoCaoViPhamModule({ openCase, headerExtra }: { openCase: (id: s
         {/* Đợt B (v1.719): KTV / Nhóm KH chọn nhiều (nối "|"); "" <-> giá trị "Tất cả" cũ của state */}
         <MultiSelectFilter label="KTV" nhanTatCa={tr(ALL_KTV)} value={filters.ky_thuat_vien === ALL_KTV ? "" : filters.ky_thuat_vien} onChange={(v) => setFilters({ ...filters, ky_thuat_vien: v || ALL_KTV })} options={ktvOptions.slice(1).map((v) => ({ value: v, label: v }))} />
         <MultiSelectFilter label={tr("Nhóm KH")} nhanTatCa={tr(ALL_NHOM_KH)} value={filters.nhom_kh === ALL_NHOM_KH ? "" : filters.nhom_kh} onChange={(v) => setFilters({ ...filters, nhom_kh: v || ALL_NHOM_KH })} options={nhomKhOptions.slice(1).map((v) => ({ value: v, label: v }))} />
-        <Select value={filters.nguon_crm} onChange={(v) => setFilters({ ...filters, nguon_crm: v })} options={[ALL_NGUON_CRM, { value: "crm_3t", label: "CRM 3T" }, { value: "crm_krf", label: "CRM KRF" }]} />
+        <Select seg value={filters.nguon_crm} onChange={(v) => setFilters({ ...filters, nguon_crm: v })} options={[ALL_NGUON_CRM, { value: "crm_3t", label: "CRM 3T" }, { value: "crm_krf", label: "CRM KRF" }]} />
         <Select value={filters.thang} onChange={(v) => setFilters({ ...filters, thang: v })} options={thangOptions} />
       </div>
         );
