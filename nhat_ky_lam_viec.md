@@ -7333,3 +7333,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   19:40 → "Giải trình muộn", còn lại "Chưa giải trình"; lần bấm sau đọc từ bảng 0186 (nguồn "chot"); MN2 264 ca khớp số chốt 264. Đã xoá dữ liệu thử local.
   Typecheck 2 phía + build; i18n đủ 26 câu mới.
 - Giới hạn: ngày trước ~28/11/2026 (báo cáo 08:00 đã bị xoá) không còn danh sách ID → popup báo không còn dữ liệu.
+- **Đã lên bản thật** 05/12/2026 · v1.721 · commit `03998f5`; `npm run db:migrate:smarttrade` (0186) + `npm run deploy:smarttrade` (Version ID e1b294c7); `/`, `/backlog` trả 200, API mới trả 401 khi chưa đăng nhập.
