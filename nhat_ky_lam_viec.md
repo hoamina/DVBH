@@ -7425,3 +7425,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   việc, không còn trong trang. Bản cũ: Settings tab + "+ Thêm lý do" tại chỗ, Lũy kế 13 ô lọc + Xóa lọc tại chỗ, không có "Lọc thêm". 390px: 7 màn không tràn,
   bộ lọc vẽ tại chỗ, thanh việc sát đáy. Typecheck + build; `--so-sanh` = Đủ 100%.
 - Còn lại: tiêu đề thẻ trùng tên bảng ở vài màn báo cáo, tiêu đề lặp trên điện thoại (khung chung) — để đợt sau; Đợt F, G (chờ duyệt demo), H.
+- **Đã lên bản thật** 05/12/2026 · v1.727 · commit `26d1f0a`; `npm run deploy:smarttrade` (Version ID 9f4e4ecd); `/`, `/dashboard`, `/settings`, `/tranh-chap` trả 200.
