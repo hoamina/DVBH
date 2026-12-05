@@ -7449,3 +7449,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   trước (B2B 484 + 1 ca vừa B2B vừa ĐMX; ĐMX 816 + 4.833 + 245). Typecheck backend + frontend, `npm run build`, kiểm tra từ điển i18n (8 câu mới).
   Chưa mở màn trên bản thật (local không có dữ liệu ca).
 - Còn lại: đợt 2 khiếu nại 48h (2 app); hài lòng chờ dữ liệu Odoo từ 07/12; KPI tính sẵn mỗi đêm + cổng API cho app Mục tiêu.
+- **Đã lên bản thật** 05/12/2026 · v1.729 · commit `1317ac0`; `npm run deploy:smarttrade` (Version ID 4d1807a3); `/`, `/dashboard`, `/luy-ke`, `/survey`, `/bao-cao-thang` trả 200. Lũy kế tháng 12 trên R2 được tính lại theo luật mới ở cron 08:00 ngày 06/12.
