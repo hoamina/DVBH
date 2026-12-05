@@ -7315,3 +7315,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   bản cũ: bảng chung kiểu cũ (↕, ⚙ Tùy chỉnh cột); 390px: thẻ + chip lọc, không tràn ngang. Typecheck + build; `--so-sanh` = Đủ 100%.
   Màn có ít dữ liệu local (doanh thu, vi phạm, tranh chấp) chỉ kiểm được vẽ ra không lỗi.
 - Còn lại: GĐ4 (kiểm tay đủ bảng kiểm rồi gỡ giao diện cũ); Đặt mua LK / Trả hàng khi bật lại.
+- **Đã lên bản thật** 05/12/2026 · v1.720 · commit `9358d5e`; `npm run deploy:smarttrade` (Version ID 9630bdd6); `/`, `/backlog`, `/revenue`, `/tranh-chap` trả 200.
