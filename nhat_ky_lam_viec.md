@@ -7531,3 +7531,7 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Không đụng: loại trừ khảo sát (theo mã trạm), `/case-lookup`, `/cases`, `thong-ke-ktv`, dữ liệu đẩy hệ vi phạm, mẫu tính lương, dữ liệu import.
 - Kiểm thử: typecheck backend + frontend, `npm run build`; chạy biểu thức trên D1 thật (SELECT, ca T12): ca anh Hiếu ra đúng
   "(hieutx.vthcm) VT Trạm DV Hồ Chí Minh-Trương Xuân Hiếu [bhptdv.mn]".
+- **Đã lên bản thật** 06/12/2026 · v1.736 · commit `b42b7da`; migration 0192 smarttrade; `npm run deploy:smarttrade` (Version ID e5511621, 4 trigger).
+  Kiểm thật: trang phục vụ bản 1.736; cùng truy vấn tên ghép T12 trên D1 thật đọc 5.042 dòng sau index (trước index 142.358, gốc 4.600).
+- Còn lại: App Mục tiêu `ktv_chu_dong` tháng 12 tự chốt lại 0h 07/12; tháng 11 (đã chốt theo tên trạm) cần Admin gọi POST `/api/muc-tieu/chot-lai`
+  (thang=2026-11). Số chốt tồn KTV / tuổi tồn các ngày cũ giữ tên trạm, từ lần chốt 08:00 tới mới tách. Chưa xem giao diện khi đăng nhập (cần tài khoản Google).
