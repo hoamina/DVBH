@@ -7497,3 +7497,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử local (khoá thử, D1 local T07): thiếu khoá 401, 2026-02-30 → 400, dinh_dang sai 400; 2 mẫu tổng khớp (933 ca đóng, h24 113, chủ động 1.617
   = tổng theo KTV). Typecheck backend 2 app.
 - Còn lại: SVIP được khảo sát (chưa lưu → null); số thật có sau lần chốt 0h 07/12.
+- **Đã lên bản thật** 06/12/2026 · v1.733 · commit `e694472`; `npm run deploy:smarttrade` (Version ID 501ac4e9, 4 trigger). App Khiếu nại v1.101 commit `dccf420`, `npm run deploy` (Version ID c62a49b3). Kiểm thật: thiếu / sai khoá → 401 cả 2 cổng.
