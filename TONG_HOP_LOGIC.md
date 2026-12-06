@@ -282,16 +282,20 @@ theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
 - Chi tiết ca (v1 cột thông tin, v2 đầu trang): khối "Khiếu nại" chỉ hiện khi ca có khiếu nại — luồng ngang Tiếp nhận → Đang xử lý → Chờ chốt kết thúc →
   Đã kết thúc (huỷ = mốc đỏ), huy hiệu "Xử lý N ngày · trong / quá 48h" hoặc "Tồn N ngày", "▾ Xem chi tiết" xổ đủ kết quả.
 
-### API số liệu cho hệ thống Giám đốc (v1.731, 05/12/2026)
+### Cổng trả số cho App Mục tiêu (v1.732, 06/12/2026 — thay cổng /api/muc-tieu/kpi của v1.731)
 
-- `GET /api/muc-tieu/kpi?thang=YYYY-MM[&theo_ngay=0]`, khoá riêng `MUC_TIEU_API_KEY` (không cần đăng nhập), chỉ số liệu theo khu vực × nhóm ca
-  (B2B / KRF / ĐMX), lũy kế tháng + từng ngày, kèm tồn chốt 08:00 gần nhất (tổng tồn, tồn ≥ 7 ngày từ sổ chốt `khac|all`; 5 chỉ tiêu Cảnh báo tồn
-  Cấp 2 CEO từ `canh_bao_ton_daily_log`). Hướng dẫn gọi: PARTNER_API_GUIDE mục 16.
-- Bảng `kpi_ngay_khu_vuc` (ngày × khu vực × nhóm ca, chỉ tử số / mẫu số) + `kpi_chot_thang` (lần chốt, số tồn). Cron 0h VN (giờ 17 UTC thêm vào trigger
-  03:00 sẵn có — vẫn 4 trigger) tính lại CẢ THÁNG của hôm qua; tháng trước tính thêm trong 3 ngày đầu tháng hoặc khi chưa từng chốt.
-  Admin đăng nhập gọi `POST /api/muc-tieu/chot-lai?thang=` để tính lại 1 tháng.
-- Công thức giữ đúng màn gốc: 24h / SLA / RTAT = Báo cáo theo ngành (ca đóng theo ngày hoàn thành); hẹn 120' = Quản lý khảo sát (ca theo ngày tiếp
-  nhận); khiếu nại 48h = tab Khiếu nại (theo ngày kết thúc). Hài lòng = null tới khi có dữ liệu Odoo.
+- `GET /api/partner/muc-tieu/bao-hanh?tu=YYYY-MM-DD&den=YYYY-MM-DD`, khoá riêng "App Mục tiêu" (secret `MUC_TIEU_API_KEY`, không cần đăng nhập),
+  chỉ số đếm (tử / mẫu), không trả %. Mount trước router `/api/partner`. Hướng dẫn: PARTNER_API_GUIDE mục 16.
+- Phạm vi: ca VN, bỏ lưu trữ / huỷ, bỏ 3 khu vực ẩn khỏi báo cáo; cách tính MỚI (SLA / 24h / RTAT không loại trừ). Nhãn: **B2B** = mã ca chứa "T"
+  hoặc đối tác chứa "B2B"; **KRF** = còn lại (kể cả ĐMX, hãng khác). Ngành: Lọc tổng (nhóm sản phẩm "Lọc tổng", tách khỏi Lọc nước), Lọc nước,
+  Điện lạnh, Gia dụng lớn, Gia dụng nhỏ, Năng lượng, Khác.
+- 3 bảng: `kpi` (vùng × ngành × nhãn, theo ngày hoàn thành: ca đóng, SLA đạt / tính, 24h đạt / tính, RTAT tổng giờ / số ca); `hen_120` (vùng × nhãn,
+  theo ngày tiếp nhận: tiếp nhận, KTV chủ động = tiếp nhận − nghi ngờ 120', đã gọi hẹn = chủ động + gọi được & KH xác nhận đã hẹn);
+  `ktv_chu_dong` (từng KTV: mã, tên, loại KTV / CTV / Trạm theo danh bạ KTV, vùng, nhãn, tiếp nhận, chủ động).
+- Chốt đêm 0h VN (giờ 17 UTC trong trigger 03:00 sẵn có, vẫn 4 trigger): tính lại cả tháng của hôm qua vào `mt_kpi_ngay`, `mt_hen120_ngay`,
+  `mt_ktv_ngay`, `mt_chot_thang`; tháng trước thêm trong 3 ngày đầu tháng / khi chưa chốt; mỗi tháng bọc lỗi riêng. Admin: `POST /api/partner/muc-tieu/chot-lai`.
+- Nghiệm thu tháng 11 (D1 thật): 6 vùng tiếp nhận 19.380, KTV chủ động 15.405, đã gọi hẹn 16.853, RTAT mới 37,38 giờ (số của trợ lý: 19.378 / 15.403 /
+  16.851 / 37,4 — chênh 2 ca về muộn).
 
 ## 8. Lịch chạy tự động (UTC, `wrangler.smarttrade.jsonc`)
 

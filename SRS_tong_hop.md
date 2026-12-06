@@ -669,3 +669,9 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   tồn ≥ 7 ngày = số chốt 08:00 gần nhất; "chỉ cần theo khu vực và chốt vào 0 giờ sáng hàng ngày"; "không cần chi tiết chỉ cần số liệu".
 - Chỉ số: tỷ lệ 24h, SLA (cũ / mới), RTAT, % KTV chủ động 120', % đã gọi hẹn 120', khiếu nại xong 48h — tử số / mẫu số / tỷ lệ, theo khu vực × nhóm ca,
   lũy kế tháng + từng ngày; tồn, tồn ≥ 7 ngày, 5 chỉ tiêu tồn cấp CEO; hài lòng để trống chờ Odoo. Khoá tạo bằng `dat-khoa`.
+
+## Cổng trả số App Mục tiêu (chốt 06/12/2026 — thay mục "API số liệu báo cáo cho hệ thống Giám đốc")
+
+- Theo mẫu "LƯỢT 3" của trợ lý Giám đốc: `GET /api/partner/muc-tieu/bao-hanh` (DVBH) + `GET /api/partner/muc-tieu/phan-anh` (App Tiếp nhận), cùng khoá
+  "App Mục tiêu", chỉ số đếm, chốt 0h. Nhãn B2B / KRF: B2B = mã ca chứa "T" hoặc đối tác chứa "B2B", còn lại KRF. Giao việc 30' = tạo → CSKH bấm Tiếp nhận.
+  SVIP được khảo sát: chưa có dữ liệu → trả null.

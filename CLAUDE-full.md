@@ -980,3 +980,14 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   (tránh archive ngày 1 chạy 2 lần).
 - Kiểm thử local (khoá thử chỉ trên máy): chốt lại không đăng nhập 401, Admin chốt tháng 07/2026 = 228 dòng; không khoá 401; tháng sai 400; kết quả có
   đủ khu vực / nhóm ca / từng ngày / tồn; `theo_ngay=0` ~26 KB so với ~250 KB.
+
+## Cổng trả số App Mục tiêu (v1.732, 2026-12-06) — thay /api/muc-tieu/kpi (v1.731)
+
+- Yêu cầu "LƯỢT 3" của trợ lý Giám đốc; chủ hệ thống chốt nhãn: "các ca do b2b mở => Mã sự cố có chứa "T" + các ca đối tác mở có chứa b2b => ca b2b …
+  Còn lại là ca KRF (cả hãng khác vì đều do KRF mở ca)"; giao việc 30' = đến lúc CSKH bấm Tiếp nhận; gỡ cổng v1.731.
+- Mã: migration `0190_muc_tieu_bao_hanh.sql` (DROP 2 bảng v1.731, tạo `mt_*`); `lib/mucTieu.ts` (chốt + đọc); `routes/mucTieu.ts` mount
+  `/api/partner/muc-tieu` TRƯỚC `/api/partner`. Gỡ `lib/kpiNgay.ts`.
+- Lỗi đêm 06/12 (v1.731 chỉ chốt được tháng 11): câu hẹn 120' JOIN dòng vi_pham mới nhất cho MỌI ca → chạy hàng phút trên D1 thật. Nay subquery chỉ chạy
+  cho ca `loi_120p = 1` (CASE ... THEN): tháng 11 mất 0,2 giây. Mỗi tháng bọc try/catch riêng, tháng của hôm qua chốt trước.
+- Kiểm: local (khoá thử) Admin chốt 07/2026; thiếu khoá 401; tu > den 400; `/api/partner/cases` vẫn 401 (router partner không bị ảnh hưởng); 3 bảng đủ
+  ngành / nhãn / loại KTV. Nghiệm thu T11 trên D1 thật khớp (xem TONG_HOP_LOGIC).

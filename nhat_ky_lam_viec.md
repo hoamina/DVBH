@@ -7474,3 +7474,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: xem CLAUDE-full mục "API số liệu cho hệ thống Giám đốc". Typecheck + build.
 - Còn lại: hài lòng (chờ Odoo); số liệu có từ lần chốt 0h đầu tiên sau deploy (tháng 12 + tháng 11).
 - **Đã lên bản thật** 05/12/2026 · v1.731 · commit `7f4cf52`; migration 0189 smarttrade; `npm run deploy:smarttrade` (Version ID 3fb1ebba, 4 trigger, trigger cuối `0 17,20 * * *`); khoá `dvbh__MUC_TIEU_API_KEY` qua `dat-khoa` (kho trước, Cloudflare sau). Kiểm thật: không / sai khoá → 401; khoá thật → `/thang` rỗng, `/kpi` `da_chot:false` (lần chốt đầu tiên 0h 06/12, chốt tháng 12 + tháng 11).
+
+## 2026-12-06 — v1.732: Cổng trả số cho App Mục tiêu (thay cổng v1.731)
+
+- Yêu cầu: "LƯỢT 3" của trợ lý Giám đốc (cổng bao-hanh + phan-anh, khoá "App Mục tiêu", số đếm, chốt mỗi đêm, nghiệm thu bằng số tháng 11). Chủ hệ thống chốt:
+  nhãn B2B = mã "T" + đối tác B2B, còn lại KRF; giao việc 30' đến lúc bấm Tiếp nhận; gỡ cổng /api/muc-tieu/kpi.
+- Đã làm: bảng `mt_*` (migration 0190), chốt 0h tính lại cả tháng, `GET /api/partner/muc-tieu/bao-hanh` (3 bảng kpi / hen_120 / ktv_chu_dong).
+  Sửa lỗi chốt đêm 06/12 chỉ ra tháng 11 (câu hẹn 120' quá chậm). App Tiếp nhận v1.100: cổng phan-anh.
+- Kiểm thử: nghiệm thu T11 trên D1 thật — tiếp nhận 19.380 / chủ động 15.405 / đã gọi hẹn 16.853 / RTAT mới 37,38 giờ; phản ánh 48h 773 / 1.455 (khớp);
+  giao việc 30' 292 / 1.451 (278 phản ánh không có mốc Tiếp nhận trong lịch sử → tính không đạt). Local: khoá, khoảng ngày, 3 bảng.
+- Còn lại: SVIP được khảo sát (App Tiếp nhận chưa lưu khảo sát); hài lòng (chờ Odoo).
