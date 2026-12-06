@@ -33,8 +33,9 @@ mucTieu.post("/chot-lai", verifySessionMiddleware, loadUser, async (c) => {
 
 mucTieu.get("/bao-hanh", async (c) => {
   if (!c.env.MUC_TIEU_API_KEY) return c.json({ error: "CHUA_CAU_HINH" }, 503);
-  const khoa = c.req.header("X-API-Key") ?? "";
-  if (!khoa || !(await khoaDung(khoa, c.env.MUC_TIEU_API_KEY))) return c.json({ error: "INVALID_API_KEY" }, 401);
+  // Bo khoang trang / CR o 2 dau ca khoa gui len lan secret (2026-12-06: secret dat tu Windows dinh CR cuoi -> khoa dung van bi 401).
+  const khoa = (c.req.header("X-API-Key") ?? "").trim();
+  if (!khoa || !(await khoaDung(khoa, c.env.MUC_TIEU_API_KEY.trim()))) return c.json({ error: "INVALID_API_KEY" }, 401);
   const den = c.req.query("den") || homQua();
   const tu = c.req.query("tu") || `${den.slice(0, 7)}-01`;
   if (!NGAY_HOP_LE(tu) || !NGAY_HOP_LE(den)) return c.json({ error: "INVALID_NGAY", message: "tu / den dang YYYY-MM-DD" }, 400);

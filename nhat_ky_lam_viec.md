@@ -7507,3 +7507,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   gửi vào nhóm này (trống = nhóm chung như cũ). Ảnh 08:00 / 17:30 vẫn ở nhóm cũ. Cài đặt → Quốc gia thêm cột "Nhóm Telegram NSKX" (chỉ Admin thấy / sửa).
 - Kiểm thử: bot đã được thêm vào nhóm (getUpdates thấy nhóm); typecheck backend + frontend; i18n-kiem-tra.
 - **Đã lên bản thật** 06/12/2026 · v1.734 · commit `af8cc33`; migration 0191 smarttrade; `npm run deploy:smarttrade` (Version ID 0af15afe, 4 trigger). D1 thật: VN `telegram_chat_id_nskx` = nhóm "Báo cáo NSKX 3T". Tin đầu tiên vào nhóm mới: 12:00 ngày 07/12.
+
+## 2026-12-06 — v1.735: Cổng App Mục tiêu bỏ khoảng trắng / ký tự xuống dòng khi so khoá
+
+- Yêu cầu (nguyên văn): "sếp phản hồi là 2 key xong ok rồi, key đầu cho app dvbh + khiếu nại ko được. check giúp tôi".
+- Nguyên nhân: bản gốc khoá "App Mục tiêu" trong kho (`dvbh__` / `tiepnhan__MUC_TIEU_API_KEY`) dính ký tự xuống dòng ẩn cuối (dán từ Windows) → secret Cloudflare
+  có thể dính theo, khoá đúng 64 ký tự vẫn 401; tài liệu gửi sếp còn chép thiếu 16 ký tự đầu.
+- Đã làm: `routes/mucTieu.ts` so khoá sau khi `trim()` cả khoá gửi lên lẫn secret. App Khiếu nại cùng sửa (v1.103).
+- Deploy từ bản sao sạch (git worktree) vì thư mục chính đang có phần việc dở chưa commit của phiên đổi tên trạm có KTV cấp 2.
