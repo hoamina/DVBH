@@ -159,10 +159,14 @@ export const DINH_NGHIA_MUC_TIEU: Record<string, string> = {
 };
 
 const THANG_RE = /^\d{4}-\d{2}-\d{2}$/;
-export const NGAY_HOP_LE = (s: string) => THANG_RE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
+export const NGAY_HOP_LE = (s: string) => {
+  if (!THANG_RE.test(s)) return false;
+  const ngay = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(ngay.getTime()) && ngay.toISOString().slice(0, 10) === s;
+};
 
 /** Cong so trong [tu, den] (ca 2 dau, "YYYY-MM-DD"). */
-export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string) {
+export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string, mauMucTieu = false) {
   const denSau = new Date(Date.parse(`${den}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
   const [kpiQ, henQ, ktvQ, chotQ, danhBa] = await db.batch([
     db.prepare(
@@ -178,7 +182,8 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string)
       `SELECT ky_thuat_vien, khu_vuc, nhan, SUM(tiep_nhan) tiep_nhan, SUM(ktv_chu_dong) ktv_chu_dong
        FROM mt_ktv_ngay WHERE ngay >= ? AND ngay < ? GROUP BY 1, 2, 3`,
     ).bind(tu, denSau),
-    db.prepare("SELECT MAX(chot_luc) chot_luc, MAX(den_ngay) den_ngay FROM mt_chot_thang"),
+    db.prepare("SELECT MAX(chot_luc) chot_luc, MAX(den_ngay) den_ngay FROM mt_chot_thang WHERE thang BETWEEN ? AND ?")
+      .bind(tu.slice(0, 7), den.slice(0, 7)),
     db.prepare("SELECT ma_ktv, vai_tro_ktv FROM ktv_lien_he"),
   ]);
   type R = Record<string, number | string | null>;
@@ -195,20 +200,24 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string)
   const kpiRows = kpiQ.results as R[];
   const henRows = henQ.results as R[];
   const ktvRows = ktvQ.results as R[];
+  const docVung = (khuVuc: R[string]) => {
+    const vung = vungCua(String(khuVuc));
+    return mauMucTieu ? MA_VUNG_MUC_TIEU.get(vung) ?? "KHAC" : vung;
+  };
   const loaiTheoMa = new Map((danhBa.results as { ma_ktv: string; vai_tro_ktv: string | null }[]).map((r) => [r.ma_ktv, r.vai_tro_ktv]));
   const SO_KPI = ["ca_dong", "sla_dat", "sla_tinh", "d24_dat", "d24_tinh", "rtat_tong_gio", "rtat_so_ca"];
-  const kpi = congTheo(kpiRows, (r) => `${vungCua(String(r.khu_vuc))}\u001f${r.nganh}\u001f${r.nhan}`, SO_KPI, (r) => ({ vung: vungCua(String(r.khu_vuc)), nganh: r.nganh, nhan: r.nhan }))
-    .map((r) => ({ ...r, rtat_tong_gio: Math.round(Number(r.rtat_tong_gio) * 100) / 100 }));
-  const hen = congTheo(henRows, (r) => `${vungCua(String(r.khu_vuc))}\u001f${r.nhan}`, ["tiep_nhan", "ktv_chu_dong", "da_goi_hen"], (r) => ({ vung: vungCua(String(r.khu_vuc)), nhan: r.nhan }));
+  const kpi = congTheo(kpiRows, (r) => `${docVung(r.khu_vuc)}\u001f${r.nganh}\u001f${r.nhan}`, SO_KPI, (r) => ({ vung: docVung(r.khu_vuc), nganh: r.nganh, nhan: r.nhan }))
+    .map((r): R => ({ ...r, rtat_tong_gio: Math.round(Number(r.rtat_tong_gio) * 100) / 100 }));
+  const hen = congTheo(henRows, (r) => `${docVung(r.khu_vuc)}\u001f${r.nhan}`, ["tiep_nhan", "ktv_chu_dong", "da_goi_hen"], (r) => ({ vung: docVung(r.khu_vuc), nhan: r.nhan }));
   const ktv = congTheo(
     ktvRows,
-    (r) => `${r.ky_thuat_vien}\u001f${vungCua(String(r.khu_vuc))}\u001f${r.nhan}`,
+    (r) => `${r.ky_thuat_vien}\u001f${docVung(r.khu_vuc)}\u001f${r.nhan}`,
     ["tiep_nhan", "ktv_chu_dong"],
     (r) => {
       const chuoi = String(r.ky_thuat_vien);
       const ma = extractMaKtv(chuoi);
       const vt = ma ? loaiTheoMa.get(ma) : undefined;
-      return { ma_ktv: ma, ten: chuoi.replace(/^\([^)]*\)\s*/, "").trim() || chuoi, loai: vt ? (LOAI_KTV[vt] ?? vt) : null, vung: vungCua(String(r.khu_vuc)), nhan: r.nhan };
+      return { ma_ktv: ma, ten: chuoi.replace(/^\([^)]*\)\s*/, "").trim() || chuoi, loai: vt ? (LOAI_KTV[vt] ?? vt) : null, vung: docVung(r.khu_vuc), nhan: r.nhan };
     },
   );
   const chot = (chotQ.results[0] ?? {}) as { chot_luc?: string | null; den_ngay?: string | null };
@@ -221,5 +230,44 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string)
     kpi,
     hen_120: hen,
     ktv_chu_dong: ktv,
+  };
+}
+
+const MA_NGANH_MUC_TIEU: Record<string, string> = {
+  "Lọc tổng": "loc_tong",
+  "Lọc nước": "loc_nuoc",
+  "Điện lạnh": "dien_lanh",
+  "Gia dụng lớn": "gia_dung_lon",
+  "Gia dụng nhỏ": "gia_dung_nho",
+  "Năng lượng": "nang_luong",
+  Khác: "khac",
+};
+
+const MA_VUNG_MUC_TIEU = new Map([
+  ...["MB1", "MB2", "MB3", "MN1", "MN2", "MN3", "KDDV"].map((ma): [string, string] => [ma, ma]),
+  ["B2B MB", "B2B-MB"], ["B2B MN", "B2B-MN"],
+]);
+
+export function dinhDangMucTieuBaoHanh(so: Awaited<ReturnType<typeof docMucTieuBaoHanh>>) {
+  return {
+    tu: so.tu,
+    den: so.den,
+    tinh_luc: so.chot_luc ? `${so.chot_luc.replace(" ", "T")}+07:00` : null,
+    so_lieu_den_het_ngay: so.so_lieu_den_het_ngay,
+    kpi: so.kpi.map(({ nganh, d24_dat, d24_tinh, ...dem }) => ({
+      ...dem, nganh: MA_NGANH_MUC_TIEU[String(nganh)] ?? "khac",
+      h24_dat: d24_dat, h24_tinh: d24_tinh,
+    })),
+    hen_120: so.hen_120.map(({ ktv_chu_dong, ...dem }) => ({
+      ...dem, chu_dong: ktv_chu_dong,
+    })),
+    ktv_chu_dong: so.ktv_chu_dong.map(({ loai, ktv_chu_dong, ...dem }) => ({
+      ...dem, loai: loai === "Trạm" ? "Tram" : loai, chu_dong: ktv_chu_dong,
+    })),
+    dinh_nghia: {
+      ...so.dinh_nghia,
+      nganh: "loc_tong (nhom san pham 'Lọc tổng', tach khoi loc_nuoc) | loc_nuoc | dien_lanh | gia_dung_lon | gia_dung_nho | nang_luong | khac.",
+      vung: "MB1 MB2 MB3 MN1 MN2 MN3, B2B-MB, B2B-MN, KDDV; khu vuc khac (vd SCVP) gop KHAC.",
+    },
   };
 }

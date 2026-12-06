@@ -983,6 +983,13 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 
 ## Cổng trả số App Mục tiêu (v1.732, 2026-12-06) — thay /api/muc-tieu/kpi (v1.731)
 
+- v1.733 (yêu cầu "Việc nhờ anh Thái", muctieu.web.app/thiet-ke/viec-nho-anh-thai.html việc 5–9): cổng bao-hanh MẶC ĐỊNH trả đúng mẫu trang
+  `yeu-cau-cong-so-cho-muc-tieu.html` (App Mục tiêu đã code sẵn theo mẫu, gọi URL trần): `tinh_luc` ISO +07:00, ngành mã `loc_tong…khac`,
+  vùng `B2B-MB` / `B2B-MN`, vùng ngoài danh mục (SCVP…) gộp `KHAC` TRƯỚC khi cộng, `h24_dat/h24_tinh`, `chu_dong`, loại KTV `Tram`.
+  `dinh_dang=day_du` = mẫu chi tiết v1.732; giá trị khác → 400. Cache key `v3/<dinh_dang>/tu/den`. Ngày kiểm bằng đối chiếu ISO (2026-02-30 → 400).
+  `tinh_luc` = MAX(chot_luc) chỉ của các tháng trong [tu, den]. App Khiếu nại v1.101 thêm khoá đúng mẫu `tinh_luc`, `giao_viec_30p`, `svip_khao_sat`
+  (giữ khoá v1.100). Kiểm local (khoá thử): 401 / 400 ngày sai / 400 dinh_dang sai; T07 2 mẫu tổng khớp (933 ca đóng, 1.617 chủ động = tổng KTV).
+
 - Yêu cầu "LƯỢT 3" của trợ lý Giám đốc; chủ hệ thống chốt nhãn: "các ca do b2b mở => Mã sự cố có chứa "T" + các ca đối tác mở có chứa b2b => ca b2b …
   Còn lại là ca KRF (cả hãng khác vì đều do KRF mở ca)"; giao việc 30' = đến lúc CSKH bấm Tiếp nhận; gỡ cổng v1.731.
 - Mã: migration `0190_muc_tieu_bao_hanh.sql` (DROP 2 bảng v1.731, tạo `mt_*`); `lib/mucTieu.ts` (chốt + đọc); `routes/mucTieu.ts` mount

@@ -914,6 +914,7 @@ phản ánh dùng CÙNG khoá). Sai / thiếu khoá → 401. Chỉ số đếm, 
 
 ```
 GET https://dvbh.dichvu3t.workers.dev/api/partner/muc-tieu/bao-hanh?tu=2026-11-01&den=2026-11-30
+GET https://dvbh.dichvu3t.workers.dev/api/partner/muc-tieu/bao-hanh?tu=2026-11-01&den=2026-11-30&dinh_dang=day_du   (mẫu chi tiết)
 GET https://tiepnhan.dichvu3t.workers.dev/api/partner/muc-tieu/phan-anh?tu=2026-11-01&den=2026-11-30
 ```
 
@@ -923,3 +924,8 @@ GET https://tiepnhan.dichvu3t.workers.dev/api/partner/muc-tieu/phan-anh?tu=2026-
   `hen_120[]` `{ vung, nhan, tiep_nhan, ktv_chu_dong, da_goi_hen }`, `ktv_chu_dong[]` `{ ma_ktv, ten, loai, vung, nhan, tiep_nhan, ktv_chu_dong }`, `dinh_nghia`.
   Vùng = MB1…MN3, B2B MB / MN, KDDV, SCVP MB / MN. Nhãn B2B / KRF; ngành Lọc tổng / Lọc nước / Điện lạnh / Gia dụng lớn / Gia dụng nhỏ / Năng lượng / Khác.
 - **phan-anh** trả `hoan_thanh_48h`, `giao_viec_30_phut` = `{ dat, tong }`; `svip_duoc_khao_sat` = null (app chưa lưu khảo sát).
+- **Từ v1.733 bao-hanh mặc định trả mẫu App Mục tiêu**: `tinh_luc` ISO 8601 (+07:00), `h24_dat` / `h24_tinh`, `chu_dong` (hen_120 và ktv_chu_dong).
+  Mã ngành `loc_tong`, `loc_nuoc`, `dien_lanh`, `gia_dung_lon`, `gia_dung_nho`, `nang_luong`, `khac`. Vùng `MB1…MN3`, `B2B-MB`, `B2B-MN`, `KDDV`,
+  còn lại gộp `KHAC`. Loại KTV `KTV` / `CTV` / `Tram`. Thêm `dinh_dang=day_du` để lấy mẫu chi tiết ở trên (tên tiếng Việt, `d24_*`, `ktv_chu_dong`).
+  `dinh_dang` khác hoặc ngày không có thật → 400.
+- **phan-anh (App Khiếu nại v1.101)** trả thêm khoá đúng mẫu: `tinh_luc`, `giao_viec_30p`, `svip_khao_sat` (null) — khoá cũ vẫn giữ.

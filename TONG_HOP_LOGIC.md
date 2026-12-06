@@ -284,6 +284,11 @@ theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
 
 ### Cổng trả số cho App Mục tiêu (v1.732, 06/12/2026 — thay cổng /api/muc-tieu/kpi của v1.731)
 
+- Từ v1.733 cổng MẶC ĐỊNH trả đúng mẫu JSON của App Mục tiêu: `tinh_luc`, ngành `loc_tong | loc_nuoc | dien_lanh | gia_dung_lon | gia_dung_nho |
+  nang_luong | khac`, vùng `MB1…MN3, B2B-MB, B2B-MN, KDDV, KHAC` (khu vực khác như SCVP gộp KHAC), `h24_dat/h24_tinh`, `chu_dong`, loại KTV `KTV | CTV | Tram`.
+  Thêm `&dinh_dang=day_du` để lấy mẫu chi tiết (tên ngành / vùng tiếng Việt, `d24_*`, `ktv_chu_dong`). `tinh_luc` lấy theo các tháng trong kỳ hỏi.
+  Cách tính và nhãn KRF / B2B không đổi.
+
 - `GET /api/partner/muc-tieu/bao-hanh?tu=YYYY-MM-DD&den=YYYY-MM-DD`, khoá riêng "App Mục tiêu" (secret `MUC_TIEU_API_KEY`, không cần đăng nhập),
   chỉ số đếm (tử / mẫu), không trả %. Mount trước router `/api/partner`. Hướng dẫn: PARTNER_API_GUIDE mục 16.
 - Phạm vi: ca VN, bỏ lưu trữ / huỷ, bỏ 3 khu vực ẩn khỏi báo cáo; cách tính MỚI (SLA / 24h / RTAT không loại trừ). Nhãn: **B2B** = mã ca chứa "T"

@@ -7485,3 +7485,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   giao việc 30' 292 / 1.451 (278 phản ánh không có mốc Tiếp nhận trong lịch sử → tính không đạt). Local: khoá, khoảng ngày, 3 bảng.
 - Còn lại: SVIP được khảo sát (App Tiếp nhận chưa lưu khảo sát); hài lòng (chờ Odoo).
 - **Đã lên bản thật** 06/12/2026 · v1.732 · commit `37328b7`; migration 0190 smarttrade; `npm run deploy:smarttrade` (Version ID c9f365a8). Khoá: bản gốc `dvbh__MUC_TIEU_API_KEY` gắn nhãn dùng chung dvbh_tiepnhan; App Tiếp nhận nhận cùng khoá (`tiepnhan__MUC_TIEU_API_KEY`) qua `dat-khoa`. Kiểm thật: thiếu khoá 401 cả 2 cổng; khoá thật trả đúng khung, số rỗng tới lần chốt 0h 07/12 (tự chốt tháng 12 + tháng 11); đường /api/muc-tieu/kpi cũ chỉ còn trả trang giao diện.
+
+## 2026-12-06 — v1.733: Định dạng cổng Bảo hành cho App Mục tiêu
+
+- Yêu cầu (nguyên văn): "https://muctieu.web.app/thiet-ke/viec-nho-anh-thai.html triển khai api cho giám đốc theo yêu cầu này. có 1 phiên bản đang dở,
+  kiểm tra và hoàn thiện nốt". App này lo việc 5–7, 9 (cổng bao-hanh, tách Lọc tổng, tách KRF / B2B, chốt mỗi đêm, khoá) — đã có từ v1.732;
+  việc 8 ở App Khiếu nại; việc 1–4 ở app Đặt linh kiện / EO Mua hàng (ngoài repo này).
+- Đã làm: cổng bao-hanh MẶC ĐỊNH trả đúng mẫu JSON trang `yeu-cau-cong-so-cho-muc-tieu.html` (App Mục tiêu gọi URL trần, không cần sửa bên họ):
+  mã ngành / vùng (`B2B-MB`, `KHAC` gộp trước khi cộng), `h24_*`, `chu_dong`, `tinh_luc` ISO, loại `Tram`. Mẫu v1.732 qua `&dinh_dang=day_du`.
+  Cache tách theo mẫu; ngày không có thật → 400; `tinh_luc` theo tháng trong kỳ. App Khiếu nại v1.101: thêm khoá `tinh_luc`, `giao_viec_30p`, `svip_khao_sat`.
+- Kiểm thử local (khoá thử, D1 local T07): thiếu khoá 401, 2026-02-30 → 400, dinh_dang sai 400; 2 mẫu tổng khớp (933 ca đóng, h24 113, chủ động 1.617
+  = tổng theo KTV). Typecheck backend 2 app.
+- Còn lại: SVIP được khảo sát (chưa lưu → null); số thật có sau lần chốt 0h 07/12.
