@@ -7515,3 +7515,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   có thể dính theo, khoá đúng 64 ký tự vẫn 401; tài liệu gửi sếp còn chép thiếu 16 ký tự đầu.
 - Đã làm: `routes/mucTieu.ts` so khoá sau khi `trim()` cả khoá gửi lên lẫn secret. App Khiếu nại cùng sửa (v1.103).
 - Deploy từ bản sao sạch (git worktree) vì thư mục chính đang có phần việc dở chưa commit của phiên đổi tên trạm có KTV cấp 2.
+- **Đã lên bản thật** 06/12/2026 · v1.735 · commit `0777340`; `npm run deploy:smarttrade` từ worktree sạch (Version ID 7bf94af0). App Khiếu nại v1.103 commit `ee20b0b` (Version ID 2e201448). Kiểm thật: thiếu khoá → 401 cả 2 cổng.
