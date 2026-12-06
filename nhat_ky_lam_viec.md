@@ -7506,3 +7506,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: cột `quoc_gia.telegram_chat_id_nskx` (migration 0191, VN gán sẵn nhóm "Báo cáo NSKX 3T"); tin NSKX 12:00 / 17:30 và tin VIP/S.VIP ≥24h 12:00 / 17:30
   gửi vào nhóm này (trống = nhóm chung như cũ). Ảnh 08:00 / 17:30 vẫn ở nhóm cũ. Cài đặt → Quốc gia thêm cột "Nhóm Telegram NSKX" (chỉ Admin thấy / sửa).
 - Kiểm thử: bot đã được thêm vào nhóm (getUpdates thấy nhóm); typecheck backend + frontend; i18n-kiem-tra.
+- **Đã lên bản thật** 06/12/2026 · v1.734 · commit `af8cc33`; migration 0191 smarttrade; `npm run deploy:smarttrade` (Version ID 0af15afe, 4 trigger). D1 thật: VN `telegram_chat_id_nskx` = nhóm "Báo cáo NSKX 3T". Tin đầu tiên vào nhóm mới: 12:00 ngày 07/12.
