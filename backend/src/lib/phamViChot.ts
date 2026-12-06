@@ -9,7 +9,7 @@ import { phamViCuaNhom, tatCaNhom } from "./chotTon";
 import { getVnDateStr } from "./reportCache";
 import { chotMocNskx, soanTinNskx } from "./nskxTon";
 import { soanTinVip24h } from "./vipTon24h";
-import { nhomTelegramCuaPhamVi, sendTelegramMessage, TELEGRAM_BOT_ID } from "./telegram";
+import { nhomTelegramNskxCuaPhamVi, sendTelegramMessage, TELEGRAM_BOT_ID } from "./telegram";
 import { QUOC_GIA_MAC_DINH } from "./quocGia";
 
 // So chot 08:00 cho cac pham vi NSKX / Khong NSKX (lib/phamVi.ts, migration 0136) + theo quoc gia (migration 0149) - CUNG ham chot cua "Tất cả", chi
@@ -61,7 +61,7 @@ export async function chotGiaiTrinhNhom(env: Env, nhom: string | null, chiKhiChu
 async function chotVaGuiNskx(db: D1Database, moc: "12h00" | "17h30"): Promise<void> {
   const r = await chotMocNskx(db, moc);
   if (!r?.moi) return;
-  const nhomTg = await nhomTelegramCuaPhamVi(db);
+  const nhomTg = await nhomTelegramNskxCuaPhamVi(db);
   if (!nhomTg) return;
   const gio = moc === "12h00" ? "12:00" : "17:30";
   const tienTo = (t: string) => (nhomTg.qg === QUOC_GIA_MAC_DINH ? t : `[${nhomTg.qg}] ${t}`);

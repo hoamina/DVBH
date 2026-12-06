@@ -21,7 +21,7 @@ import { bumpVersions } from "./dataVersions";
 import { khuVucCuaScopeKey } from "./canhBaoCap2GiaiTrinh";
 import { layCaDaGiaiTrinhSau, phamViCuaNhom, tatCaNhom } from "./chotTon";
 import { buildSnapshotScopeKey } from "./dailySnapshot";
-import { nhomTelegramCuaPhamVi, sendTelegramMessage, TELEGRAM_BOT_ID } from "./telegram";
+import { nhomTelegramNskxCuaPhamVi, sendTelegramMessage, TELEGRAM_BOT_ID } from "./telegram";
 import { QUOC_GIA_MAC_DINH } from "./quocGia";
 import type { Env } from "../types";
 
@@ -194,7 +194,7 @@ export async function guiKetQuaVip24hTelegram(env: Env): Promise<void> {
     for (const s of phamViCuaNhom(nhom)) {
       try {
         const db = envPhamVi(env, s).DB;
-        const nhomTg = await nhomTelegramCuaPhamVi(db);
+        const nhomTg = await nhomTelegramNskxCuaPhamVi(db);
         if (!nhomTg) continue;
         const tin = await soanTinVip24h(db);
         if (!tin) {

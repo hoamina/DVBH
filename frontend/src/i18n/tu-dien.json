@@ -15384,5 +15384,9 @@
   "Đồng bộ gần nhất": ["Last synced","Sinkron terakhir"],
   "Đồng bộ lúc": ["Synced at","Disinkron pada"],
   "↻ Kiểm tra với App Khiếu nại": ["↻ Check with the Complaints app","↻ Periksa dengan Aplikasi Keluhan"],
-  "⏳ Đang kiểm tra...": ["⏳ Checking...","⏳ Memeriksa..."]
+  "⏳ Đang kiểm tra...": ["⏳ Checking...","⏳ Memeriksa..."],
+ "Nhóm Telegram NSKX": ["Telegram group NSKX", "Grup Telegram NSKX"],
+ "Trống = nhóm chung": ["Empty = common group", "Kosong = grup umum"],
+ "Tin NSKX tồn và VIP/S.VIP tồn ≥24h lúc 12:00 / 17:30. Trống = gửi vào nhóm chung.": ["NSKX backlog and VIP/S.VIP backlog ≥24h messages at 12:00 / 17:30. Empty = send to the common group.", "Pesan tunggakan NSKX dan VIP/S.VIP ≥24 jam pukul 12:00 / 17:30. Kosong = kirim ke grup umum."],
+ "Tin NSKX tồn và VIP/S.VIP tồn ≥24h gửi vào nhóm NSKX (trống = nhóm chung).": ["NSKX backlog and VIP/S.VIP backlog ≥24h messages go to the NSKX group (empty = common group).", "Pesan tunggakan NSKX dan VIP/S.VIP ≥24 jam dikirim ke grup NSKX (kosong = grup umum)."]
 }

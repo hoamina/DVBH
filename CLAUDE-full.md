@@ -447,7 +447,9 @@ reproduce this bug since it doesn't send that header. Don't remove this setting.
     consts `DK_NSKX`/`SVIP_EXPR` to `lib/nskxDatLoi.ts`). In `CAP1_KEYS`. No column in `canh_bao_ton_daily_log` (per-scope copies, dynamic countries →
     ALTER impossible in 1 migration): history + trend from `canh_bao_nskx_chot` (pham_vi, ngay, moc 08h00/12h00/17h30, theo_kv JSON) via `lib/nskxTon.ts`
     (`dbGoc`, no import of chotTon/canhBaoTon — loop lives in `phamViChot.ts`: `chotNskx12h` at gio===5 in DAILY_SNAPSHOT_CRON; 17h30 inside
-    `chotGiaiTrinhNhom`). Telegram only when the moc row is newly inserted (ON CONFLICT DO NOTHING) → retries never double-send. Snapshot without nskx1
+    `chotGiaiTrinhNhom`). NSKX texts + VIP/S.VIP ≥24h texts (12:00 `guiKetQuaVip24hTelegram`, 17:30 `chotVaGuiNskx`) go to the separate NSKX group
+    `quoc_gia.telegram_chat_id_nskx` (migration 0191, v1.734, `lib/telegram.ts nhomTelegramNskxCuaPhamVi`; empty → falls back to `telegram_chat_id`;
+    VN = group "Báo cáo NSKX 3T"; owner 2026-12-06: tách khỏi nhóm kết quả giải trình, VIP gửi nhóm NSKX luôn). Telegram only when the moc row is newly inserted (ON CONFLICT DO NOTHING) → retries never double-send. Snapshot without nskx1
     (deploy day) is patched hourly by `boSungNskxNeuThieu` (called first in `retryLuongDoiTraSnapshot`); `getCanhBaoTonSnapshot` fills `loi: CHUA_CHOT`.
     `/cases/canh-bao-ton` returns `nskxChot`; `/canh-bao-ton-daily-trend` merges `nskx_1_ngay`. Admin preview `GET /api/settings/nskx-ton-preview?moc=`.
     **"Tồn TBP / Tồn CEO" log** (2026-10-29, migration 0151): every time the base-scope ("Tất cả") Cảnh báo tồn snapshot of

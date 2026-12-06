@@ -64,3 +64,18 @@ export async function nhomTelegramCuaPhamVi(db: D1Database): Promise<{ chatId: s
   const chatId = row?.telegram_chat_id?.trim();
   return chatId ? { chatId, qg } : null;
 }
+
+/**
+ * Nhom nhan tin NSKX (12:00 / 17:30) + tin VIP/S.VIP ton >=24h (12:00 / 17:30) - tach khoi nhom ket qua giai trinh
+ * (2026-12-06, migration 0191 quoc_gia.telegram_chat_id_nskx). Trong = gui vao nhom cu telegram_chat_id nhu truoc.
+ */
+export async function nhomTelegramNskxCuaPhamVi(db: D1Database): Promise<{ chatId: string; qg: string } | null> {
+  const qg = quocGiaCua(db);
+  if (qg === null || phamViCua(db) !== "tat_ca") return null;
+  const row = await dbGoc(db)
+    .prepare("SELECT telegram_chat_id, telegram_chat_id_nskx FROM quoc_gia WHERE ma = ? AND kich_hoat = 1")
+    .bind(qg)
+    .first<{ telegram_chat_id: string | null; telegram_chat_id_nskx: string | null }>();
+  const chatId = row?.telegram_chat_id_nskx?.trim() || row?.telegram_chat_id?.trim();
+  return chatId ? { chatId, qg } : null;
+}

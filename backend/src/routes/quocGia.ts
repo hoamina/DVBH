@@ -21,6 +21,7 @@ interface QuocGiaRow {
   thu_tu: number;
   kich_hoat: number;
   telegram_chat_id: string | null;
+  telegram_chat_id_nskx: string | null;
   moc_ton_giai_trinh: number;
   nguoi_sua: string | null;
   ngay_sua: string | null;
@@ -40,7 +41,7 @@ interface MauIdRow {
 quocGia.get("/", async (c) => {
   const laAdmin = c.get("user").vai_tro === "Admin";
   const [{ results: nuoc }, mau] = await Promise.all([
-    c.env.DB.prepare("SELECT ma, ten, thu_tu, kich_hoat, telegram_chat_id, moc_ton_giai_trinh, nguoi_sua, ngay_sua FROM quoc_gia ORDER BY thu_tu, ma").all<QuocGiaRow>(),
+    c.env.DB.prepare("SELECT ma, ten, thu_tu, kich_hoat, telegram_chat_id, telegram_chat_id_nskx, moc_ton_giai_trinh, nguoi_sua, ngay_sua FROM quoc_gia ORDER BY thu_tu, ma").all<QuocGiaRow>(),
     laAdmin
       ? c.env.DB.prepare(
           "SELECT id, mau_glob, ma_quoc_gia, nguon, do_uu_tien, ghi_chu, nguoi_sua, ngay_sua FROM quoc_gia_mau_id ORDER BY do_uu_tien, length(mau_glob) DESC, mau_glob",
@@ -48,14 +49,15 @@ quocGia.get("/", async (c) => {
       : Promise.resolve({ results: [] as MauIdRow[] }),
   ]);
   // Nhom Telegram chi Admin can thay (an voi nguoi khac).
-  const dsNuoc = laAdmin ? nuoc : nuoc.map((q) => ({ ...q, telegram_chat_id: null }));
+  const dsNuoc = laAdmin ? nuoc : nuoc.map((q) => ({ ...q, telegram_chat_id: null, telegram_chat_id_nskx: null }));
   return c.json({ quoc_gia: dsNuoc, mau_id: mau.results, canEdit: laAdmin, mac_dinh: QUOC_GIA_MAC_DINH });
 });
 
 // PUT /nuoc {ma, ten, thu_tu?, kich_hoat?, telegram_chat_id?} - them/sua 1 quoc gia (khong xoa: ca/user da gan ma nay).
 // telegram_chat_id: nhom nhan anh 08:00/17:30 cua nuoc (migration 0150) - undefined = giu nguyen, "" = khong gui.
+// telegram_chat_id_nskx: nhom rieng tin NSKX + VIP/S.VIP (migration 0191) - "" = gui vao nhom chung.
 quocGia.put("/nuoc", adminOnly, async (c) => {
-  const body = await c.req.json<{ ma?: string; ten?: string; thu_tu?: number; kich_hoat?: boolean; telegram_chat_id?: string | null; moc_ton_giai_trinh?: number }>();
+  const body = await c.req.json<{ ma?: string; ten?: string; thu_tu?: number; kich_hoat?: boolean; telegram_chat_id?: string | null; telegram_chat_id_nskx?: string | null; moc_ton_giai_trinh?: number }>();
   const ma = body.ma?.trim().toUpperCase() ?? "";
   const ten = body.ten?.trim() ?? "";
   if (!RE_MA_QUOC_GIA.test(ma)) return c.json({ error: "INVALID", message: "Mã quốc gia phải là 2-5 chữ in hoa (vd VN, ID)" }, 400);
@@ -70,6 +72,14 @@ quocGia.put("/nuoc", adminOnly, async (c) => {
   )
     .bind(ma, ten, Number.isFinite(body.thu_tu) ? Number(body.thu_tu) : 0, body.kich_hoat === false ? 0 : 1, chat ?? null, c.get("user").email, nowVN(), chat === undefined ? 0 : 1)
     .run();
+  // Nhom Telegram rieng tin NSKX + VIP/S.VIP (migration 0191): undefined = giu nguyen, "" = dung nhom chung o tren.
+  if (body.telegram_chat_id_nskx !== undefined) {
+    const chatNskx = (body.telegram_chat_id_nskx ?? "").trim() || null;
+    if (chatNskx && !/^-?\d{5,20}$/.test(chatNskx)) return c.json({ error: "INVALID", message: "Mã nhóm Telegram phải là số (vd -100…)" }, 400);
+    await c.env.DB.prepare("UPDATE quoc_gia SET telegram_chat_id_nskx = ?, nguoi_sua = ?, ngay_sua = ? WHERE ma = ?")
+      .bind(chatNskx, c.get("user").email, nowVN(), ma)
+      .run();
+  }
   // "Mốc tồn cần giải trình" (migration 0167): undefined = giu nguyen. Doi moc lam doi NEED_TONG -> bump cache bao cao.
   if (body.moc_ton_giai_trinh !== undefined) {
     const moc = Number(body.moc_ton_giai_trinh);

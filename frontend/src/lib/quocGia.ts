@@ -12,6 +12,7 @@ export interface QuocGia {
   thu_tu: number;
   kich_hoat: number;
   telegram_chat_id: string | null;
+  telegram_chat_id_nskx?: string | null;
   moc_ton_giai_trinh?: number;
   nguoi_sua: string | null;
   ngay_sua: string | null;

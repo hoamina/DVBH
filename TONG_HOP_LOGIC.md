@@ -72,8 +72,9 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
 - **NSKX tồn ≥1 ngày** (Cảnh báo tồn Cấp 1 · TP DVBH, v1.722): ca NSKX theo đúng điều kiện menu QL NSKX (đối tác NSKX / tên KH hoặc mô tả có
   "nskx", chỉ VN) còn tồn ≥1 ngày lúc chốt sáng; tách số VIP (nhóm KH có VIP, không SVIP) và SVIP (định nghĩa QL NSKX: mua trong 2 tháng tới ngày tiếp
   nhận hoặc nhóm KH có SVIP). Giải trình 1 lần/ngày là đủ; hệ thống **chốt số 2 lần** lúc 12:00 và 17:30 (cộng dồn từ sáng): KT = hoàn thành / huỷ
-  trong ngày, GT = có giải trình trong ngày mà chưa KT, Còn = phần còn lại. Thẻ hiện thêm "Chốt 12h00 / 17h30". Telegram nhóm của nước: 12:00 tin VIP/S.VIP
-  ≥24h (như cũ) + tin NSKX; 17:30 ảnh tỷ lệ giải trình (như cũ) + tin NSKX + tin VIP/S.VIP. Mỗi mốc chỉ gửi 1 lần. Ca NSKX ≥1 ngày tính là "Tồn TBP"
+  trong ngày, GT = có giải trình trong ngày mà chưa KT, Còn = phần còn lại. Thẻ hiện thêm "Chốt 12h00 / 17h30". Telegram: ảnh 08:00 / 17:30 vào nhóm chung của nước;
+  tin NSKX + tin VIP/S.VIP ≥24h (12:00 và 17:30) vào **nhóm NSKX riêng** của nước (VN: "Báo cáo NSKX 3T", Cài đặt → Quốc gia → "Nhóm Telegram NSKX";
+  trống = gửi nhóm chung). Mỗi mốc chỉ gửi 1 lần. Ca NSKX ≥1 ngày tính là "Tồn TBP"
   (lọc Cấp tồn, nhật ký chuyển cấp). Đổi điều kiện NSKX toàn app (nút Phạm vi NSKX, chỉ tiêu "NSKX ≥2n") làm đợt riêng sau.
 - Danh sách chi tiết, nhóm **Cảnh báo tồn** (Cấp 1/2, kể cả Luồng đổi trả): luôn là tập ca đã chốt 08:00, không tính sống. Ô tuổi tồn chỉ có với
   nhóm "Tổng tồn hiện tại" (các nhóm khác lọc tuổi qua bộ lọc cột "Tuổi tồn (ngày)").

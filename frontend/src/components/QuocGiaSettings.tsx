@@ -21,7 +21,7 @@ export function QuocGiaSettings() {
   const loi = (e: Error) => toast(e.message);
 
   const luuNuoc = useMutation({
-    mutationFn: (b: { ma: string; ten: string; thu_tu: number; kich_hoat: boolean; telegram_chat_id?: string | null; moc_ton_giai_trinh?: number }) => api.put("/quoc-gia/nuoc", b),
+    mutationFn: (b: { ma: string; ten: string; thu_tu: number; kich_hoat: boolean; telegram_chat_id?: string | null; telegram_chat_id_nskx?: string | null; moc_ton_giai_trinh?: number }) => api.put("/quoc-gia/nuoc", b),
     onSuccess: () => {
       lamMoi();
       toast(tr("Đã lưu quốc gia"));
@@ -66,7 +66,8 @@ export function QuocGiaSettings() {
         <div className="font-semibold mb-1">{tr("Danh mục quốc gia")}</div>
         <div className="text-xs text-[var(--ink-400)] mb-3">
           {tr("Mã 2-5 chữ in hoa. Không xóa được quốc gia (ca và người dùng đã gắn mã) — chỉ tắt.")}{" "}
-          {tr("Ảnh báo cáo Telegram 08:00 / 17:30 gửi riêng từng nước vào nhóm của nước đó.")}
+          {tr("Ảnh báo cáo Telegram 08:00 / 17:30 gửi riêng từng nước vào nhóm của nước đó.")}{" "}
+          {tr("Tin NSKX tồn và VIP/S.VIP tồn ≥24h gửi vào nhóm NSKX (trống = nhóm chung).")}
         </div>
         <table className="w-full text-sm">
           <thead>
@@ -76,6 +77,7 @@ export function QuocGiaSettings() {
               <th>{tr("Thứ tự")}</th>
               <th>{tr("Bật")}</th>
               <th>{tr("Nhóm Telegram (mã chat)")}</th>
+              <th title={tr("Tin NSKX tồn và VIP/S.VIP tồn ≥24h lúc 12:00 / 17:30. Trống = gửi vào nhóm chung.")}>{tr("Nhóm Telegram NSKX")}</th>
               <th title={tr("Ca chưa giải trình tồn từ số ngày này trở lên được tính vào \"Tổng cần giải trình\" (VN 5, PH 1)")}>
                 {tr("Mốc tồn cần GT (ngày)")}
               </th>
@@ -105,6 +107,20 @@ export function QuocGiaSettings() {
                       onBlur={(e) => {
                         const v = e.target.value.trim();
                         if (v !== (q.telegram_chat_id ?? "")) luuNuoc.mutate({ ma: q.ma, ten: q.ten, thu_tu: q.thu_tu, kich_hoat: !!q.kich_hoat, telegram_chat_id: v });
+                      }}
+                    />
+                  ) : null}
+                </td>
+                <td>
+                  {canEdit ? (
+                    <input
+                      key={`${q.ma}-nskx-${q.telegram_chat_id_nskx ?? ""}`}
+                      className={`${O_NHAP} w-44 font-mono`}
+                      placeholder={tr("Trống = nhóm chung")}
+                      defaultValue={q.telegram_chat_id_nskx ?? ""}
+                      onBlur={(e) => {
+                        const v = e.target.value.trim();
+                        if (v !== (q.telegram_chat_id_nskx ?? "")) luuNuoc.mutate({ ma: q.ma, ten: q.ten, thu_tu: q.thu_tu, kich_hoat: !!q.kich_hoat, telegram_chat_id_nskx: v });
                       }}
                     />
                   ) : null}

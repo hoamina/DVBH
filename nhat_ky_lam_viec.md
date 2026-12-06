@@ -7498,3 +7498,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   = tổng theo KTV). Typecheck backend 2 app.
 - Còn lại: SVIP được khảo sát (chưa lưu → null); số thật có sau lần chốt 0h 07/12.
 - **Đã lên bản thật** 06/12/2026 · v1.733 · commit `e694472`; `npm run deploy:smarttrade` (Version ID 501ac4e9, 4 trigger). App Khiếu nại v1.101 commit `dccf420`, `npm run deploy` (Version ID c62a49b3). Kiểm thật: thiếu / sai khoá → 401 cả 2 cổng.
+
+## 2026-12-06 — v1.734: Nhóm Telegram riêng cho báo cáo NSKX
+
+- Yêu cầu (nguyên văn): "hiện tại có 2 báo cáo NSKX gửi qua telegram, tôi muốn gửi riêng nó vào 1 nhóm telegram mới, tách khỏi nhóm bc kết quả giải trình cũ
+  để đỡ rối" · "tên nhóm: "Báo cáo NSKX 3T"" · "OK vip cũng gửi ở nhóm nskx luôn".
+- Đã làm: cột `quoc_gia.telegram_chat_id_nskx` (migration 0191, VN gán sẵn nhóm "Báo cáo NSKX 3T"); tin NSKX 12:00 / 17:30 và tin VIP/S.VIP ≥24h 12:00 / 17:30
+  gửi vào nhóm này (trống = nhóm chung như cũ). Ảnh 08:00 / 17:30 vẫn ở nhóm cũ. Cài đặt → Quốc gia thêm cột "Nhóm Telegram NSKX" (chỉ Admin thấy / sửa).
+- Kiểm thử: bot đã được thêm vào nhóm (getUpdates thấy nhóm); typecheck backend + frontend; i18n-kiem-tra.
