@@ -44,6 +44,7 @@ import { IdSerialSearchInput } from "../components/IdSerialSearchInput";
 import { isVipKh, vipRowClassName, VipBadge } from "../lib/vipHighlight";
 import { usePersonDirectory, formatPersonDisplay } from "../lib/personDisplay";
 import { tr } from "../i18n/tr";
+import { ktvHienThi } from "../lib/ktvHienThi";
 
 
 interface BlacklistImportSummary {
@@ -417,7 +418,7 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
         </>
       ),
     },
-    { key: "ky_thuat_vien", header: "KTV", render: (r) => r.ky_thuat_vien ?? "—" },
+    { key: "ky_thuat_vien", header: "KTV", render: (r) => ktvHienThi(r) ?? "—" },
     { key: "hoan_thanh", header: tr("Hoàn thành"), sortKey: "thoi_gian_hoan_thanh", render: (r) => <span className="text-xs">{fmtDateTime(r.thoi_gian_hoan_thanh)}</span> },
     { key: "prior_id", header: tr("Ca trước"), render: (r) => <span className="font-mono text-xs">{r.prior_id}</span> },
     { key: "gap_days", header: tr("Khoảng cách (ngày)"), render: (r) => <span className="font-mono">{r.gap_days.toFixed(1)}</span> },

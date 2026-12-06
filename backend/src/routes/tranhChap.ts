@@ -15,6 +15,7 @@ import { runBatched } from "../lib/backfillImportProcessor";
 import { csvTemplateResponse } from "../lib/csvTemplate";
 import { caMoiLive, fetchLuongDoiTraList, type LuongDoiTraRow } from "../lib/mailTimeline";
 import { fetchLuongDoiTraListCached } from "../lib/luongDoiTraTon";
+import { ktvHienThiSql } from "../lib/ktvHienThi";
 import {
   ALL_TRANG_THAI_LOG,
   GIAM_SAT_STATUSES,
@@ -574,7 +575,7 @@ tranhChap.get("/luong-doi-tra", async (c) => {
   const ids = list.rows.map((r) => r.case_id);
   const { results } = await c.env.DB.prepare(
     `SELECT CAST(c.id AS TEXT) AS id, c.khach_hang, c.khu_vuc, c.tinh, c.nhom_kh, c.loai_yeu_cau, c.san_pham_bao_hanh,
-            c.seri_san_pham, c.ky_thuat_vien, c.tien_do_hoan_thanh,
+            c.seri_san_pham, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.tien_do_hoan_thanh,
             ${CASE_TRANH_CHAP_STATUS_EXPR} AS kn_trang_thai
      FROM case_hieu_luc c
      WHERE c.id IN (SELECT value FROM json_each(?))${scopeClauseBase.sql}${exclusion.sql}${khuVucClause.sql}${tinhClause.sql}${nhomKhClause.sql}${idClauseSql}`,

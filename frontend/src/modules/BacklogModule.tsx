@@ -45,6 +45,7 @@ import { TRANG_THAI_LABELS, TRANG_THAI_TONE, TRANG_THAI_DONG } from "../lib/tran
 import { useDiaGioiIndex, useDiaGioiLoc, gopBangTheoTinh, congDong, soSanhTen, tachNhomDiaGioi, nhanTinh, NHAN_CAP_1, NHAN_CAP_2 } from "../lib/diaGioi";
 import { tr } from "../i18n/tr";
 import { dienGiaiGuiBh, hanBhCa, nhanGiaiDoanBh, nhanHanBh, tonDoiTraNgay } from "../lib/guiBhCa";
+import { ktvHienThi } from "../lib/ktvHienThi";
 
 
 function pct(a: number, b: number) {
@@ -2061,12 +2062,8 @@ export function BacklogModule({
       filter: "list",
       render: (c) => (
         <span className="text-xs">
-          {c.ky_thuat_vien ?? "—"}
-          {c.ktv_trien_khai && c.ktv_trien_khai !== c.ky_thuat_vien && (
-            <span className="block text-[var(--ocean-600)]" title={tr("KTV triển khai (khác tài khoản trạm)")}>
-              ↳ {c.ktv_trien_khai}
-            </span>
-          )}
+          {/* v1.736: ca co KTV cap 2 -> "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts), khop bo loc / sap xep server */}
+          {ktvHienThi(c) ?? "—"}
         </span>
       ),
     },

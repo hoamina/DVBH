@@ -385,7 +385,7 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 
 **Khảo sát và phương án chốt**
 
-- Tổng quát dùng `/dashboard/man-tong-quat` và truy vấn pivot theo bộ lọc, có cache phiên bản dữ liệu. Chiều KTV hiện là `COALESCE(ktv_trien_khai, ky_thuat_vien)`; không được đổi ngầm trở lại trạm. Phân nhóm PH cần lấy thêm trạm bên cạnh KTV trước khi cộng trên trình duyệt.
+- Tổng quát dùng `/dashboard/man-tong-quat` và truy vấn pivot theo bộ lọc, có cache phiên bản dữ liệu. Chiều KTV là **tên KTV hiển thị** (v1.736: ca có KTV cấp 2 khác trạm → "<KTV cấp 2> [mã trạm]", xem mục "Tên KTV hiển thị" dưới); không được đổi ngầm trở lại trạm. Phân nhóm PH cần lấy thêm trạm bên cạnh KTV trước khi cộng trên trình duyệt.
 - `so_gio_xu_ly` đã lưu giờ, không phải ngày. Bucket CRM ≤24h độc lập và đôi lúc có dữ liệu trước cột giờ. Vì vậy giữ tỷ lệ ≤24h cũ và thêm SLA giờ riêng; không ước lượng mốc 8h từ bucket 24h. SLA dùng ca tính KPI đã hoàn thành, có `0 <= so_gio_xu_ly < 8760`; tử số là số ca có giờ <= mốc, mẫu số chung là số ca có giờ hợp lệ. Không có mẫu số hiển thị “—”. Tổng/nhóm cộng tử số và mẫu số rồi tính lại tỷ lệ.
 - Báo cáo giải trình cũ xem 14 ngày nhưng chọn tháng chỉ ảnh hưởng tải file. Chốt đổi bảng sang tháng đang chọn để tiêu đề lũy kế, bảng và Excel cùng một nguồn. Nguồn là log chốt ngày, không tính lại từ dữ liệu sống.
 
@@ -675,3 +675,10 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Theo mẫu "LƯỢT 3" của trợ lý Giám đốc: `GET /api/partner/muc-tieu/bao-hanh` (DVBH) + `GET /api/partner/muc-tieu/phan-anh` (App Tiếp nhận), cùng khoá
   "App Mục tiêu", chỉ số đếm, chốt 0h. Nhãn B2B / KRF: B2B = mã ca chứa "T" hoặc đối tác chứa "B2B", còn lại KRF. Giao việc 30' = tạo → CSKH bấm Tiếp nhận.
   SVIP được khảo sát: chưa có dữ liệu → trả null.
+
+### Tên KTV hiển thị khi trạm có KTV cấp 2 (v1.736, chốt 06/12/2026)
+- Yêu cầu (nguyên văn): "các trạm có ktv cấp 2 => trên hệ thống đổi tên trạm thành ktv + trạm ví dụ: Trạm: "(bhptdv.mn) Trạm Hồ Chí Minh - BH PTDV Miền Nam"
+  có ktv triển khai "(hieutx.vthcm) VT Trạm DV Hồ Chí Minh-Trương Xuân Hiếu" => "(hieutx.vthcm) VT Trạm DV Hồ Chí Minh-Trương Xuân Hiếu [bhptdv.mn]"".
+- Chốt phạm vi "1. b / 2. b": áp cho MỌI ca có KTV triển khai khác trạm / tài khoản nhận ca (không chỉ trạm); áp cả chỗ hiển thị tên KTV của ca lẫn
+  các báo cáo đang gom theo trạm (1 dòng trạm tách thành nhiều dòng KTV, tổng không đổi). Chỉ đổi lúc hiển thị / gom số, không sửa dữ liệu import CRM.
+- Quy tắc tên: xem TONG_HOP_LOGIC mục 3 "Tên KTV hiển thị của ca".

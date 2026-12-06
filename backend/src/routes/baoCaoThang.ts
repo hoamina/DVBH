@@ -21,6 +21,7 @@ import { buildRevenueFilterClause } from "../lib/revenueCompute";
 import { kpiEligibleClause } from "../lib/kpiEligible";
 import { extractMaKtv } from "../lib/ktvCode";
 import { layBangTenKtv } from "../lib/ktvTen";
+import { ktvHienThiSql, tachHauToTram } from "../lib/ktvHienThi";
 import { quocGiaCua } from "../lib/phamVi";
 import { locLoaiTruTheoNuoc } from "../lib/quocGia";
 import { nowVN } from "../lib/vnTime";
@@ -74,7 +75,8 @@ const CHAN_TINH_LAI_MS = 2 * 60 * 1000;
 // chat-luong-tg v3 (v1.704): them ca co "nskx" trong mo ta (DK_NSKX) - tap ca thang cu doi.
 // chat-luong-tg v4 (v1.714): them cot LK sua + Linh kien gui BH - ban thang cu chua co 2 cot nay.
 // kpi v2 (v1.729): tu 12/2026 tach SLA / 24h / RTAT / hen 120' theo nhom ca B2B / ĐMX / KRF (lib/phanLoaiCa.ts) - ban cu thieu nhom_ca.
-const PHIEN_BAN_FILE: Record<string, string> = { "chat-luong-tg": "-v4", kpi: "-v2" };
+// hen-lich-120 v2 (v1.736): KTV = "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts) - 1 dong tram tach thanh nhieu dong KTV cap 2.
+const PHIEN_BAN_FILE: Record<string, string> = { "chat-luong-tg": "-v4", kpi: "-v2", "hen-lich-120": "-v2" };
 const khoaFile = (loai: string, thang: string, scope: string[] | null) =>
   `bct:${buildReportKey(`bao-cao-thang/file-${loai}${PHIEN_BAN_FILE[loai] ?? ""}`, { thang }, scope).slice(4)}`;
 /** Bo dau tieng Viet (đ -> d) + chu thuong - so khop chu khong phu thuoc cach bo dau ("hòa" / "hoà") hay dung san / to hop. */
@@ -204,14 +206,14 @@ baoCaoThang.get("/hen-lich-120", async (c) => {
     const loc = { sql: scopeSql.sql + anKhoi.sql, binds: [...scopeSql.binds, ...anKhoi.binds] };
 
     // (2) Khu vuc / tinh cua tung KTV = gia tri gap nhieu nhat trong cac ca tiep nhan thang nay (1 KTV co the lam nhieu tinh).
-    const viTri = await thuLaiKhiQuaTai(() => cachedReport(db, buildReportKey("bao-cao-thang/ktv-vi-tri", { thang: ky.thang }, scope), ["cases"], async () => {
+    const viTri = await thuLaiKhiQuaTai(() => cachedReport(db, buildReportKey("bao-cao-thang/ktv-vi-tri-v2", { thang: ky.thang }, scope), ["cases"], async () => {
       const { results } = await db
         .prepare(
-          `SELECT c.ky_thuat_vien AS ktv, c.khu_vuc, COALESCE(NULLIF(c.tinh, ''), c.tinh_moi) AS tinh, COUNT(*) AS so_ca
+          `SELECT ${ktvHienThiSql("c.")} AS ktv, c.khu_vuc, COALESCE(NULLIF(c.tinh, ''), c.tinh_moi) AS tinh, COUNT(*) AS so_ca
            FROM case_hieu_luc c
            WHERE c.archived_at IS NULL AND c.huy_bo_at IS NULL AND c.thoi_gian_cskh_tiep_nhan >= ? AND c.thoi_gian_cskh_tiep_nhan < ?
              AND c.ky_thuat_vien IS NOT NULL${loc.sql}
-           GROUP BY c.ky_thuat_vien, c.khu_vuc, 3`,
+           GROUP BY 1, c.khu_vuc, 3`,
         )
         .bind(ky.start, ky.end, ...loc.binds)
         .all<{ ktv: string; khu_vuc: string | null; tinh: string | null; so_ca: number }>();
@@ -220,10 +222,10 @@ baoCaoThang.get("/hen-lich-120", async (c) => {
 
     // (3) Chi tiet ca bi tinh loi 120' = dung tap dem cot "vi_pham_120p" (survey.ts khoi 3): ca tiep nhan trong thang, co nghi ngo
     // 120', dong vi_pham "Loi 120 phut" MOI NHAT cua ca da xac nhan (QC chot loi, hoac QC chua xet ma CSKH ket luan khac "Khong loi").
-    const loi = await thuLaiKhiQuaTai(() => cachedReport(db, buildReportKey("bao-cao-thang/loi-120-v1", { thang: ky.thang }, scope), [...DOMAINS_120], async () => {
+    const loi = await thuLaiKhiQuaTai(() => cachedReport(db, buildReportKey("bao-cao-thang/loi-120-v2", { thang: ky.thang }, scope), [...DOMAINS_120], async () => {
       const { results } = await db
         .prepare(
-          `SELECT c.id, c.khach_hang, c.tinh, c.tinh_moi, c.khu_vuc, c.ky_thuat_vien, c.ktv_trien_khai, c.thoi_gian_cskh_tiep_nhan,
+          `SELECT c.id, c.khach_hang, c.tinh, c.tinh_moi, c.khu_vuc, c.ky_thuat_vien, c.ktv_trien_khai, ${ktvHienThiSql("c.")} AS ktv_hien_thi, c.thoi_gian_cskh_tiep_nhan,
                   c.thoi_gian_hen_xu_ly, c.lich_hen, v.id AS vi_pham_id, v.ket_qua_cap_1, v.chot_bo_cap_2, v.ngay_ghi_nhan, v.ngay_chot,
                   v.nguoi_ghi_nhan, COALESCE(ug.ten, v.nguoi_ghi_nhan) AS ten_nguoi_ghi_nhan, COALESCE(uc.ten, v.nguoi_chot) AS ten_nguoi_chot,
                   kq.da_hen_kh, kq.ghi_chu
@@ -248,7 +250,7 @@ baoCaoThang.get("/hen-lich-120", async (c) => {
     const bang = await layBangTenKtv(db);
     const tenMoiNhat: Record<string, string> = {};
     for (const r of ktvKv.rows) {
-      const ma = extractMaKtv(r.nhom.split("\u001f")[1] ?? "");
+      const ma = extractMaKtv(tachHauToTram(r.nhom.split("\u001f")[1] ?? "").goc);
       if (ma && bang.has(ma)) tenMoiNhat[ma] = bang.get(ma)!;
     }
     return { thang: ky.thang, ktvKv: rutGon120(ktvKv.rows), viTri, loi, tenMoiNhat, mocLoaiTru: ktvKv.moc_loai_tru };

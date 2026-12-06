@@ -18,6 +18,7 @@ import { khuVucReportExclusionClause } from "./filterParams";
 import { b2bExpr } from "./phanLoaiCa";
 import { DUNG_HAN_MOI_EXPR, GIO_HOP_LE_MOI, GIO_XU_LY_MOI_EXPR } from "./dashboardCompute";
 import { extractMaKtv } from "./ktvCode";
+import { ktvHienThiSql, tachHauToTram } from "./ktvHienThi";
 
 const nhanExpr = (p = "") => `(CASE WHEN ${b2bExpr(p)} THEN 'B2B' ELSE 'KRF' END)`;
 const nganhExpr = (p = "") => `(CASE
@@ -77,7 +78,7 @@ export async function chotMucTieuThang(db: D1Database, thang: string): Promise<{
   // Hen 120' theo ca tiep nhan, gop theo (ngay, KTV, vung, nhan) 1 lan roi cong ra bang vung - 1 lan quet.
   const { results: tn } = await db
     .prepare(
-      `SELECT substr(c.thoi_gian_cskh_tiep_nhan, 1, 10) AS ngay, COALESCE(c.ky_thuat_vien, '') AS ky_thuat_vien, c.khu_vuc AS khu_vuc, ${nhanExpr("c.")} AS nhan,
+      `SELECT substr(c.thoi_gian_cskh_tiep_nhan, 1, 10) AS ngay, COALESCE(${ktvHienThiSql("c.")}, '') AS ky_thuat_vien, c.khu_vuc AS khu_vuc, ${nhanExpr("c.")} AS nhan,
          COUNT(*) AS tiep_nhan,
          SUM(CASE WHEN c.loi_120p = 1 THEN 1 ELSE 0 END) AS nghi_ngo,
          SUM(CASE WHEN c.loi_120p = 1 THEN COALESCE(${GOI_HEN_TC}, 0) ELSE 0 END) AS goi_hen_tc
@@ -155,7 +156,7 @@ export const DINH_NGHIA_MUC_TIEU: Record<string, string> = {
   nganh: "Lọc tổng (nhom san pham 'Lọc tổng', tach khoi Lọc nước) · Lọc nước · Điện lạnh · Gia dụng lớn · Gia dụng nhỏ · Năng lượng · Khác (khong ghi nganh).",
   kpi: "Ca dong (theo ngay hoan thanh) tinh KPI. SLA moi: dung han so voi moc SLA Odoo, gio lien 24/7 (ca khong co moc dung SLA cu). 24h moi: gio tiep nhan -> dong ca < 24 (gio lich). RTAT = rtat_tong_gio / rtat_so_ca (ca co gio hop le 0-8760).",
   hen_120: "Theo ngay CSKH tiep nhan. ktv_chu_dong = tiep nhan - ca nghi ngo loi 120' (dong 6 \"KTV chu dong 120'\"); da_goi_hen = ktv_chu_dong + ca nghi ngo goi duoc & KH xac nhan da hen (dong 6a).",
-  ktv_chu_dong: "Nhu hen_120 theo tung KTV (truong ky_thuat_vien cua ca). loai tu danh ba KTV: KTV / CTV / Trạm (khong co trong danh ba -> null).",
+  ktv_chu_dong: "Nhu hen_120 theo tung KTV (truong ky_thuat_vien cua ca; ca co KTV cap 2 (ktv_trien_khai) khac tram -> ten \"<KTV cap 2> [ma tram]\", ma_ktv / loai theo KTV cap 2). loai tu danh ba KTV: KTV / CTV / Trạm (khong co trong danh ba -> null).",
 };
 
 const THANG_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -214,10 +215,12 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
     (r) => `${r.ky_thuat_vien}\u001f${docVung(r.khu_vuc)}\u001f${r.nhan}`,
     ["tiep_nhan", "ktv_chu_dong"],
     (r) => {
+      // v1.736: ky_thuat_vien = ten hien thi "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts) - ma_ktv / loai theo KTV cap 2, ten giu hau to tram.
       const chuoi = String(r.ky_thuat_vien);
-      const ma = extractMaKtv(chuoi);
+      const { goc, hauTo } = tachHauToTram(chuoi);
+      const ma = extractMaKtv(goc);
       const vt = ma ? loaiTheoMa.get(ma) : undefined;
-      return { ma_ktv: ma, ten: chuoi.replace(/^\([^)]*\)\s*/, "").trim() || chuoi, loai: vt ? (LOAI_KTV[vt] ?? vt) : null, vung: docVung(r.khu_vuc), nhan: r.nhan };
+      return { ma_ktv: ma, ten: (goc.replace(/^\([^)]*\)\s*/, "").trim() || goc) + hauTo, loai: vt ? (LOAI_KTV[vt] ?? vt) : null, vung: docVung(r.khu_vuc), nhan: r.nhan };
     },
   );
   const chot = (chotQ.results[0] ?? {}) as { chot_luc?: string | null; den_ngay?: string | null };

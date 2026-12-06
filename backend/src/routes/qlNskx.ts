@@ -26,6 +26,7 @@ import { hasModule } from "../lib/moduleAccess";
 import { ageExpr } from "../lib/ageCalc";
 import { boDau, locCotClause, parseLocCot, type Kieu } from "../lib/locCot";
 import { nowVN } from "../lib/vnTime";
+import { ktvHienThiSql } from "../lib/ktvHienThi";
 import {
   CA_TOI_DA_MOI_LAN, LoiLinhKienApp, NSKX_DAT_LOI_TU_NGAY, docDonLoiLocSong, ghiDonLk, khoaCa, kiemTraPhieu, lapKeHoach, moKhoaCa, moTaLoi, taoPhieu,
   type KetQuaTao,
@@ -63,7 +64,7 @@ const COT_NSKX: Record<string, { expr: string; kieu: Kieu }> = {
   id: { expr: "c.id", kieu: "text" },
   khach_hang: { expr: "c.khach_hang", kieu: "text" },
   khu_vuc: { expr: "c.khu_vuc", kieu: "list" },
-  ky_thuat_vien: { expr: "c.ky_thuat_vien", kieu: "list" },
+  ky_thuat_vien: { expr: ktvHienThiSql("c."), kieu: "list" }, // v1.736: "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts)
   seri_san_pham: { expr: "c.seri_san_pham", kieu: "text" },
   nhom_san_pham: { expr: "c.nhom_san_pham", kieu: "list" },
   hang: { expr: "c.hang", kieu: "list" },
@@ -148,7 +149,7 @@ qlNskx.get("/thang", async (c) => {
   return c.json({ rows: results, dong_bo: dongBo ? { ...JSON.parse(dongBo.gia_tri), luc: dongBo.updated_at, nguoi: dongBo.updated_by } : null });
 });
 
-const COT_DS = `c.id, c.khach_hang, c.khu_vuc, c.ky_thuat_vien, c.ktv_trien_khai, c.tinh, c.tinh_moi, c.seri_san_pham, c.nhom_san_pham, c.hang,
+const COT_DS = `c.id, c.khach_hang, c.khu_vuc, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.ktv_trien_khai, c.tinh, c.tinh_moi, c.seri_san_pham, c.nhom_san_pham, c.hang,
   c.nganh, c.nhom_kh, c.doi_tac, c.nhom_yeu_cau, c.loai_yeu_cau, c.mo_ta_loi, c.noi_dung_xu_ly, c.tien_do_hoan_thanh, c.dung_han,
   c.xu_ly_24h_bucket, c.thoi_gian_cskh_tiep_nhan, c.thoi_gian_hoan_thanh, c.linh_kien_loi,
   ${COT_NSKX.tuoi_ton.expr} AS tuoi_ton, ${TRANG_THAI_EXPR} AS trang_thai, ${DE_XUAT_LOI_EXPR} AS de_xuat_loi,
@@ -406,12 +407,13 @@ qlNskx.get("/bao-cao", async (c) => {
   const scope = scopeByKhuVuc(c);
   const thang = thangBounds(c.req.query("thang"));
   const goc = whereGoc(c, scope, thang);
-  const dim = c.req.query("dim") === "ktv" ? "c.ky_thuat_vien" : "c.khu_vuc";
+  const laKtv = c.req.query("dim") === "ktv";
+  const dim = laKtv ? ktvHienThiSql("c.") : "c.khu_vuc";
   // v1.705: loc SVIP (co | khong; rong = tat ca) + cot ca_svip.
   const svip = c.req.query("svip");
   const locSvip = svip === "co" || svip === "khong" ? { sql: ` AND ${SVIP_EXPR} = ?`, binds: [svip] } : { sql: "", binds: [] as string[] };
   const { results } = await c.env.DB.prepare(
-    `SELECT ${dim} AS nhom, ${dim === "c.ky_thuat_vien" ? "MAX(c.khu_vuc)" : "NULL"} AS khu_vuc,
+    `SELECT ${dim} AS nhom, ${laKtv ? "MAX(c.khu_vuc)" : "NULL"} AS khu_vuc,
        COUNT(*) AS tong_ca,
        SUM(CASE WHEN c.thoi_gian_hoan_thanh IS NOT NULL THEN 1 ELSE 0 END) AS da_hoan_thanh,
        SUM(CASE WHEN c.tinh_vao_kpi = 1 AND c.xu_ly_24h_bucket = '0. Dưới 24h' THEN 1 ELSE 0 END) AS duoi_24h,

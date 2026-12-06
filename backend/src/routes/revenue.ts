@@ -37,13 +37,14 @@ revenue.get("/", async (c) => {
   // 08:00 -> bo qua nhanh snapshot, tinh qua cachedReport.
   const dim = REVENUE_SNAPSHOT_FIELD[dimQ] || dimQ === "ky_thuat_vien_tinh" || dimQ === "tinh" ? dimQ : "khu_vuc";
   const params = { dim, khu_vuc: c.req.query("khu_vuc"), hang: c.req.query("hang"), thang: c.req.query("thang") };
-  if (REVENUE_SNAPSHOT_FIELD[dim] && isDefaultReportParams(params)) {
+  // dim KTV khong doc so chot 08:00 cu nua (v1.736: ten ghep "<KTV cap 2> [ma tram]" - lib/ktvHienThi.ts).
+  if (REVENUE_SNAPSHOT_FIELD[dim] && dim !== "ky_thuat_vien" && isDefaultReportParams(params)) {
     const snap = await getSnapshotForUserAnToan(c.env.DB, c.get("user"), (p) => c.executionCtx.waitUntil(p));
     const tuSnap = snap?.payload[REVENUE_SNAPSHOT_FIELD[dim]];
     if (tuSnap) return c.json(await gopTheoMaKtv(c.env.DB, dim, tuSnap));
   }
   // "rv": doi khi doi output compute() (2 = them so_ca_co_dt, 2026-10-09) - cache cu cung ngay khong tu het han.
-  const key = buildReportKey("revenue", { ...params, rv: "3" }, scope);
+  const key = buildReportKey("revenue", { ...params, rv: "4" }, scope);
   const payload = await cachedReport(c.env.DB, key, ["cases", "doanh_thu"], () => computeRevenue(c.env.DB, params, scope));
   return c.json(await gopTheoMaKtv(c.env.DB, dim, payload));
 });

@@ -1000,3 +1000,22 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   cho ca `loi_120p = 1` (CASE ... THEN): tháng 11 mất 0,2 giây. Mỗi tháng bọc try/catch riêng, tháng của hôm qua chốt trước.
 - Kiểm: local (khoá thử) Admin chốt 07/2026; thiếu khoá 401; tu > den 400; `/api/partner/cases` vẫn 401 (router partner không bị ảnh hưởng); 3 bảng đủ
   ngành / nhãn / loại KTV. Nghiệm thu T11 trên D1 thật khớp (xem TONG_HOP_LOGIC).
+
+## Tên KTV hiển thị "<KTV cấp 2> [mã trạm]" (v1.736, 06/12/2026, `lib/ktvHienThi.ts`)
+- Chủ hệ thống chốt "1. b / 2. b": mọi ca có `ktv_trien_khai` khác `ky_thuat_vien` (khác mã) → tên hiển thị = tên chuẩn KTV cấp 2 + " [<mã trạm>]"
+  (trạm không mã → cả chuỗi trạm). Áp ở hiển thị VÀ mọi báo cáo gom theo KTV. Dữ liệu import không đổi.
+- `ktvHienThiSql(p)` = biểu thức SQL duy nhất; frontend `lib/ktvHienThi.ts` chỉ là dự phòng (ưu tiên trường `ktv_hien_thi` server trả). Danh sách nguyên
+  dòng (`SELECT *`, 99 cột — không thêm cột được) lấy `ktv_hien_thi` bằng câu riêng theo khoá chính: `ganKtvHienThi()` trong `ghepDuCotCa`, `layDuCotCa`
+  (Quản lý tồn), GET `/cases/:id`.
+- Tên chuẩn KTV cấp 2: mã "(ma)" đầu chuỗi; không có thì email "(…@…)" cuối chuỗi (`rtrim(x, replace(x,'(',''))` = phần trước "(" cuối) → `ktv_lien_he`
+  theo `lower(TRIM(gmail))` (index `idx_ktv_lien_he_gmail_lower`, migration 0192 — biểu thức phải khớp đúng) → `ktv_ten_moi_nhat`. Chỉ dòng có KTV
+  cấp 2 khác trạm mới tra (vài lần đọc theo index / dòng); dòng thường không đọc thêm.
+- Lọc: `ktvLocClause(ktvHienThiSql(...), giá trị)` — giá trị có hậu tố "[..]" khớp đúng hậu tố; không hậu tố thì loại dòng có hậu tố.
+  `tenKtvChuan` đổi phần đầu theo mã, giữ hậu tố. `dimGroupExpr("ky_thuat_vien")` trả biểu thức này (survey, …).
+- Cố ý KHÔNG áp: `surveyConditions`/loại trừ (theo mã trạm — danh sách khảo sát chọn thêm `ky_thuat_vien_goc` cho `tinhCoLoaiTru`), `thongKeKtv`
+  (khoá theo mã cho hệ vipham), `/case-lookup` + `/cases` đối tác, `viPhamSheetSync`/push vipham, `luyKeCompute`, `datMuaLinhKien`, mẫu tính lương.
+- Khoá cache đã đổi: `dashboard/pivot-v5` (bỏ đọc số chốt cũ cho dim KTV), revenue `rv:4` (dim KTV không đọc snapshot), `survey/bao-cao-khu-vuc-v10`,
+  `vi-pham/funnel-v6`, `vi-pham/leaderboard-v3`, `bao-cao-vi-pham/*-v2|v4`, `ca-lap/tong-quan-a|b-v2`, `cases/giai-trinh-ly-do-thang-v3`,
+  `bao-cao-thang/ktv-vi-tri-v2`, `loi-120-v2`, file `hen-lich-120 -v2`, `dashboard-filters-by-kv-v2`. Số chốt tồn KTV / tuổi tồn cũ giữ tên trạm
+  (từ lần chốt sau mới tách). App Mục tiêu: `mt_ktv_ngay` chốt lại 0h (tháng hiện tại); tháng cũ cần POST `/api/muc-tieu/chot-lai` (Admin).
+- Bảng xếp hạng vi phạm theo KTV: `tong_ca` tính bằng 1 câu GROUP BY riêng (biểu thức không dùng được index như subquery tương quan cũ).

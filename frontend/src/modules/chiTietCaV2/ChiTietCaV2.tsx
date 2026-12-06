@@ -9,6 +9,7 @@ import type { TabItem } from "../../components/ui/Tabs";
 import { tr } from "../../i18n/tr";
 import { fmtKhoang, type BuocQuyTrinh, type KetQuaBuocQuyTrinh, type TrangThaiBuoc } from "../../lib/buocQuyTrinh";
 import "./chiTietCaV2.css";
+import { ktvHienThi } from "../../lib/ktvHienThi";
 
 export interface KhoiNoiDung {
   key: string;
@@ -141,7 +142,7 @@ export function ChiTietCaV2({ c, kq, khoiTheoBuoc, tabPhu, noiDungTabPhu, tabPhu
           </div>
           <div>
             <span>{tr("Kỹ thuật viên")}</span>
-            <b>{c.ktv_trien_khai || c.ky_thuat_vien || "—"}</b>
+            <b>{ktvHienThi(c) || "—"}</b>
           </div>
           <div>
             <span>{tr("Khu vực")}</span>

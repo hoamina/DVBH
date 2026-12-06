@@ -16,6 +16,7 @@ import { caseFilterTonAt0800, TON_ANCHOR_0800 } from "./needGiaiTrinh";
 import { getVnDateStr } from "./reportCache";
 import { bocPhamVi, dbGoc, phamViTheoNuoc } from "./phamVi";
 import { dsQuocGiaKichHoat } from "./quocGia";
+import { ktvHienThiSql } from "./ktvHienThi";
 
 /** Dim "nganh_hang" (2026-11-20, bao cao dung han tuan/thang theo nganh): so ca TON luc 08:00 theo (Ngành, HÃNG viet hoa, Khu vực
  * goc) - gia_tri = nganh + "\u001f" + UPPER(TRIM(hang)) + "\u001f" + khu_vuc (rong = ""). Khu vuc de loc theo pham vi Giam sat
@@ -58,7 +59,7 @@ export async function generateBacklogAgeSnapshot(db: D1Database): Promise<void> 
   const ngay = getVnDateStr();
   const { results } = await db
     .prepare(
-      `SELECT ${AGE_0800_EXPR} AS tuoi, c.khu_vuc, c.tinh, c.tinh_moi, c.hang, c.doi_tac, c.nhom_kh, c.ky_thuat_vien, c.nganh
+      `SELECT ${AGE_0800_EXPR} AS tuoi, c.khu_vuc, c.tinh, c.tinh_moi, c.hang, c.doi_tac, c.nhom_kh, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.nganh
        FROM case_hieu_luc c WHERE ${TON_FILTER_C} AND c.archived_at IS NULL AND c.huy_bo_at IS NULL`,
     )
     .all<{ tuoi: number | null } & Record<string, string | null>>();

@@ -21,6 +21,7 @@ import { getCanhBaoTonSnapshot, type CanhBaoTonMetricKey } from "./canhBaoTon";
 import { CASE_TRANH_CHAP_STATUS_EXPR, LATEST_TIEN_TRINH_ID_OF_CASE, TRANH_CHAP_TRANG_THAI_DONG, TUOI_TIEN_TRINH_EXPR } from "./tranhChapTienTrinh";
 import { computeLuongDoiTraTon } from "./luongDoiTraTon";
 import { nowVN } from "./vnTime";
+import { ktvHienThiSql } from "./ktvHienThi";
 import type { Env } from "../types";
 
 export const DANH_SACH_TON_LOAI = {
@@ -41,7 +42,7 @@ const NHOM_CEO: { key: CanhBaoTonMetricKey; ma: string; ten: string }[] = [
 
 const AGE_C = ageExpr("c.thoi_gian_cskh_tiep_nhan");
 const CASE_COLS =
-  "c.id, c.khu_vuc, c.tinh, c.quan_huyen, c.ky_thuat_vien, c.khach_hang, c.nhom_kh, c.doi_tac, c.hang, " +
+  `c.id, c.khu_vuc, c.tinh, c.quan_huyen, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.khach_hang, c.nhom_kh, c.doi_tac, c.hang, ` +
   "c.nhom_san_pham, c.san_pham_bao_hanh, c.seri_san_pham, c.mo_ta_loi, c.nhom_yeu_cau, c.loai_yeu_cau, " +
   "c.tien_do_hoan_thanh, c.thoi_gian_cskh_tiep_nhan, c.thoi_gian_hen_xu_ly, c.thoi_gian_hoan_thanh, " +
   "c.noi_dung_xu_ly, c.link_crm, " +

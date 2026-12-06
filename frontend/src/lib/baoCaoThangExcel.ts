@@ -13,6 +13,17 @@ type Num = Record<string, number>;
 
 const maKtv = (s: string): string | null => /^\(([^)]+)\)/.exec(s.trim())?.[1]?.trim() ?? null;
 const tenBoMa = (s: string) => s.replace(/^\([^)]*\)\s*/, "").trim();
+// Ten ghep "<KTV cap 2> [ma tram]" (v1.736, backend lib/ktvHienThi.ts): tach hau to tram de gop theo (ma KTV + tram) va giu hau to khi doi ten moi nhat.
+const tachTram = (s: string): { goc: string; hauTo: string } => {
+  const t = s.trim();
+  const m = / \[[^[\]]+\]$/.exec(t);
+  return m ? { goc: t.slice(0, m.index), hauTo: m[0] } : { goc: t, hauTo: "" };
+};
+const tenKtvMoi = (raw: string, tenMoiNhat: Record<string, string>): string => {
+  const { goc, hauTo } = tachTram(raw);
+  const ma = maKtv(goc);
+  return tenBoMa((ma && tenMoiNhat[ma]) || goc) + hauTo;
+};
 const n = (v: unknown) => Number(v) || 0;
 const tyLe = (tu: number, mau: number): Cell => (mau ? { t: "n", v: tu / mau, z: "0.0%" } : null);
 const nhanKv = (kv: string | null | undefined) => (kv ? shortKhuVuc(khuVucGop(kv)) : "");
@@ -200,13 +211,16 @@ export async function taiFileHenLich120(goc: HenLichPayload) {
   const d = { ...goc, ...tachKtvKv(goc.ktvKv) };
   // Gop dong theo MA KTV (1 KTV co the co nhieu chuoi ten cu/moi) - giong cac bao cao KTV khac (lib/ktvTen.ts phia server).
   const gop = new Map<string, { khoa: string; ma: string; ten: string; so: Num; loaiTru: string; kv: Map<string, number>; tinh: Map<string, number> }>();
-  const khoaCua = (raw: string) => maKtv(raw) ?? raw.normalize("NFC").trim();
+  const khoaCua = (raw: string) => {
+    const { goc, hauTo } = tachTram(raw.normalize("NFC"));
+    return (maKtv(goc) ?? goc) + hauTo;
+  };
   for (const r of d.ktv) {
     const k = khoaCua(r.nhom);
     let g = gop.get(k);
     if (!g) {
-      const ma = maKtv(r.nhom);
-      g = { khoa: k, ma: ma ?? "", ten: tenBoMa((ma && d.tenMoiNhat[ma]) || r.nhom), so: {}, loaiTru: "", kv: new Map(), tinh: new Map() };
+      const ma = maKtv(tachTram(r.nhom).goc);
+      g = { khoa: k, ma: ma ?? "", ten: tenKtvMoi(r.nhom, d.tenMoiNhat), so: {}, loaiTru: "", kv: new Map(), tinh: new Map() };
       gop.set(k, g);
     }
     for (const c of COT_SO_120) g.so[c] = (g.so[c] ?? 0) + n(r[c]);
@@ -261,8 +275,8 @@ export async function taiFileHenLich120(goc: HenLichPayload) {
     const g = new Map<string, { ma: string; ten: string; so: Num; loaiTru: string }>();
     for (const r of nhom.rows) {
       const k = khoaCua(r.nhom);
-      const ma = maKtv(r.nhom);
-      const o = g.get(k) ?? { ma: ma ?? "", ten: r.nhom ? tenBoMa((ma && d.tenMoiNhat[ma]) || r.nhom) : "(Ca chưa gán KTV)", so: {}, loaiTru: "" };
+      const ma = maKtv(tachTram(r.nhom).goc);
+      const o = g.get(k) ?? { ma: ma ?? "", ten: r.nhom ? tenKtvMoi(r.nhom, d.tenMoiNhat) : "(Ca chưa gán KTV)", so: {}, loaiTru: "" };
       congVao(o.so, r);
       if (r.loai_tru && !o.loaiTru) o.loaiTru = r.loai_tru;
       g.set(k, o);
@@ -287,7 +301,7 @@ export async function taiFileHenLich120(goc: HenLichPayload) {
       "Kết luận CSKH (cấp 1)", "Trạng thái chốt", "KH xác nhận đã hẹn?", "Người ghi nhận", "Ngày ghi nhận", "Người chốt (QC)", "Ngày chốt", "Ghi chú cuộc gọi"],
     ...d.loi.map((r) => [
       String(r.id ?? ""), String(r.khach_hang ?? ""), String(r.tinh ?? r.tinh_moi ?? ""), nhanKv(r.khu_vuc as string), String(r.ky_thuat_vien ?? ""),
-      String(r.ktv_trien_khai ?? r.ky_thuat_vien ?? ""), oNgay(r.thoi_gian_cskh_tiep_nhan), oNgay(r.thoi_gian_hen_xu_ly), oNgay(r.ngay_tao_hen_dau_tien),
+      String(r.ktv_hien_thi ?? r.ktv_trien_khai ?? r.ky_thuat_vien ?? ""), oNgay(r.thoi_gian_cskh_tiep_nhan), oNgay(r.thoi_gian_hen_xu_ly), oNgay(r.ngay_tao_hen_dau_tien),
       "Lỗi 120 phút (KTV không hẹn lịch KH trong 120')", KQ_CAP_1[String(r.ket_qua_cap_1)] ?? String(r.ket_qua_cap_1 ?? ""),
       r.chot_bo_cap_2 === 1 ? "QC đã chốt lỗi" : "Chờ QC chốt (tính theo kết luận CSKH)", DA_HEN[String(r.da_hen_kh)] ?? String(r.da_hen_kh ?? ""),
       String(r.ten_nguoi_ghi_nhan ?? ""), oNgay(r.ngay_ghi_nhan), r.ten_nguoi_chot ? String(r.ten_nguoi_chot) : "", oNgay(r.ngay_chot), String(r.ghi_chu ?? ""),

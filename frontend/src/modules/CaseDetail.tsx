@@ -111,6 +111,7 @@ import { tr } from "../i18n/tr";
 import { KhieuNaiCaPanel } from "../components/KhieuNaiCaPanel";
 import { ChiTietCaV2, type KhoiNoiDung } from "./chiTietCaV2/ChiTietCaV2";
 import { tinhBuocQuyTrinh } from "../lib/buocQuyTrinh";
+import { ktvHienThi } from "../lib/ktvHienThi";
 
 type ViewMode = "compact" | "expanded";
 
@@ -559,8 +560,9 @@ function renderCaseFieldsGrid(
         label={tr("KTV triển khai")}
         value={
           <>
-            {c.ktv_trien_khai && c.ktv_trien_khai !== c.ky_thuat_vien ? (
-              <KtvNameWithPhone kyThuatVien={c.ktv_trien_khai} canEdit={!!canEditKtvPhone} />
+            {ktvHienThi(c) !== c.ky_thuat_vien ? (
+              // v1.736: ten ghep "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts)
+              <KtvNameWithPhone kyThuatVien={ktvHienThi(c)} canEdit={!!canEditKtvPhone} />
             ) : (
               <span className="text-[var(--ink-500)]">{tr("= Trạm triển khai")}</span>
             )}

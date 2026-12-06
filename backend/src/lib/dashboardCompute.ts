@@ -7,6 +7,7 @@
  * lib/dailySnapshot.ts (duong dong bang 08:00).
  */
 import { nhomCaExpr } from "./phanLoaiCa";
+import { ktvHienThiSql } from "./ktvHienThi";
 import { khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { khuVucAdHocClause, khuVucReportExclusionClause, multiValueAdHocClause, CURRENT_MONTH_VALUE, dimGroupExpr, diaGioiLoc } from "./filterParams";
 
@@ -209,7 +210,8 @@ export async function computeDashboardKpis(db: D1Database, params: DashboardFilt
   };
 }
 
-export const PIVOT_KTV_TRIEN_KHAI_EXPR = "COALESCE(ktv_trien_khai, ky_thuat_vien)";
+// v1.736: "<KTV cap 2> [ma tram]" thay cho chi ten KTV cap 2 (lib/ktvHienThi.ts).
+export const PIVOT_KTV_TRIEN_KHAI_EXPR = ktvHienThiSql("");
 
 export const PIVOT_DIMS: Record<string, string> = {
   khu_vuc: "khu_vuc",

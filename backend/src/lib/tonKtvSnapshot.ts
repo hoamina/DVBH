@@ -17,6 +17,7 @@ import { caseFilterTonAt0800 } from "./needGiaiTrinh";
 import { khuVucReportExclusionClause } from "./filterParams";
 import { getVnDateStr } from "./reportCache";
 import { nowVN } from "./vnTime";
+import { ktvHienThiSql } from "./ktvHienThi";
 
 /** [ky_thuat_vien, khu_vuc, [tuoi1, so_ca1, tuoi2, so_ca2, ...]] - tuoi = -1 khi ca khong co
  * thoi_gian_cskh_tiep_nhan (chi tinh vao "Tat ca", khong khop bo loc tuoi nao). Mang phang thay vi
@@ -35,7 +36,7 @@ export async function generateTonKtvSnapshot(db: D1Database): Promise<void> {
   const tuoiExpr = ageExpr("c.thoi_gian_cskh_tiep_nhan");
   const { results } = await db
     .prepare(
-      `SELECT COALESCE(c.ky_thuat_vien, '') AS ktv, COALESCE(c.khu_vuc, '') AS kv,
+      `SELECT COALESCE(${ktvHienThiSql("c.")}, '') AS ktv, COALESCE(c.khu_vuc, '') AS kv, -- v1.736: "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts)
               COALESCE(${tuoiExpr}, -1) AS tuoi, COUNT(*) AS n
        FROM case_hieu_luc c
        WHERE ${caseFilterTonAt0800("c")} AND c.archived_at IS NULL AND c.huy_bo_at IS NULL${exclusion.sql}

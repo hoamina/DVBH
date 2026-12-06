@@ -33,7 +33,7 @@ function readParams(c: Context<{ Bindings: Env }>): ViPhamBaoCaoParams {
 async function docTongQuan(c: Context<{ Bindings: Env }>) {
   const scope = scopeByKhuVuc(c);
   const params = readParams(c);
-  const key = buildReportKey("bao-cao-vi-pham/tong-quan", params, scope);
+  const key = buildReportKey("bao-cao-vi-pham/tong-quan-v2", params, scope);
   return cachedReport(c.env.DB, key, ["cases", "vi_pham", "vi_pham_giai_trinh"], () => computeViPhamBaoCaoTongQuan(c.env.DB, params, scope));
 }
 
@@ -46,7 +46,7 @@ async function docDaChieu(c: Context<{ Bindings: Env }>) {
   const scope = scopeByKhuVuc(c);
   const params = { ...readParams(c), nhom: c.req.query("nhom") };
   // "-v3" (2026-10-24): them so ca dong trong thang + ty le chot loi.
-  const key = buildReportKey("bao-cao-vi-pham/da-chieu-v3", params, scope);
+  const key = buildReportKey("bao-cao-vi-pham/da-chieu-v4", params, scope);
   return cachedReport(c.env.DB, key, ["cases", "vi_pham", "vi_pham_giai_trinh", "settings"], () => computeViPhamBaoCaoDaChieu(c.env.DB, params, scope));
 }
 
@@ -56,7 +56,7 @@ async function docDiemThe(c: Context<{ Bindings: Env }>) {
   const scope = scopeByKhuVuc(c);
   const params = readParams(c);
   // "-ghi-nhan": doi moc tinh tu ngay_chot sang ngay_ghi_nhan (2026-12-05, v1.726) - khoa moi de khong tra so cache cu.
-  const key = buildReportKey("bao-cao-vi-pham/diem-the-ghi-nhan", params, scope);
+  const key = buildReportKey("bao-cao-vi-pham/diem-the-ghi-nhan-v2", params, scope);
   return cachedReport(c.env.DB, key, ["cases", "vi_pham", "settings"], () => computeViPhamDiemThe(c.env.DB, params, scope));
 }
 
@@ -66,7 +66,7 @@ async function docDiemThe(c: Context<{ Bindings: Env }>) {
 async function docDanhSach(c: Context<{ Bindings: Env }>) {
   const scope = scopeByKhuVuc(c);
   const params = { ...readParams(c), trang_thai: c.req.query("trang_thai"), export: c.req.query("export") };
-  const key = buildReportKey("bao-cao-vi-pham/danh-sach", params, scope);
+  const key = buildReportKey("bao-cao-vi-pham/danh-sach-v2", params, scope);
   return cachedReport(c.env.DB, key, ["cases", "vi_pham", "vi_pham_giai_trinh", "settings"], () => computeViPhamDanhSach(c.env.DB, params, scope));
 }
 

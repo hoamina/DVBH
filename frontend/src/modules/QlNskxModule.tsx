@@ -429,7 +429,7 @@ function DanhSachNskx({
     { key: "id", header: "ID", sortKey: "id", filter: "text", render: (r) => <span className="font-mono text-[var(--ocean-600)] font-semibold">{r.id}</span> },
     { key: "khach_hang", header: tr("Khách hàng"), sortKey: "khach_hang", filter: "text", render: (r) => r.khach_hang ?? "—" },
     { key: "khu_vuc", header: tr("Khu vực"), sortKey: "khu_vuc", filter: "list", filterValueLabel: shortKhuVuc, render: (r) => shortKhuVuc(r.khu_vuc) },
-    { key: "ky_thuat_vien", header: "KTV", sortKey: "ky_thuat_vien", filter: "list", render: (r) => r.ktv_trien_khai ?? r.ky_thuat_vien ?? "—" },
+    { key: "ky_thuat_vien", header: "KTV", sortKey: "ky_thuat_vien", filter: "list", render: (r) => r.ky_thuat_vien ?? "—" }, // server tra san ten ghep "<KTV cap 2> [ma tram]" (v1.736)
     { key: "tiep_nhan", header: tr("Tiếp nhận"), sortKey: "tiep_nhan", filter: "date", render: (r) => fmtDateTime(r.thoi_gian_cskh_tiep_nhan) },
     cotSvip,
     { key: "ngay_mua", header: tr("Ngày mua"), sortKey: "ngay_mua", filter: "date", render: (r) => (r.ngay_mua ? fmtDate(r.ngay_mua) : "—") },

@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { layBangTenKtv, gopDongTheoKtv, tenKtvChuan } from "../lib/ktvTen";
+import { ktvHienThiSql } from "../lib/ktvHienThi";
 import type { Context } from "hono";
 import type { Env } from "../types";
 import { verifySessionMiddleware } from "../middleware/session";
@@ -54,10 +55,13 @@ export interface DashboardFiltersByKhuVuc {
 }
 
 export async function computeDashboardFiltersByKhuVuc(db: D1Database): Promise<DashboardFiltersByKhuVuc> {
-  const byKv = (col: string) =>
-    db
-      .prepare(`SELECT COALESCE(khu_vuc, '') AS kv, ${col} AS v FROM case_hieu_luc WHERE ${col} IS NOT NULL GROUP BY khu_vuc, ${col}`)
+  // ky_thuat_vien (v1.736): danh sach KTV = ten hien thi "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts) - khop bo loc server.
+  const byKv = (cot: string) => {
+    const col = cot === "ky_thuat_vien" ? ktvHienThiSql("") : cot;
+    return db
+      .prepare(`SELECT COALESCE(khu_vuc, '') AS kv, ${col} AS v FROM case_hieu_luc WHERE ${col} IS NOT NULL GROUP BY khu_vuc, 2`)
       .all<{ kv: string; v: string }>();
+  };
   const tinhHuyenRes = db
     .prepare(`SELECT COALESCE(khu_vuc, '') AS kv, tinh, quan_huyen FROM case_hieu_luc WHERE tinh IS NOT NULL AND quan_huyen IS NOT NULL GROUP BY khu_vuc, tinh, quan_huyen`)
     .all<{ kv: string; tinh: string; quan_huyen: string }>();
@@ -318,10 +322,11 @@ async function docPivotTho(c: Context<{ Bindings: Env }>, dimKey: string, dgLoc:
   if (isDefaultReportParams(params) && !params.dg_loc && !params.theo_tram) {
     const snap = await laySnap();
     const pivotByDim = snap?.payload.pivotByDim;
-    if (pivotByDim?.[dimKey]?.every((r) => "sla_ok_moi" in r) && (dimKey !== "ky_thuat_vien" || snap?.payload.pivotKtvTrienKhai)) return { rows: pivotByDim[dimKey] ?? [] };
+    if (pivotByDim?.[dimKey]?.every((r) => "sla_ok_moi" in r) && dimKey !== "ky_thuat_vien") return { rows: pivotByDim[dimKey] ?? [] };
   }
   // "v2" (2026-10-22): dim KTV doi sang KTV trien khai - bo envelope cache cu nhom theo tram. "v4" (2026-11-20): them cot SLA moi.
-  const key = buildReportKey("dashboard/pivot-v4", params, scope);
+  // "v5" (v1.736): dim KTV = "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts); so chot 08:00 cu khong dung cho dim KTV nua.
+  const key = buildReportKey("dashboard/pivot-v5", params, scope);
   return cachedReport(c.env.DB, key, ["cases"], () => computeDashboardPivot(c.env.DB, params, scope));
 }
 

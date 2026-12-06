@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import type { Env } from "../types";
 import { scopeByKhuVuc, khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { nhomCaExpr } from "./phanLoaiCa";
+import { ktvHienThiSql } from "./ktvHienThi";
 
 export const QLDVBH_FILTER_VALUE = "__QLDVBH__";
 export const CURRENT_MONTH_VALUE = "CURRENT";
@@ -184,7 +185,9 @@ export function dimGroupExpr(dimColRaw: string, prefix = "c."): string {
   if (dimColRaw === "tinh") return `(${cot("tinh")} || char(31) || ${cot("tinh_moi")})`;
   // "khu_vuc_ktv" (Báo cáo tháng v1.694, chi survey.ts SURVEY_REPORT_DIMS): khu vuc x KTV. Ca chua co KTV van giu (chuoi rong) de cong
   // theo khu vuc = dung nhom theo khu vuc; khu_vuc NULL -> ca bieu thuc NULL -> bi loai giong dim khu_vuc.
-  if (dimColRaw === "khu_vuc_ktv") return `(${prefix}khu_vuc || char(31) || COALESCE(${prefix}ky_thuat_vien, ''))`;
+  if (dimColRaw === "khu_vuc_ktv") return `(${prefix}khu_vuc || char(31) || COALESCE(${ktvHienThiSql(prefix)}, ''))`;
+  // "ky_thuat_vien" (v1.736): KTV hien thi - ca co KTV cap 2 nhom theo "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts).
+  if (dimColRaw === "ky_thuat_vien") return ktvHienThiSql(prefix);
   // "nhom_ca" / "khu_vuc_nhom_ca" (2026-12-05, chi survey.ts SURVEY_REPORT_DIMS): nhom ca B2B / ĐMX / KRF / Nước khác - luat chung lib/phanLoaiCa.ts.
   if (dimColRaw === "nhom_ca") return nhomCaExpr(prefix);
   if (dimColRaw === "khu_vuc_nhom_ca") return `(${prefix}khu_vuc || char(31) || ${nhomCaExpr(prefix)})`;

@@ -10,6 +10,7 @@
  * cu cung duoc gop dung. Chuoi khong co "(ma)" (vd KTV PH "Ten (email)") giu nguyen, chi chuan hoa NFC.
  */
 import { extractMaKtv } from "./ktvCode";
+import { tachHauToTram } from "./ktvHienThi";
 import { nowVN } from "./vnTime";
 
 export type BangTenKtv = Map<string, string>;
@@ -51,8 +52,10 @@ export async function layBangTenKtvKemPhienBan(db: D1Database): Promise<{ bang: 
 /** Ten hien thi chuan cua 1 chuoi KTV: co "(ma)" va ma co trong bang -> ten moi nhat; khong thi giu chuoi (chuan hoa NFC). */
 export function tenKtvChuan<T extends string | null | undefined>(bang: BangTenKtv, ten: T): T {
   if (ten === null || ten === undefined || ten === "") return ten;
-  const ma = extractMaKtv(ten);
-  return ((ma && bang.get(ma)) || chuanHoaChuoi(ten)) as T;
+  // Ten ghep "KTV cap 2 [ma tram]" (lib/ktvHienThi.ts, v1.736): doi phan dau ve ten moi nhat, GIU hau to tram.
+  const { goc, hauTo } = tachHauToTram(chuanHoaChuoi(ten));
+  const ma = extractMaKtv(goc);
+  return (((ma && bang.get(ma)) || goc) + hauTo) as T;
 }
 
 /** Doi ten cac cot KTV cua tung dong roi gop cac dong trung khoa (cac cot KTV + cac cot "khoaThem"): cot so cong don, cot khac lay
@@ -90,14 +93,18 @@ export function ktvLocClause(cot: string, giaTri: string): { sql: string; binds:
   const dk: string[] = [];
   const binds: unknown[] = [];
   for (const g of ds) {
-    const ma = extractMaKtv(g);
+    // Ten ghep "KTV cap 2 [ma tram]" (lib/ktvHienThi.ts): khop them dung hau to tram; ten khong hau to -> loai dong co hau to
+    // (cung 1 KTV dung ten rieng va duoi 1 tram la 2 dong khac nhau tren bao cao).
+    const { goc, hauTo } = tachHauToTram(g.normalize("NFC"));
+    const ma = extractMaKtv(goc);
     if (!ma) {
       dk.push(`${cot} = ?`);
       binds.push(g);
       continue;
     }
     const tienTo = `(${ma})`;
-    dk.push(`${cot} = ? OR substr(${cot}, 1, ?) = ?`);
+    const duoi = hauTo ? `substr(${cot}, -${hauTo.length}) = '${hauTo.replace(/'/g, "''")}'` : `substr(${cot}, -1) <> ']'`;
+    dk.push(`(${cot} = ? OR (substr(${cot}, 1, ?) = ? AND ${duoi}))`);
     binds.push(g, tienTo.length, tienTo);
   }
   return { sql: ` AND (${dk.join(" OR ")})`, binds };

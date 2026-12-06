@@ -31,6 +31,7 @@ import { nowVN } from "../lib/vnTime";
 import { bumpVersions, versionTagStatement, type DataDomain } from "../lib/dataVersions";
 import { HAN_BH_TU_NGAY, tinhHanBaoHanh, trangThaiBhCuoi } from "../lib/hanBaoHanh";
 import { keoDonHoaDon, LoiKeoHoaDon } from "../lib/hoaDonLk";
+import { ktvHienThiSql } from "../lib/ktvHienThi";
 
 type C = Context<{ Bindings: Env }>;
 const r = new Hono<{ Bindings: Env }>();
@@ -138,7 +139,7 @@ r.get("/ca/:id", async (c) => {
   const [caKq, hdBh, don, log] = await db.batch([
     // Cột tóm tắt cho form "sửa nhanh" trong bảng của module (2026-11-16) - chi tiết ca vẫn đọc ở CaseDetail.
     db.prepare(
-      `SELECT c.id, c.khu_vuc, c.khach_hang, c.ky_thuat_vien, c.tien_do_hoan_thanh, c.thoi_gian_cskh_tiep_nhan, c.thoi_gian_hoan_thanh, c.ngay_mua, c.ngay_san_xuat,
+      `SELECT c.id, c.khu_vuc, c.khach_hang, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.tien_do_hoan_thanh, c.thoi_gian_cskh_tiep_nhan, c.thoi_gian_hoan_thanh, c.ngay_mua, c.ngay_san_xuat,
               c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu, s.dt_san_pham_crm, s.dt_linh_kien_crm, s.dt_dich_vu_crm,
               s.sua_at AS dt_sua_at, s.sua_by AS dt_sua_by, s.ly_do AS dt_sua_ly_do
        FROM case_dvbh c LEFT JOIN case_dt_sua s ON s.case_id = c.id WHERE c.id = ?`,
@@ -266,7 +267,7 @@ r.get("/doanh-thu", async (c) => {
   if (et.khongDoi) return tra304(c, et.etag);
   const sc = khuVucWhereClause(scopeByKhuVuc(c), "c.khu_vuc");
   const { results } = await c.env.DB.prepare(
-    `SELECT c.id, c.khach_hang, c.khu_vuc, c.ky_thuat_vien, c.hang, c.loai_yeu_cau, c.tien_do_hoan_thanh,
+    `SELECT c.id, c.khach_hang, c.khu_vuc, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.hang, c.loai_yeu_cau, c.tien_do_hoan_thanh,
             c.thoi_gian_cskh_tiep_nhan, c.thoi_gian_hoan_thanh,
             c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu, s.dt_san_pham_crm, s.dt_linh_kien_crm, s.dt_dich_vu_crm,
             s.sua_at AS dt_sua_at, s.sua_by AS dt_sua_by, s.ly_do AS dt_sua_ly_do,
@@ -295,7 +296,7 @@ r.get("/hoa-don", async (c) => {
     db.prepare(
       `SELECT d.don_id, d.case_id, d.ma_ca_tren_don, d.ma_lada, d.pxk_id, d.ma_misa, d.chot_ke_toan_luc, d.trang_thai_pxk, d.trang_thai_don,
               d.da_huy, d.yeu_cau_hoa_don, d.ma_lk, d.ten_lk, d.so_luong, d.loai_de_xuat, d.nguoi_nhan_hang, d.dong_bo_luc,
-              c.khach_hang, c.khu_vuc, c.ky_thuat_vien, c.thoi_gian_hoan_thanh,
+              c.khach_hang, c.khu_vuc, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.thoi_gian_hoan_thanh,
               c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu, h.xuat_hoa_don AS hd_tay, h.hd_sua_by, h.hd_sua_at
        FROM don_hoa_don_lk d INDEXED BY idx_don_hd_lk_chot
        LEFT JOIN case_dvbh c ON c.id = d.case_id
@@ -305,7 +306,7 @@ r.get("/hoa-don", async (c) => {
     ).bind(k.tu, k.den, ...sc.binds),
     db.prepare(
       `SELECT h.case_id, h.xuat_hoa_don AS hd_tay, h.hd_sua_by, h.hd_sua_at, h.ghi_chu,
-              c.khach_hang, c.khu_vuc, c.ky_thuat_vien, c.thoi_gian_hoan_thanh, c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu
+              c.khach_hang, c.khu_vuc, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.thoi_gian_hoan_thanh, c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu
        FROM case_hd_bh h INDEXED BY idx_case_hd_bh_hd CROSS JOIN case_dvbh c ON c.id = h.case_id
        WHERE h.xuat_hoa_don IS NOT NULL AND h.hd_sua_at >= ? AND h.hd_sua_at < ?
          AND NOT EXISTS (SELECT 1 FROM don_hoa_don_lk d WHERE d.case_id = h.case_id)${sc.sql}
@@ -340,7 +341,7 @@ r.get("/bao-hanh", async (c) => {
   if (et.khongDoi) return tra304(c, et.etag);
   const sc = khuVucWhereClause(scopeByKhuVuc(c), "c.khu_vuc");
   const { results } = await c.env.DB.prepare(
-    `SELECT c.id, c.khu_vuc, c.ky_thuat_vien, c.hang, c.san_pham_bao_hanh, c.loai_yeu_cau, c.hinh_thuc_bao_hanh,
+    `SELECT c.id, c.khu_vuc, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.hang, c.san_pham_bao_hanh, c.loai_yeu_cau, c.hinh_thuc_bao_hanh,
             c.thoi_gian_cskh_tiep_nhan, c.ngay_mua, c.ngay_san_xuat,
             h.con_bao_hanh AS bh_tay, h.bh_sua_by, h.bh_sua_at, h.ghi_chu,
             (SELECT COALESCE(u.ten, u.email) FROM users u WHERE u.email = h.bh_sua_by) AS bh_sua_ten

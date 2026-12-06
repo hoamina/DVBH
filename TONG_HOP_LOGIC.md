@@ -42,6 +42,15 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
   thì nhận true từ import; rỗng = false.
 - Cột "TBP" của file = Khu vực. Link ảnh tách thành mảng URL lúc import (≤ 30 ảnh / ca).
 - Ca huỷ (`huy_bo_at`) bị loại ở mọi nơi qua VIEW `case_hieu_luc`. Báo cáo KTV gom theo MÃ KTV, hiện tên mới nhất.
+- **Tên KTV hiển thị của ca (v1.736, `lib/ktvHienThi.ts`)**: ca có KTV cấp 2 (`ktv_trien_khai`, Odoo) khác trạm / tài khoản nhận ca (`ky_thuat_vien`,
+  khác mã) → tên = "<tên chuẩn KTV cấp 2> [<mã trong ngoặc của trạm>]", vd "(hieutx.vthcm) VT Trạm DV Hồ Chí Minh-Trương Xuân Hiếu [bhptdv.mn]"
+  (trạm không có mã → cả tên trạm trong ngoặc vuông). Tên chuẩn KTV cấp 2: mã "(ma)" đầu chuỗi; không có thì tra email "(…@…)" cuối chuỗi qua
+  danh bạ KTV (`ktv_lien_he.gmail`) → tên mới nhất của mã; không ra mã thì bỏ phần email. Áp cho MỌI ca như vậy (cả tài khoản nhận ca B2B,
+  Trung tâm BH, KTV PH…), ở mọi chỗ hiện tên KTV của ca VÀ mọi báo cáo gom theo KTV (Tổng quát, doanh thu, khảo sát, vi phạm, ca lặp, tồn KTV,
+  tuổi tồn, lý do giải trình, QL NSKX, báo cáo tháng hẹn 120', App Mục tiêu `ktv_chu_dong`, cột KTV Google Sheet đối tác / danh sách tồn đối tác):
+  1 dòng trạm tách thành nhiều dòng KTV, tổng không đổi. Bộ lọc KTV lọc theo tên này. Chỉ đổi lúc hiển thị / gom số — dữ liệu import giữ nguyên.
+  KHÔNG áp: loại trừ khảo sát (vẫn theo mã trạm), phân quyền / API tra cứu ca cho app khác (`/case-lookup`, `/cases`, `thong-ke-ktv`), dữ liệu đẩy
+  sang hệ thống vi phạm, mẫu tính lương.
 
 ## 4. Ca tồn & giải trình
 

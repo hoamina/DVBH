@@ -52,6 +52,7 @@ import { fetchSuaChuaTimeline, donBhNhanHang } from "../lib/suaChuaTimeline";
 import { fetchMailTimeline, postDoiTraAction, type DoiTraAction } from "../lib/mailTimeline";
 import { getTonKtvMonth } from "../lib/tonKtvSnapshot";
 import { gopDongTheoKtv, ktvLocClause, layBangTenKtv, tenKtvChuan } from "../lib/ktvTen";
+import { ganKtvHienThi, ktvHienThiSql } from "../lib/ktvHienThi";
 import { fetchLadaDon } from "../lib/etxGiaiTrinhSync";
 
 const cases = new Hono<{ Bindings: Env }>();
@@ -162,7 +163,7 @@ function sharedReportFiltersFromParams(params: Record<string, string | undefined
   }
   if (params.ky_thuat_vien) {
     // Khop moi ten cua cung ma KTV (ten cu + ten moi) - lib/ktvTen.ts.
-    const ktvLoc = ktvLocClause(`${prefix}ky_thuat_vien`, params.ky_thuat_vien);
+    const ktvLoc = ktvLocClause(ktvHienThiSql(prefix), params.ky_thuat_vien);
     sql += ktvLoc.sql;
     binds.push(...ktvLoc.binds);
   }
@@ -513,7 +514,7 @@ cases.get("/", async (c) => {
   const khuVucClause = frozenPerKhuVuc ? noClause : khuVucAdHocClause("c.khu_vuc", khuVucFilter);
   const ageClause = ageFilterClause(c.req.query("tuoi_tu"), c.req.query("tuoi_den"));
   const ktv = c.req.query("ky_thuat_vien");
-  const ktvClause: { sql: string; binds: unknown[] } = ktv ? ktvLocClause("c.ky_thuat_vien", ktv) : { sql: "", binds: [] };
+  const ktvClause: { sql: string; binds: unknown[] } = ktv ? ktvLocClause(ktvHienThiSql("c."), ktv) : { sql: "", binds: [] };
   const exclusionClause = frozenPerKhuVuc ? noClause : khuVucReportExclusionClause("c.khu_vuc");
   const extraFilter = khuVucClause.sql + ageClause.sql + dimClause.sql + sharedClause.sql + idClause.sql + ktvClause.sql + exclusionClause.sql;
   // D1 gioi han 100 bind parameters/cau. Snapshot toan he thong co the co hang tram ID, nen
@@ -694,7 +695,7 @@ cases.get("/", async (c) => {
   const SORT_EXPR: Record<string, string> = {
     id: "c.id",
     khach_hang: "c.khach_hang",
-    ky_thuat_vien: "c.ky_thuat_vien",
+    ky_thuat_vien: ktvHienThiSql("c."),
     khu_vuc: "c.khu_vuc",
     thoi_gian_cskh_tiep_nhan: "c.thoi_gian_cskh_tiep_nhan",
     ngay_import: "c.ngay_import",
@@ -753,7 +754,11 @@ cases.get("/", async (c) => {
     const dlTheoId = new Map(dl.map(({ case_id, ...r }) => [String(case_id), r]));
     // Gui bao hanh theo ca + so LK Odoo bao gui BH + han BH sua tay (lib/guiBhCa.ts, 2026-11-18) - so tho, frontend tinh nhan / so ngay.
     const bh = await layGuiBhTheoCa(c.env.DB, dong.map((r) => String(r.id)));
-    const gop = dong.map((r) => ({ ...(theoId.get(String(r.id)) ?? {}), ...(dlTheoId.get(String(r.id)) ?? {}), ...(bh.get(String(r.id)) ?? {}), ...r }));
+    // v1.736: kem "ktv_hien_thi" = "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts).
+    const gop: Record<string, unknown>[] = await ganKtvHienThi(
+      c.env.DB,
+      dong.map((r) => ({ ...(theoId.get(String(r.id)) ?? {}), ...(dlTheoId.get(String(r.id)) ?? {}), ...(bh.get(String(r.id)) ?? {}), ...r })),
+    );
     // 4 cot PO theo mien cua ca (lib/poHangVeMien.ts, 2026-11-14) - cung bang voi loc/sap xep COT_LOC, doc theo ma LK cua trang.
     const maLks = [...new Set(gop.map((r) => r.last_ma_linh_kien_thieu).filter((v): v is string => typeof v === "string" && v !== ""))];
     if (!maLks.length) return gop;
@@ -902,7 +907,7 @@ cases.get("/search", async (c) => {
   // loc san boi id/seri_san_pham (index seek) - khong dang ke thay doi chi phi doc so voi truoc.
   const { results } = await c.env.DB.prepare(
     `SELECT c.id, c.khach_hang, c.khu_vuc, c.thoi_gian_cskh_tiep_nhan, c.thoi_gian_hoan_thanh, c.tien_do_hoan_thanh,
-            c.ky_thuat_vien, c.cach_thuc_xu_ly, c.link_crm,
+            ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.cach_thuc_xu_ly, c.link_crm,
             (c.ca_lap_prior_ht IS NOT NULL AND c.huy_bo_at IS NULL
              AND (julianday(c.thoi_gian_hoan_thanh) - julianday(c.ca_lap_prior_ht)) <= ${NGUONG_NGAY_LAP}
              AND gl.chot_danh_gia_lap IS NULL) as can_giai_trinh_lap
@@ -1161,7 +1166,7 @@ cases.get("/giai-trinh-ly-do-thang", async (c) => {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(thang)) return c.json({ error: "INVALID_MONTH" }, 400);
   const scope = scopeByKhuVuc(c);
   const areaParam = c.req.query("khu_vuc");
-  const key = buildReportKey("cases/giai-trinh-ly-do-thang-v2", { thang, khu_vuc: areaParam }, scope);
+  const key = buildReportKey("cases/giai-trinh-ly-do-thang-v3", { thang, khu_vuc: areaParam }, scope);
   return c.json(await cachedReport(c.env.DB, key, ["cases", "giai_trinh"], async () => {
     return computeExplanationReasons(c.env.DB, thang, scope, areaParam);
   }).then(async (kq) => {
@@ -1292,7 +1297,7 @@ cases.get("/giai-trinh-chi-tiet-ngay", async (c) => {
       .all<{ case_id: string; ngay_giai_trinh: string; nguoi_giai_trinh: string; ten_nguoi: string | null; ly_do_cham: string | null; noi_dung: string | null }>(),
     db
       .prepare(
-        `SELECT CAST(id AS TEXT) AS id, khach_hang, ky_thuat_vien, hang, nhom_san_pham, tien_do_hoan_thanh, thoi_gian_cskh_tiep_nhan
+        `SELECT CAST(id AS TEXT) AS id, khach_hang, ${ktvHienThiSql("")} AS ky_thuat_vien, hang, nhom_san_pham, tien_do_hoan_thanh, thoi_gian_cskh_tiep_nhan
          FROM case_dvbh WHERE id IN (SELECT value FROM json_each(?))`,
       )
       .bind(json)
@@ -1759,7 +1764,7 @@ cases.get("/huy-bo/ids", async (c) => {
 cases.get("/huy-bo", requireRole("Admin"), async (c) => {
   const idFilter = (c.req.query("id") ?? "").trim();
   const { results } = await c.env.DB.prepare(
-    `SELECT id, khach_hang, khu_vuc, ky_thuat_vien, tien_do_hoan_thanh, thoi_gian_hoan_thanh, huy_bo_at, huy_bo_by, huy_bo_ly_do
+    `SELECT id, khach_hang, khu_vuc, ${ktvHienThiSql("")} AS ky_thuat_vien, tien_do_hoan_thanh, thoi_gian_hoan_thanh, huy_bo_at, huy_bo_by, huy_bo_ly_do
      FROM case_dvbh WHERE huy_bo_at IS NOT NULL${idFilter ? " AND (id LIKE ? OR seri_san_pham LIKE ?)" : ""}
      ORDER BY huy_bo_at DESC LIMIT 2000`,
   )
@@ -1817,7 +1822,7 @@ cases.get("/:id", async (c) => {
   const [caseKq, giaiTrinhLog, ketQuaGoi, viPham, viPhamGiaiTrinh, viPhamPushLog, napGas, bienBanHop, donBaoHanhOdoo, chuyenCapLog, lada, moRongKq] = ketQuaLo;
   const caseGoc = (caseKq.results[0] as Record<string, unknown> | undefined) ?? null;
   const { case_id: _moRongId, hash_mo_rong: _moRongHash, updated_at: _moRongAt, ...moRong } = (moRongKq.results[0] as Record<string, unknown> | undefined) ?? {};
-  const caseRow = caseGoc ? { ...caseGoc, ...moRong } : null;
+  const caseRow = caseGoc ? (await ganKtvHienThi(db, [{ ...caseGoc, ...moRong }]))[0] : null;
   if (!caseRow) return c.json({ error: "NOT_FOUND" }, 404);
 
   const scope = scopeByKhuVuc(c);

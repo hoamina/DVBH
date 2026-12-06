@@ -24,6 +24,7 @@ import { QLDVBH_FILTER_VALUE } from "../constants";
 import { useLocalStorageState } from "../hooks/useLocalStorageState";
 import { IdSerialSearchInput } from "../components/IdSerialSearchInput";
 import { tr } from "../i18n/tr";
+import { ktvHienThi } from "../lib/ktvHienThi";
 
 const PAGE_SIZE = 20;
 
@@ -153,7 +154,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
     { key: "khach_hang", header: tr("Khách hàng"), render: (r) => r.khach_hang ?? "—" },
     { key: "hang", header: tr("Hãng"), render: (r) => r.hang ?? "—" },
     { key: "nhom_san_pham", header: "Model", render: (r) => r.nhom_san_pham ?? "—" },
-    { key: "ky_thuat_vien", header: "KTV", render: (r) => <KtvNameWithPhone kyThuatVien={r.ky_thuat_vien} canEdit={!!role && KTV_PHONE_EDIT_ROLES.includes(role)} /> },
+    { key: "ky_thuat_vien", header: "KTV", render: (r) => <KtvNameWithPhone kyThuatVien={ktvHienThi(r)} canEdit={!!role && KTV_PHONE_EDIT_ROLES.includes(role)} /> },
     {
       key: "trang_thai",
       header: tr("Trạng thái"),

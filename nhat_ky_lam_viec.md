@@ -7516,3 +7516,18 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: `routes/mucTieu.ts` so khoá sau khi `trim()` cả khoá gửi lên lẫn secret. App Khiếu nại cùng sửa (v1.103).
 - Deploy từ bản sao sạch (git worktree) vì thư mục chính đang có phần việc dở chưa commit của phiên đổi tên trạm có KTV cấp 2.
 - **Đã lên bản thật** 06/12/2026 · v1.735 · commit `0777340`; `npm run deploy:smarttrade` từ worktree sạch (Version ID 7bf94af0). App Khiếu nại v1.103 commit `ee20b0b` (Version ID 2e201448). Kiểm thật: thiếu khoá → 401 cả 2 cổng.
+
+## 2026-12-06 — v1.736: Tên trạm có KTV cấp 2 → "KTV [mã trạm]"
+
+- Yêu cầu (nguyên văn): "các trạm có ktv cấp 2 => trên hệ thống đổi tên trạm thành ktv + trạm ví dụ: Trạm: "(bhptdv.mn) Trạm Hồ Chí Minh - BH PTDV Miền Nam"
+  có ktv triển khai "(hieutx.vthcm) VT Trạm DV Hồ Chí Minh-Trương Xuân Hiếu" => "(hieutx.vthcm) VT Trạm DV Hồ Chí Minh-Trương Xuân Hiếu [bhptdv.mn]"".
+  Chốt phạm vi: "1. b / 2. b" (mọi ca có KTV triển khai khác trạm; cả hiển thị lẫn báo cáo gom theo trạm).
+- Đã làm: biểu thức SQL dùng chung `ktvHienThiSql()` (`backend/src/lib/ktvHienThi.ts`). `ktv_trien_khai` Odoo dạng "Tên (email)" thường không có "(mã)" →
+  tra mã qua email trong danh bạ KTV (index mới migration 0192) rồi lấy tên mới nhất của mã. Thay vào: Tổng quát pivot KTV, doanh thu KTV, khảo sát
+  (danh sách, báo cáo theo KTV / khu vực × KTV, lọc KTV), vi phạm (bảng xếp hạng, báo cáo vi phạm), ca lặp, tồn KTV + tuổi tồn (số chốt từ ngày mai),
+  lý do giải trình, QL NSKX, Quản lý tồn (cột / lọc / sắp xếp), báo cáo tháng hẹn 120' (file v2), App Mục tiêu `ktv_chu_dong`, Google Sheet + danh sách tồn
+  đối tác, sửa doanh thu, tranh chấp, popup tìm ca, chi tiết ca, danh sách nguyên dòng (trường `ktv_hien_thi`). `tenKtvChuan` / `ktvLocClause` giữ hậu tố
+  " [mã trạm]". Đổi khoá cache các báo cáo liên quan (pivot-v5, revenue rv4, survey v10, vi-phạm, ca-lặp, báo cáo tháng…) để số mới có hiệu lực ngay.
+- Không đụng: loại trừ khảo sát (theo mã trạm), `/case-lookup`, `/cases`, `thong-ke-ktv`, dữ liệu đẩy hệ vi phạm, mẫu tính lương, dữ liệu import.
+- Kiểm thử: typecheck backend + frontend, `npm run build`; chạy biểu thức trên D1 thật (SELECT, ca T12): ca anh Hiếu ra đúng
+  "(hieutx.vthcm) VT Trạm DV Hồ Chí Minh-Trương Xuân Hiếu [bhptdv.mn]".

@@ -14,6 +14,7 @@ import { CASE_TRANH_CHAP_STATUS_EXPR, LATEST_TIEN_TRINH_ID_OF_CASE, TRANH_CHAP_T
 import { diaGioiLoc } from "./filterParams";
 import { MIEN_CA_SQL } from "./poHangVeMien";
 import { GUI_BH_SO_LK_EXPR, GUI_BH_TON_NGAY_EXPR, GUI_BH_TRANG_THAI_EXPR, HAN_BH_EXPR, SO_LK_ODOO_BH_EXPR } from "./guiBhCa";
+import { ktvHienThiSql } from "./ktvHienThi";
 
 export const GIA_TRI_TRONG = "__TRONG__";
 
@@ -31,7 +32,7 @@ export const TUOI_TC_EXPR = `(CASE WHEN ${CASE_TRANH_CHAP_STATUS_EXPR} NOT IN ('
 export const COT_LOC: Record<string, { expr: string; kieu: Kieu }> = {
   id: { expr: "c.id", kieu: "text" },
   khach_hang: { expr: "c.khach_hang", kieu: "text" },
-  ky_thuat_vien: { expr: "c.ky_thuat_vien", kieu: "list" },
+  ky_thuat_vien: { expr: ktvHienThiSql("c."), kieu: "list" }, // v1.736: "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts)
   tiep_nhan: { expr: "c.thoi_gian_cskh_tiep_nhan", kieu: "date" },
   du_kien: { expr: "lg.ngay_du_kien_hoan_thanh", kieu: "date" },
   ly_do: { expr: "lg.ly_do_cham", kieu: "list" },

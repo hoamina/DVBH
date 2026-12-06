@@ -26,6 +26,7 @@ import { IdSerialSearchInput } from "../components/IdSerialSearchInput";
 import { usePersonDirectory, formatPersonDisplay } from "../lib/personDisplay";
 import { useDiaGioiLoc, gopBangTheoTinh, congDong, soSanhTen } from "../lib/diaGioi";
 import { tr } from "../i18n/tr";
+import { ktvHienThi } from "../lib/ktvHienThi";
 
 interface NapGasCase {
   id: string;
@@ -208,7 +209,7 @@ export function NapGasModule({ openCase }: { openCase: (id: string, tab?: string
   const columns: Column<NapGasCase>[] = [
     { key: "id", header: "ID", render: (c) => <span className="font-mono text-[var(--ocean-600)] font-semibold">{c.id}</span> },
     { key: "khach_hang", header: tr("Khách hàng"), render: (c) => c.khach_hang ?? "—" },
-    { key: "ky_thuat_vien", header: tr("Kỹ thuật viên"), render: (c) => <span className="text-xs">{c.ky_thuat_vien ?? "—"}</span> },
+    { key: "ky_thuat_vien", header: tr("Kỹ thuật viên"), render: (c) => <span className="text-xs">{ktvHienThi(c) ?? "—"}</span> },
     {
       key: "danh_gia_nap_gas",
       header: tr("Đánh giá nạp gas"),

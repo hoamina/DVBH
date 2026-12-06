@@ -1,5 +1,6 @@
 import { extractMaKtv } from "../lib/ktvCode";
 import { ktvLocClause } from "../lib/ktvTen";
+import { ktvHienThiSql, tachHauToTram } from "../lib/ktvHienThi";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { docViPhamFunnel, docViPhamLeaderboard } from "./viPham";
@@ -81,7 +82,7 @@ survey.get("/candidates", async (c) => {
   const quanHuyenSql = c.req.query("tinh") && c.req.query("quan_huyen") ? " AND c.quan_huyen = ?" : "";
   const quanHuyenBinds = c.req.query("tinh") && c.req.query("quan_huyen") ? [c.req.query("quan_huyen")] : [];
   const ktv = c.req.query("ky_thuat_vien");
-  const ktvLoc = ktv ? ktvLocClause("c.ky_thuat_vien", ktv) : { sql: "", binds: [] as unknown[] };
+  const ktvLoc = ktv ? ktvLocClause(ktvHienThiSql("c."), ktv) : { sql: "", binds: [] as unknown[] };
   const ktvSql = ktvLoc.sql;
   const ktvBinds = ktvLoc.binds;
   const extraFilter = khuVucClause.sql + tinhClause.sql + quanHuyenSql + ktvSql;
@@ -95,7 +96,7 @@ survey.get("/candidates", async (c) => {
   // loaiTruExistsSql (lib/surveyConditions.ts).
   const [{ results }, { results: loaiTru }] = await c.env.DB.batch([
     c.env.DB.prepare(
-    `SELECT c.id, c.khach_hang, c.khu_vuc, c.assigned_to, c.mo_ta_loi, c.ky_thuat_vien, c.tinh, c.quan_huyen, c.seri_san_pham,
+    `SELECT c.id, c.khach_hang, c.khu_vuc, c.assigned_to, c.mo_ta_loi, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.ky_thuat_vien AS ky_thuat_vien_goc, c.tinh, c.quan_huyen, c.seri_san_pham,
             c.thoi_gian_cskh_tiep_nhan, c.thoi_gian_hen_xu_ly, c.thoi_gian_hoan_thanh, c.link_crm, c.noi_dung_xu_ly,
             CASE WHEN c.loi_120p = 1 AND NOT EXISTS (SELECT 1 FROM vi_pham v WHERE v.case_id = c.id AND v.loai_loi = 'Loi 120 phut') THEN 1 ELSE 0 END as need_loi_120p,
             CASE WHEN c.loi_qua_han_24h = 1 AND NOT EXISTS (SELECT 1 FROM vi_pham v WHERE v.case_id = c.id AND v.loai_loi = 'Hen qua 24h') THEN 1 ELSE 0 END as need_loi_qua_han_24h,
@@ -121,7 +122,7 @@ survey.get("/candidates", async (c) => {
   ]);
 
   const rows = (results as Record<string, unknown>[]).map((r) => {
-    const co = tinhCoLoaiTru(loaiTru as LoaiTruRow[], String(r.id), r.ky_thuat_vien as string | null, r.thoi_gian_cskh_tiep_nhan as string | null);
+    const co = tinhCoLoaiTru(loaiTru as LoaiTruRow[], String(r.id), r.ky_thuat_vien_goc as string | null, r.thoi_gian_cskh_tiep_nhan as string | null);
     return {
       ...r,
       loai_tru_120p: co("Loi 120 phut"),
@@ -152,7 +153,7 @@ survey.get("/call-history", async (c) => {
   const quanHuyenSql = c.req.query("tinh") && c.req.query("quan_huyen") ? " AND c.quan_huyen = ?" : "";
   const quanHuyenBinds = c.req.query("tinh") && c.req.query("quan_huyen") ? [c.req.query("quan_huyen")] : [];
   const ktv = c.req.query("ky_thuat_vien");
-  const ktvLoc = ktv ? ktvLocClause("c.ky_thuat_vien", ktv) : { sql: "", binds: [] as unknown[] };
+  const ktvLoc = ktv ? ktvLocClause(ktvHienThiSql("c."), ktv) : { sql: "", binds: [] as unknown[] };
   const ktvSql = ktvLoc.sql;
   const ktvBinds = ktvLoc.binds;
   const extraFilter = khuVucClause.sql + tinhClause.sql + quanHuyenSql + ktvSql;
@@ -161,7 +162,7 @@ survey.get("/call-history", async (c) => {
   const { results } = await c.env.DB.prepare(
     `SELECT k.id, k.case_id, k.loai_khao_sat, k.doi_tuong_lien_he, k.ket_qua_cuoc_goi, k.dien_giai, k.ghi_chu,
             k.ly_do_that_bai, k.can_goi_lai, k.nguoi_thuc_hien, k.ngay_gio_thuc_hien,
-            c.khach_hang, c.khu_vuc, c.tinh, c.quan_huyen, c.ky_thuat_vien, c.seri_san_pham
+            c.khach_hang, c.khu_vuc, c.tinh, c.quan_huyen, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.seri_san_pham
      FROM ket_qua_goi k
      INNER JOIN case_hieu_luc c ON c.id = k.case_id
      WHERE k.ngay_gio_thuc_hien >= ? AND k.ngay_gio_thuc_hien < ?${scopeClause.sql}${extraFilter}
@@ -222,7 +223,7 @@ survey.get("/", async (c) => {
   const quanHuyenSql = c.req.query("tinh") && c.req.query("quan_huyen") ? " AND c.quan_huyen = ?" : "";
   const quanHuyenBinds = c.req.query("tinh") && c.req.query("quan_huyen") ? [c.req.query("quan_huyen")] : [];
   const ktv = c.req.query("ky_thuat_vien");
-  const ktvLoc = ktv ? ktvLocClause("c.ky_thuat_vien", ktv) : { sql: "", binds: [] as unknown[] };
+  const ktvLoc = ktv ? ktvLocClause(ktvHienThiSql("c."), ktv) : { sql: "", binds: [] as unknown[] };
   const ktvSql = ktvLoc.sql;
   const ktvBinds = ktvLoc.binds;
   // "ngay_tu"/"ngay_den" (CHOT 2026-09-04): loc theo v.ngay_ghi_nhan NGAY TRONG SQL, khong con loc
@@ -313,7 +314,7 @@ survey.get("/", async (c) => {
     // chon quet gan het case_dvbh thay vi vi_pham truoc (xac nhan qua EXPLAIN QUERY PLAN production -
     // ~110-120K rows_read cho 200 dong tra ve). CROSS JOIN ep quet v truoc, tra c theo PK sau.
     const query = `
-      SELECT v.*, c.khach_hang, c.khu_vuc, c.ky_thuat_vien, c.seri_san_pham${giaiTrinhCols}
+      SELECT v.*, c.khach_hang, c.khu_vuc, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.seri_san_pham${giaiTrinhCols}
       FROM vi_pham v CROSS JOIN case_hieu_luc c ON c.id = v.case_id
       WHERE v.ket_qua_cap_1 IS NOT NULL AND v.ket_qua_cap_1 != 'Khong loi' AND v.chot_bo_cap_2 IS NULL${scopeClause.sql}${extraFilter}
       ORDER BY v.ngay_ghi_nhan DESC
@@ -327,7 +328,7 @@ survey.get("/", async (c) => {
   if (tab === "da-xu-ly") {
     // CROSS JOIN ... ON - xem chu thich o nhanh "cho-qc" ben tren, cung 1 ly do/fix.
     const query = `
-      SELECT v.*, c.khach_hang, c.khu_vuc, c.ky_thuat_vien, c.seri_san_pham${giaiTrinhCols}
+      SELECT v.*, c.khach_hang, c.khu_vuc, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.seri_san_pham${giaiTrinhCols}
       FROM vi_pham v CROSS JOIN case_hieu_luc c ON c.id = v.case_id
       WHERE (v.ket_qua_cap_1 = 'Khong loi' OR v.chot_bo_cap_2 IS NOT NULL)${scopeClause.sql}${extraFilter}
       ORDER BY v.ngay_ghi_nhan DESC
@@ -345,7 +346,7 @@ survey.get("/", async (c) => {
     // ket luan "Khong loi" lan da chot - tab nay tach rieng de xem lai giai trinh KTV/Giam sat song
     // song voi ket qua QC da chot, khong lan voi ca "khong loi").
     const query = `
-      SELECT v.*, c.khach_hang, c.khu_vuc, c.ky_thuat_vien, c.seri_san_pham${giaiTrinhCols}
+      SELECT v.*, c.khach_hang, c.khu_vuc, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.seri_san_pham${giaiTrinhCols}
       FROM vi_pham v CROSS JOIN case_hieu_luc c ON c.id = v.case_id
       WHERE v.chot_bo_cap_2 = 1${scopeClause.sql}${extraFilter}
       ORDER BY v.ngay_chot DESC
@@ -699,7 +700,7 @@ export async function computeSurveyKhuVucReport(db: D1Database, params: SurveyKh
   // huyen, vd "Thanh pho" o nhieu tinh khac nhau).
   const quanHuyenSql = params.tinh && params.quan_huyen ? " AND c.quan_huyen = ?" : "";
   const quanHuyenBinds = params.tinh && params.quan_huyen ? [params.quan_huyen] : [];
-  const ktvLoc = params.ky_thuat_vien ? ktvLocClause("c.ky_thuat_vien", params.ky_thuat_vien) : { sql: "", binds: [] as unknown[] };
+  const ktvLoc = params.ky_thuat_vien ? ktvLocClause(ktvHienThiSql("c."), params.ky_thuat_vien) : { sql: "", binds: [] as unknown[] };
   const ktvSql = ktvLoc.sql;
   const ktvBinds = ktvLoc.binds;
   const extraClause = extraDimFiltersFromParams(params);
@@ -1090,7 +1091,9 @@ export async function computeSurveyKhuVucReport(db: D1Database, params: SurveyKh
     const fmt = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
     for (const row of map.values()) {
       if (laKtvDim) {
-        const e = ltByMa.get(extractMaKtv(ktvCuaNhom(row.nhom)) ?? "");
+        // Loai tru khop theo ma cua ky_thuat_vien goc (tram) - ten ghep "KTV cap 2 [ma tram]" (lib/ktvHienThi.ts) lay ma trong ngoac vuong.
+        const { goc, hauTo } = tachHauToTram(ktvCuaNhom(row.nhom));
+        const e = ltByMa.get(hauTo ? hauTo.slice(2, -1) : extractMaKtv(goc) ?? "");
         row.ktv_loai_tru = e ? [ktvCuaNhom(row.nhom)] : [];
         row.loai_tru = e ? `Đang loại trừ: ${[...e.loi].join(", ")} (đến ${fmt(e.den)})` : "";
       } else {
@@ -1130,7 +1133,7 @@ async function docSurveyBaoCao(c: Context<{ Bindings: Env }>) {
   // "bao-cao-khu-vuc-v7" (2026-09-27): them "da_goi_120p_hen_thanh_cong" + sua JOIN vi_pham (chi lay
   // dong moi nhat/case+loai_loi, tranh dem trung) - doi hau to key nhu lan "-v6" truoc.
   // "-v9" (2026-10-23): them cot KTV dang loai tru (doc khao_sat_loai_tru -> them domain khao_sat_loai_tru).
-  const key = buildReportKey("survey/bao-cao-khu-vuc-v9", params, scope);
+  const key = buildReportKey("survey/bao-cao-khu-vuc-v10", params, scope);
   return cachedReport(c.env.DB, key, [...SURVEY_REPORT_DOMAINS, "khao_sat_loai_tru"], () => computeSurveyKhuVucReport(c.env.DB, params, scope));
 }
 
@@ -1138,7 +1141,7 @@ async function docSurveyBaoCao(c: Context<{ Bindings: Env }>) {
  * thang (khong loc gi them) -> so trong file Excel khop 100% man hinh. dim = khu_vuc | ky_thuat_vien. */
 export function docSurveyBaoCaoThang(db: D1Database, dim: "khu_vuc" | "ky_thuat_vien" | "khu_vuc_ktv" | "khu_vuc_nhom_ca", thang: string, scope: string[] | null, khuVuc?: string) {
   const params: SurveyKhuVucParams = { dim, thang, khu_vuc: khuVuc };
-  const key = buildReportKey("survey/bao-cao-khu-vuc-v9", params, scope);
+  const key = buildReportKey("survey/bao-cao-khu-vuc-v10", params, scope);
   return cachedReport(db, key, [...SURVEY_REPORT_DOMAINS, "khao_sat_loai_tru"], () => computeSurveyKhuVucReport(db, params, scope));
 }
 

@@ -15,6 +15,7 @@
 import { khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { khuVucAdHocClause, khuVucReportExclusionClause, multiValueAdHocClause, nguonCrmClause } from "./filterParams";
 import { layBangTenKtv, gopDongTheoKtv, tenKtvChuan, ktvLocClause } from "./ktvTen";
+import { ktvHienThiSql } from "./ktvHienThi";
 
 // KHONG them gio "00:00:00" vao bound - xem giai thich chi tiet o monthBounds() trong cases.ts (ban
 // sao cuc bo, cung 1 ham nho da duoc lap lai o vi pham.ts/cases.ts theo dung tien le co san).
@@ -55,7 +56,7 @@ function buildCaseFilter(params: ViPhamBaoCaoParams, scope: string[] | null): { 
   const nhomKhClause = multiValueAdHocClause("c.nhom_kh", params.nhom_kh);
   const nguonCrm = nguonCrmClause(params.nguon_crm);
   // Loc KTV khop MOI ten cua cung ma (ten cu + ten moi sau doi ten tram) - lib/ktvTen.ts.
-  const ktvLoc = params.ky_thuat_vien ? ktvLocClause("c.ky_thuat_vien", params.ky_thuat_vien) : { sql: "", binds: [] };
+  const ktvLoc = params.ky_thuat_vien ? ktvLocClause(ktvHienThiSql("c."), params.ky_thuat_vien) : { sql: "", binds: [] };
   const ktvSql = ktvLoc.sql;
   const ktvBinds = ktvLoc.binds;
   return {
@@ -226,7 +227,7 @@ export interface ViPhamBaoCaoDaChieuRow {
 // that - xu ly rieng trong computeViPhamBaoCaoDaChieu ben duoi.
 const DA_CHIEU_DIMS: Record<string, string> = {
   khu_vuc: "c.khu_vuc",
-  ky_thuat_vien: "c.ky_thuat_vien",
+  ky_thuat_vien: ktvHienThiSql("c."), // v1.736: "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts)
   ket_qua_cap_1: "v.ket_qua_cap_1",
   nhom_kh: "c.nhom_kh",
 };
@@ -366,7 +367,7 @@ export async function computeViPhamDiemThe(db: D1Database, params: ViPhamBaoCaoP
   const { results } = await db
     .prepare(
       `SELECT ky_thuat_vien, MAX(khu_vuc) as khu_vuc, SUM(cnt) as so_vi_pham, SUM(diem) as tong_diem FROM (
-         SELECT c.ky_thuat_vien as ky_thuat_vien, c.khu_vuc as khu_vuc, 1 as cnt, ${DIEM_THE_EXPR} as diem
+         SELECT ${ktvHienThiSql("c.")} as ky_thuat_vien, c.khu_vuc as khu_vuc, 1 as cnt, ${DIEM_THE_EXPR} as diem
          FROM vi_pham v CROSS JOIN case_hieu_luc c ON c.id = v.case_id
          WHERE v.chot_bo_cap_2 = 1 AND c.ky_thuat_vien IS NOT NULL
            AND v.ngay_ghi_nhan >= ? AND v.ngay_ghi_nhan < ?${caseFilter.sql}
@@ -501,7 +502,7 @@ export async function computeViPhamDanhSach(db: D1Database, params: ViPhamBaoCao
   const { results } = await db
     .prepare(
       `SELECT * FROM (
-         SELECT 'case' as source, v.id as id, v.case_id as case_id, c.khu_vuc as khu_vuc, c.ky_thuat_vien as ky_thuat_vien, c.khach_hang as khach_hang,
+         SELECT 'case' as source, v.id as id, v.case_id as case_id, c.khu_vuc as khu_vuc, ${ktvHienThiSql("c.")} as ky_thuat_vien, c.khach_hang as khach_hang,
            COALESCE(v.loai_loi_chi_tiet, v.loai_loi) as loai_loi, v.ket_qua_cap_1 as ket_qua_cap_1, v.chot_bo_cap_2 as chot_bo_cap_2, ${DIEM_THE_EXPR} as diem_the,
            v.ghi_chu as ghi_chu, v.nguoi_ghi_nhan as nguoi_ghi_nhan, v.ngay_ghi_nhan as ngay_ghi_nhan, v.nguoi_chot as nguoi_chot, v.ngay_chot as ngay_chot${GIAI_TRINH_COLS}
          FROM vi_pham v CROSS JOIN case_hieu_luc c ON c.id = v.case_id

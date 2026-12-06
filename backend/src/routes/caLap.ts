@@ -15,6 +15,7 @@ import { eligibleClause } from "../lib/caLapEligible";
 import { refreshCaLapPrecompute, CA_LAP_SNAPSHOT_HASH_KEY } from "../lib/caLapRefresh";
 import { bumpVersions } from "../lib/dataVersions";
 import { cachedReport, buildReportKey } from "../lib/reportCache";
+import { ktvHienThiSql } from "../lib/ktvHienThi";
 import { nowVN } from "../lib/vnTime";
 
 const caLap = new Hono<{ Bindings: Env }>();
@@ -76,7 +77,8 @@ function monthBounds(thang: string): { start: string; end: string } {
 // SUA 2026-11-16: KHONG dung "SELECT *" trong CTE nua - migration 0170 dua case_dvbh len 99 cot, "*" + 3 cot tinh = 102 > gioi han
 // 100 cot/ket qua cua D1 -> MOI cau dung "lap" bao "too many columns in result set" (chot 08:00 Quan ly ton loi tu 15/11, module Ca
 // lap, badge). Chi lay dung cac cot cac cau doc qua "lap." dang dung; can them cot thi them vao day (danh sach dung ghepDuCotCa).
-const LAP_COT_CTE = "id, khu_vuc, doi_tac, quoc_gia, ky_thuat_vien, seri_san_pham, tinh, nhom_kh, thoi_gian_hoan_thanh, huy_bo_at";
+// v1.736: ky_thuat_vien cua CTE = KTV hien thi "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts) - bao cao ca lap theo KTV tach theo KTV cap 2.
+const LAP_COT_CTE = `id, khu_vuc, doi_tac, quoc_gia, ${ktvHienThiSql("")} AS ky_thuat_vien, seri_san_pham, tinh, nhom_kh, thoi_gian_hoan_thanh, huy_bo_at`;
 const CA_LAP_CTE_BODY = `
   lap AS (
     SELECT ${LAP_COT_CTE}, ca_lap_prior_id AS prior_id, ca_lap_prior_ht AS prior_ht,
@@ -392,10 +394,10 @@ async function computeCaLapBlockA(db: D1Database, ctx: CaLapQueryContext) {
   // ORDER BY lap_n van quyet dinh o day (Block A), Block B chi bo sung 2 cot con lai.
   const ktvQueryA = `
     WITH raSoatByKtv AS (
-      SELECT ky_thuat_vien, COUNT(*) as raSoat
+      SELECT ${ktvHienThiSql("")} AS ky_thuat_vien, COUNT(*) as raSoat
       FROM case_hieu_luc
       WHERE thoi_gian_hoan_thanh >= ? AND thoi_gian_hoan_thanh < ?${eligibleClause("", true)}${scopeClause.sql}${khuVucClause.sql}
-      GROUP BY ky_thuat_vien
+      GROUP BY 1
     ),
     ${CA_LAP_CTE_BODY},
     lapByKtvA AS (
@@ -543,8 +545,8 @@ async function computeCaLapBlockB(db: D1Database, ctx: CaLapQueryContext) {
 // COALESCE(...,0) cua cau SQL goc).
 export async function computeCaLapTongQuan(db: D1Database, params: CaLapTongQuanParams, scope: string[] | null) {
   const ctx = buildCaLapQueryContext(params, scope);
-  const keyA = buildReportKey("ca-lap/tong-quan-a", params, scope);
-  const keyB = buildReportKey("ca-lap/tong-quan-b", params, scope);
+  const keyA = buildReportKey("ca-lap/tong-quan-a-v2", params, scope);
+  const keyB = buildReportKey("ca-lap/tong-quan-b-v2", params, scope);
 
   const [blockA, blockB] = await Promise.all([
     // "settings" them 2026-08-29: Block A doc eligibleClause() (raSoatQuery/validQuery/khuVucQueryA/
@@ -685,7 +687,7 @@ export async function getCaLapDetection(db: D1Database, caseId: string) {
     // nguoi xem biet nhanh ca nao da duoc xu ly ma khong phai bam vao tung ca de kiem tra.
     db
       .prepare(
-        `SELECT c.id, c.thoi_gian_cskh_tiep_nhan, c.thoi_gian_hoan_thanh, c.ky_thuat_vien, c.tien_do_hoan_thanh, c.cach_thuc_xu_ly, c.link_crm, c.huy_bo_at,
+        `SELECT c.id, c.thoi_gian_cskh_tiep_nhan, c.thoi_gian_hoan_thanh, ${ktvHienThiSql("c.")} AS ky_thuat_vien, c.tien_do_hoan_thanh, c.cach_thuc_xu_ly, c.link_crm, c.huy_bo_at,
                 (c.ca_lap_prior_ht IS NOT NULL AND c.huy_bo_at IS NULL AND (julianday(c.thoi_gian_hoan_thanh) - julianday(c.ca_lap_prior_ht)) <= ${NGUONG_NGAY_LAP}) as eligible_for_eval,
                 gl.chot_danh_gia_lap, gl.qc_chot
          FROM case_hieu_luc c LEFT JOIN giai_trinh_lap gl ON gl.case_id = c.id

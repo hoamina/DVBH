@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { gopDongTheoKtv, ktvLocClause, layBangTenKtv } from "../lib/ktvTen";
+import { ktvHienThiSql } from "../lib/ktvHienThi";
 import type { Context } from "hono";
 import type { Env } from "../types";
 import { verifySessionMiddleware } from "../middleware/session";
@@ -125,7 +126,7 @@ export async function computeViPhamFunnel(db: D1Database, params: ViPhamFunnelPa
   const tinhClause = gopClause(dimAdHocClause("c.tinh", "tinh", params.tinh), diaGioiLoc(params.dg_loc));
   const quanHuyenSql = params.tinh && params.quan_huyen ? " AND c.quan_huyen = ?" : "";
   const quanHuyenBinds = params.tinh && params.quan_huyen ? [params.quan_huyen] : [];
-  const ktvLoc = params.ky_thuat_vien ? ktvLocClause("c.ky_thuat_vien", params.ky_thuat_vien) : { sql: "", binds: [] as unknown[] };
+  const ktvLoc = params.ky_thuat_vien ? ktvLocClause(ktvHienThiSql("c."), params.ky_thuat_vien) : { sql: "", binds: [] as unknown[] };
   const ktvSql = ktvLoc.sql;
   const ktvBinds = ktvLoc.binds;
   const extraClause = extraDimFiltersFromParams(params);
@@ -285,7 +286,7 @@ export async function docViPhamFunnel(c: Context<{ Bindings: Env }>) {
     ngay_goi_den: c.req.query("ngay_goi_den"),
     nguon_crm: c.req.query("nguon_crm"),
   };
-  const key = buildReportKey("vi-pham/funnel-v5", params, scope);
+  const key = buildReportKey("vi-pham/funnel-v6", params, scope);
   return cachedReport(c.env.DB, key, ["cases", "vi_pham", "ket_qua_goi"], () => computeViPhamFunnel(c.env.DB, params, scope));
 }
 
@@ -348,20 +349,27 @@ export async function computeViPhamLeaderboard(db: D1Database, params: ViPhamLea
     const scopeClauseC2 = { sql: scopeClauseC2Base.sql + exclusionC2.sql, binds: [...scopeClauseC2Base.binds, ...exclusionC2.binds] };
     // CROSS JOIN ... ON - xem chu thich day du o tren (drive tu vi_pham thay vi de planner tu chon
     // case_dvbh, ~9x it rows_read hon voi cung dieu kien loc).
-    const { results } = await db.prepare(
-      `SELECT c.ky_thuat_vien as nhom, COUNT(*) as so_vi_pham,
-         (SELECT COUNT(*) FROM case_hieu_luc c2 WHERE c2.ky_thuat_vien = c.ky_thuat_vien
-            AND c2.archived_at IS NULL AND c2.huy_bo_at IS NULL
-            AND c2.thoi_gian_cskh_tiep_nhan >= ? AND c2.thoi_gian_cskh_tiep_nhan < ?${scopeClauseC2.sql}) as tong_ca
-       FROM ${VI_PHAM_XAC_NHAN} v CROSS JOIN case_hieu_luc c ON c.id = v.case_id
-       WHERE c.ky_thuat_vien IS NOT NULL
-         AND c.thoi_gian_cskh_tiep_nhan >= ? AND c.thoi_gian_cskh_tiep_nhan < ?${scopeClauseC.sql}
-       GROUP BY c.ky_thuat_vien
-       ORDER BY so_vi_pham DESC
-       LIMIT 30`,
-    )
-      .bind(start, end, ...scopeClauseC2.binds, start, end, ...scopeClauseC.binds)
-      .all<{ nhom: string; so_vi_pham: number; tong_ca: number }>();
+    // v1.736: nhom theo KTV hien thi "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts). tong_ca tinh 1 lan GROUP BY tren ca trong thang
+    // (bieu thuc khong dung duoc index ky_thuat_vien nhu subquery tuong quan cu) roi ghep trong JS.
+    const [{ results: vp }, { results: tong }] = await db.batch([
+      db.prepare(
+        `SELECT ${ktvHienThiSql("c.")} as nhom, COUNT(*) as so_vi_pham
+         FROM ${VI_PHAM_XAC_NHAN} v CROSS JOIN case_hieu_luc c ON c.id = v.case_id
+         WHERE c.ky_thuat_vien IS NOT NULL
+           AND c.thoi_gian_cskh_tiep_nhan >= ? AND c.thoi_gian_cskh_tiep_nhan < ?${scopeClauseC.sql}
+         GROUP BY 1
+         ORDER BY so_vi_pham DESC
+         LIMIT 30`,
+      ).bind(start, end, ...scopeClauseC.binds),
+      db.prepare(
+        `SELECT ${ktvHienThiSql("c2.")} as nhom, COUNT(*) as tong_ca FROM case_hieu_luc c2
+         WHERE c2.ky_thuat_vien IS NOT NULL AND c2.archived_at IS NULL AND c2.huy_bo_at IS NULL
+           AND c2.thoi_gian_cskh_tiep_nhan >= ? AND c2.thoi_gian_cskh_tiep_nhan < ?${scopeClauseC2.sql}
+         GROUP BY 1`,
+      ).bind(start, end, ...scopeClauseC2.binds),
+    ]);
+    const tongTheoNhom = new Map((tong as { nhom: string; tong_ca: number }[]).map((r) => [r.nhom, r.tong_ca]));
+    const results = (vp as { nhom: string; so_vi_pham: number }[]).map((r) => ({ ...r, tong_ca: tongTheoNhom.get(r.nhom) ?? 0 }));
     // Gom theo MA KTV (ten cu + ten moi), hien ten moi nhat (lib/ktvTen.ts, 2026-11-17) - lay du 30 dong roi moi cat top 10.
     const gop = gopDongTheoKtv(results, await layBangTenKtv(db), ["nhom"]).sort((a, b) => b.so_vi_pham - a.so_vi_pham).slice(0, 10);
     return { rows: withTyLe(gop) };
@@ -413,7 +421,7 @@ export async function computeViPhamLeaderboard(db: D1Database, params: ViPhamLea
 export async function docViPhamLeaderboard(c: Context<{ Bindings: Env }>, by: string | undefined) {
   const scope = scopeByKhuVuc(c);
   const params: ViPhamLeaderboardParams = { by, thang: c.req.query("thang") };
-  const key = buildReportKey("vi-pham/leaderboard-v2", params, scope);
+  const key = buildReportKey("vi-pham/leaderboard-v3", params, scope);
   return cachedReport(c.env.DB, key, ["cases", "vi_pham"], () => computeViPhamLeaderboard(c.env.DB, params, scope));
 }
 

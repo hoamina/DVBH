@@ -33,6 +33,7 @@ import { baseJoin as thieuLinhKienJoin } from "./missingParts";
 import { ageExpr, ageFilterClause } from "../lib/ageCalc";
 import { khuVucAdHocClause, dimAdHocClause } from "../lib/filterParams";
 import { getThongKeKtv } from "../lib/thongKeKtv";
+import { ktvHienThiSql } from "../lib/ktvHienThi";
 import { capNhatPoHangVe } from "../lib/poHangVeMien";
 import { ghiDonHoaDon, DON_HOA_DON_TOI_DA, type DonHoaDonVao } from "../lib/hoaDonLk";
 import { ghiKhieuNai, KHIEU_NAI_TOI_DA_MOI_LAN, type KhieuNaiVao } from "../lib/khieuNaiCa";
@@ -559,7 +560,8 @@ const GOOGLE_SHEET_COT: [tieuDe: string, cot: string | null][] = [
 // Cot "Kỹ thuật viên" (chu he thong 2026-11-05): uu tien KTV phu trach (ktv_trien_khai - Odoo, tram nhieu nguoi), trong
 // thi lay Tram phu trach (ky_thuat_vien) - giu ten cot ky_thuat_vien de mapping ben duoi khong doi.
 const GOOGLE_SHEET_BIEU_THUC: Record<string, string> = {
-  ky_thuat_vien: "COALESCE(NULLIF(TRIM(c.ktv_trien_khai), ''), c.ky_thuat_vien) AS ky_thuat_vien",
+  // v1.736: "<KTV cap 2> [ma tram]" khi KTV trien khai khac tram (lib/ktvHienThi.ts).
+  ky_thuat_vien: `${ktvHienThiSql("c.")} AS ky_thuat_vien`,
 };
 const GOOGLE_SHEET_SELECT = GOOGLE_SHEET_COT.filter(([, cot]) => cot)
   .map(([, cot]) => GOOGLE_SHEET_BIEU_THUC[cot!] ?? `c.${cot}`)

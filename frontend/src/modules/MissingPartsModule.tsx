@@ -38,6 +38,7 @@ import { TonKhoSyncBar, TonKhoCauHinhTab, useTonKhoTongHop, useLayTonKhoTongHop,
 import { useMoHoSoLinhKien, MaLinhKienLink } from "../components/HoSoLinhKienProvider";
 import { useDiaGioiIndex, useDiaGioiLoc, gomTheoDiaGioi, congDong, soSanhTen, DG_TRONG } from "../lib/diaGioi";
 import { tr } from "../i18n/tr";
+import { ktvHienThi } from "../lib/ktvHienThi";
 
 
 // Tab "Da dong" cua man Thieu linh kien: chon 1 thang, dung useMissingPartsDaDongChunked (chunk R2
@@ -788,7 +789,7 @@ export function MissingPartsModule({
         </>
       ),
     },
-    { key: "ky_thuat_vien", header: tr("Kỹ thuật viên"), render: (c) => <span className="text-xs">{c.ky_thuat_vien ?? "—"}</span> },
+    { key: "ky_thuat_vien", header: tr("Kỹ thuật viên"), render: (c) => <span className="text-xs">{ktvHienThi(c) ?? "—"}</span> },
     {
       key: "linh_kien",
       header: tr("Mã linh kiện thiếu"),

@@ -7,6 +7,7 @@
 import { khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { khuVucAdHocClause, khuVucReportExclusionClause, multiValueAdHocClause, CURRENT_MONTH_VALUE } from "./filterParams";
 import { kpiEligibleClause } from "./kpiEligible";
+import { ktvHienThiSql } from "./ktvHienThi";
 
 const REVENUE_EXPR = "COALESCE(dt_san_pham,0) + COALESCE(dt_linh_kien,0) + COALESCE(dt_dich_vu,0)";
 // 2026-10-09: so ca PHAT SINH doanh thu (> 0) - cho cot "% Upsale" (= so_ca_co_dt / so_ca, so_ca da la ca Hoan thanh
@@ -20,7 +21,9 @@ const KPI_ELIGIBLE_CLAUSE = kpiEligibleClause("", true);
 
 // Cac dim hop le cho GET /revenue?dim=... - CHOT 2026-08-01: them "ky_thuat_vien" (thay the hoan
 // toan bang "Doanh thu theo Giam sat" cu, xem computeRevenueGiamSat da bi go bo).
-const REVENUE_DIMS: Record<string, string> = { khu_vuc: "khu_vuc", hang: "hang", ky_thuat_vien: "ky_thuat_vien" };
+// v1.736: KTV = "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts).
+const KTV_EXPR = ktvHienThiSql("");
+const REVENUE_DIMS: Record<string, string> = { khu_vuc: "khu_vuc", hang: "hang", ky_thuat_vien: KTV_EXPR };
 
 // Bo loc dung chung cho cac bao cao Revenue - PHIEN BAN KHONG PHU THUOC Context, khac
 // parseFilterParams(c) trong lib/filterParams.ts, vi cac ham computeXxx ben duoi phai goi lai duoc
@@ -83,9 +86,9 @@ export async function computeRevenue(
   // Khong co trong snapshot 08:00 -> luon qua cachedReport.
   if (params.dim === "ky_thuat_vien_tinh") {
     const { results } = await db.prepare(
-      `SELECT ky_thuat_vien as nhom, tinh, tinh_moi, COUNT(*) as so_ca, ${CO_DT_EXPR} as so_ca_co_dt, SUM(${REVENUE_EXPR}) as doanh_thu
+      `SELECT ${KTV_EXPR} as nhom, tinh, tinh_moi, COUNT(*) as so_ca, ${CO_DT_EXPR} as so_ca_co_dt, SUM(${REVENUE_EXPR}) as doanh_thu
        FROM case_hieu_luc WHERE ky_thuat_vien IS NOT NULL AND ${KPI_ELIGIBLE_CLAUSE}${sql}
-       GROUP BY ky_thuat_vien, tinh, tinh_moi`,
+       GROUP BY 1, tinh, tinh_moi`,
     )
       .bind(...binds)
       .all();
@@ -120,7 +123,7 @@ export async function computeRevenue(
   const { results } = await db.prepare(
     `SELECT ${dim} as nhom, COUNT(*) as so_ca, ${CO_DT_EXPR} as so_ca_co_dt, SUM(${REVENUE_EXPR}) as doanh_thu
      FROM case_hieu_luc WHERE ${dim} IS NOT NULL AND ${KPI_ELIGIBLE_CLAUSE}${sql}
-     GROUP BY ${dim} ORDER BY doanh_thu DESC`,
+     GROUP BY 1 ORDER BY doanh_thu DESC`,
   )
     .bind(...binds)
     .all();
