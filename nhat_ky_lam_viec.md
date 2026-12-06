@@ -7484,3 +7484,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: nghiệm thu T11 trên D1 thật — tiếp nhận 19.380 / chủ động 15.405 / đã gọi hẹn 16.853 / RTAT mới 37,38 giờ; phản ánh 48h 773 / 1.455 (khớp);
   giao việc 30' 292 / 1.451 (278 phản ánh không có mốc Tiếp nhận trong lịch sử → tính không đạt). Local: khoá, khoảng ngày, 3 bảng.
 - Còn lại: SVIP được khảo sát (App Tiếp nhận chưa lưu khảo sát); hài lòng (chờ Odoo).
+- **Đã lên bản thật** 06/12/2026 · v1.732 · commit `37328b7`; migration 0190 smarttrade; `npm run deploy:smarttrade` (Version ID c9f365a8). Khoá: bản gốc `dvbh__MUC_TIEU_API_KEY` gắn nhãn dùng chung dvbh_tiepnhan; App Tiếp nhận nhận cùng khoá (`tiepnhan__MUC_TIEU_API_KEY`) qua `dat-khoa`. Kiểm thật: thiếu khoá 401 cả 2 cổng; khoá thật trả đúng khung, số rỗng tới lần chốt 0h 07/12 (tự chốt tháng 12 + tháng 11); đường /api/muc-tieu/kpi cũ chỉ còn trả trang giao diện.
