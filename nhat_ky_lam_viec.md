@@ -7535,3 +7535,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Kiểm thật: trang phục vụ bản 1.736; cùng truy vấn tên ghép T12 trên D1 thật đọc 5.042 dòng sau index (trước index 142.358, gốc 4.600).
 - Còn lại: App Mục tiêu `ktv_chu_dong` tháng 12 tự chốt lại 0h 07/12; tháng 11 (đã chốt theo tên trạm) cần Admin gọi POST `/api/muc-tieu/chot-lai`
   (thang=2026-11). Số chốt tồn KTV / tuổi tồn các ngày cũ giữ tên trạm, từ lần chốt 08:00 tới mới tách. Chưa xem giao diện khi đăng nhập (cần tài khoản Google).
+
+## 2026-12-07 — v1.737: Cổng App Mục tiêu tự chốt tháng chưa chốt khi được gọi
+
+- Yêu cầu (nguyên văn): "Cổng Phản ánh (app Tiếp nhận phản ánh): khoá đã được nhận, nhưng tháng 10, 11, 12 đều trả về số 0 và chưa ghi giờ tính số".
+- Nguyên nhân: cron 0h chỉ chốt tháng của hôm qua + tháng trước. Lần chốt đầu là 0h 07/12 (tháng 11, 12) → gọi trước đó mọi tháng = 0; tháng 10 trở về trước
+  không bao giờ được chốt → mãi 0, `tinh_luc` null. Cổng Bảo hành cùng lỗi.
+- Đã làm: `chotThangThieu()` (`lib/mucTieu.ts`) — tháng trong [tu, den] (tới tháng hiện tại) chưa có dòng `mt_chot_thang` thì chốt ngay ở lần gọi đầu (≤ 13 tháng / lần);
+  gọi trong `routes/mucTieu.ts` trước khi đọc. App Khiếu nại cùng sửa (v1.104).
+- Kiểm thử: local — tháng 08 chưa chốt → gọi là tự chốt, có `tinh_luc`; tháng 07 dùng số đã chốt. Bản thật App Tiếp nhận: chốt 0h 07/12 đã có T11 (48h 773 / 1.455,
+  giao việc 30' 599 / 1.451) và T12. Typecheck.

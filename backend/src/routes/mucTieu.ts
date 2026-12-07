@@ -11,7 +11,7 @@ import type { Env } from "../types";
 import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
 import { nowVN } from "../lib/vnTime";
-import { chotMucTieuThang, dinhDangMucTieuBaoHanh, docMucTieuBaoHanh, NGAY_HOP_LE } from "../lib/mucTieu";
+import { chotMucTieuThang, chotThangThieu, dinhDangMucTieuBaoHanh, docMucTieuBaoHanh, NGAY_HOP_LE } from "../lib/mucTieu";
 
 const mucTieu = new Hono<{ Bindings: Env }>();
 const CACHE_GIAY = 300;
@@ -50,6 +50,7 @@ mucTieu.get("/bao-hanh", async (c) => {
   const cacheKey = new Request(`https://internal-cache.dvbh/muc-tieu-bao-hanh/v3/${dinhDang}/${tu}/${den}`);
   const daCo = await caches.default.match(cacheKey);
   if (daCo) return new Response(daCo.body, daCo);
+  await chotThangThieu(c.env.DB, tu, den);
   const so = await docMucTieuBaoHanh(c.env.DB, tu, den, mauMucTieu);
   const res = new Response(JSON.stringify(mauMucTieu ? dinhDangMucTieuBaoHanh(so) : so), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `max-age=${CACHE_GIAY}` },

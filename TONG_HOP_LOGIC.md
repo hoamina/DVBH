@@ -294,6 +294,7 @@ theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
 
 ### Cổng trả số cho App Mục tiêu (v1.732, 06/12/2026 — thay cổng /api/muc-tieu/kpi của v1.731)
 
+- Từ v1.737: tháng trong khoảng hỏi mà chưa từng chốt (vd tháng 10 trở về trước) được chốt ngay ở lần gọi đầu, sau đó dùng số đã chốt; cron 0h vẫn chốt lại tháng của hôm qua + tháng trước.
 - Từ v1.733 cổng MẶC ĐỊNH trả đúng mẫu JSON của App Mục tiêu: `tinh_luc`, ngành `loc_tong | loc_nuoc | dien_lanh | gia_dung_lon | gia_dung_nho |
   nang_luong | khac`, vùng `MB1…MN3, B2B-MB, B2B-MN, KDDV, KHAC` (khu vực khác như SCVP gộp KHAC), `h24_dat/h24_tinh`, `chu_dong`, loại KTV `KTV | CTV | Tram`.
   Thêm `&dinh_dang=day_du` để lấy mẫu chi tiết (tên ngành / vùng tiếng Việt, `d24_*`, `ktv_chu_dong`). `tinh_luc` lấy theo các tháng trong kỳ hỏi.

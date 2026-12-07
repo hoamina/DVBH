@@ -132,6 +132,23 @@ export async function chotMucTieuDem(db: D1Database): Promise<void> {
   }
 }
 
+/** Thang trong [tu, den] (toi thang hien tai) CHUA tung chot -> chot ngay (v1.737, 2026-12-07: cron 0h chi chot thang cua hom qua + thang truoc nen
+ * thang 10 tro ve truoc tra rong + tinh_luc null mai). Moi thang chi tinh 1 lan (lan goi dau, ~vai giay / thang); toi da 13 thang / lan goi. */
+export async function chotThangThieu(db: D1Database, tu: string, den: string): Promise<void> {
+  const thangNay = nowVN().slice(0, 7);
+  const cuoi = den.slice(0, 7) < thangNay ? den.slice(0, 7) : thangNay;
+  const ds: string[] = [];
+  for (let t = tu.slice(0, 7); t <= cuoi && ds.length < 13; ) {
+    ds.push(t);
+    const [y, m] = t.split("-").map(Number);
+    t = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+  }
+  if (!ds.length) return;
+  const { results } = await db.prepare("SELECT thang FROM mt_chot_thang WHERE thang IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ds)).all<{ thang: string }>();
+  const da = new Set(results.map((r) => r.thang));
+  for (const thang of ds) if (!da.has(thang)) await chotMucTieuThang(db, thang);
+}
+
 // ---------------------------------------- doc cho cong ----------------------------------------
 const KHU_VUC_GOP: Record<string, string> = {
   "(qlb2b.b2b-mb) Quản lý B2B Miền Nam": "(qlb2b.b2b-mn) Quản lý B2B Miền Nam",
