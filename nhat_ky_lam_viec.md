@@ -7557,3 +7557,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   lên trên, trong chuỗi thời gian tăng dần); dòng ca gốc có thêm tên KTV hiển thị (`ganKtvHienThi`). Không đổi truy vấn D1 (không thêm lượt đọc).
 - **Đã lên bản thật** 07/12/2026 · v1.738 · commit `685e433`; `npm run deploy:smarttrade` (Version ID ab996cf6).
 - Kiểm thử: typecheck backend + frontend, `npm run build`. Chưa tải file thật (cần đăng nhập Google) và chưa đối chiếu số trên D1 thật (truy vấn D1 thật bị chặn quyền trong phiên).
+
+## 2026-12-07 — v1.739: Tab "Tất cả" Ca lặp bỏ ca Quá hạn lặp
+
+- Yêu cầu (nguyên văn): "tại sao mã "SC2611080117" này ko có ca trùng mà vẫn hiện trong ds lặp" → giải thích: ca trước cùng serial 1229660 hoàn thành 29/06
+  (cách 133 ngày > 45) nên là "Quá hạn lặp", vẫn hiện ở tab "Tất cả". Chủ hệ thống: "Có, bỏ ra".
+- Đã làm: tab "Tất cả" của Danh sách ca lặp (`CaLapModule.tsx`, lọc FE) và file Xuất Excel khi không chọn trạng thái (`routes/caLap.ts`, `gap_days <= 45`)
+  bỏ ca Quá hạn lặp. Tab "Quá hạn lặp" + thẻ số "Quá hạn lặp" giữ nguyên. Không đổi luật phát hiện lặp / số thống kê.
+- Kiểm thử: typecheck backend + frontend, `npm run build`.

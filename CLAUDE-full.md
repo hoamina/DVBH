@@ -1026,3 +1026,5 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   Ca có trong cả 2 tập chỉ giữ dòng ca lặp, `loai_dong` = "Ca lặp + Ca gốc"; còn lại "Ca lặp" / "Ca gốc".
 - Sắp xếp trong JS: khoá serial = UPPER(TRIM(seri_san_pham)); serial có VIP trước → serial có `thoi_gian_hoan_thanh` lớn nhất giảm dần → trong serial tăng dần theo
   thời gian rồi id. Lý do: báo "tải file bị lặp ID, danh sách ca trùng sai" — chuỗi A→B→C trước ra B 2 lần và ca gốc nằm rời ca lặp.
+- v1.739: tab "Tất cả" (FE `filteredRows`) và export không có `trang_thai` thêm `lap.gap_days <= NGUONG_NGAY_LAP` — ca Quá hạn lặp chỉ ở tab riêng
+  (chủ hệ thống chốt 07/12 sau khi hỏi ca SC2611080117 có ca trước 29/06).

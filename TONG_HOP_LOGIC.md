@@ -115,6 +115,8 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   **Xuất Excel Danh sách ca lặp** (v1.738): các ca lặp của tháng (theo tab trạng thái đang chọn) + "Ca gốc" (ca trước bị lặp lại, chỉ khi hoàn thành
   cùng tháng). Mỗi ID đúng 1 dòng: ca vừa là ca lặp vừa là ca gốc của lần lặp sau → cột "Loại dòng" = "Ca lặp + Ca gốc". Thứ tự theo chuỗi serial:
   serial có ca VIP trước, chuỗi có ca hoàn thành mới nhất lên trên, trong chuỗi xếp thời gian tăng dần (gốc → lặp lần 1 → lặp lần 2…).
+  Tab **"Tất cả"** (màn hình + file xuất) chỉ gồm ca lặp ≤ 45 ngày (v1.739); ca "Quá hạn lặp" (ca trước cùng serial cách > 45 ngày, vd ca trước từ
+  nhiều tháng trước) chỉ xem / xuất ở tab "Quá hạn lặp".
 - **Nạp gas — ca cần đánh giá** = cờ `nghi_ngo_nap_gas` = 1 (pipeline auto qs tính, app chỉ ratchet) VÀ "Hoàn thành XLSC", theo tháng hoàn thành.
   Luật cờ (CRM và Odoo như nhau): lý do quá hạn "KTV/CTV/Trạm tự nạp gas, làm block" HOẶC "Cách thức xử lý" chứa ga / nạp / sạc / nap / sac
   (phân biệt hoa thường). Odoo bị tắt cờ 04/10–18/11/2026; ca VN hoàn thành từ 01/10 đã được bật bù bằng migration 0175.

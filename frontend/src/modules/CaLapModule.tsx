@@ -262,7 +262,8 @@ export function CaLapModule({ openCase, role }: { openCase: (id: string, tab?: s
   }, [listData, statusData]);
 
   const filteredRows = useMemo(() => {
-    let rows = trangThai ? mergedRows.filter((r) => trangThaiKeyOf(r) === trangThai) : mergedRows;
+    // v1.739: tab "Tất cả" = ca lặp ≤45 ngày (bỏ "Quá hạn lặp" - ca trước cách >45 ngày, không phải ca lặp cần xử lý); xem riêng ở tab "Quá hạn lặp".
+    let rows = trangThai ? mergedRows.filter((r) => trangThaiKeyOf(r) === trangThai) : mergedRows.filter((r) => trangThaiKeyOf(r) !== "qua-han-lap");
     const q = idSearch.trim().toLowerCase();
     if (q) rows = rows.filter((r) => r.id.toLowerCase().includes(q) || (r.seri_san_pham ?? "").toLowerCase().includes(q));
     return rows;

@@ -119,6 +119,8 @@ caLap.get("/danh-sach", async (c) => {
   else if (trangThai === "can-danh-gia") trangThaiClause = ` AND lap.gap_days <= ${NGUONG_NGAY_LAP} AND gl.chot_danh_gia_lap IS NULL`;
   else if (trangThai === "cho-qc") trangThaiClause = ` AND lap.gap_days <= ${NGUONG_NGAY_LAP} AND gl.chot_danh_gia_lap IS NOT NULL AND gl.qc_chot IS NULL`;
   else if (trangThai === "da-chot") trangThaiClause = ` AND lap.gap_days <= ${NGUONG_NGAY_LAP} AND gl.qc_chot IS NOT NULL`;
+  // v1.739: "Tất cả" (khong truyen trang_thai) = chi ca lap <=45 ngay - ca "Qua han lap" chi xuat khi chon dung tab do.
+  else trangThaiClause = ` AND lap.gap_days <= ${NGUONG_NGAY_LAP}`;
 
   const whereSql = `WHERE lap.thoi_gian_hoan_thanh >= ? AND lap.thoi_gian_hoan_thanh < ?${scopeClause.sql}${khuVucClause.sql}${trangThaiClause}`;
   const binds: unknown[] = [start, end, ...scopeClause.binds, ...khuVucClause.binds];
