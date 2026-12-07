@@ -7631,3 +7631,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Yêu cầu (nguyên văn): "cho popup full 100% màn hình".
 - Đã làm: `ChucMungGiaiTrinhPopup.tsx` phủ kín cửa sổ (`fixed inset-0`, nền tối như hiệu ứng), bỏ khung 96% × 94% + viền mờ + bo góc; nút "Đóng" giữ góc trên trái.
 - Kiểm thử: typecheck + `npm run build`.
+
+## 2026-12-07 — v1.746: File hiệu ứng bỏ thẻ "Giải trình hoàn tất", tự chạy
+
+- Yêu cầu (nguyên văn): "cuối video vẫn hiện màn hình chạy nền này, bỏ luôn nó đi (trên file html)" (ảnh: thẻ trắng "Giải trình hoàn tất" + nút "Chạy hiệu ứng").
+- Đã làm: file mới `Giai-trinh-chuc-mung-ban-video-tu-chay.html` (từ bản video chủ hệ thống gửi): bỏ thẻ + nút (giữ `#play` ẩn, `#esc`), nền trang tối
+  `#1a1327` như hiệu ứng (không chớp trắng đầu / cuối), tự chạy khi mở (`playBtn.onclick()` cuối script). Đã tải đè lên R2 cùng khoá → máy người dùng tự tải bản mới.
+  `ChucMungGiaiTrinhPopup.khiTai()`: file đã tự chạy (`#esc` đang hiện) thì không bấm `#play` nữa (bấm sẽ phát lại từ đầu); file kiểu cũ vẫn bấm.
+- Kiểm thử: trang thử nghiệm local cùng logic: file tự chạy, popup không bấm lại, cuối hiệu ứng chỉ còn nền tối rồi đóng. Typecheck + build.

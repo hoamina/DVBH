@@ -46,7 +46,9 @@ export function ChucMungGiaiTrinhPopup() {
     const doc = iframeRef.current?.contentDocument;
     if (!doc) return;
     doc.addEventListener("keydown", (e) => e.key === "Escape" && setTimeout(dong, 50));
-    (doc.querySelector("#play") as HTMLButtonElement | null)?.click();
+    // v1.746: file ban "tu chay" tu phat khi mo (nut "#esc" da hien) -> khong bam lai (bam se phat lai tu dau); file cu -> bam "#play".
+    const esc0 = doc.querySelector("#esc") as HTMLElement | null;
+    if (!esc0 || esc0.hidden) (doc.querySelector("#play") as HTMLButtonElement | null)?.click();
     // Theo doi nut "#esc" cua file: hien = dang chay, an lai = chay xong / nguoi dung dung -> dong popup.
     let daChay = false;
     const theoDoi = setInterval(() => {
