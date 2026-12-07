@@ -1024,6 +1024,10 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   chạy 9 câu TUẦN TỰ (trước `Promise.all` → D1 quá tải, compute lỗi, không bao giờ ghi cache → Giám sát INTERNAL_ERROR / 0 dữ liệu); KTV gom
   `(khu_vuc, ky_thuat_vien, ktv_trien_khai)` trước rồi mới `ktvHienThiSql("t.")`. Đổi khoá cache bảng này → phải chắc compute chạy được khi cache trống.
 
+- **v1.741**: 2 khoá bộ lọc (`dashboard-filters`, `dashboard-filters-by-kv-v2`) đọc qua `getOrComputeDungBanCu()` — import không xoá bản sao theo phạm vi
+  mà đánh dấu cũ (`updated_at` lùi 100 năm); 1 lượt giành quyền tính lại (`updated_at` = lúc giành − 50 năm, hết hạn 3 phút), lượt khác trả bản cũ.
+  Thêm khoá vào `KEY_DUNG_BAN_CU` chỉ khi mọi chỗ đọc khoá đó dùng `getOrComputeDungBanCu` (`readCache` thường không biết cờ "cũ").
+
 ## Ca lặp — Xuất Excel 1 dòng / ID (v1.738, 2026-12-07)
 
 - `GET /api/ca-lap/danh-sach?export=true`: `lapRows` (ca lặp, `ghepDuCotCa`) + `originRows` (ca gốc cùng tháng qua subquery trên CTE `lap`, `ganKtvHienThi`).

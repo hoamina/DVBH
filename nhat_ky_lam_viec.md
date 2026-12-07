@@ -7578,3 +7578,16 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm (`routes/dashboard.ts`): chạy 9 câu TUẦN TỰ; danh sách KTV gom cặp thô (khu vực, trạm, KTV cấp 2) trước rồi mới tính tên hiển thị trên tập đã gom.
   Kết quả không đổi (đối chiếu local: 241/241 dòng khớp, 0 khác).
 - Kiểm thử: typecheck backend; so khớp câu cũ / mới trên D1 local. Chưa đăng nhập thử bằng tài khoản Giám sát (cần Google).
+
+## 2026-12-07 — v1.741: Chống quét D1 dồn cục khi import xoá cache bộ lọc
+
+- Yêu cầu (nguyên văn): "kiểm tra lượt tiêu tốn D1 tháng 12 xem có vấn đề bất thường không" → "Sửa và deploy".
+- Phát hiện (D1 analytics): DB DVBH ngày thường 50–120 triệu dòng đọc, nhưng 01/12 = 535 triệu (10h–13h) và 07/12 = 626 triệu trong nửa ngày (8h–11h).
+  ~90 % là 9 câu dựng bảng bộ lọc theo khu vực (`dashboard-filters-by-kv`) trên bản sao VN, chạy 200–260 lần / buổi (mỗi lần ~340 nghìn dòng).
+  Các DB khác trong tài khoản không bất thường.
+- Nguyên nhân: mỗi import tính lại cache gốc nhưng XOÁ bản sao theo phạm vi (`precomputed_cache_vn`…, ai cũng xem VN từ 11/11) → mọi người mở màn ngay
+  sau đó cùng thấy trống và cùng quét lại; giờ cao điểm D1 chậm nên càng dồn.
+- Đã làm (`lib/precomputedCache.ts`, `routes/dashboard.ts`): với 2 khoá `dashboard-filters` + `dashboard-filters-by-kv-v2`, import chỉ ĐÁNH DẤU CŨ
+  (giữ payload); lượt đọc đầu giành quyền tính lại (UPDATE có điều kiện, 1 lượt thắng), lượt khác trả ngay bản cũ; lượt giành quyền chết → 3 phút sau
+  lượt khác giành lại; tính lỗi vẫn trả bản cũ. Không đổi số liệu bộ lọc.
+- Kiểm thử: typecheck backend; mô phỏng chuỗi trạng thái (mới → cũ → giành 1 lần → lượt 2 không giành → quá 3 phút giành lại) trên SQLite local.

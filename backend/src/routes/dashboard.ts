@@ -9,7 +9,7 @@ import { scopeByKhuVuc, khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { getDailyReportWithDelta, getSnapshotForUserAnToan, isDefaultReportParams } from "../lib/dailySnapshot";
 import { type DashboardFilterParams, computeDashboardKpis, PIVOT_DIMS, computeDashboardPivot, computeBaoCaoNganh, BAO_CAO_NGANH_KEY } from "../lib/dashboardCompute";
 import { DIM_NGANH_HANG } from "../lib/backlogAgeSnapshot";
-import { getOrCompute, docCacheKemHan, nhanLamMoiTrongNgay, ghiCache, DASHBOARD_MONTHS_CACHE_KEY, DASHBOARD_SYNC_STATUS_CACHE_KEY, DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY } from "../lib/precomputedCache";
+import { getOrCompute, getOrComputeDungBanCu, docCacheKemHan, nhanLamMoiTrongNgay, ghiCache, DASHBOARD_MONTHS_CACHE_KEY, DASHBOARD_SYNC_STATUS_CACHE_KEY, DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY } from "../lib/precomputedCache";
 import { cachedReport, buildReportKey, chayGomDoc } from "../lib/reportCache";
 import { KHU_VUC_AN_KHOI_BAO_CAO } from "../lib/filterParams";
 
@@ -117,7 +117,7 @@ export function deriveDashboardFilters(idx: DashboardFiltersByKhuVuc, scope: str
 }
 
 export async function computeDashboardFilters(db: D1Database, scope: string[] | null): Promise<DashboardFiltersPayload> {
-  const idx = await getOrCompute(db, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, () => computeDashboardFiltersByKhuVuc(db));
+  const idx = await getOrComputeDungBanCu(db, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, () => computeDashboardFiltersByKhuVuc(db));
   return deriveDashboardFilters(idx, scope);
 }
 
@@ -131,7 +131,7 @@ dashboard.get("/filters", async (c) => {
   // Toan he thong: 1 dong cache san. Theo pham vi: ghep trong bo nho tu bang theo khu_vuc (khong quet D1, khong cache rieng).
   let payload =
     scope === null
-      ? await getOrCompute(c.env.DB, DASHBOARD_FILTERS_CACHE_KEY, () => computeDashboardFilters(c.env.DB, null))
+      ? await getOrComputeDungBanCu(c.env.DB, DASHBOARD_FILTERS_CACHE_KEY, () => computeDashboardFilters(c.env.DB, null))
       : await computeDashboardFilters(c.env.DB, scope);
   // Dropdown KTV: 1 dong / ma, ten moi nhat (lib/ktvTen.ts) - loc theo KTV khop moi ten cua cung ma (ktvLocClause).
   const bang = await layBangTenKtv(c.env.DB);

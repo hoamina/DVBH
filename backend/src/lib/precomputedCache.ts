@@ -91,8 +91,52 @@ export const ghiCache = writeCache;
 export async function recompute<T>(db: D1Database, key: string, compute: () => Promise<T>): Promise<T> {
   const value = await compute();
   await writeCache(db, key, value);
-  await xoaBanPhamVi(db, "DELETE FROM precomputed_cache WHERE key = ?", key);
+  await xoaBanPhamVi(
+    db,
+    KEY_DUNG_BAN_CU.has(key) ? `UPDATE precomputed_cache SET updated_at = ${MOC_DANH_DAU_CU} WHERE key = ?` : "DELETE FROM precomputed_cache WHERE key = ?",
+    key,
+  );
   return value;
+}
+
+/*
+ * "Dung ban cu trong luc tinh lai" (v1.741, 2026-12-07 - loi D1 01/12 535 trieu + 07/12 626 trieu dong / ngay): truoc day moi import
+ * XOA ban sao theo pham vi (precomputed_cache_vn...) cua bang bo loc -> moi nguoi mo man ngay sau do cung thay cache trong va CUNG quet
+ * 9 cau ca bang (200-260 lan / buoi). Nay voi cac key duoi day: import chi DANH DAU CU (updated_at lui 100 nam, payload giu nguyen);
+ * luot doc dau tien GIANH QUYEN tinh lai (UPDATE co dieu kien, chi 1 luot thang), cac luot khac tra ngay ban cu. Luot gianh quyen chet
+ * giua chung -> sau 3 phut luot khac gianh lai. Tinh loi -> van tra ban cu (khong bao loi cho nguoi dung).
+ * updated_at: binh thuong = bay gio; "cu" = bay gio - 100 nam; "dang tinh" = luc gianh - 50 nam.
+ */
+const KEY_DUNG_BAN_CU = new Set<string>([DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY]);
+const MOC_DANH_DAU_CU = "datetime('now', '-100 years')";
+
+export async function getOrComputeDungBanCu<T>(db: D1Database, key: string, compute: () => Promise<T>): Promise<T> {
+  const row = await db
+    .prepare("SELECT payload, updated_at > datetime('now', '-40 years') AS moi FROM precomputed_cache WHERE key = ?")
+    .bind(key)
+    .first<{ payload: string; moi: number }>();
+  if (!row) {
+    const value = await compute();
+    await writeCache(db, key, value);
+    return value;
+  }
+  const cu = JSON.parse(row.payload) as T;
+  if (row.moi === 1) return cu;
+  const gianh = await db
+    .prepare(
+      "UPDATE precomputed_cache SET updated_at = datetime('now', '-50 years') WHERE key = ? AND updated_at < datetime('now', '-50 years', '-180 seconds')",
+    )
+    .bind(key)
+    .run();
+  if (!gianh.meta.changes) return cu;
+  try {
+    const value = await compute();
+    await writeCache(db, key, value);
+    return value;
+  } catch (err) {
+    console.error(`[precomputedCache] tinh lai ${key} loi - tra ban cu:`, err);
+    return cu;
+  }
 }
 
 /** Ban cache cua cac pham vi NSKX / Khong NSKX / theo quoc gia (bang precomputed_cache_<hau to>, lib/phamVi.ts) khong co
