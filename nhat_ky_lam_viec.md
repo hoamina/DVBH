@@ -7625,3 +7625,9 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   nút "▶ Chạy thử" (cả trên thanh việc đáy) bật popup ngay — không kiểm số, không ghi mốc 1 lần / ngày. Popup gắn thêm cho Admin. Video vẫn tự chạy (popup tự bấm).
 - Sửa kèm: máy lưu đúng phiên bản của `/meta` (header ETag có thể bị Cloudflare đổi thành `W/"…"` khi nén → không khớp → tải lại file mỗi lần).
 - Kiểm thử: typecheck frontend, `i18n-kiem-tra` (chuỗi mới đủ bản dịch), `npm run build`.
+
+## 2026-12-07 — v1.745: Popup giải trình xong phủ 100% màn hình
+
+- Yêu cầu (nguyên văn): "cho popup full 100% màn hình".
+- Đã làm: `ChucMungGiaiTrinhPopup.tsx` phủ kín cửa sổ (`fixed inset-0`, nền tối như hiệu ứng), bỏ khung 96% × 94% + viền mờ + bo góc; nút "Đóng" giữ góc trên trái.
+- Kiểm thử: typecheck + `npm run build`.

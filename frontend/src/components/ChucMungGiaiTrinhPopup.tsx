@@ -67,10 +67,10 @@ export function ChucMungGiaiTrinhPopup() {
       role="dialog"
       aria-modal="true"
       aria-label={tr("Chúc mừng giải trình xong")}
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/35 backdrop-blur-md"
-      onClick={dong}
+      className="fixed inset-0 z-[1000] bg-[#1a1327]"
     >
-      <div className="relative h-[94vh] w-[96vw] overflow-hidden rounded-[28px] bg-[#1a1327] shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      {/* v1.745: phu 100% man hinh (chu he thong) - truoc 96% x 94% co vien mo. */}
+      <div className="relative h-full w-full overflow-hidden">
         <iframe
           ref={iframeRef}
           src={url}
