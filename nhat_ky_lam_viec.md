@@ -7545,3 +7545,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   gọi trong `routes/mucTieu.ts` trước khi đọc. App Khiếu nại cùng sửa (v1.104).
 - Kiểm thử: local — tháng 08 chưa chốt → gọi là tự chốt, có `tinh_luc`; tháng 07 dùng số đã chốt. Bản thật App Tiếp nhận: chốt 0h 07/12 đã có T11 (48h 773 / 1.455,
   giao việc 30' 599 / 1.451) và T12. Typecheck.
+- **Đã lên bản thật** 07/12/2026 · v1.737 · commit `13ccc1b`; `npm run deploy:smarttrade` (Version ID 87f2bab3). App Khiếu nại v1.104 commit `543592a` (Version ID 2595b49b). Kiểm thật: thiếu khoá → 401 cả 2 cổng.
