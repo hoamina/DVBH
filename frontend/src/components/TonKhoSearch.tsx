@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { useMoHoSoLinhKien } from "./HoSoLinhKienProvider";
+import { tr } from "../i18n/tr";
 
 // O "Tra tồn LK" canh o "Tra cứu ID/Serial" tren TopBar (2026-10-20): go ma HOAC ten linh kien -> danh sach ma khop
 // kem ton MB / MN / KTV (GET /api/ton-kho-lk/tim), bam 1 dong -> mo "Hồ sơ linh kiện" (ton tung kho, PO, ca thieu...).
@@ -10,6 +11,22 @@ import { useMoHoSoLinhKien } from "./HoSoLinhKienProvider";
 interface Row { ma_hang: string; ten_hang: string | null; dvt: string | null; ton_mb: number; ton_mn: number; ton_ktv: number; co_du_lieu_ton: number }
 
 const n = (v: number | null | undefined) => (v ? Math.round(v * 100) / 100 : 0).toLocaleString("vi-VN");
+
+// Chip ton nho ngay sau ma LK (2026-12-07, chu he thong: "doi vi tri hien so luong ton len ngay sau ma linh kien").
+// Truoc day ton MB/MN/KTV nam o 3 cot cuoi ben phai -> man hep bi cat mat. Ton 0 thi mo.
+function ChipTon({ nhan, v, title }: { nhan: string; v: number; title: string }) {
+  const co = (v ?? 0) > 0;
+  return (
+    <span
+      title={title}
+      className={`inline-flex items-center gap-1 px-1.5 py-[1px] rounded-full text-[10.5px] leading-4 tabular-nums whitespace-nowrap ${
+        co ? "bg-[#e8f0fe] text-[#0071e3] font-semibold" : "bg-slate-100 text-[var(--ink-400)] opacity-70"
+      }`}
+    >
+      <span className="font-normal opacity-80">{nhan}</span>{n(v)}
+    </span>
+  );
+}
 
 export function TonKhoSearch({ className = "w-44 lg:w-56" }: { className?: string }) {
   const mo = useMoHoSoLinhKien();
@@ -66,7 +83,7 @@ export function TonKhoSearch({ className = "w-44 lg:w-56" }: { className?: strin
         />
       </form>
       {open && debounced.length >= 2 && (
-        <div className="absolute left-0 mt-1.5 w-[560px] max-w-[90vw] max-h-[60vh] overflow-auto bg-[var(--surface)] border border-[var(--line)] rounded-xl shadow-lg z-40 anim-in">
+        <div className="absolute left-0 mt-1.5 w-[480px] max-w-[92vw] max-h-[60vh] overflow-auto bg-[var(--surface)] border border-[var(--line)] rounded-xl shadow-lg z-40 anim-in">
           {res.isLoading ? (
             <div className="px-3 py-3 text-sm text-[var(--ink-400)]">{t("common.searching")}</div>
           ) : res.isError ? (
@@ -77,23 +94,23 @@ export function TonKhoSearch({ className = "w-44 lg:w-56" }: { className?: strin
             <table className="w-full text-xs">
               <thead className="sticky top-0 bg-[var(--surface)] text-[var(--ink-400)]">
                 <tr className="border-b border-[var(--line)]">
-                  <th className="text-left py-1.5 px-2.5">{t("tonKho.colMa")}</th>
-                  <th className="text-left py-1.5 px-2">{t("tonKho.colTen")}</th>
-                  <th className="text-right py-1.5 px-2">{t("tonKho.colMb")}</th>
-                  <th className="text-right py-1.5 px-2">{t("tonKho.colMn")}</th>
-                  <th className="text-right py-1.5 px-2.5">KTV</th>
+                  <th className="text-left py-1.5 px-2.5">{t("tonKho.colMa")} · {tr("Tồn")}</th>
+                  <th className="text-left py-1.5 px-2.5">{t("tonKho.colTen")}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => {
-                  const het = (r.ton_mb ?? 0) + (r.ton_mn ?? 0) <= 0;
                   return (
-                    <tr key={r.ma_hang} onClick={() => chon(r)} className="border-b border-[var(--line)] last:border-0 cursor-pointer hover:bg-[var(--surface-100)]">
-                      <td className="py-1.5 px-2.5 font-mono font-semibold whitespace-nowrap">{r.ma_hang}</td>
-                      <td className="py-1.5 px-2 text-[var(--ink-600)]">{r.ten_hang || "—"}{r.dvt ? <span className="text-[var(--ink-400)]"> · {r.dvt}</span> : null}</td>
-                      <td className={`py-1.5 px-2 text-right tabular-nums ${het ? "text-[var(--coral-500)]" : "font-semibold"}`}>{n(r.ton_mb)}</td>
-                      <td className={`py-1.5 px-2 text-right tabular-nums ${het ? "text-[var(--coral-500)]" : "font-semibold"}`}>{n(r.ton_mn)}</td>
-                      <td className="py-1.5 px-2.5 text-right tabular-nums text-[var(--ink-600)]">{n(r.ton_ktv)}</td>
+                    <tr key={r.ma_hang} onClick={() => chon(r)} className="border-b border-[var(--line)] last:border-0 cursor-pointer hover:bg-[var(--surface-100)] align-top">
+                      <td className="py-1.5 px-2.5 whitespace-nowrap">
+                        <div className="font-mono font-semibold">{r.ma_hang}</div>
+                        <div className="mt-0.5 flex flex-wrap gap-1">
+                          <ChipTon nhan="MB" v={r.ton_mb} title={t("tonKho.colMb")} />
+                          <ChipTon nhan="MN" v={r.ton_mn} title={t("tonKho.colMn")} />
+                          <ChipTon nhan="KTV" v={r.ton_ktv} title={tr("Tồn KTV")} />
+                        </div>
+                      </td>
+                      <td className="py-1.5 px-2.5 text-[var(--ink-600)]">{r.ten_hang || "—"}{r.dvt ? <span className="text-[var(--ink-400)]"> · {r.dvt}</span> : null}</td>
                     </tr>
                   );
                 })}

@@ -15450,5 +15450,6 @@
  "tính theo ngày hoàn thành, tối đa 31 ngày": ["by completion date, up to 31 days", "menurut tanggal selesai, maksimal 31 hari"],
  "Khoảng ngày tối đa 31 ngày — đang xem {0}.": ["Date range is limited to 31 days — showing {0}.", "Rentang tanggal maksimal 31 hari — menampilkan {0}."],
  "Không có ca nào hoàn thành trong khoảng này.": ["No cases completed in this range.", "Tidak ada kasus yang selesai dalam rentang ini."],
- "Ca đã đóng lọc theo ngày hoàn thành (kể cả tháng cũ đã lưu trữ) · Ca đang tồn: ca chưa đóng.": ["Closed cases are filtered by completion date (including archived months) · Open backlog: cases not yet closed.", "Kasus selesai difilter menurut tanggal selesai (termasuk bulan lama yang diarsipkan) · Kasus tertunda: kasus yang belum ditutup."]
+ "Ca đã đóng lọc theo ngày hoàn thành (kể cả tháng cũ đã lưu trữ) · Ca đang tồn: ca chưa đóng.": ["Closed cases are filtered by completion date (including archived months) · Open backlog: cases not yet closed.", "Kasus selesai difilter menurut tanggal selesai (termasuk bulan lama yang diarsipkan) · Kasus tertunda: kasus yang belum ditutup."],
+ "Tồn": ["Stock", "Stok"]
 }

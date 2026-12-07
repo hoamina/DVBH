@@ -316,6 +316,9 @@ reproduce this bug since it doesn't send that header. Don't remove this setting.
     tickets proxied on demand from linh-kien-app `GET /ma/:ma/lich-su` (not stored), cases via `/api/missing-parts?ma_lk=`.
     TopBar box "Tra tồn LK" (`components/TonKhoSearch.tsx`, 2026-10-20): `GET /tim?q=` accent-insensitive search on code+name
     (`lib/tonKhoTim.ts`: in-isolate index keyed by version ton_kho+settings, 10-min max age), returns MB/MN/KTV + catalog-only codes.
+    Dropdown layout (v1.750, 2026-12-07): 2 columns only — "Mã LK · Tồn" (bold mono code, under it pill chips MB / MN / KTV,
+    blue when >0, faded grey when 0) and "Tên linh kiện · ĐVT". Old 3 right-hand stock columns removed (were cut off on narrow screens).
+    Display-only change: same API/fields, no extra D1 reads.
 - `middleware/` — `session.ts` verifies the `dvbh_session` JWT cookie and sets `email`; a route then
   loads the full `AppUser` (role, `khu_vuc_phu_trach` assigned regions, approval status) via
   `loadUser.ts` and sets `user`; `requireRole.ts` gates by role; `scopeByKhuVuc.ts` builds the

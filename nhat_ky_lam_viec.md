@@ -7681,3 +7681,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Deploy từ git worktree sạch của commit (phiên song song đang sửa dở file khác trong thư mục chính).
 - Kiểm thử: typecheck backend. Đo lại D1 sau lần import kế tiếp.
 - Việc còn dở: tác vụ nền sau import (`recomputeDashboardCaches`) không ghi xong từ 03/11 — nguyên nhân gốc, cần điều tra riêng.
+
+## 2026-12-07 — v1.750: Ô "Tra tồn LK" — số tồn hiện ngay sau mã linh kiện
+
+- Yêu cầu (nguyên văn): "công cụ tìm kiếm linh kiện, đổi vị trí hiện số lượng tồn lên ngay sau mã linh" (ảnh: danh sách thả xuống chỉ thấy 2 cột Mã LK / Tên linh kiện).
+- Nguyên nhân: tồn MB / MN / KTV nằm ở 3 cột cuối bên phải của khung rộng 560px → màn hẹp / điện thoại bị cắt, người dùng không thấy tồn.
+- Đã làm (`components/TonKhoSearch.tsx`): bỏ 3 cột tồn bên phải; cột 1 đổi tên "Mã LK · Tồn": mã đậm, ngay dưới là 3 chip nhỏ "MB n · MN n · KTV n"
+  (có tồn = chip xanh đậm, tồn 0 = chip xám mờ; rê chuột hiện "Tồn MB" / "Tồn MN" / "Tồn KTV"). Khung thu còn 480px (tối đa 92% màn hình).
+  Chỉ đổi hiển thị — cùng API `GET /api/ton-kho-lk/tim`, không thêm lượt đọc D1. Thêm từ điển "Tồn".
+- Kiểm thử: typecheck frontend, `i18n-kiem-tra`, `npm run build`. Chưa chụp ảnh local (cần đăng nhập + dữ liệu tồn kho).
