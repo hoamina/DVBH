@@ -1019,3 +1019,10 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `bao-cao-thang/ktv-vi-tri-v2`, `loi-120-v2`, file `hen-lich-120 -v2`, `dashboard-filters-by-kv-v2`. Số chốt tồn KTV / tuổi tồn cũ giữ tên trạm
   (từ lần chốt sau mới tách). App Mục tiêu: `mt_ktv_ngay` chốt lại 0h (tháng hiện tại); tháng cũ cần POST `/api/muc-tieu/chot-lai` (Admin).
 - Bảng xếp hạng vi phạm theo KTV: `tong_ca` tính bằng 1 câu GROUP BY riêng (biểu thức không dùng được index như subquery tương quan cũ).
+
+## Ca lặp — Xuất Excel 1 dòng / ID (v1.738, 2026-12-07)
+
+- `GET /api/ca-lap/danh-sach?export=true`: `lapRows` (ca lặp, `ghepDuCotCa`) + `originRows` (ca gốc cùng tháng qua subquery trên CTE `lap`, `ganKtvHienThi`).
+  Ca có trong cả 2 tập chỉ giữ dòng ca lặp, `loai_dong` = "Ca lặp + Ca gốc"; còn lại "Ca lặp" / "Ca gốc".
+- Sắp xếp trong JS: khoá serial = UPPER(TRIM(seri_san_pham)); serial có VIP trước → serial có `thoi_gian_hoan_thanh` lớn nhất giảm dần → trong serial tăng dần theo
+  thời gian rồi id. Lý do: báo "tải file bị lặp ID, danh sách ca trùng sai" — chuỗi A→B→C trước ra B 2 lần và ca gốc nằm rời ca lặp.

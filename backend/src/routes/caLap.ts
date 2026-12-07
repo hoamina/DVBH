@@ -15,7 +15,7 @@ import { eligibleClause } from "../lib/caLapEligible";
 import { refreshCaLapPrecompute, CA_LAP_SNAPSHOT_HASH_KEY } from "../lib/caLapRefresh";
 import { bumpVersions } from "../lib/dataVersions";
 import { cachedReport, buildReportKey } from "../lib/reportCache";
-import { ktvHienThiSql } from "../lib/ktvHienThi";
+import { ktvHienThiSql, ganKtvHienThi } from "../lib/ktvHienThi";
 import { nowVN } from "../lib/vnTime";
 
 const caLap = new Hono<{ Bindings: Env }>();
@@ -169,14 +169,38 @@ caLap.get("/danh-sach", async (c) => {
       )
         .bind(...binds, start, end, ...scopeClauseOrigin.binds, ...exclusionOrigin.binds)
         .all();
-      originRows = (originResults as Record<string, unknown>[]).map((r) => ({ ...r, loai_dong: "Ca gốc" }) as Record<string, unknown>);
+      originRows = await ganKtvHienThi(c.env.DB, originResults as Record<string, unknown>[]);
     }
 
-    const combined = [...lapRows, ...originRows].sort((a, b) => {
-      const aVip = String(a.nhom_kh ?? "").includes("VIP") ? 0 : 1;
-      const bVip = String(b.nhom_kh ?? "").includes("VIP") ? 0 : 1;
+    // FIX v1.738 (bao "tai file bi lap ID, danh sach ca trung sai"): 1 serial lap >= 3 lan trong thang (A -> B -> C) thi B vua la
+    // "Ca lap" (truoc la A) vua la "Ca goc" cua C -> truoc day ra 2 DONG cung ID; dong ca goc lai xep theo ngay rieng nen tach xa ca lap
+    // cua no. Gio: MOI ID 1 dong (ca vua lap vua goc -> loai_dong "Ca lặp + Ca gốc"), xep theo CHUOI SERIAL: VIP truoc, chuoi co ca
+    // hoan thanh moi nhat len tren, trong chuoi theo thoi gian tang dan (ca goc -> lap lan 1 -> lap lan 2...).
+    const idLap = new Set(lapRows.map((r) => String(r.id)));
+    const idGoc = new Set(priorIds);
+    for (const r of lapRows) if (idGoc.has(String(r.id))) r.loai_dong = "Ca lặp + Ca gốc";
+    const gocRieng = originRows.filter((r) => !idLap.has(String(r.id))).map((r) => ({ ...r, loai_dong: "Ca gốc" }) as Record<string, unknown>);
+    const tatCa = [...lapRows, ...gocRieng];
+    const khoaSerial = (r: Record<string, unknown>) => String(r.seri_san_pham ?? "").trim().toUpperCase();
+    const moiNhatTheoSerial = new Map<string, string>();
+    const vipTheoSerial = new Map<string, boolean>();
+    for (const r of tatCa) {
+      const k = khoaSerial(r);
+      const ht = String(r.thoi_gian_hoan_thanh ?? "");
+      if (ht > (moiNhatTheoSerial.get(k) ?? "")) moiNhatTheoSerial.set(k, ht);
+      if (String(r.nhom_kh ?? "").includes("VIP")) vipTheoSerial.set(k, true);
+    }
+    const combined = tatCa.sort((a, b) => {
+      const ka = khoaSerial(a);
+      const kb = khoaSerial(b);
+      const aVip = vipTheoSerial.get(ka) ? 0 : 1;
+      const bVip = vipTheoSerial.get(kb) ? 0 : 1;
       if (aVip !== bVip) return aVip - bVip;
-      return String(b.thoi_gian_hoan_thanh ?? "").localeCompare(String(a.thoi_gian_hoan_thanh ?? ""));
+      if (ka !== kb) {
+        const d = (moiNhatTheoSerial.get(kb) ?? "").localeCompare(moiNhatTheoSerial.get(ka) ?? "");
+        return d !== 0 ? d : ka.localeCompare(kb);
+      }
+      return String(a.thoi_gian_hoan_thanh ?? "").localeCompare(String(b.thoi_gian_hoan_thanh ?? "")) || String(a.id).localeCompare(String(b.id));
     });
 
     return c.json({ rows: combined, thang });

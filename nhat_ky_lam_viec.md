@@ -7546,3 +7546,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: local — tháng 08 chưa chốt → gọi là tự chốt, có `tinh_luc`; tháng 07 dùng số đã chốt. Bản thật App Tiếp nhận: chốt 0h 07/12 đã có T11 (48h 773 / 1.455,
   giao việc 30' 599 / 1.451) và T12. Typecheck.
 - **Đã lên bản thật** 07/12/2026 · v1.737 · commit `13ccc1b`; `npm run deploy:smarttrade` (Version ID 87f2bab3). App Khiếu nại v1.104 commit `543592a` (Version ID 2595b49b). Kiểm thật: thiếu khoá → 401 cả 2 cổng.
+
+## 2026-12-07 — v1.738: Xuất Excel Ca lặp bị lặp ID, ca gốc nằm rời
+
+- Yêu cầu (nguyên văn): "BUG: tải file về bị lặp ID, danh sách ca trùng cũng bị sai hết => check" (ảnh: Vận hành › Ca lặp › Danh sách ca lặp › Xuất Excel, 2026-11).
+- Nguyên nhân: file = dòng "Ca lặp" + dòng "Ca gốc" (ca trước, cùng tháng). Serial lặp ≥ 3 lần trong tháng (A → B → C) thì B vừa là ca lặp (trước là A) vừa là
+  ca gốc của C → ra 2 dòng cùng ID. Dòng ca gốc lại xếp theo ngày riêng nên nằm xa ca lặp của nó → nhìn danh sách tưởng sai. (Danh sách trên màn hình
+  không lặp ID — chỉ file xuất.)
+- Đã làm (`routes/caLap.ts` GET `/danh-sach?export=true`): mỗi ID 1 dòng, ca vừa lặp vừa gốc ghi "Ca lặp + Ca gốc"; xếp theo chuỗi serial (VIP trước, chuỗi mới nhất
+  lên trên, trong chuỗi thời gian tăng dần); dòng ca gốc có thêm tên KTV hiển thị (`ganKtvHienThi`). Không đổi truy vấn D1 (không thêm lượt đọc).
+- Kiểm thử: typecheck backend + frontend, `npm run build`. Chưa tải file thật (cần đăng nhập Google) và chưa đối chiếu số trên D1 thật (truy vấn D1 thật bị chặn quyền trong phiên).
