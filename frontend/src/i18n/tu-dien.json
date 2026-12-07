@@ -15444,5 +15444,10 @@
  "Nhóm Telegram NSKX": ["Telegram group NSKX", "Grup Telegram NSKX"],
  "Trống = nhóm chung": ["Empty = common group", "Kosong = grup umum"],
  "Tin NSKX tồn và VIP/S.VIP tồn ≥24h lúc 12:00 / 17:30. Trống = gửi vào nhóm chung.": ["NSKX backlog and VIP/S.VIP backlog ≥24h messages at 12:00 / 17:30. Empty = send to the common group.", "Pesan tunggakan NSKX dan VIP/S.VIP ≥24 jam pukul 12:00 / 17:30. Kosong = kirim ke grup umum."],
- "Tin NSKX tồn và VIP/S.VIP tồn ≥24h gửi vào nhóm NSKX (trống = nhóm chung).": ["NSKX backlog and VIP/S.VIP backlog ≥24h messages go to the NSKX group (empty = common group).", "Pesan tunggakan NSKX dan VIP/S.VIP ≥24 jam dikirim ke grup NSKX (kosong = grup umum)."]
+ "Tin NSKX tồn và VIP/S.VIP tồn ≥24h gửi vào nhóm NSKX (trống = nhóm chung).": ["NSKX backlog and VIP/S.VIP backlog ≥24h messages go to the NSKX group (empty = common group).", "Pesan tunggakan NSKX dan VIP/S.VIP ≥24 jam dikirim ke grup NSKX (kosong = grup umum)."],
+ "Danh sách ca đã đóng theo tháng, tuần hoặc khoảng ngày bất kỳ (tính theo ngày hoàn thành, kể cả tháng cũ đã lưu trữ) và ca đang tồn đọng — chọn kỳ ở bộ lọc bên dưới, dùng để đối chiếu hoặc làm báo cáo.": ["Closed cases by any month, week or date range (by completion date, including archived months) and open backlog cases — pick the period in the filters below, for reconciliation or reporting.", "Daftar kasus selesai per bulan, minggu, atau rentang tanggal apa pun (menurut tanggal selesai, termasuk bulan lama yang diarsipkan) dan kasus yang masih tertunda — pilih periode di filter di bawah, untuk rekonsiliasi atau laporan."],
+ "Từ – Đến": ["From – To", "Dari – Sampai"],
+ "tính theo ngày hoàn thành, tối đa 31 ngày": ["by completion date, up to 31 days", "menurut tanggal selesai, maksimal 31 hari"],
+ "Khoảng ngày tối đa 31 ngày — đang xem {0}.": ["Date range is limited to 31 days — showing {0}.", "Rentang tanggal maksimal 31 hari — menampilkan {0}."],
+ "Không có ca nào hoàn thành trong khoảng này.": ["No cases completed in this range.", "Tidak ada kasus yang selesai dalam rentang ini."]
 }

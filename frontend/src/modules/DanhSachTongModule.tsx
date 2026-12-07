@@ -25,6 +25,8 @@ import { useLocalStorageState } from "../hooks/useLocalStorageState";
 import { IdSerialSearchInput } from "../components/IdSerialSearchInput";
 import { tr } from "../i18n/tr";
 import { ktvHienThi } from "../lib/ktvHienThi";
+import { ONhom } from "../components/ui/ONhom";
+import { isoWeekOf, isoWeekRange, isoWeeksInYear } from "../lib/isoWeek";
 
 const PAGE_SIZE = 20;
 
@@ -35,6 +37,17 @@ function formatThangLabel(thang: string): string {
   const [y, m] = thang.split("-");
   return `${m}/${y}`;
 }
+function homNayVn(): string {
+  return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+function congNgay(ngay: string, n: number): string {
+  return new Date(Date.parse(`${ngay}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+}
+const ngayNgan = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+const ngayDu = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+/** v1.747: khoang "Từ ngày – Đến ngày" toi da 31 ngay (tinh ca 2 dau) - toi da 2 thang manifest, tai chunk R2 vua phai. */
+const KHOANG_TOI_DA_NGAY = 31;
+type KyXem = "thang" | "tuan" | "khoang";
 
 // CHOT 2026-07-30: bo the "Ca luu tru" rieng - gop hoan toan vao day. Snapshot R2 tung ngay (xem
 // hooks/useDaDongChunked.ts) van giu nguyen du lieu cho MOI ngay ca da dong tu truoc den nay, KHONG
@@ -59,6 +72,59 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
   const khuVucFilter = useKhuVucHieuLuc(khuVucFilterLuu);
   const [hangFilter, setHangFilter] = useLocalStorageState("filters:danh-sach-tong-hang", "");
   const [idSearch, setIdSearch] = useState("");
+  // v1.747 (chu he thong): ky xem ca da dong "Tháng | Tuần | Từ – Đến" - cung loc theo NGAY HOAN THANH (thoi_gian_hoan_thanh, khoa
+  // chunk R2 tung ngay). Khoa localStorage cu "filters:danh-sach-tong-thang" giu nguyen; chua co khoa ky -> mac dinh "thang".
+  const [kyXemLuu, setKyXem] = useLocalStorageState<string>("filters:danh-sach-tong-ky", "thang");
+  const kyXem: KyXem = kyXemLuu === "tuan" || kyXemLuu === "khoang" ? kyXemLuu : "thang";
+  const tuanNay = isoWeekOf();
+  const [tuanLuu, setTuan] = useLocalStorageState("filters:danh-sach-tong-tuan", `${tuanNay.year}-${tuanNay.week}`);
+  const [tuNgayLuu, setTuNgay] = useLocalStorageState("filters:danh-sach-tong-tu-ngay", `${currentMonthValue()}-01`);
+  const [denNgayLuu, setDenNgay] = useLocalStorageState("filters:danh-sach-tong-den-ngay", homNayVn());
+  const [tuanYearRaw, tuanSoRaw] = tuanLuu.split("-").map(Number);
+  const tuanHopLe = Number.isFinite(tuanYearRaw) && tuanSoRaw >= 1 && tuanSoRaw <= 53;
+  const tuanYear = tuanHopLe ? tuanYearRaw : tuanNay.year;
+  const tuanSo = tuanHopLe ? tuanSoRaw : tuanNay.week;
+  const laTuanNay = tuanYear === tuanNay.year && tuanSo === tuanNay.week;
+  const chonTuan = (t: { year: number; week: number }) => {
+    setTuan(`${t.year}-${t.week}`);
+    setPage(1);
+  };
+  const doiTuan = (buoc: number) => {
+    const t = isoWeekOf(congNgay(isoWeekRange(tuanYear, tuanSo).tu_ngay, buoc * 7));
+    if (t.year > tuanNay.year || (t.year === tuanNay.year && t.week > tuanNay.week)) return;
+    chonTuan(t);
+  };
+  const tuanOptions = [tuanNay.year, tuanNay.year - 1].flatMap((y) =>
+    Array.from({ length: isoWeeksInYear(y) }, (_, i) => i + 1)
+      .filter((w) => y < tuanNay.year || w <= tuanNay.week)
+      .reverse()
+      .map((w) => {
+        const r = isoWeekRange(y, w);
+        const nay = y === tuanNay.year && w === tuanNay.week;
+        return { value: `${y}-${w}`, label: `${tr("Tuần {0}/{1}", w, y)} · ${ngayNgan(r.tu_ngay)}–${ngayNgan(congNgay(r.den_ngay, -1))}${nay ? ` (${tr("tuần này")})` : ""}` };
+      }),
+  );
+  // Khoang ngay hieu luc (tinh ca 2 dau). Tu > Den thi doi cho; dai hon 31 ngay thi cat Den = Tu + 30 (bao cho nguoi dung).
+  let khoangBiCat = false;
+  let khoang: { tu: string; den: string } | null = null;
+  if (kyXem === "tuan") {
+    const r = isoWeekRange(tuanYear, tuanSo);
+    khoang = { tu: r.tu_ngay, den: congNgay(r.den_ngay, -1) };
+  } else if (kyXem === "khoang" && tuNgayLuu && denNgayLuu) {
+    const tu = tuNgayLuu <= denNgayLuu ? tuNgayLuu : denNgayLuu;
+    let den = tuNgayLuu <= denNgayLuu ? denNgayLuu : tuNgayLuu;
+    if (den > congNgay(tu, KHOANG_TOI_DA_NGAY - 1)) {
+      den = congNgay(tu, KHOANG_TOI_DA_NGAY - 1);
+      khoangBiCat = true;
+    }
+    khoang = { tu, den };
+  }
+  const nhanKy =
+    kyXem === "tuan" && khoang
+      ? `${tr("Tuần {0}/{1}", tuanSo, tuanYear)} · ${ngayNgan(khoang.tu)}–${ngayNgan(khoang.den)}`
+      : khoang
+        ? `${ngayDu(khoang.tu)} – ${ngayDu(khoang.den)}`
+        : tr("Theo tháng");
 
   // CHOT 2026-08-01: "full_khu_vuc=true" - Danh sach tong la noi DUY NHAT van con hien 2 khu_vuc bi
   // an khoi moi bao cao khac (xem KHU_VUC_AN_KHOI_BAO_CAO), nen can danh sach khu_vuc DAY DU cho bo
@@ -93,7 +159,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
     isError: monthError,
     refetch: monthRefetch,
     throttled: monthThrottled,
-  } = useDaDongChunked(thang, tab === "thang");
+  } = useDaDongChunked(thang, tab === "thang", khoang);
 
   // Ca dang ton co the doi bat cu luc nao - giu phan trang server-side + luon fetch moi, khong
   // cache toan bo nhu tab "Theo thang" (von la du lieu da chot, khong doi nua).
@@ -145,7 +211,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
       const all = await api.get<{ rows: CaseRow[] }>(`/cases/tong-hop${buildQuery({ trang_thai: "dang-ton", export: true, khu_vuc: khuVucFilter, hang: hangFilter, id: idSearch || undefined })}`);
       await exportRowsToExcel(all.rows.map((r) => ({ ...r, khu_vuc: shortKhuVuc(r.khu_vuc) })), "danh_sach_tong_dang_ton.xlsx", "Data", CASE_FIELD_LABELS, exportOptions);
     } else {
-      await exportRowsToExcel(monthRows.map((r) => ({ ...r, khu_vuc: shortKhuVuc(r.khu_vuc) })), `danh_sach_tong_thang_${thang}.xlsx`, "Data", CASE_FIELD_LABELS, exportOptions);
+      await exportRowsToExcel(monthRows.map((r) => ({ ...r, khu_vuc: shortKhuVuc(r.khu_vuc) })), khoang ? `danh_sach_tong_${khoang.tu}_den_${khoang.den}.xlsx` : `danh_sach_tong_thang_${thang}.xlsx`, "Data", CASE_FIELD_LABELS, exportOptions);
     }
   }
 
@@ -177,7 +243,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
   return (
     <div className="anim-in">
       <div className="text-sm text-[var(--ink-600)] mb-4">
-        {tr("Danh sách ca đã đóng theo từng tháng bất kỳ (kể cả tháng cũ đã lưu trữ) và ca đang tồn đọng — chọn tháng ở bộ lọc bên dưới, mỗi lượt xem là 1 tệp riêng, dùng để đối chiếu hoặc làm báo cáo.")}</div>
+        {tr("Danh sách ca đã đóng theo tháng, tuần hoặc khoảng ngày bất kỳ (tính theo ngày hoàn thành, kể cả tháng cũ đã lưu trữ) và ca đang tồn đọng — chọn kỳ ở bộ lọc bên dưới, dùng để đối chiếu hoặc làm báo cáo.")}</div>
       <LocTren className="flex items-center gap-2 flex-wrap mb-1">
         <KhuVucFilterControl
           value={khuVucFilter}
@@ -203,14 +269,73 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
           options={(filterOptions?.hang ?? []).map((h) => ({ value: h, label: h }))}
         />
         {tab === "thang" && (
-          <Select
-            value={thang}
-            onChange={(v) => {
-              setThang(v);
-              setPage(1);
-            }}
-            options={monthOptions}
-          />
+          <>
+            <ONhom
+              ariaLabel={tr("Xem theo")}
+              value={kyXem}
+              onChange={(k) => {
+                setKyXem(k);
+                setPage(1);
+              }}
+              options={[
+                { value: "thang" as const, label: tr("Tháng") },
+                { value: "tuan" as const, label: tr("Tuần"), title: tr("tính theo ngày hoàn thành") },
+                { value: "khoang" as const, label: tr("Từ – Đến"), title: tr("tính theo ngày hoàn thành, tối đa 31 ngày") },
+              ]}
+            />
+            {kyXem === "thang" && (
+              <Select
+                value={thang}
+                onChange={(v) => {
+                  setThang(v);
+                  setPage(1);
+                }}
+                options={monthOptions}
+              />
+            )}
+            {kyXem === "tuan" && (
+              <>
+                <button type="button" className={KHUNG_MOI ? "nut-tron" : "px-2 py-1.5 rounded-lg border border-[var(--line)] text-sm hover:bg-[var(--surface-100)]"} title={tr("Tuần trước")} onClick={() => doiTuan(-1)}>◀</button>
+                <Select value={`${tuanYear}-${tuanSo}`} onChange={(v) => chonTuan({ year: Number(v.split("-")[0]), week: Number(v.split("-")[1]) })} options={tuanOptions} />
+                <button type="button" className={KHUNG_MOI ? "nut-tron" : "px-2 py-1.5 rounded-lg border border-[var(--line)] text-sm hover:bg-[var(--surface-100)] disabled:opacity-40"} title={tr("Tuần sau")} disabled={laTuanNay} onClick={() => doiTuan(1)}>▶</button>
+                {!laTuanNay && (
+                  <button type="button" className="px-2 py-1.5 rounded-lg text-sm font-semibold text-[var(--ocean-600)] hover:underline" onClick={() => chonTuan(tuanNay)}>
+                    {tr("Tuần này")}
+                  </button>
+                )}
+              </>
+            )}
+            {kyXem === "khoang" && (
+              <span className="inline-flex items-center gap-1 text-sm">
+                <input
+                  type="date"
+                  aria-label={tr("Từ ngày")}
+                  title={tr("Từ ngày")}
+                  value={tuNgayLuu}
+                  max={homNayVn()}
+                  onChange={(e) => {
+                    setTuNgay(e.target.value);
+                    setPage(1);
+                  }}
+                  className="focus-ring border border-[var(--line)] rounded-lg px-2 py-1 text-sm"
+                />
+                <span className="text-[var(--ink-400)]">–</span>
+                <input
+                  type="date"
+                  aria-label={tr("Đến ngày")}
+                  title={tr("Đến ngày")}
+                  value={denNgayLuu}
+                  min={tuNgayLuu || undefined}
+                  max={homNayVn()}
+                  onChange={(e) => {
+                    setDenNgay(e.target.value);
+                    setPage(1);
+                  }}
+                  className="focus-ring border border-[var(--line)] rounded-lg px-2 py-1 text-sm"
+                />
+              </span>
+            )}
+          </>
         )}
         <IdSerialSearchInput
           value={idSearch}
@@ -236,6 +361,10 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
           {exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}
         </Btn>
       </div>
+      )}
+      {tab === "thang" && khoangBiCat && khoang && (
+        <div className="text-xs text-amber-700 mb-2">
+          {tr("Khoảng ngày tối đa 31 ngày — đang xem {0}.", `${ngayDu(khoang.tu)} – ${ngayDu(khoang.den)}`)}</div>
       )}
       {tab === "thang" && monthThrottled.length > 0 && (
         <div className="text-xs text-[var(--ink-400)] italic mb-2">
@@ -272,9 +401,9 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
           onPageChange={setPage}
           onRowClick={(r) => openCase(r.id)}
           rowKey={(r) => r.id}
-          emptyText={tr("Không có ca nào trong tháng này.")}
+          emptyText={khoang ? tr("Không có ca nào hoàn thành trong khoảng này.") : tr("Không có ca nào trong tháng này.")}
           storageKey="danh-sach-tong-thang"
-          tieuDe={tr("Theo tháng")}
+          tieuDe={nhanKy}
           congCuTren={KHUNG_MOI ? <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>{exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}</Btn> : undefined}
         />
       )}

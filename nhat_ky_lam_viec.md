@@ -7639,3 +7639,22 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   `#1a1327` như hiệu ứng (không chớp trắng đầu / cuối), tự chạy khi mở (`playBtn.onclick()` cuối script). Đã tải đè lên R2 cùng khoá → máy người dùng tự tải bản mới.
   `ChucMungGiaiTrinhPopup.khiTai()`: file đã tự chạy (`#esc` đang hiện) thì không bấm `#play` nữa (bấm sẽ phát lại từ đầu); file kiểu cũ vẫn bấm.
 - Kiểm thử: trang thử nghiệm local cùng logic: file tự chạy, popup không bấm lại, cuối hiệu ứng chỉ còn nền tối rồi đóng. Typecheck + build.
+
+## 2026-12-07 — v1.747: Danh sách tổng lọc theo Tuần / Từ ngày – Đến ngày
+
+- Yêu cầu (giao từ phiên điều phối): Vận hành › Danh sách tổng thêm bộ lọc thời gian theo **Tuần** và **Từ ngày – Đến ngày** cạnh bộ lọc tháng,
+  đồng bộ kiểu "Tháng | Tuần" của Tổng quát; số dòng + Xuất Excel theo cùng bộ lọc; giữ tương thích bộ lọc đã lưu.
+- Đọc code: bảng "Theo tháng" KHÔNG lọc qua `/cases/tong-hop` (route đó chỉ phục vụ tab "Ca đang tồn") — nó đọc file R2 từng ngày hoàn thành
+  (`useDaDongChunked`: manifest tháng → so hash IndexedDB → tải ngày lệch). Cột ngày đang dùng = `thoi_gian_hoan_thanh`. Nên Tuần / Từ – Đến dùng
+  chính cơ chế này: không thêm route, không đụng giới hạn 7 ngày của middleware, không đọc thêm D1 (manifest + lý do đã cache theo tháng).
+- Đã làm:
+  - `hooks/useDaDongChunked.ts`: tham số mới `khoang {tu, den}` — gọi manifest từng tháng phủ khoảng (≤ 2 tháng), chỉ giữ ngày trong khoảng; dùng chung
+    cache IndexedDB từng ngày với chế độ Tháng.
+  - `DanhSachTongModule.tsx`: ô chọn iOS "Tháng | Tuần | Từ – Đến" trên thanh trên (chỉ ở tab Theo tháng). Tuần: ◀ ô tuần ▶ + "Tuần này" (tuần ISO năm nay +
+    năm trước, không chọn tuần chưa tới). Từ – Đến: 2 ô ngày (tối đa hôm nay), tối đa 31 ngày — dài hơn thì cắt + dòng cảnh báo. Tiêu đề bảng ghi kỳ đang xem,
+    file Excel `danh_sach_tong_<từ>_den_<đến>.xlsx`. Khoá localStorage mới `filters:danh-sach-tong-ky|tuan|tu-ngay|den-ngay`; khoá tháng cũ giữ nguyên,
+    chưa có khoá kỳ → mặc định Tháng (bộ lọc đã lưu cũ chạy như trước).
+  - 5 câu mới bọc `tr()` + thêm `i18n/tu-dien.json` (EN / ID).
+- Kiểm thử: typecheck backend + frontend, `i18n-kiem-tra` (không còn câu thiếu của màn này), `npm run build` xanh. Chạy local (đăng nhập dev):
+  Tuần hiện "Tuần 50/2026 · 07/12–13/12"; Từ 20/09 – Đến 30/11 bị cắt còn 20/09–20/10 kèm cảnh báo, gọi manifest tháng 09 + 10, 42 dòng, mốc hoàn thành
+  đều trong khoảng. Chưa thử trên dữ liệu thật smarttrade.

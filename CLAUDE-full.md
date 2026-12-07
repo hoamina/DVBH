@@ -1055,3 +1055,12 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   thời gian rồi id. Lý do: báo "tải file bị lặp ID, danh sách ca trùng sai" — chuỗi A→B→C trước ra B 2 lần và ca gốc nằm rời ca lặp.
 - v1.739: tab "Tất cả" (FE `filteredRows`) và export không có `trang_thai` thêm `lap.gap_days <= NGUONG_NGAY_LAP` — ca Quá hạn lặp chỉ ở tab riêng
   (chủ hệ thống chốt 07/12 sau khi hỏi ca SC2611080117 có ca trước 29/06).
+
+## Danh sách tổng — Tuần / Từ – Đến (v1.747, 2026-12-07)
+
+- `useDaDongChunked(thang, enabled, khoang?)`: có `khoang {tu, den}` (YYYY-MM-DD, tính cả 2 đầu) → `thangTrongKhoang()` liệt kê tháng phủ khoảng, gọi
+  `GET /cases/da-dong-manifest?thang=` từng tháng (tuần tự), gộp `chunks` + `reasons`, lọc ngày ngoài khoảng rồi đi tiếp luồng cũ (hash IndexedDB, `taiChunkTheoDot`).
+  Không đổi backend; middleware giới hạn `tu_ngay`/`den_ngay` 7 ngày không liên quan (không gửi 2 tham số này).
+- `DanhSachTongModule.tsx`: `KHOANG_TOI_DA_NGAY = 31`; `kyXem` lưu `filters:danh-sach-tong-ky` (giá trị lạ → "thang"), tuần `filters:danh-sach-tong-tuan` ("YYYY-W",
+  hỏng → tuần này), `filters:danh-sach-tong-tu-ngay` / `-den-ngay`. Tuần dùng `lib/isoWeek.ts` như Tổng quát (`den_ngay` của `isoWeekRange` là ngày SAU tuần → trừ 1).
+  Tab "Ca đang tồn" không đổi (vẫn `/cases/tong-hop` phân trang server).

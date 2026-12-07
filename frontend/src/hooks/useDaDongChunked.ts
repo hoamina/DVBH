@@ -43,7 +43,33 @@ export interface ThrottleInfo {
   retryAfterSeconds: number;
 }
 
-export function useDaDongChunked(thang: string, enabled = true) {
+/** Cac thang "YYYY-MM" phu khoang [tu, den] (ca 2 dau la "YYYY-MM-DD", tinh ca 2 dau). */
+function thangTrongKhoang(tu: string, den: string): string[] {
+  const kq: string[] = [];
+  let y = Number(tu.slice(0, 4));
+  let m = Number(tu.slice(5, 7));
+  const cuoi = den.slice(0, 7);
+  for (let i = 0; i < 24; i++) {
+    const t = `${y}-${String(m).padStart(2, "0")}`;
+    kq.push(t);
+    if (t >= cuoi) break;
+    m++;
+    if (m > 12) {
+      m = 1;
+      y++;
+    }
+  }
+  return kq;
+}
+
+/**
+ * khoang (v1.747, Danh sach tong "Tuần" / "Từ ngày – Đến ngày"): chi lay cac NGAY hoan thanh trong [tu, den] (tinh ca 2 dau).
+ * Goi manifest cho tung thang phu khoang (toi da 2 thang voi khoang <= 31 ngay; manifest + ly do da cache theo thang nen
+ * khong ton doc D1 them) roi bo ngay ngoai khoang - van dung chung cache IndexedDB tung ngay voi che do Thang.
+ */
+export function useDaDongChunked(thang: string, enabled = true, khoang?: { tu: string; den: string } | null) {
+  const khoangTu = khoang?.tu ?? "";
+  const khoangDen = khoang?.den ?? "";
   const [rows, setRows] = useState<CaseRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
@@ -64,8 +90,14 @@ export function useDaDongChunked(thang: string, enabled = true) {
     setIsLoading(true);
     setIsError(false);
     try {
-      const manifest = await api.get<ManifestResponse>(`/cases/da-dong-manifest?thang=${encodeURIComponent(thang)}`);
-      const serverDays = Object.keys(manifest.chunks);
+      const dsThang = khoangTu && khoangDen ? thangTrongKhoang(khoangTu, khoangDen) : [thang];
+      const manifest: ManifestResponse = { thang, chunks: {}, reasons: {} };
+      for (const t of dsThang) {
+        const m = await api.get<ManifestResponse>(`/cases/da-dong-manifest?thang=${encodeURIComponent(t)}`);
+        Object.assign(manifest.chunks, m.chunks);
+        Object.assign(manifest.reasons, m.reasons);
+      }
+      const serverDays = Object.keys(manifest.chunks).filter((ngay) => !khoangTu || (ngay >= khoangTu && ngay <= khoangDen));
 
       const dayEntries = new Map<string, DayCacheEntry>();
       const needFetch: string[] = [];
@@ -118,7 +150,7 @@ export function useDaDongChunked(thang: string, enabled = true) {
     } finally {
       if (mySeq === syncSeq.current) setIsLoading(false);
     }
-  }, [thang, enabled, qgTai]);
+  }, [thang, enabled, qgTai, khoangTu, khoangDen]);
 
   useEffect(() => {
     sync();

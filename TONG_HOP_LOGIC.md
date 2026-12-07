@@ -403,7 +403,10 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
 - **Nhóm Vận hành (v1.713)** — tab chính của cả 5 màn lên thanh trên; Excel của bảng chính lên dải công cụ bảng (Excel của thẻ báo cáo giữ cạnh thẻ):
   Nạp gas (bảng "Ca đánh giá nạp gas"); Ca lặp (bảng "Danh sách ca lặp"; thanh việc "⬆ Import giải trình lặp" — người có quyền; tab Blacklist: "+ Thêm serial");
   QL NSKX (thanh việc "⟳ Đồng bộ đơn lõi lọc" + lần đồng bộ gần nhất — người được xác nhận; "🛒 Đặt lõi hàng loạt" giữ cạnh bảng vì có hộp hỏi riêng);
-  Danh sách tổng (2 bảng "Ca đang tồn" / "Theo tháng"); Sửa DT · HĐ · BH (thanh việc "⇩ Import Excel sửa DT / HĐ / BH"; chọn tháng ngay dưới tab; nút
+  Danh sách tổng (2 bảng "Ca đang tồn" / "Theo tháng" — v1.747 bảng ca đã đóng có ô chọn kỳ "Tháng | Tuần | Từ – Đến", cả 3 lọc theo NGÀY HOÀN THÀNH
+  (`thoi_gian_hoan_thanh`, khoá file R2 từng ngày); Tuần = tuần ISO thứ 2 → CN (◀ ▶, Tuần này); Từ – Đến tính cả 2 đầu, tối đa 31 ngày (dài hơn thì cắt
+  Đến = Từ + 30 và báo); Từ > Đến thì đổi chỗ. Số dòng + Xuất Excel theo đúng kỳ + Khu vực / Hãng / ID đang lọc. Không gọi `/cases/tong-hop`, không đọc
+  thêm D1 ngoài manifest tháng (đã cache) — khoảng vắt 2 tháng gọi 2 manifest); Sửa DT · HĐ · BH (thanh việc "⇩ Import Excel sửa DT / HĐ / BH"; chọn tháng ngay dưới tab; nút
   "＋ … thủ công" / Đồng bộ đơn hóa đơn giữ trong từng tab).
 - **Nhóm Tổng quan / báo cáo (v1.715)**: Tổng quát (Tổng quát · Báo cáo theo ngành), BC lũy kế (Tổng quan · Tốc độ theo miền · Nhập dữ liệu), BC vi phạm (Tổng quan ·
   Đa chiều · Điểm thẻ · Tất cả vi phạm) — tab lên thanh trên. BC vi phạm: bộ lọc chung (khu vực, KTV, nhóm KH, nguồn CRM, tháng) lên dải 2 (module nhận headerExtra);

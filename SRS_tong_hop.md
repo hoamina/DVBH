@@ -690,3 +690,11 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - **Nội dung**: chạy nguyên file hiệu ứng chủ hệ thống cung cấp (HTML có video); tự chạy, tự tắt khi xong; Esc / nút "Đóng" tắt sớm.
 - **Lưu trữ**: file trên R2; trình duyệt tải 1 lần vào máy (IndexedDB), lần sau chạy từ máy, chỉ tải lại khi trên server có bản mới hơn (so etag).
 
+## 26. Danh sách tổng — lọc theo Tuần / Từ ngày – Đến ngày (chốt 2026-12-07, v1.747)
+
+- **Ai**: mọi vai trò có màn Danh sách tổng (Viewer, QC, Giám sát, TBP DVBH, Admin…), phạm vi khu vực như cũ.
+- **Ở đâu**: Vận hành › Danh sách tổng › tab "Theo tháng", thanh trên: ô chọn kỳ "Tháng | Tuần | Từ – Đến".
+- **Quy tắc**: cả 3 kỳ lọc theo ngày hoàn thành ca. Tuần = tuần ISO (thứ 2 → CN), chọn trong năm nay + năm trước, không chọn tuần chưa tới.
+  Từ – Đến tính cả 2 đầu, tối đa 31 ngày (dài hơn tự cắt còn 31 ngày từ "Từ" và báo), không chọn ngày tương lai, Từ > Đến tự đổi chỗ.
+- **Kết quả**: bảng, số dòng và Xuất Excel theo đúng kỳ + Khu vực / Hãng / ID đang lọc. Kỳ và ngày đã chọn lưu trên máy; máy đã lưu bộ lọc tháng cũ vẫn mở ở Tháng.
+- **Phi chức năng**: không đọc thêm D1 (dùng file ngày đã đóng trên R2 + cache máy như chế độ Tháng).
