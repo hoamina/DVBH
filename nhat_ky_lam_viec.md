@@ -7565,3 +7565,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: tab "Tất cả" của Danh sách ca lặp (`CaLapModule.tsx`, lọc FE) và file Xuất Excel khi không chọn trạng thái (`routes/caLap.ts`, `gap_days <= 45`)
   bỏ ca Quá hạn lặp. Tab "Quá hạn lặp" + thẻ số "Quá hạn lặp" giữ nguyên. Không đổi luật phát hiện lặp / số thống kê.
 - Kiểm thử: typecheck backend + frontend, `npm run build`.
+- **Đã lên bản thật** 07/12/2026 · v1.739 · commit `8d05a3e`; `npm run deploy:smarttrade` (Version ID 28a67bd8).
