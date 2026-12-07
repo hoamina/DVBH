@@ -1064,3 +1064,5 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - `DanhSachTongModule.tsx`: `KHOANG_TOI_DA_NGAY = 31`; `kyXem` lưu `filters:danh-sach-tong-ky` (giá trị lạ → "thang"), tuần `filters:danh-sach-tong-tuan` ("YYYY-W",
   hỏng → tuần này), `filters:danh-sach-tong-tu-ngay` / `-den-ngay`. Tuần dùng `lib/isoWeek.ts` như Tổng quát (`den_ngay` của `isoWeekRange` là ngày SAU tuần → trừ 1).
   Tab "Ca đang tồn" không đổi (vẫn `/cases/tong-hop` phân trang server).
+- v1.748 (thu gọn, skill giao-dien-apple): Khu vực + Hãng bọc `LocPhu` (khung mới → "≡ Lọc thêm"); ô ngày `w-[128px] text-[13px]`; ô ID `w-40`;
+  nhãn tuần `Tuần {0} · dd–dd/mm` (năm trước `Tuần {0}/{1}`); `tieuDe` bảng = "Ca đã đóng"; mô tả 1 dòng 12.5px.

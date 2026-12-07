@@ -1,5 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
-import { LocTren } from "../components/LocTren";
+import { LocPhu, LocTren } from "../components/LocTren";
 import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { ThanhViec } from "../components/ThanhViec";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
@@ -100,8 +100,10 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
       .reverse()
       .map((w) => {
         const r = isoWeekRange(y, w);
-        const nay = y === tuanNay.year && w === tuanNay.week;
-        return { value: `${y}-${w}`, label: `${tr("Tuần {0}/{1}", w, y)} · ${ngayNgan(r.tu_ngay)}–${ngayNgan(congNgay(r.den_ngay, -1))}${nay ? ` (${tr("tuần này")})` : ""}` };
+        // v1.748 nhan gon: "Tuần 50 · 07–13/12" (nam truoc ghi them nam), de dai 2 khong xuong dong.
+        const den = congNgay(r.den_ngay, -1);
+        const khoangNgay = r.tu_ngay.slice(5, 7) === den.slice(5, 7) ? `${r.tu_ngay.slice(8, 10)}–${ngayNgan(den)}` : `${ngayNgan(r.tu_ngay)}–${ngayNgan(den)}`;
+        return { value: `${y}-${w}`, label: `${y === tuanNay.year ? tr("Tuần {0}", w) : tr("Tuần {0}/{1}", w, y)} · ${khoangNgay}` };
       }),
   );
   // Khoang ngay hieu luc (tinh ca 2 dau). Tu > Den thi doi cho; dai hon 31 ngay thi cat Den = Tu + 30 (bao cho nguoi dung).
@@ -119,12 +121,6 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
     }
     khoang = { tu, den };
   }
-  const nhanKy =
-    kyXem === "tuan" && khoang
-      ? `${tr("Tuần {0}/{1}", tuanSo, tuanYear)} · ${ngayNgan(khoang.tu)}–${ngayNgan(khoang.den)}`
-      : khoang
-        ? `${ngayDu(khoang.tu)} – ${ngayDu(khoang.den)}`
-        : tr("Theo tháng");
 
   // CHOT 2026-08-01: "full_khu_vuc=true" - Danh sach tong la noi DUY NHAT van con hien 2 khu_vuc bi
   // an khoi moi bao cao khac (xem KHU_VUC_AN_KHOI_BAO_CAO), nen can danh sach khu_vuc DAY DU cho bo
@@ -242,9 +238,12 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
 
   return (
     <div className="anim-in">
-      <div className="text-sm text-[var(--ink-600)] mb-4">
-        {tr("Danh sách ca đã đóng theo tháng, tuần hoặc khoảng ngày bất kỳ (tính theo ngày hoàn thành, kể cả tháng cũ đã lưu trữ) và ca đang tồn đọng — chọn kỳ ở bộ lọc bên dưới, dùng để đối chiếu hoặc làm báo cáo.")}</div>
+      <div className={KHUNG_MOI ? "text-[12.5px] text-[var(--ink-500)] mb-2" : "text-sm text-[var(--ink-600)] mb-4"}>
+        {tr("Ca đã đóng lọc theo ngày hoàn thành (kể cả tháng cũ đã lưu trữ) · Ca đang tồn: ca chưa đóng.")}</div>
       <LocTren className="flex items-center gap-2 flex-wrap mb-1">
+        {/* v1.748 (chu he thong "thu gon"): Khu vuc + Hang la bo loc PHU -> khung moi gom vao "≡ Lọc thêm (n)" de dai 2 du cho
+            ky xem + tim ID + cum cong cu bang tren 1 hang. Ban cu van ve tai cho. */}
+        <LocPhu dangLoc={!!khuVucFilterLuu}>
         <KhuVucFilterControl
           value={khuVucFilter}
           onChange={(v) => {
@@ -258,6 +257,8 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
           ]}
           myAreas={myAreas}
         />
+        </LocPhu>
+        <LocPhu dangLoc={!!hangFilter}>
         <MultiSelectFilter
           label={tr("Hãng")}
           nhanTatCa={tr("Tất cả hãng")}
@@ -268,6 +269,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
           }}
           options={(filterOptions?.hang ?? []).map((h) => ({ value: h, label: h }))}
         />
+        </LocPhu>
         {tab === "thang" && (
           <>
             <ONhom
@@ -317,7 +319,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
                     setTuNgay(e.target.value);
                     setPage(1);
                   }}
-                  className="focus-ring border border-[var(--line)] rounded-lg px-2 py-1 text-sm"
+                  className="focus-ring border border-[var(--line)] rounded-lg px-2 py-1 text-[13px] w-[128px]"
                 />
                 <span className="text-[var(--ink-400)]">–</span>
                 <input
@@ -331,13 +333,14 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
                     setDenNgay(e.target.value);
                     setPage(1);
                   }}
-                  className="focus-ring border border-[var(--line)] rounded-lg px-2 py-1 text-sm"
+                  className="focus-ring border border-[var(--line)] rounded-lg px-2 py-1 text-[13px] w-[128px]"
                 />
               </span>
             )}
           </>
         )}
         <IdSerialSearchInput
+          className={KHUNG_MOI ? "w-40" : undefined}
           value={idSearch}
           onChange={(v) => {
             setIdSearch(v);
@@ -403,7 +406,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
           rowKey={(r) => r.id}
           emptyText={khoang ? tr("Không có ca nào hoàn thành trong khoảng này.") : tr("Không có ca nào trong tháng này.")}
           storageKey="danh-sach-tong-thang"
-          tieuDe={nhanKy}
+          tieuDe={tr("Ca đã đóng")}
           congCuTren={KHUNG_MOI ? <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>{exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}</Btn> : undefined}
         />
       )}

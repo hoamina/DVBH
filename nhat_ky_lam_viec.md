@@ -7658,3 +7658,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck backend + frontend, `i18n-kiem-tra` (không còn câu thiếu của màn này), `npm run build` xanh. Chạy local (đăng nhập dev):
   Tuần hiện "Tuần 50/2026 · 07/12–13/12"; Từ 20/09 – Đến 30/11 bị cắt còn 20/09–20/10 kèm cảnh báo, gọi manifest tháng 09 + 10, 42 dòng, mốc hoàn thành
   đều trong khoảng. Chưa thử trên dữ liệu thật smarttrade.
+
+## 2026-12-07 — v1.748: Danh sách tổng — thu gọn dải bộ lọc (phong cách Apple)
+
+- Yêu cầu (nguyên văn): "sửa lại giao diện, thu gọn và áp dụng skill giao diện apple" (ảnh: dải lọc 1 hàng dài, cụm tiêu đề bảng / số dòng / Xuất Excel / Cột
+  bị ép dọc thành 4 hàng ở góc phải, dòng mô tả 2 dòng).
+- Đã làm (`DanhSachTongModule.tsx`, theo luật skill "tối đa ~3 bộ lọc chính trên dải 2"):
+  - Khu vực + Hãng → bộ lọc phụ (`LocPhu`) trong nút "≡ Lọc thêm (n)" (n = số bộ lọc đang bật); bản giao diện cũ vẫn vẽ tại chỗ.
+  - Dải chính còn: ô chọn kỳ Tháng | Tuần | Từ – Đến · ô kỳ · tìm ID/Serial (thu hẹp) · Lọc thêm. 2 ô ngày nhỏ lại (128px, chữ 13px).
+  - Nhãn tuần gọn "Tuần 50 · 07–13/12" (năm trước ghi thêm năm); tiêu đề bảng cố định "Ca đã đóng" (kỳ đã hiện ở ô lọc).
+  - Mô tả rút còn 1 dòng chữ nhỏ xám (bỏ câu "chọn kỳ ở bộ lọc bên dưới" — bộ lọc nằm trên).
+- Kiểm thử: chạy local đăng nhập dev — màn 1550px: dải 2 cao 47px (trước ~150px), cả 3 chế độ trên 1 hàng cùng cụm công cụ bảng; 1280px: chế độ Tuần 2 hàng.
+  "Lọc thêm" mở tấm trượt có Khu vực + Hãng. Typecheck, `i18n-kiem-tra`, `npm run build`.

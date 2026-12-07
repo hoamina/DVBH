@@ -698,3 +698,4 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   Từ – Đến tính cả 2 đầu, tối đa 31 ngày (dài hơn tự cắt còn 31 ngày từ "Từ" và báo), không chọn ngày tương lai, Từ > Đến tự đổi chỗ.
 - **Kết quả**: bảng, số dòng và Xuất Excel theo đúng kỳ + Khu vực / Hãng / ID đang lọc. Kỳ và ngày đã chọn lưu trên máy; máy đã lưu bộ lọc tháng cũ vẫn mở ở Tháng.
 - **Phi chức năng**: không đọc thêm D1 (dùng file ngày đã đóng trên R2 + cache máy như chế độ Tháng).
+- **Giao diện (v1.748)**: dải lọc chính = kỳ xem + ô kỳ + tìm ID/Serial; Khu vực + Hãng nằm trong "≡ Lọc thêm (số đang bật)"; màn ≥1500px giữ 1 hàng cùng tiêu đề bảng / số dòng / Excel / Cột.
