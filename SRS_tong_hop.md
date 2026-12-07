@@ -682,3 +682,11 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Chốt phạm vi "1. b / 2. b": áp cho MỌI ca có KTV triển khai khác trạm / tài khoản nhận ca (không chỉ trạm); áp cả chỗ hiển thị tên KTV của ca lẫn
   các báo cáo đang gom theo trạm (1 dòng trạm tách thành nhiều dòng KTV, tổng không đổi). Chỉ đổi lúc hiển thị / gom số, không sửa dữ liệu import CRM.
 - Quy tắc tên: xem TONG_HOP_LOGIC mục 3 "Tên KTV hiển thị của ca".
+
+## Popup chúc mừng Giám sát giải trình xong (chốt 2026-12-07, v1.743)
+
+- **Ai**: vai trò Giám sát (theo khu vực phụ trách). **Khi nào**: ngay sau khi gửi giải trình ca cuối cùng làm "Tổng cần giải trình" về 0 (số chốt 08:00 trong
+  ngày > 0); tối đa 1 lần / người / ngày. **Ở đâu**: popup phủ ~96% × 94% màn hình, trên mọi màn.
+- **Nội dung**: chạy nguyên file hiệu ứng chủ hệ thống cung cấp (HTML có video); tự chạy, tự tắt khi xong; Esc / nút "Đóng" tắt sớm.
+- **Lưu trữ**: file trên R2; trình duyệt tải 1 lần vào máy (IndexedDB), lần sau chạy từ máy, chỉ tải lại khi trên server có bản mới hơn (so etag).
+

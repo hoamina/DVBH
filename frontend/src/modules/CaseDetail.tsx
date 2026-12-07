@@ -1,4 +1,5 @@
 import { dl, gt, gtCachThuc } from "../lib/banDichDuLieu";
+import { kiemTraChucMungGiaiTrinh } from "../lib/hieuUngChucMung";
 import { ONhom } from "../components/ui/ONhom";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -1152,6 +1153,8 @@ export function CaseDetail({
       }),
     onSuccess: async () => {
       addToast(tr("Đã ghi nhận giải trình cho ca {0}", caseId));
+      // v1.743: Giam sat vua giai trinh xong ca cuoi ("Tong can giai trinh" ve 0) -> popup chuc mung (lib/hieuUngChucMung.ts).
+      if (currentUser?.vai_tro === "Giam sat") void kiemTraChucMungGiaiTrinh(currentUser.email);
       setForm({ ly_do_cham: "", noi_dung: "", linh_kien_thieu: "", ngay_du_kien: "", ngay_yeu_cau_co_hang: "", ma_xuat_hang: "" });
       setGiaiTrinhModalOpen(false);
       // CHOT 2026-08-11 (mo rong 2026-08-12: giai trinh nay gio ap dung duoc cho MOI ca da dong, ke ca

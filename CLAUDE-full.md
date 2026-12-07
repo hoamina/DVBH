@@ -1031,6 +1031,18 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - **v1.742**: `getOrComputeDungBanCu` khi chưa có dòng → `INSERT OR IGNORE` dòng giữ chỗ (payload `null`, `updated_at` = −50 năm), 1 lượt tính;
   lượt khác đọc tạm bản GỐC cùng khoá (gồm mọi nước — Admin xem VN có thể thấy lẫn giá trị PH vài giây). Tính qua `waitUntil` (tham số `nen`).
 
+## Popup chúc mừng "Giải trình xong" (v1.743, 2026-12-07)
+
+- File HTML hiệu ứng (chủ hệ thống gửi, chạy nguyên bản) trên R2 khoá `hieu-ung/chuc-mung-giai-trinh.html` — TẢI LÊN TAY (không có đường ghi R2 trong code):
+  `npx wrangler r2 object put dvbh-reports-smarttrade/hieu-ung/chuc-mung-giai-trinh.html --file <f> --content-type "text/html; charset=utf-8" --remote --config wrangler.smarttrade.jsonc`.
+- `routes/hieuUng.ts`: `/api/hieu-ung/chuc-mung-giai-trinh/meta` (R2 head, etag) + nội dung. Frontend `lib/hieuUngChucMung.ts` (IndexedDB `dvbh-hieu-ung`,
+  tải lại khi etag đổi) + `components/ChucMungGiaiTrinhPopup.tsx` (chỉ vai trò Giám sát, gắn ở `App.tsx popupChung`).
+- Kích hoạt: `CaseDetail` gửi giải trình OK → `kiemTraChucMungGiaiTrinh(email)` → `GET /cases/backlog-daily` (phạm vi mặc định), `tong.baseline > 0 &&
+  tong.remaining === 0` → sự kiện `dvbh:chuc-mung-giai-trinh`; localStorage `chuc-mung-gt:<email>:<ngày VN>` = 1 lần / ngày.
+- Popup điều khiển file qua iframe blob cùng gốc (`sandbox="allow-scripts allow-same-origin"`): bấm `#play`, theo dõi `#esc` (hiện = đang chạy, ẩn lại = xong → đóng).
+  File mới phải giữ 2 id `#play` / `#esc` (hoặc sửa `khiTai()`); không có thì popup chỉ hiện trang tĩnh và tự đóng sau 20 giây.
+- `POST /cases/:id/giai-trinh` await `bumpVersions(["giai_trinh"])` (trước waitUntil) để số đọc ngay sau là số mới.
+
 ## Ca lặp — Xuất Excel 1 dòng / ID (v1.738, 2026-12-07)
 
 - `GET /api/ca-lap/danh-sach?export=true`: `lapRows` (ca lặp, `ghepDuCotCa`) + `originRows` (ca gốc cùng tháng qua subquery trên CTE `lap`, `ganKtvHienThi`).

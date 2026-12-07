@@ -59,6 +59,8 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
 ## 4. Ca tồn & giải trình
 
 - Ca tồn = chưa có thời gian hoàn thành. Giám sát giải trình định kỳ; mỗi lần 1 dòng log, không ghi đè, lưu vĩnh viễn.
+- **Popup chúc mừng "Giải trình xong"** (v1.743): Giám sát gửi giải trình trong chi tiết ca mà "Tổng cần giải trình" khu vực mình (số chốt 08:00 > 0) còn 0 →
+  popup gần toàn màn hình chạy hiệu ứng chủ hệ thống gửi (file trên R2, máy tải 1 lần, chỉ tải lại khi có bản mới). Tối đa 1 lần / người / ngày.
 - **Danh mục lý do giải trình** (`settings_ly_do`, Cài đặt › Lý do chậm): GS chỉ chọn được lý do đang Bật. Mỗi lý do có **Phân loại** Chủ quan / Khách quan
   (v1.689, migration 0183, theo file khai báo 02/12/2026: 12 chủ quan, 12 khách quan). Lý do hệ thống tự ghi để Tắt (ẩn khỏi danh sách GS, luồng tự động vẫn
   ghi được): "Đối tác B2B (ETX) tự động", "Case đã được kết thúc", "Giải trình qua tranh chấp" — 3 lý do này chưa phân loại.

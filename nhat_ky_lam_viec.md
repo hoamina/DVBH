@@ -7600,3 +7600,20 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: `getOrComputeDungBanCu` — chưa có dòng thì `INSERT OR IGNORE` dòng giữ chỗ (payload `null`, trạng thái đang tính), chỉ 1 lượt thắng; lượt thua
   chưa có bản cũ thì đọc tạm bản GỐC cùng khoá (`precomputed_cache`, import tính lại mỗi lần). Phép tính chạy qua `waitUntil` (route `/dashboard/filters`).
 - Kiểm thử: typecheck backend; mô phỏng trên SQLite local (chèn lần 1 = 1, lần 2 = 0, đang tính không giành lại được, ghi xong thành mới).
+
+## 2026-12-07 — v1.743: Popup chúc mừng khi Giám sát giải trình xong ca cuối cùng
+
+- Yêu cầu (nguyên văn): "tôi muốn thêm 1 popup khi giám sát giải trình hết ca cần giải trình của khu vực mình. "Tổng cần giải trình" = 0. Ngay khi
+  giải trình xong ca cuối cùng => chạy popup chúc mừng tôi gửi. (tải về 1 lần vào máy, sau này chạy trực tiếp từ máy không cần load về từ server).
+  File lưu trên D2. chỉ cập nhật khi có bản mới hơn. popup sẽ chiến gần hết màn hình" → sau đó "thay bằng bản video này" (file
+  `Giai-trinh-chuc-mung-ban-video.html`, ~2,3 MB, video MP4 + canvas).
+- Đã làm:
+  - File hiệu ứng lưu trên R2 (`dvbh-reports-smarttrade`, khoá `hieu-ung/chuc-mung-giai-trinh.html`), tải lên tay bằng `wrangler r2 object put`
+    (không thêm đường ghi R2 trong code). Route đọc `routes/hieuUng.ts`: `GET /api/hieu-ung/chuc-mung-giai-trinh/meta` (R2 head → etag) + nội dung.
+  - `lib/hieuUngChucMung.ts`: lưu file trong IndexedDB `dvbh-hieu-ung`, mỗi lần mở app chỉ hỏi `/meta`, etag khác mới tải lại; mất mạng vẫn chạy bản trên máy.
+  - Gửi giải trình thành công (chi tiết ca, vai trò Giám sát) → hỏi `GET /cases/backlog-daily`: số chốt 08:00 > 0 và "Tổng cần giải trình" còn 0 →
+    popup `ChucMungGiaiTrinhPopup` (96% × 94% màn hình, chạy nguyên file trong iframe, tự bấm chạy, xong / Esc / nút Đóng thì tắt). Tối đa 1 lần / người / ngày.
+  - `POST /cases/:id/giai-trinh` chờ bump version `giai_trinh` xong rồi mới trả (trước `waitUntil`) để số đọc ngay sau là số mới.
+- Kiểm thử: typecheck backend + frontend, `i18n-kiem-tra`; trang thử nghiệm local cùng cơ chế iframe với đúng file: tự chạy ~0,4 s, tự đóng ~8,4 s.
+  Chưa thử bằng tài khoản Giám sát thật (cần đăng nhập Google).
+- Cập nhật bản hiệu ứng mới: chạy lại lệnh `wrangler r2 object put` (ghi ở đầu `routes/hieuUng.ts`) — máy người dùng tự tải lại ở lần mở app sau.

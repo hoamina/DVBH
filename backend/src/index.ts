@@ -30,6 +30,7 @@ import dashboardRoutes from "./routes/dashboard";
 import revenueRoutes from "./routes/revenue";
 import notificationsRoutes from "./routes/notifications";
 import greetingRoutes from "./routes/greeting";
+import hieuUngRoutes from "./routes/hieuUng";
 import caLapRoutes from "./routes/caLap";
 import partnerApiRoutes from "./routes/partnerApi";
 import lkSettingsRoutes from "./routes/lkSettings";
@@ -134,6 +135,7 @@ app.route("/api/dashboard", dashboardRoutes);
 app.route("/api/revenue", revenueRoutes);
 app.route("/api/notifications", notificationsRoutes);
 app.route("/api/greeting", greetingRoutes);
+app.route("/api/hieu-ung", hieuUngRoutes);
 app.route("/api/ca-lap", caLapRoutes);
 // Doi tac ben ngoai quet du lieu CRM dinh ky (xem PARTNER_API_GUIDE.md) - khong dung session/OAuth,
 // xac thuc rieng qua X-API-Key trong routes/partnerApi.ts.

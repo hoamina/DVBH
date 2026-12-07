@@ -1986,8 +1986,9 @@ cases.post("/:id/giai-trinh", requireRole("Giam sat", "TBP DVBH", "Admin"), asyn
     .run();
 
   // Bump domain "giai_trinh" (xem lib/dataVersions.ts) - cac endpoint bao cao phu thuoc giai_trinh
-  // (vd /cases/counts, /cases/backlog-stats) se tinh lai o lan doc tiep theo.
-  c.executionCtx.waitUntil(bumpVersions(c.env.DB, ["giai_trinh"]));
+  // (vd /cases/counts, /cases/backlog-stats) se tinh lai o lan doc tiep theo. v1.743: CHO bump xong roi moi tra (truoc waitUntil) -
+  // frontend hoi lai "Tong can giai trinh" ngay sau de bat popup chuc mung (lib/hieuUngChucMung.ts), bump cham thi doc so cu.
+  await bumpVersions(c.env.DB, ["giai_trinh"]);
 
   return c.json({ id: giaiTrinhId }, 201);
 });
