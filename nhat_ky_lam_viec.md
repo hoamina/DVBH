@@ -7555,4 +7555,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   không lặp ID — chỉ file xuất.)
 - Đã làm (`routes/caLap.ts` GET `/danh-sach?export=true`): mỗi ID 1 dòng, ca vừa lặp vừa gốc ghi "Ca lặp + Ca gốc"; xếp theo chuỗi serial (VIP trước, chuỗi mới nhất
   lên trên, trong chuỗi thời gian tăng dần); dòng ca gốc có thêm tên KTV hiển thị (`ganKtvHienThi`). Không đổi truy vấn D1 (không thêm lượt đọc).
+- **Đã lên bản thật** 07/12/2026 · v1.738 · commit `685e433`; `npm run deploy:smarttrade` (Version ID ab996cf6).
 - Kiểm thử: typecheck backend + frontend, `npm run build`. Chưa tải file thật (cần đăng nhập Google) và chưa đối chiếu số trên D1 thật (truy vấn D1 thật bị chặn quyền trong phiên).
