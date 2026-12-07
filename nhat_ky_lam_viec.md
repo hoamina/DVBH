@@ -7670,3 +7670,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   - Mô tả rút còn 1 dòng chữ nhỏ xám (bỏ câu "chọn kỳ ở bộ lọc bên dưới" — bộ lọc nằm trên).
 - Kiểm thử: chạy local đăng nhập dev — màn 1550px: dải 2 cao 47px (trước ~150px), cả 3 chế độ trên 1 hàng cùng cụm công cụ bảng; 1280px: chế độ Tuần 2 hàng.
   "Lọc thêm" mở tấm trượt có Khu vực + Hãng. Typecheck, `i18n-kiem-tra`, `npm run build`.
+
+## 2026-12-07 — v1.749: Vá tiếp quét D1 dồn cục ở cache bộ lọc (v1.742 làm tệ hơn)
+
+- Phát hiện (D1 analytics sau import 16:00): DB DVBH 14h–17h đọc 274 / 205 / 156 triệu dòng mỗi giờ; câu bộ lọc khu vực chạy 161 lần trong 30 phút.
+- Nguyên nhân: v1.742 cho lượt thua (không giành được quyền, chưa có bản cũ) đọc tạm bản GỐC — nhưng bản gốc khoá `dashboard-filters-by-kv-v2` chưa từng được ghi
+  (tác vụ nền sau import không chạy xong từ 03/11 + v1.736 đổi tên khoá) → lượt thua tự tính → quét dồn cục, lượt giành quyền cũng tính không xong, 3 phút sau lại giành → vòng lặp.
+- Đã làm (`getOrComputeDungBanCu`): lượt thua CHỜ lượt đang tính tối đa 8 giây (mỗi giây 1 câu đọc theo khoá chính), vẫn chưa có thì trả danh sách bộ lọc rỗng tạm thời,
+  KHÔNG tự tính. 2 chỗ gọi ở `routes/dashboard.ts` truyền giá trị rỗng.
+- Deploy từ git worktree sạch của commit (phiên song song đang sửa dở file khác trong thư mục chính).
+- Kiểm thử: typecheck backend. Đo lại D1 sau lần import kế tiếp.
+- Việc còn dở: tác vụ nền sau import (`recomputeDashboardCaches`) không ghi xong từ 03/11 — nguyên nhân gốc, cần điều tra riêng.

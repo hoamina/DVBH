@@ -119,6 +119,7 @@ export async function getOrComputeDungBanCu<T>(
   key: string,
   compute: () => Promise<T>,
   nen?: (p: Promise<unknown>) => void,
+  rong?: T,
 ): Promise<T> {
   const row = await db
     .prepare("SELECT payload, updated_at > datetime('now', '-40 years') AS moi FROM precomputed_cache WHERE key = ?")
@@ -142,7 +143,17 @@ export async function getOrComputeDungBanCu<T>(
     const goc = await dbGoc(db).prepare("SELECT payload FROM precomputed_cache WHERE key = ?").bind(key).first<{ payload: string }>();
     const g = goc ? (JSON.parse(goc.payload) as T | null) : null;
     if (g !== null) return g;
-    return compute(); // chua tung co o dau ca (vua doi ten khoa) - tinh truc tiep, khong ghi (luot gianh quyen se ghi)
+    // v1.749 (do D1 14h-17h 07/12: 156-274 trieu dong / gio): ban GOC cua khoa nay chua tung duoc ghi (tac vu nen sau import khong chay
+    // xong tu 03/11) -> moi luot thua deu compute() -> quet don cuc, luot gianh quyen cung tinh khong xong. Nay luot thua CHO luot dang
+    // tinh (toi da 8 s, moi giay 1 cau doc theo khoa chinh), van chua co thi tra "rong" tam thoi - KHONG tu tinh.
+    for (let i = 0; i < 8; i++) {
+      await new Promise((r) => setTimeout(r, 1000));
+      const moi = await db.prepare("SELECT payload FROM precomputed_cache WHERE key = ?").bind(key).first<{ payload: string }>();
+      const v = moi ? (JSON.parse(moi.payload) as T | null) : null;
+      if (v !== null) return v;
+    }
+    if (rong !== undefined) return rong;
+    return compute();
   }
   const p = (async () => {
     const value = await compute();

@@ -121,7 +121,7 @@ export async function computeDashboardFilters(
   scope: string[] | null,
   nen?: (p: Promise<unknown>) => void,
 ): Promise<DashboardFiltersPayload> {
-  const idx = await getOrComputeDungBanCu(db, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, () => computeDashboardFiltersByKhuVuc(db), nen);
+  const idx = await getOrComputeDungBanCu(db, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, () => computeDashboardFiltersByKhuVuc(db), nen, { cols: {}, tinhHuyen: {} } as unknown as DashboardFiltersByKhuVuc);
   return deriveDashboardFilters(idx, scope);
 }
 
@@ -137,7 +137,7 @@ dashboard.get("/filters", async (c) => {
   // Toan he thong: 1 dong cache san. Theo pham vi: ghep trong bo nho tu bang theo khu_vuc (khong quet D1, khong cache rieng).
   let payload =
     scope === null
-      ? await getOrComputeDungBanCu(c.env.DB, DASHBOARD_FILTERS_CACHE_KEY, () => computeDashboardFilters(c.env.DB, null, nen), nen)
+      ? await getOrComputeDungBanCu(c.env.DB, DASHBOARD_FILTERS_CACHE_KEY, () => computeDashboardFilters(c.env.DB, null, nen), nen, deriveDashboardFilters({ cols: {}, tinhHuyen: {} } as unknown as DashboardFiltersByKhuVuc, null))
       : await computeDashboardFilters(c.env.DB, scope, nen);
   // Dropdown KTV: 1 dong / ma, ten moi nhat (lib/ktvTen.ts) - loc theo KTV khop moi ten cua cung ma (ktvLocClause).
   const bang = await layBangTenKtv(c.env.DB);
