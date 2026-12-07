@@ -110,32 +110,52 @@ export async function recompute<T>(db: D1Database, key: string, compute: () => P
 const KEY_DUNG_BAN_CU = new Set<string>([DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY]);
 const MOC_DANH_DAU_CU = "datetime('now', '-100 years')";
 
-export async function getOrComputeDungBanCu<T>(db: D1Database, key: string, compute: () => Promise<T>): Promise<T> {
+// v1.742 (do D1 sau v1.741 van 16-35 lan / gio): (1) CHUA CO dong (ban sao bi import code cu xoa) truoc day khong gianh quyen -> ai cung
+// tinh; nay chen dong giu cho (payload "null", dang tinh) bang INSERT OR IGNORE - chi 1 luot thang. Luot thua khong co ban cu -> doc tam
+// ban GOC cung key (precomputed_cache, import tinh lai moi lan; gom moi nuoc nen loc khu vuc van dung, chi vai giay). (2) Phep tinh chay
+// qua waitUntil ("nen") -> nguoi dung dong trang giua chung van tinh xong + ghi cache (truoc bi huy -> khong ghi -> lan sau lai tinh).
+export async function getOrComputeDungBanCu<T>(
+  db: D1Database,
+  key: string,
+  compute: () => Promise<T>,
+  nen?: (p: Promise<unknown>) => void,
+): Promise<T> {
   const row = await db
     .prepare("SELECT payload, updated_at > datetime('now', '-40 years') AS moi FROM precomputed_cache WHERE key = ?")
     .bind(key)
     .first<{ payload: string; moi: number }>();
-  if (!row) {
-    const value = await compute();
-    await writeCache(db, key, value);
-    return value;
+  const cu = row ? (JSON.parse(row.payload) as T | null) : null;
+  if (row && row.moi === 1 && cu !== null) return cu;
+  const gianh = row
+    ? await db
+        .prepare(
+          "UPDATE precomputed_cache SET updated_at = datetime('now', '-50 years') WHERE key = ? AND updated_at < datetime('now', '-50 years', '-180 seconds')",
+        )
+        .bind(key)
+        .run()
+    : await db
+        .prepare("INSERT OR IGNORE INTO precomputed_cache (key, payload, updated_at) VALUES (?, 'null', datetime('now', '-50 years'))")
+        .bind(key)
+        .run();
+  if (!gianh.meta.changes) {
+    if (cu !== null) return cu;
+    const goc = await dbGoc(db).prepare("SELECT payload FROM precomputed_cache WHERE key = ?").bind(key).first<{ payload: string }>();
+    const g = goc ? (JSON.parse(goc.payload) as T | null) : null;
+    if (g !== null) return g;
+    return compute(); // chua tung co o dau ca (vua doi ten khoa) - tinh truc tiep, khong ghi (luot gianh quyen se ghi)
   }
-  const cu = JSON.parse(row.payload) as T;
-  if (row.moi === 1) return cu;
-  const gianh = await db
-    .prepare(
-      "UPDATE precomputed_cache SET updated_at = datetime('now', '-50 years') WHERE key = ? AND updated_at < datetime('now', '-50 years', '-180 seconds')",
-    )
-    .bind(key)
-    .run();
-  if (!gianh.meta.changes) return cu;
-  try {
+  const p = (async () => {
     const value = await compute();
     await writeCache(db, key, value);
     return value;
+  })();
+  nen?.(p.catch(() => undefined));
+  try {
+    return await p;
   } catch (err) {
-    console.error(`[precomputedCache] tinh lai ${key} loi - tra ban cu:`, err);
-    return cu;
+    console.error(`[precomputedCache] tinh lai ${key} loi:`, err);
+    if (cu !== null) return cu;
+    throw err;
   }
 }
 

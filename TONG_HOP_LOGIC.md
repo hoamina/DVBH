@@ -53,7 +53,8 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
   sang hệ thống vi phạm, mẫu tính lương.
 - **Danh sách giá trị bộ lọc theo khu vực** (`dashboard-filters-by-kv-v2`, nguồn bộ lọc của mọi người có phạm vi khu vực như Giám sát): dựng bằng các câu
   chạy TUẦN TỰ (không song song) — danh sách KTV gom cặp thô (khu vực, trạm, KTV cấp 2) trước rồi mới tính tên hiển thị (v1.740).
-  Sau mỗi import, bản sao theo phạm vi chỉ bị đánh dấu cũ: 1 lượt mở màn đầu tiên tính lại, mọi lượt khác dùng ngay bản cũ (v1.741).
+  Sau mỗi import, bản sao theo phạm vi chỉ bị đánh dấu cũ: 1 lượt mở màn đầu tiên tính lại, mọi lượt khác dùng ngay bản cũ (v1.741); chưa có bản cũ thì dùng tạm bản gốc,
+  phép tính chạy nền nên đóng trang giữa chừng vẫn ghi xong (v1.742).
 
 ## 4. Ca tồn & giải trình
 

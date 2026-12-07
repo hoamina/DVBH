@@ -7591,3 +7591,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   (giữ payload); lượt đọc đầu giành quyền tính lại (UPDATE có điều kiện, 1 lượt thắng), lượt khác trả ngay bản cũ; lượt giành quyền chết → 3 phút sau
   lượt khác giành lại; tính lỗi vẫn trả bản cũ. Không đổi số liệu bộ lọc.
 - Kiểm thử: typecheck backend; mô phỏng chuỗi trạng thái (mới → cũ → giành 1 lần → lượt 2 không giành → quá 3 phút giành lại) trên SQLite local.
+
+## 2026-12-07 — v1.742: Vá lỗ hổng của v1.741 (cache bộ lọc chưa có dòng vẫn bị quét dồn cục)
+
+- Yêu cầu: "Tiếp tục v1.742" (sau khi đo D1 lúc 13:37–14:25: bộ câu bộ lọc vẫn chạy 16–35 lần / câu, ~38 triệu dòng — đã giảm từ ~260 lần nhưng chưa về 1).
+- Nguyên nhân: v1.741 chỉ giành quyền khi dòng cache ĐÃ CÓ (bị đánh dấu cũ). Import 13:00 (code cũ) đã xoá dòng của bản VN → import 14:00 đánh dấu
+  một dòng không tồn tại → ai mở màn cũng tự tính. Thêm: người tính đóng trang giữa chừng → phép tính bị huỷ, không ghi cache.
+- Đã làm: `getOrComputeDungBanCu` — chưa có dòng thì `INSERT OR IGNORE` dòng giữ chỗ (payload `null`, trạng thái đang tính), chỉ 1 lượt thắng; lượt thua
+  chưa có bản cũ thì đọc tạm bản GỐC cùng khoá (`precomputed_cache`, import tính lại mỗi lần). Phép tính chạy qua `waitUntil` (route `/dashboard/filters`).
+- Kiểm thử: typecheck backend; mô phỏng trên SQLite local (chèn lần 1 = 1, lần 2 = 0, đang tính không giành lại được, ghi xong thành mới).

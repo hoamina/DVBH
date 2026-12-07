@@ -1028,6 +1028,9 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   mà đánh dấu cũ (`updated_at` lùi 100 năm); 1 lượt giành quyền tính lại (`updated_at` = lúc giành − 50 năm, hết hạn 3 phút), lượt khác trả bản cũ.
   Thêm khoá vào `KEY_DUNG_BAN_CU` chỉ khi mọi chỗ đọc khoá đó dùng `getOrComputeDungBanCu` (`readCache` thường không biết cờ "cũ").
 
+- **v1.742**: `getOrComputeDungBanCu` khi chưa có dòng → `INSERT OR IGNORE` dòng giữ chỗ (payload `null`, `updated_at` = −50 năm), 1 lượt tính;
+  lượt khác đọc tạm bản GỐC cùng khoá (gồm mọi nước — Admin xem VN có thể thấy lẫn giá trị PH vài giây). Tính qua `waitUntil` (tham số `nen`).
+
 ## Ca lặp — Xuất Excel 1 dòng / ID (v1.738, 2026-12-07)
 
 - `GET /api/ca-lap/danh-sach?export=true`: `lapRows` (ca lặp, `ghepDuCotCa`) + `originRows` (ca gốc cùng tháng qua subquery trên CTE `lap`, `ganKtvHienThi`).
