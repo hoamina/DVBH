@@ -7566,3 +7566,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   bỏ ca Quá hạn lặp. Tab "Quá hạn lặp" + thẻ số "Quá hạn lặp" giữ nguyên. Không đổi luật phát hiện lặp / số thống kê.
 - Kiểm thử: typecheck backend + frontend, `npm run build`.
 - **Đã lên bản thật** 07/12/2026 · v1.739 · commit `8d05a3e`; `npm run deploy:smarttrade` (Version ID 28a67bd8).
+
+## 2026-12-07 — v1.740: Giám sát đăng nhập không tải được dữ liệu (Tổng quát INTERNAL_ERROR, Quản lý tồn toàn 0)
+
+- Yêu cầu (nguyên văn): "kiểm tra, bug các giám sát đăng nhập vào web không load dữ liệu" (ảnh: Quản lý tồn toàn 0, ô Khu vực trống; Tổng quát báo
+  "Không tải được dữ liệu báo cáo. INTERNAL_ERROR").
+- Nguyên nhân: Giám sát có phạm vi khu vực → `GET /api/dashboard/filters` (bộ lọc dùng chung mọi màn) dựng danh sách từ bảng cache
+  `dashboard-filters-by-kv-v2`. v1.736 đổi tên khoá này nên cache trống; hàm dựng (`computeDashboardFiltersByKhuVuc`) bắn 9 câu quét cả bảng
+  SONG SONG (`Promise.all`) kèm biểu thức KTV cấp 2 tính từng dòng → D1 quá tải / quá giờ → lỗi → không ghi được cache → mỗi lượt Giám sát mở màn
+  lại quét lại (D1 analytics 11:30–12:00: 18 lần, ~6,6 giây / câu). Admin không bị vì dùng khoá cache toàn hệ thống cũ còn sẵn.
+- Đã làm (`routes/dashboard.ts`): chạy 9 câu TUẦN TỰ; danh sách KTV gom cặp thô (khu vực, trạm, KTV cấp 2) trước rồi mới tính tên hiển thị trên tập đã gom.
+  Kết quả không đổi (đối chiếu local: 241/241 dòng khớp, 0 khác).
+- Kiểm thử: typecheck backend; so khớp câu cũ / mới trên D1 local. Chưa đăng nhập thử bằng tài khoản Giám sát (cần Google).

@@ -51,6 +51,8 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
   1 dòng trạm tách thành nhiều dòng KTV, tổng không đổi. Bộ lọc KTV lọc theo tên này. Chỉ đổi lúc hiển thị / gom số — dữ liệu import giữ nguyên.
   KHÔNG áp: loại trừ khảo sát (vẫn theo mã trạm), phân quyền / API tra cứu ca cho app khác (`/case-lookup`, `/cases`, `thong-ke-ktv`), dữ liệu đẩy
   sang hệ thống vi phạm, mẫu tính lương.
+- **Danh sách giá trị bộ lọc theo khu vực** (`dashboard-filters-by-kv-v2`, nguồn bộ lọc của mọi người có phạm vi khu vực như Giám sát): dựng bằng các câu
+  chạy TUẦN TỰ (không song song) — danh sách KTV gom cặp thô (khu vực, trạm, KTV cấp 2) trước rồi mới tính tên hiển thị (v1.740).
 
 ## 4. Ca tồn & giải trình
 

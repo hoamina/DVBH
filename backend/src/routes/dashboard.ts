@@ -56,16 +56,25 @@ export interface DashboardFiltersByKhuVuc {
 
 export async function computeDashboardFiltersByKhuVuc(db: D1Database): Promise<DashboardFiltersByKhuVuc> {
   // ky_thuat_vien (v1.736): danh sach KTV = ten hien thi "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts) - khop bo loc server.
+  // Loi 2026-12-07 (v1.740): Giam sat mo Tong quat / Quan ly ton bi INTERNAL_ERROR / 0 du lieu - v1.736 doi khoa cache sang "-v2"
+  // (cache trong) + 9 cau quet ca bang chay SONG SONG (Promise.all) kem bieu thuc KTV cap 2 tinh tung dong -> D1 qua tai / qua gio,
+  // compute nem loi nen khong bao gio ghi duoc cache, moi luot Giam sat lai quet lai. Sua: chay TUAN TU (nhu chot ton) + KTV gom
+  // cap tho (khu_vuc, ky_thuat_vien, ktv_trien_khai) truoc roi moi tinh ten hien thi tren tap da gom (it dong hon nhieu).
   const byKv = (cot: string) => {
-    const col = cot === "ky_thuat_vien" ? ktvHienThiSql("") : cot;
-    return db
-      .prepare(`SELECT COALESCE(khu_vuc, '') AS kv, ${col} AS v FROM case_hieu_luc WHERE ${col} IS NOT NULL GROUP BY khu_vuc, 2`)
-      .all<{ kv: string; v: string }>();
+    const sql =
+      cot === "ky_thuat_vien"
+        ? `SELECT kv, v FROM (SELECT t.kv AS kv, ${ktvHienThiSql("t.")} AS v FROM (SELECT COALESCE(khu_vuc, '') AS kv, ky_thuat_vien, ktv_trien_khai
+             FROM case_hieu_luc WHERE ky_thuat_vien IS NOT NULL OR ktv_trien_khai IS NOT NULL GROUP BY 1, 2, 3) t) WHERE v IS NOT NULL GROUP BY kv, v`
+        : `SELECT COALESCE(khu_vuc, '') AS kv, ${cot} AS v FROM case_hieu_luc WHERE ${cot} IS NOT NULL GROUP BY khu_vuc, 2`;
+    return db.prepare(sql).all<{ kv: string; v: string }>();
   };
-  const tinhHuyenRes = db
-    .prepare(`SELECT COALESCE(khu_vuc, '') AS kv, tinh, quan_huyen FROM case_hieu_luc WHERE tinh IS NOT NULL AND quan_huyen IS NOT NULL GROUP BY khu_vuc, tinh, quan_huyen`)
-    .all<{ kv: string; tinh: string; quan_huyen: string }>();
-  const results = await Promise.all([...FILTER_COLS.map(byKv), tinhHuyenRes]);
+  const results: D1Result<unknown>[] = [];
+  for (const col of FILTER_COLS) results.push(await byKv(col));
+  results.push(
+    await db
+      .prepare(`SELECT COALESCE(khu_vuc, '') AS kv, tinh, quan_huyen FROM case_hieu_luc WHERE tinh IS NOT NULL AND quan_huyen IS NOT NULL GROUP BY khu_vuc, tinh, quan_huyen`)
+      .all<{ kv: string; tinh: string; quan_huyen: string }>(),
+  );
   const cols = {} as DashboardFiltersByKhuVuc["cols"];
   FILTER_COLS.forEach((col, i) => {
     const m: Record<string, string[]> = {};

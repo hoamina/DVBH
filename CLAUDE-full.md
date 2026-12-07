@@ -1020,6 +1020,10 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   (từ lần chốt sau mới tách). App Mục tiêu: `mt_ktv_ngay` chốt lại 0h (tháng hiện tại); tháng cũ cần POST `/api/muc-tieu/chot-lai` (Admin).
 - Bảng xếp hạng vi phạm theo KTV: `tong_ca` tính bằng 1 câu GROUP BY riêng (biểu thức không dùng được index như subquery tương quan cũ).
 
+- **v1.740 (sửa lỗi 2026-12-07)**: `computeDashboardFiltersByKhuVuc` (bảng `dashboard-filters-by-kv-v2`, nguồn bộ lọc của MỌI người có phạm vi khu vực)
+  chạy 9 câu TUẦN TỰ (trước `Promise.all` → D1 quá tải, compute lỗi, không bao giờ ghi cache → Giám sát INTERNAL_ERROR / 0 dữ liệu); KTV gom
+  `(khu_vuc, ky_thuat_vien, ktv_trien_khai)` trước rồi mới `ktvHienThiSql("t.")`. Đổi khoá cache bảng này → phải chắc compute chạy được khi cache trống.
+
 ## Ca lặp — Xuất Excel 1 dòng / ID (v1.738, 2026-12-07)
 
 - `GET /api/ca-lap/danh-sach?export=true`: `lapRows` (ca lặp, `ghepDuCotCa`) + `originRows` (ca gốc cùng tháng qua subquery trên CTE `lap`, `ganKtvHienThi`).
