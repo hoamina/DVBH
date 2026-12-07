@@ -53,8 +53,11 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
   sang hệ thống vi phạm, mẫu tính lương.
 - **Danh sách giá trị bộ lọc theo khu vực** (`dashboard-filters-by-kv-v2`, nguồn bộ lọc của mọi người có phạm vi khu vực như Giám sát): dựng bằng các câu
   chạy TUẦN TỰ (không song song) — danh sách KTV gom cặp thô (khu vực, trạm, KTV cấp 2) trước rồi mới tính tên hiển thị (v1.740).
-  Sau mỗi import, bản sao theo phạm vi chỉ bị đánh dấu cũ: 1 lượt mở màn đầu tiên tính lại, mọi lượt khác dùng ngay bản cũ (v1.741); chưa có bản cũ thì dùng tạm bản gốc,
-  phép tính chạy nền nên đóng trang giữa chừng vẫn ghi xong (v1.742).
+  **Ai tính (v1.751):** import có ghi ca mới / ghi đè chỉ ghi dấu "bộ lọc cần tính lại" (`dashboard-filters-can-tinh-lai`); cron mỗi giờ 8h–18h VN thấy dấu
+  (hoặc bảng gốc chưa có) thì quét 1 lượt 9 câu tuần tự, nhóm thêm theo nước + NSKX, rồi ghi bảng bộ lọc cho GỐC và MỌI bản sao phạm vi (NSKX, Không NSKX,
+  từng nước, VN NSKX…). Không có dấu → 1 câu đọc rồi thôi. Hệ quả: giá trị mới (KTV / tỉnh mới…) xuất hiện trong bộ lọc chậm tối đa ~1 giờ sau import.
+  Lý do: 1 câu quét ~7,5 s → 9 câu ~60 s, vượt 30 s của tác vụ nền sau import nên từ 03/11 bị cắt ngang không báo lỗi.
+  Lớp phòng vệ phía đọc vẫn giữ: bản cũ dùng ngay; chưa có bản nào thì 1 lượt tính, lượt khác chờ ≤ 8 s rồi trả rỗng (v1.741–v1.749).
 
 ## 4. Ca tồn & giải trình
 

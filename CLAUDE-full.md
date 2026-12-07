@@ -1032,6 +1032,14 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   Thêm khoá vào `KEY_DUNG_BAN_CU` chỉ khi mọi chỗ đọc khoá đó dùng `getOrComputeDungBanCu` (`readCache` thường không biết cờ "cũ").
 
 - **v1.749: `getOrComputeDungBanCu` lượt thua không có bản cũ / bản gốc → chờ tối đa 8 s rồi trả `rong` (tham số), KHÔNG compute — bản gốc khoá `-v2` chưa từng được ghi vì tác vụ nền sau import không xong từ 03/11.
+- **v1.751 (nguyên nhân gốc, 2026-12-07)**: `recomputeDashboardCaches` (importRoute.ts, waitUntil sau import) KHÔNG tính bảng bộ lọc nữa — chỉ ghi dấu
+  `DASHBOARD_FILTERS_CAN_TINH_KEY` + sync-status + months (tuần tự, bỏ `Promise.all`). Bằng chứng: `import_history.bg_error` NULL mọi lần import, `dashboard-months`
+  /`sync-status` vẫn ghi đúng giờ import, còn `dashboard-filters-by-kv*` gốc đứng ở 03/11; đo 1 câu GROUP BY quét 340 nghìn dòng mất 7,5 s → 9 câu > 30 s giới hạn
+  waitUntil sau response → bị huỷ, `catch` không chạy. Cron `DAILY_SNAPSHOT_CRON` (giới hạn 15 phút) gọi `lamMoiBoLocNeuCan()` (routes/dashboard.ts): có dấu hoặc
+  gốc chưa hợp lệ → `tinhLaiBoLocMoiPhamVi()` = 9 câu tuần tự trên bảng gốc, GROUP BY thêm `quoc_gia` + cờ NSKX, ghép trong bộ nhớ ra bảng cho gốc + mọi
+  `phamViTheoNuoc(...)` (cùng điều kiện view `case_hieu_luc_<hậu tố>`), ghi cả `dashboard-filters-by-kv-v2` và `dashboard-filters` vào từng bảng sao. Xoá dấu
+  `WHERE updated_at <= dấu đã đọc` (import mới trong lúc tính giữ lại dấu). Ngân sách: ~3 triệu dòng / lần (9 × ~340 nghìn), ≤ 1 lần / giờ.
+  Đổi khoá bảng bộ lọc → cron tự tính lại ở giờ kế tiếp (gốc chưa có = tính).
 - **v1.742**: `getOrComputeDungBanCu` khi chưa có dòng → `INSERT OR IGNORE` dòng giữ chỗ (payload `null`, `updated_at` = −50 năm), 1 lượt tính;
   lượt khác đọc tạm bản GỐC cùng khoá (gồm mọi nước — Admin xem VN có thể thấy lẫn giá trị PH vài giây). Tính qua `waitUntil` (tham số `nen`).
 

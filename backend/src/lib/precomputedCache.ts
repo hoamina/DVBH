@@ -21,6 +21,10 @@ export const DASHBOARD_FILTERS_CACHE_KEY = "dashboard-filters";
 // (routes/dashboard.ts deriveDashboardFilters). Ten khong bat dau "dashboard-filters:" -> khong bi invalidateScopedDashboardFilters xoa.
 // "-v2" (v1.736): ky_thuat_vien = ten ghep "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts).
 export const DASHBOARD_FILTERS_BY_KV_CACHE_KEY = "dashboard-filters-by-kv-v2";
+// Dau "import vua ghi ca -> bo loc can tinh lai" (v1.750): import CHI ghi dau nay (1 dong), cron moi gio 8h-18h VN thay dau thi tinh
+// lai bang bo loc cho goc + moi ban sao pham vi (routes/dashboard.ts lamMoiBoLocNeuCan). Truoc day tinh ngay trong waitUntil sau import
+// -> 9 cau quet vuot 30 s cua waitUntil, bi cat ngang khong bao loi -> tu 03/11 khong lan nao ghi xong.
+export const DASHBOARD_FILTERS_CAN_TINH_KEY = "dashboard-filters-can-tinh-lai";
 export const DASHBOARD_MONTHS_CACHE_KEY = "dashboard-months";
 // Key cho GET /api/dashboard/sync-status (TopBar poll 5 phut/lan, moi phien dang nhap) - xem
 // routes/dashboard.ts computeSyncStatus() + routes/importRoute.ts recomputeDashboardCaches().

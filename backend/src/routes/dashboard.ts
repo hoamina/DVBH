@@ -9,7 +9,9 @@ import { scopeByKhuVuc, khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { getDailyReportWithDelta, getSnapshotForUserAnToan, isDefaultReportParams } from "../lib/dailySnapshot";
 import { type DashboardFilterParams, computeDashboardKpis, PIVOT_DIMS, computeDashboardPivot, computeBaoCaoNganh, BAO_CAO_NGANH_KEY } from "../lib/dashboardCompute";
 import { DIM_NGANH_HANG } from "../lib/backlogAgeSnapshot";
-import { getOrCompute, getOrComputeDungBanCu, docCacheKemHan, nhanLamMoiTrongNgay, ghiCache, DASHBOARD_MONTHS_CACHE_KEY, DASHBOARD_SYNC_STATUS_CACHE_KEY, DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY } from "../lib/precomputedCache";
+import { getOrCompute, getOrComputeDungBanCu, docCacheKemHan, nhanLamMoiTrongNgay, ghiCache, DASHBOARD_MONTHS_CACHE_KEY, DASHBOARD_SYNC_STATUS_CACHE_KEY, DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, DASHBOARD_FILTERS_CAN_TINH_KEY } from "../lib/precomputedCache";
+import { bocPhamVi, dbGoc, phamViTheoNuoc, type PhamViDb } from "../lib/phamVi";
+import { dsQuocGiaKichHoat } from "../lib/quocGia";
 import { cachedReport, buildReportKey, chayGomDoc } from "../lib/reportCache";
 import { KHU_VUC_AN_KHOI_BAO_CAO } from "../lib/filterParams";
 
@@ -114,6 +116,76 @@ export function deriveDashboardFilters(idx: DashboardFiltersByKhuVuc, scope: str
     kyThuatVien: uniq("ky_thuat_vien"),
     tinhHuyen,
   };
+}
+
+/*
+ * Tinh lai bang bo loc cho GOC + MOI ban sao pham vi bang 1 LUOT quet (v1.750, 2026-12-07). 9 cau van chay TUAN TU tren bang goc
+ * nhung GROUP BY them (quoc_gia, co NSKX) -> tu ket qua ghep trong bo nho ra bang theo khu_vuc cua tung pham vi (nskx, khong_nskx,
+ * vn, vn_nskx, ..., ph, id...) dung dieu kien view case_hieu_luc_<hau to> (lib/phamVi.ts dieuKienPhamVi). Truoc day moi pham vi
+ * phai tu quet 9 cau khi nguoi dung mo man (luot gianh quyen) -> 9 x so pham vi luot quet. Chi goi tu cron (lamMoiBoLocNeuCan).
+ * Tra ve so pham vi da ghi (ke ca goc).
+ */
+export async function tinhLaiBoLocMoiPhamVi(db: D1Database): Promise<number> {
+  const goc = dbGoc(db);
+  const NHOM = "quoc_gia AS qg, (COALESCE(doi_tac, '') IN ('NSKX', '[NSKX]')) AS nskx, COALESCE(khu_vuc, '') AS kv";
+  type Dong = { qg: string | null; nskx: number; kv: string; v: string };
+  const dsCot: Dong[][] = [];
+  for (const cot of FILTER_COLS) {
+    const sql =
+      cot === "ky_thuat_vien"
+        ? `SELECT qg, nskx, kv, v FROM (SELECT t.qg AS qg, t.nskx AS nskx, t.kv AS kv, ${ktvHienThiSql("t.")} AS v FROM (SELECT ${NHOM},
+             ky_thuat_vien, ktv_trien_khai FROM case_hieu_luc WHERE ky_thuat_vien IS NOT NULL OR ktv_trien_khai IS NOT NULL
+             GROUP BY 1, 2, 3, 4, 5) t) WHERE v IS NOT NULL GROUP BY 1, 2, 3, 4`
+        : `SELECT ${NHOM}, ${cot} AS v FROM case_hieu_luc WHERE ${cot} IS NOT NULL GROUP BY 1, 2, 3, 4`;
+    dsCot.push((await goc.prepare(sql).all<Dong>()).results);
+  }
+  const dsTinhHuyen = (
+    await goc
+      .prepare(`SELECT ${NHOM}, tinh, quan_huyen FROM case_hieu_luc WHERE tinh IS NOT NULL AND quan_huyen IS NOT NULL GROUP BY 1, 2, 3, 4, 5`)
+      .all<{ qg: string | null; nskx: number; kv: string; tinh: string; quan_huyen: string }>()
+  ).results;
+
+  const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  const dsPhamVi: (PhamViDb | null)[] = [null, ...phamViTheoNuoc(await dsQuocGiaKichHoat(goc))];
+  for (const s of dsPhamVi) {
+    const khop = (r: { qg: string | null; nskx: number }) =>
+      s === null || ((s.qg === null || r.qg === s.qg) && (s.pv === "tat_ca" || (s.pv === "nskx") === (r.nskx === 1)));
+    const cols = {} as DashboardFiltersByKhuVuc["cols"];
+    FILTER_COLS.forEach((col, i) => {
+      const m = new Map<string, Set<string>>();
+      for (const r of dsCot[i]) if (khop(r)) (m.get(r.kv) ?? m.set(r.kv, new Set()).get(r.kv)!).add(r.v);
+      cols[col] = Object.fromEntries([...m].map(([k, set]) => [k, [...set].sort(cmp)]));
+    });
+    const th = new Map<string, Map<string, [string, string]>>();
+    for (const r of dsTinhHuyen) {
+      if (!khop(r)) continue;
+      (th.get(r.kv) ?? th.set(r.kv, new Map()).get(r.kv)!).set(`${r.tinh}\u0000${r.quan_huyen}`, [r.tinh, r.quan_huyen]);
+    }
+    const tinhHuyen = Object.fromEntries([...th].map(([k, m]) => [k, [...m.values()]]));
+    const idx: DashboardFiltersByKhuVuc = { cols, tinhHuyen };
+    const d = s === null ? goc : bocPhamVi(goc, s);
+    await ghiCache(d, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, idx);
+    await ghiCache(d, DASHBOARD_FILTERS_CACHE_KEY, deriveDashboardFilters(idx, null));
+  }
+  return dsPhamVi.length;
+}
+
+/** Cron moi gio 8h-18h VN (index.ts DAILY_SNAPSHOT_CRON): co dau "can tinh lai" (import vua ghi ca) HOAC bang goc chua co ban hop le
+ * -> tinh lai bo loc moi pham vi (1 luot quet). Khong co gi doi -> 1 cau doc theo khoa chinh roi thoi. */
+export async function lamMoiBoLocNeuCan(db: D1Database): Promise<"bo-qua" | number> {
+  const goc = dbGoc(db);
+  const r = await goc
+    .prepare(
+      `SELECT (SELECT updated_at FROM precomputed_cache WHERE key = ?1) AS dau,
+              (SELECT 1 FROM precomputed_cache WHERE key = ?2 AND payload <> 'null' AND updated_at > datetime('now', '-40 years')) AS co`,
+    )
+    .bind(DASHBOARD_FILTERS_CAN_TINH_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY)
+    .first<{ dau: string | null; co: number | null }>();
+  if (!r?.dau && r?.co === 1) return "bo-qua";
+  const n = await tinhLaiBoLocMoiPhamVi(goc);
+  // Chi xoa dau da doc luc dau - import ghi dau MOI trong luc dang tinh thi giu lai cho lan cron sau.
+  if (r?.dau) await goc.prepare("DELETE FROM precomputed_cache WHERE key = ? AND updated_at <= ?").bind(DASHBOARD_FILTERS_CAN_TINH_KEY, r.dau).run();
+  return n;
 }
 
 export async function computeDashboardFilters(

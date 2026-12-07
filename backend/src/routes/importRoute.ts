@@ -13,8 +13,8 @@ import { fetchCaseSheetRows } from "../lib/caseSheetSync";
 import { getSheetUrl } from "../lib/backfillSheetSync";
 import { csvTemplateResponse } from "../lib/csvTemplate";
 import { refreshCaLapPrecompute } from "../lib/caLapRefresh";
-import { recompute, invalidateScopedDashboardFilters, donRacCacheBaoCao, DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, DASHBOARD_MONTHS_CACHE_KEY, DASHBOARD_SYNC_STATUS_CACHE_KEY } from "../lib/precomputedCache";
-import { computeDashboardFiltersByKhuVuc, deriveDashboardFilters, computeDashboardMonths } from "./dashboard";
+import { recompute, ghiCache, invalidateScopedDashboardFilters, donRacCacheBaoCao, DASHBOARD_FILTERS_CAN_TINH_KEY, DASHBOARD_MONTHS_CACHE_KEY, DASHBOARD_SYNC_STATUS_CACHE_KEY } from "../lib/precomputedCache";
+import { computeDashboardMonths } from "./dashboard";
 import type { SyncStatusPayload } from "./dashboard";
 import { bumpVersions } from "../lib/dataVersions";
 import { warmDefaultReports } from "../lib/reportWarmup";
@@ -23,26 +23,18 @@ import { recomputeDaDongDayChunks, selfHealDaDongDayChunks } from "../lib/daDong
 import { withD1Retry } from "../lib/d1Retry";
 import { recomputeCanKhaoSatBatch } from "../lib/canKhaoSat";
 
-// Tinh lai cache /dashboard/filters (pham vi khong gioi han) + /dashboard/months (xem
-// lib/precomputedCache.ts, routes/dashboard.ts) va don cac bien the /dashboard/filters theo
-// khu_vuc_phu_trach (Giam sat) de chung tu compute-on-miss lai voi du lieu moi o lan doc tiep theo -
-// xem comment invalidateScopedDashboardFilters ve ly do khong recompute() truc tiep duoc cac bien the nay.
+// Sau import co GHI_MOI/GHI_DE: ghi /dashboard/sync-status + bo sung /dashboard/months, xoa bien the cu "dashboard-filters:%",
+// va CHI GHI DAU "bo loc can tinh lai" (DASHBOARD_FILTERS_CAN_TINH_KEY) - KHONG tinh bang bo loc o day nua (v1.750, 2026-12-07):
+// 9 cau quet case_hieu_luc chay trong waitUntil (toi da 30 s sau khi tra response, chung D1 voi ca lap / snapshot R2...) bi cat
+// ngang KHONG nem loi (bg_error trong) -> tu 03/11 bang goc "dashboard-filters-by-kv-v2" chua tung duoc ghi, ban sao theo pham vi
+// do nguoi dung mo man tu quet (535-626 trieu dong / ngay). Cron moi gio (routes/dashboard.ts lamMoiBoLocNeuCan, gioi han 15 phut)
+// thay dau thi tinh 1 luot cho goc + moi pham vi. Chay TUAN TU (khong Promise.all - luat D1 queue).
 async function recomputeDashboardCaches(db: D1Database): Promise<void> {
-  await Promise.all([
-    // Bang theo khu_vuc tinh 1 lan (9 cau quet) -> danh sach toan he thong ghep tu do (khong quet them).
-    recompute(db, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, () => computeDashboardFiltersByKhuVuc(db)).then((idx) =>
-      recompute(db, DASHBOARD_FILTERS_CACHE_KEY, async () => deriveDashboardFilters(idx, null)),
-    ),
-    recompute(db, DASHBOARD_MONTHS_CACHE_KEY, () => computeDashboardMonths(db)),
-    // "/dashboard/sync-status" (TopBar poll 5 phut/lan) - ghi TRUC TIEP thoi diem import nay (nowVN()),
-    // KHONG con quet MAX(thoi_gian_tai_du_lieu_crm) qua case_dvbh nua (rao soat lag 2026-08-20, buoc
-    // 2 - chu he thong chot: "dong bo" o day dung nghia la thoi diem he thong VUA import xong, ta da
-    // biet chac gia tri nay ngay tai day, khong can suy ngoai tu du lieu). computeSyncStatus() (con lai
-    // trong dashboard.ts) chi con dung lam fallback compute-on-miss cho lan doc DAU TIEN truoc khi tung
-    // co import nao chay qua code nay (vd ngay sau deploy tinh nang, cache con trong).
-    recompute(db, DASHBOARD_SYNC_STATUS_CACHE_KEY, async () => ({ lastSynced: nowVN() }) satisfies SyncStatusPayload),
-    invalidateScopedDashboardFilters(db),
-  ]);
+  await ghiCache(db, DASHBOARD_FILTERS_CAN_TINH_KEY, true);
+  // "/dashboard/sync-status" (TopBar poll 5 phut/lan) - ghi TRUC TIEP thoi diem import nay (nowVN()), khong quet MAX(...) (2026-08-20).
+  await recompute(db, DASHBOARD_SYNC_STATUS_CACHE_KEY, async () => ({ lastSynced: nowVN() }) satisfies SyncStatusPayload);
+  await recompute(db, DASHBOARD_MONTHS_CACHE_KEY, () => computeDashboardMonths(db));
+  await invalidateScopedDashboardFilters(db);
 }
 
 // Boc 1 tac vu nen (waitUntil) de loi khong con roi mat tich vao Worker log - ghi noi vao cot

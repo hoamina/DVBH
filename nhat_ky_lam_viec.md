@@ -7690,3 +7690,18 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   (có tồn = chip xanh đậm, tồn 0 = chip xám mờ; rê chuột hiện "Tồn MB" / "Tồn MN" / "Tồn KTV"). Khung thu còn 480px (tối đa 92% màn hình).
   Chỉ đổi hiển thị — cùng API `GET /api/ton-kho-lk/tim`, không thêm lượt đọc D1. Thêm từ điển "Tồn".
 - Kiểm thử: typecheck frontend, `i18n-kiem-tra`, `npm run build`. Chưa chụp ảnh local (cần đăng nhập + dữ liệu tồn kho).
+
+## 2026-12-07 — v1.751: Sửa nguyên nhân gốc — bảng bộ lọc không được tính sau import từ 03/11
+
+- Yêu cầu (phiên chính giao): điều tra + sửa `recomputeDashboardCaches()` (tác vụ nền sau import CRM) không ghi xong cache bộ lọc từ ~03/11; bảng gốc khoá
+  `dashboard-filters-by-kv-v2` chưa từng được ghi.
+- Nguyên nhân: `import_history.bg_error` trống ở mọi lần import (không có lỗi ném ra) trong khi `dashboard-months` / `sync-status` (nhanh) vẫn ghi đúng giờ →
+  phần bộ lọc bị CẮT NGANG chứ không lỗi. Đo trên D1 thật: 1 câu GROUP BY quét 340.626 dòng mất 7,5 s → 9 câu ~60 s, vượt giới hạn 30 s của `waitUntil` sau
+  khi trả response (chung D1 với ca lặp, snapshot R2…). Khi bị huỷ, `catch` không chạy nên không có `bg_error`.
+- Đã làm: import chỉ ghi dấu "bộ lọc cần tính lại" (+ sync-status, months, chạy tuần tự). Cron mỗi giờ 8h–18h VN (trigger sẵn có, không thêm trigger) thấy dấu
+  hoặc bảng gốc chưa có → 1 lượt 9 câu tuần tự, nhóm thêm theo nước + NSKX, ghi bảng bộ lọc cho gốc + mọi bản sao phạm vi (trước đây mỗi phạm vi tự quét khi
+  người dùng mở màn). Không có dấu → 1 câu đọc.
+- Kiểm thử: typecheck backend, `npm run build`; chạy thử câu nhóm mới trên D1 thật (chỉ SELECT) — 2.421 dòng kết quả. Sau deploy: chờ cron giờ kế tiếp, kiểm
+  bảng gốc + `precomputed_cache_vn/_ph…` có dòng mới.
+- Việc còn dở: các tác vụ nền khác sau import (ca lặp, snapshot R2, warm báo cáo) cũng cùng giới hạn 30 s — chưa đo xem có bị cắt ngang không.
+

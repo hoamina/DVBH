@@ -26,7 +26,7 @@ import importNapGasRoutes from "./routes/importNapGas";
 import externalImportRoutes from "./routes/externalImport";
 import settingsRoutes from "./routes/settings";
 import usersRoutes from "./routes/users";
-import dashboardRoutes from "./routes/dashboard";
+import dashboardRoutes, { lamMoiBoLocNeuCan } from "./routes/dashboard";
 import revenueRoutes from "./routes/revenue";
 import notificationsRoutes from "./routes/notifications";
 import greetingRoutes from "./routes/greeting";
@@ -369,6 +369,14 @@ export default {
         await withD1Retry(() => selfHealDaDongDayChunks(env), 4);
       } catch (err) {
         console.error("[self-heal] da-dong-day-chunks loi:", err instanceof Error ? err.message : String(err));
+      }
+      // Bang bo loc dashboard (goc + moi pham vi) - import chi ghi dau "can tinh lai", tinh o day (v1.750, routes/dashboard.ts
+      // lamMoiBoLocNeuCan): cron co 15 phut, waitUntil sau import chi 30 s (bi cat ngang tu 03/11). Khong co dau -> 1 cau doc.
+      try {
+        const kq = await lamMoiBoLocNeuCan(env.DB);
+        if (kq !== "bo-qua") console.log(`[cron-bo-loc] da tinh lai bo loc cho ${kq} pham vi`);
+      } catch (err) {
+        console.error("[cron-bo-loc] loi:", err instanceof Error ? err.message : String(err));
       }
       try {
         await autoSyncTonKhoLk(env, event.scheduledTime);
