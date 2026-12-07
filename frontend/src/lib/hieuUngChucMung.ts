@@ -72,7 +72,8 @@ export function layFileChucMung(): Promise<string | null> {
       const res = await fetch("/api/hieu-ung/chuc-mung-giai-trinh", { credentials: "include" });
       if (!res.ok) return luu?.html ?? null;
       const html = await res.text();
-      await ghiFile({ phienBan: res.headers.get("ETag") ?? meta.phien_ban, html });
+      // Luu DUNG phien_ban cua /meta (header ETag co the bi Cloudflare doi thanh W/"..." khi nen -> khong bao gio khop, tai lai mai).
+      await ghiFile({ phienBan: meta.phien_ban, html });
       return html;
     } catch {
       return luu?.html ?? null; // mat mang: van chay ban da luu tren may
@@ -99,5 +100,21 @@ export async function kiemTraChucMungGiaiTrinh(email: string): Promise<void> {
     window.dispatchEvent(new CustomEvent(SU_KIEN_CHUC_MUNG_GIAI_TRINH));
   } catch {
     /* khong hoi duoc so - bo qua, khong lam phien luong giai trinh */
+  }
+}
+
+/** Nut "Chay thu" o Cai dat (Admin, v1.744) - bat popup ngay, khong kiem tra so / khong ghi moc 1 lan / ngay. */
+export function chayThuChucMungGiaiTrinh(): void {
+  window.dispatchEvent(new CustomEvent(SU_KIEN_CHUC_MUNG_GIAI_TRINH));
+}
+
+/** Phien ban file tren server (etag) va tren may - hien o Cai dat. */
+export async function thongTinFileChucMung(): Promise<{ server: string | null; may: string | null; kichThuoc: number | null }> {
+  const luu = await docFile();
+  try {
+    const meta = await api.get<{ co: boolean; phien_ban?: string; kich_thuoc?: number }>("/hieu-ung/chuc-mung-giai-trinh/meta");
+    return { server: meta.co ? meta.phien_ban ?? null : null, may: luu?.phienBan ?? null, kichThuoc: meta.kich_thuoc ?? null };
+  } catch {
+    return { server: null, may: luu?.phienBan ?? null, kichThuoc: null };
   }
 }

@@ -5143,6 +5143,58 @@
   "Congratulations, all explanations done",
   "Selamat, semua penjelasan selesai"
  ],
+ "Popup giải trình xong": [
+  "Explanation-done popup",
+  "Popup penjelasan selesai"
+ ],
+ "Thử popup": [
+  "Try popup",
+  "Coba popup"
+ ],
+ "Chạy thử popup chúc mừng ngay trên máy này": [
+  "Run the congratulation popup on this device now",
+  "Jalankan popup ucapan selamat di perangkat ini sekarang"
+ ],
+ "▶ Chạy thử": [
+  "▶ Try it",
+  "▶ Coba"
+ ],
+ "Giám sát gửi giải trình ca cuối cùng làm \"Tổng cần giải trình\" khu vực mình về 0 → hiện popup chúc mừng gần toàn màn hình, video tự chạy rồi tự tắt (tối đa 1 lần / người / ngày).": [
+  "When a supervisor submits the last explanation and \"Total to explain\" for their area reaches 0, a near full-screen congratulation popup plays automatically and closes itself (at most once per person per day).",
+  "Saat supervisor mengirim penjelasan terakhir dan \"Total perlu penjelasan\" di areanya menjadi 0, popup ucapan selamat hampir layar penuh diputar otomatis lalu tertutup sendiri (maksimal 1 kali / orang / hari)."
+ ],
+ "File hiệu ứng lưu trên R2; mỗi máy tải 1 lần, chỉ tải lại khi trên server có bản mới hơn.": [
+  "The effect file is stored on R2; each device downloads it once and only again when the server has a newer version.",
+  "File efek disimpan di R2; tiap perangkat mengunduh sekali, hanya mengunduh ulang bila server punya versi lebih baru."
+ ],
+ "Bản trên server": [
+  "Server version",
+  "Versi server"
+ ],
+ "Chưa có file": [
+  "No file yet",
+  "Belum ada file"
+ ],
+ "Bản trên máy này": [
+  "Version on this device",
+  "Versi di perangkat ini"
+ ],
+ "Chưa tải": [
+  "Not downloaded",
+  "Belum diunduh"
+ ],
+ "mới nhất": [
+  "latest",
+  "terbaru"
+ ],
+ "sẽ tải khi chạy": [
+  "will download when run",
+  "akan diunduh saat dijalankan"
+ ],
+ "Kiểm tra lại": [
+  "Check again",
+  "Periksa lagi"
+ ],
  "Đóng": [
   "Close",
   "Tutup"

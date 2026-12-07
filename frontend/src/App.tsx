@@ -315,8 +315,8 @@ function MainApp({
       {!laTaiKhoanMuaHangThuanTuy && allowedModules.includes("tranh-chap") && (
         <TranhChapMentionPopup userEmail={user.email} stackedBelowGreeting={greetingVisible} onNavigateToTranhChap={() => setActive("tranh-chap")} />
       )}
-      {/* v1.743: Giam sat giai trinh xong ca cuoi ("Tong can giai trinh" = 0) -> popup chuc mung (lib/hieuUngChucMung.ts). */}
-      {role === "Giam sat" && <ChucMungGiaiTrinhPopup />}
+      {/* v1.743: Giam sat giai trinh xong ca cuoi ("Tong can giai trinh" = 0) -> popup chuc mung (lib/hieuUngChucMung.ts). Admin: chi de nut Chay thu o Cai dat (v1.744). */}
+      {(role === "Giam sat" || role === "Admin") && <ChucMungGiaiTrinhPopup />}
     </>
   );
   const chiTietCa = (

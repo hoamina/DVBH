@@ -7617,3 +7617,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck backend + frontend, `i18n-kiem-tra`; trang thử nghiệm local cùng cơ chế iframe với đúng file: tự chạy ~0,4 s, tự đóng ~8,4 s.
   Chưa thử bằng tài khoản Giám sát thật (cần đăng nhập Google).
 - Cập nhật bản hiệu ứng mới: chạy lại lệnh `wrangler r2 object put` (ghi ở đầu `routes/hieuUng.ts`) — máy người dùng tự tải lại ở lần mở app sau.
+
+## 2026-12-07 — v1.744: Nút "Chạy thử" popup giải trình xong ở Cài đặt
+
+- Yêu cầu (nguyên văn): "video sẽ tự chạy không cần bấm gì cả. thêm ở màn settings admin 1 nút thử để tôi test thử".
+- Đã làm: Cài đặt › Mục cấu hình › **Popup giải trình xong** (`PopupGiaiTrinhXongSettings` trong `SettingsModule.tsx`): giải thích, bản file trên server / trên máy,
+  nút "▶ Chạy thử" (cả trên thanh việc đáy) bật popup ngay — không kiểm số, không ghi mốc 1 lần / ngày. Popup gắn thêm cho Admin. Video vẫn tự chạy (popup tự bấm).
+- Sửa kèm: máy lưu đúng phiên bản của `/meta` (header ETag có thể bị Cloudflare đổi thành `W/"…"` khi nén → không khớp → tải lại file mỗi lần).
+- Kiểm thử: typecheck frontend, `i18n-kiem-tra` (chuỗi mới đủ bản dịch), `npm run build`.

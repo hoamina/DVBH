@@ -1,4 +1,5 @@
 import { PhReportGroupSettings } from "../components/PhReportGroupSettings";
+import { chayThuChucMungGiaiTrinh, thongTinFileChucMung } from "../lib/hieuUngChucMung";
 import { MucConHoacTab } from "../components/MucCon";
 import { useQuocGiaDangXem } from "../lib/phamVi";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -1156,6 +1157,7 @@ export function SettingsModule() {
         { key: "loai-yeu-cau-bo-qua-lap", label: tr("Bỏ qua đánh giá lặp") },
         { key: "theo-doi-doi-tra", label: tr("Theo dõi đổi trả") },
         { key: "loi-chao", label: tr("Lời chào") },
+        { key: "popup-giai-trinh-xong", label: tr("Popup giải trình xong") },
         { key: "giai-trinh-exclude-ngay", label: tr("Ngày loại trừ giải trình") },
         { key: "sheet-urls", label: tr("Link đồng bộ Google Sheet") },
         { key: "partner-keys", label: tr("API đối tác") },
@@ -1514,6 +1516,7 @@ export function SettingsModule() {
         </div>
       )}
 
+      {tab === "popup-giai-trinh-xong" && <PopupGiaiTrinhXongSettings />}
       {tab === "loi-chao" && (
         <div className="mt-4 space-y-6">
           <div className="text-sm text-[var(--ink-600)]">
@@ -2495,5 +2498,46 @@ export function SettingsModule() {
 
     </div>
     </ThemCtx.Provider>
+  );
+}
+
+/** Muc "Popup giai trinh xong" (v1.744, chu he thong: "them o man settings admin 1 nut thu de toi test thu"). */
+function PopupGiaiTrinhXongSettings() {
+  const { data: tt, refetch, isFetching } = useQuery({ queryKey: ["hieu-ung-chuc-mung-meta"], queryFn: thongTinFileChucMung, staleTime: 0 });
+  const giongNhau = !!tt?.server && tt.server === tt.may;
+  return (
+    <div className="mt-4 max-w-3xl space-y-4">
+      {KHUNG_MOI && (
+        <ThanhViec buoc={tr("Thử popup")} moTa={tr("Chạy thử popup chúc mừng ngay trên máy này")} chinh={{ label: tr("▶ Chạy thử"), onClick: () => chayThuChucMungGiaiTrinh() }} />
+      )}
+      <div className="rounded-2xl bg-[var(--surface)] p-4 shadow-sm text-sm text-[var(--ink-700)] space-y-2">
+        <p>
+          {tr("Giám sát gửi giải trình ca cuối cùng làm \"Tổng cần giải trình\" khu vực mình về 0 → hiện popup chúc mừng gần toàn màn hình, video tự chạy rồi tự tắt (tối đa 1 lần / người / ngày).")}
+        </p>
+        <p>{tr("File hiệu ứng lưu trên R2; mỗi máy tải 1 lần, chỉ tải lại khi trên server có bản mới hơn.")}</p>
+        <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+          <span className="text-[var(--ink-500)]">{tr("Bản trên server")}</span>
+          <span className="font-mono">{tt?.server ?? tr("Chưa có file")}{tt?.kichThuoc ? ` · ${(tt.kichThuoc / 1048576).toFixed(1)} MB` : ""}</span>
+          <span className="text-[var(--ink-500)]">{tr("Bản trên máy này")}</span>
+          <span className="font-mono">
+            {tt?.may ?? tr("Chưa tải")} {tt?.server && (giongNhau ? <span className="text-[var(--teal-600)]">✓ {tr("mới nhất")}</span> : <span className="text-[var(--amber-600)]">{tr("sẽ tải khi chạy")}</span>)}
+          </span>
+        </div>
+        <div className="flex gap-2 pt-1">
+          <button
+            onClick={() => {
+              chayThuChucMungGiaiTrinh();
+              setTimeout(() => void refetch(), 3000);
+            }}
+            className="focus-ring rounded-full bg-[#0071e3] px-4 py-1.5 text-sm font-semibold text-white hover:opacity-90"
+          >
+            {tr("▶ Chạy thử")}
+          </button>
+          <button onClick={() => void refetch()} disabled={isFetching} className="focus-ring rounded-full bg-[var(--ink-100)] px-4 py-1.5 text-sm font-semibold">
+            {tr("Kiểm tra lại")}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

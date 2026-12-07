@@ -1042,6 +1042,8 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - Popup điều khiển file qua iframe blob cùng gốc (`sandbox="allow-scripts allow-same-origin"`): bấm `#play`, theo dõi `#esc` (hiện = đang chạy, ẩn lại = xong → đóng).
   File mới phải giữ 2 id `#play` / `#esc` (hoặc sửa `khiTai()`); không có thì popup chỉ hiện trang tĩnh và tự đóng sau 20 giây.
 - `POST /cases/:id/giai-trinh` await `bumpVersions(["giai_trinh"])` (trước waitUntil) để số đọc ngay sau là số mới.
+- v1.744: Cài đặt › "Popup giải trình xong" (Admin) — nút "▶ Chạy thử" (`chayThuChucMungGiaiTrinh()`), hiện bản server / máy; popup gắn cho Giám sát + Admin.
+  Máy lưu `phienBan` = `phien_ban` của `/meta` (KHÔNG dùng header ETag của lần tải — Cloudflare có thể đổi thành weak `W/` khi nén).
 
 ## Ca lặp — Xuất Excel 1 dòng / ID (v1.738, 2026-12-07)
 
