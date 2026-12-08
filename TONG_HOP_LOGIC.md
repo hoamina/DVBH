@@ -260,7 +260,16 @@ Khu vực lúc import: CRM/Odoo đôi khi ghi TÀI KHOẢN người (CTV/TEST/KT
 migration (0177, 0182), đánh dấu như sửa tay (`khu_vuc_crm` giữ giá trị CRM). Tài khoản mới bị ghi nhầm → thêm mã vào đây + `KHU_VUC_GOP` + 1 migration.
 Thứ tự khu vực cố định trên mọi báo cáo: MB1–3, MN1–3, B2B, KDDV, SCVP, còn lại A-Z (`soSanhNhom`). Mọi báo cáo nhóm theo khu vực gộp mã lạ về khu vực chuẩn trên trình duyệt (`lib/khuVucShortLabel.ts` `khuVucGop` / `gopTheoKhuVuc` / `gopMapTheoKhuVuc`: 2 mã B2B cũ/mới, tài khoản CTV/TEST/KTV, giá trị ghi bằng tên rút gọn), tính lại tỷ lệ từ tổng, bấm dòng đã gộp thì lọc theo mọi mã gốc (nối dấu phẩy). Mọi danh sách ca (từ v1.699, trước chỉ Quản lý tồn) có mẫu cố định
 "Form tồn" (52 cột) + nối các cột hệ thống đang tích phía sau (không tích = nối tất cả); file không có cột Quản lý tồn (tuổi tồn, giải trình, PO, đơn LK…) thì các cột đó để trống.
-Mọi danh sách ca có 2 mẫu cố định "Mẫu tính lương" (32 cột + Tỉnh mới, Phường / xã mới, cột cuối "Đối tác" = NSKX nếu ca thuộc menu QL NSKX (đối tác NSKX / tên KH / mô tả có "nskx", VN) → B2B nếu VN và mã ca có chữ T hoặc đối tác có "B2B" → còn lại Karofi) và "Mẫu tính báo cáo" (67 cột = tiêu đề file xuất CRM, v1.651, `lib/exportMauTinhBaoCao.ts`): đọc dòng ca thô, tiêu đề tiếng Việt, ngày/số là ô Excel thật; Tên/Mã linh kiện, Nhóm lỗi, Nguyên nhân lỗi gộp từ "Linh kiện lỗi" Odoo (bỏ trùng, "; "); "Lý do không trả phí" = thu phí Odoo; checkin_time = check-in đầu tiên; Bộ phận xử lý = Khu vực; cột app không lưu (điện thoại, ảnh, CoreDB…) để trống.
+Mọi danh sách ca có 2 mẫu cố định "Mẫu tính lương" (32 cột + Tỉnh mới, Phường / xã mới, cột cuối "Đối tác" = Đối tác chuẩn của ca, xem mục "Đối tác chuẩn" bên dưới) và "Mẫu tính báo cáo" (67 cột = tiêu đề file xuất CRM, v1.651, `lib/exportMauTinhBaoCao.ts`): đọc dòng ca thô, tiêu đề tiếng Việt, ngày/số là ô Excel thật; Tên/Mã linh kiện, Nhóm lỗi, Nguyên nhân lỗi gộp từ "Linh kiện lỗi" Odoo (bỏ trùng, "; "); "Lý do không trả phí" = thu phí Odoo; checkin_time = check-in đầu tiên; Bộ phận xử lý = Khu vực; cột app không lưu (điện thoại, ảnh, CoreDB…) để trống.
+
+**Đối tác chuẩn của ca** (chốt chung toàn hệ thống 2026-12-08, `frontend/src/lib/doiTacChuan.ts` + `routes/doiTac.ts`, migration 0193):
+1. Admin đã sửa tay → lấy lựa chọn của Admin (ưu tiên cao nhất). Lưu ở bảng 1-1 `case_doi_tac_sua` (không đụng `case_dvbh` nên import CRM không ghi đè);
+   Admin chọn từ `danh_muc_doi_tac` (sẵn NSKX / B2B / Karofi, thêm được tên mới, trùng không phân biệt hoa thường thì dùng tên sẵn có). "Bỏ sửa tay" = xoá dòng.
+2. NSKX = điều kiện menu QL NSKX (đối tác NSKX/[NSKX], hoặc tên KH / mô tả lỗi có "nskx", chỉ VN).
+3. B2B = luật nhóm ca (VN và mã ca có chữ T hoặc đối tác CRM có "B2B").
+4. Còn lại Karofi (kể cả ca nước ngoài).
+Hiện ở Chi tiết ca › Phân loại & nguồn gốc › "Đối tác" (nút ✎ chỉ Admin; dòng phụ: Sửa tay / Tự tính, người – giờ – lý do, giá trị tự tính, đối tác CRM gốc) và
+cột cuối file Mẫu tính lương. Các luật riêng khác (nút Phạm vi NSKX, nhóm ca báo cáo, menu QL NSKX) chưa đọc đối tác chuẩn / ghi đè của Admin.
 Báo cáo chốt ngày ghi sẵn (1 lần đọc nguồn rồi lọc theo từng phạm vi trong bộ nhớ). Ảnh báo cáo hằng ngày gửi Telegram theo phạm vi.
 
 **Phạm vi chốt (v1.646):** người dùng luôn xem 1 nước nên số chốt cho người xem chỉ ghi ở bảng theo nước (VN, VN × NSKX / Không NSKX, PH, ID…).

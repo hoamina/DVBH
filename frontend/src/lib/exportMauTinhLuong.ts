@@ -1,5 +1,5 @@
 import type * as XLSXNS from "xlsx";
-import { laCaQlNskx } from "../components/NskxPanel";
+import { doiTacChuan } from "./doiTacChuan";
 
 /**
  * "Mẫu tính lương" (CHOT 2026-10-28, chu he thong): mau CO DINH chon duoc trong bang chon cot khi tai danh sach CA
@@ -55,15 +55,9 @@ export function kenhTiepNhan(khachHang: unknown): string {
   return docNhom()?.trim() ?? "";
 }
 
-/** Cot cuoi "Đối tác" (chu he thong 2026-12-08): uu tien NSKX (DUNG dieu kien menu QL NSKX - laCaQlNskx = DK_NSKX backend)
- * -> B2B (luat nhom ca chung backend/src/lib/phanLoaiCa.ts b2bExpr: quoc gia VN VA (ma ca co chu T - LIKE khong phan biet hoa
- * thuong - HOAC doi tac co "B2B")) -> con lai "Karofi". */
-export function doiTacTinhLuong(r: Row): "NSKX" | "B2B" | "Karofi" {
-  const s = (k: string) => (r[k] == null ? null : String(r[k]));
-  if (laCaQlNskx({ doi_tac: s("doi_tac"), khach_hang: s("khach_hang"), mo_ta_loi: s("mo_ta_loi"), quoc_gia: s("quoc_gia") })) return "NSKX";
-  if (s("quoc_gia") === "VN" && (/t/i.test(s("id") ?? "") || /B2B/i.test(s("doi_tac") ?? ""))) return "B2B";
-  return "Karofi";
-}
+/** Cot cuoi "Đối tác" (chu he thong 2026-12-08) = doi tac CHUAN toan he thong (lib/doiTacChuan.ts): Admin sua tay uu tien,
+ * roi NSKX -> B2B -> Karofi. Ghi de cua Admin gan vao dong tho o khoa __doi_tac_ghi_de truoc khi tao sheet (taoSheetMauTinhLuong). */
+const doiTacTinhLuong = (r: Row) => doiTacChuan(r, r.__doi_tac_ghi_de as string | undefined);
 
 export const MAU_TINH_LUONG_COT: CotMau[] = [
   { tieuDe: "Mã yêu cầu", lay: f("id"), kieu: "ma" },
@@ -147,6 +141,7 @@ export function taoSheetMau(XLSX: typeof XLSXNS, rows: Row[], cot: CotMau[]): XL
 }
 
 /** Tao sheet "Mẫu tính lương" tu cac dong ca tho. */
-export function taoSheetMauTinhLuong(XLSX: typeof XLSXNS, rows: Row[]): XLSXNS.WorkSheet {
-  return taoSheetMau(XLSX, rows, MAU_TINH_LUONG_COT);
+export function taoSheetMauTinhLuong(XLSX: typeof XLSXNS, rows: Row[], ghiDeDoiTac?: Map<string, string>): XLSXNS.WorkSheet {
+  const dong = ghiDeDoiTac?.size ? rows.map((r) => ({ ...r, __doi_tac_ghi_de: ghiDeDoiTac.get(String(r.id)) })) : rows;
+  return taoSheetMau(XLSX, dong, MAU_TINH_LUONG_COT);
 }

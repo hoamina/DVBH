@@ -708,3 +708,10 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Kèm (cùng đợt): "ưu tiên hiện nút tìm kiếm case ra" → ô tìm ca luôn hiện trên thanh trên (máy tính); "bộ lọc này cho chung lên chức năng bộ lọc chung theo
   từng màn hình" → chip lọc riêng của màn vào tấm "≡ BỘ LỌC" (mục "Bộ lọc của màn này"), nút có số bộ lọc đang bật.
 
+## Đối tác chuẩn của ca — Admin sửa tay (chốt 2026-12-08, v1.754)
+
+- **Luật** (chung toàn hệ thống): Admin sửa tay → NSKX (điều kiện menu QL NSKX) → B2B (luật nhóm ca) → còn lại Karofi (cả ca nước ngoài).
+- **Ở đâu**: Chi tiết ca › Phân loại & nguồn gốc › "Đối tác" — giống sửa khu vực: Admin bấm ✎ chọn đối tác từ danh mục hoặc gõ tên mới (tự thêm vào danh mục),
+  lý do không bắt buộc; dòng phụ ghi Sửa tay (người · giờ · lý do · giá trị tự tính) hoặc Tự tính, kèm đối tác CRM gốc; nút "Bỏ sửa tay" quay về tự tính.
+- **Áp dụng**: chỉ đúng ca được sửa; import CRM không ghi đè. File Mẫu tính lương cột "Đối tác" dùng đối tác chuẩn (ưu tiên lựa chọn của Admin).
+- Chủ hệ thống chọn: hiện ở chi tiết ca (không thay luật nút Phạm vi NSKX / nhóm ca báo cáo); danh mục đối tác mở rộng được.

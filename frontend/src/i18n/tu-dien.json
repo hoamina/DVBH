@@ -15559,5 +15559,15 @@
  "Khoảng ngày tối đa 31 ngày — đang xem {0}.": ["Date range is limited to 31 days — showing {0}.", "Rentang tanggal maksimal 31 hari — menampilkan {0}."],
  "Không có ca nào hoàn thành trong khoảng này.": ["No cases completed in this range.", "Tidak ada kasus yang selesai dalam rentang ini."],
  "Ca đã đóng lọc theo ngày hoàn thành (kể cả tháng cũ đã lưu trữ) · Ca đang tồn: ca chưa đóng.": ["Closed cases are filtered by completion date (including archived months) · Open backlog: cases not yet closed.", "Kasus selesai difilter menurut tanggal selesai (termasuk bulan lama yang diarsipkan) · Kasus tertunda: kasus yang belum ditutup."],
- "Tồn": ["Stock", "Stok"]
+ "Tồn": ["Stock", "Stok"],
+ "Đã cập nhật đối tác": ["Partner updated","Mitra diperbarui"],
+ "Không thể lưu đối tác, thử lại sau.": ["Could not save the partner, please try again later.","Tidak dapat menyimpan mitra, coba lagi nanti."],
+ "Đã bỏ sửa tay, đối tác tính tự động": ["Manual edit removed, partner is calculated automatically","Edit manual dihapus, mitra dihitung otomatis"],
+ "Sửa đối tác của ca này (Admin)": ["Edit this case’s partner (Admin)","Ubah mitra kasus ini (Admin)"],
+ "Tự tính": ["Auto","Otomatis"],
+ "Bỏ sửa tay": ["Remove manual edit","Hapus edit manual"],
+ "Sửa đối tác ca {0}": ["Edit partner of case {0}","Ubah mitra kasus {0}"],
+ "Tự tính: NSKX (theo menu QL NSKX) → B2B → còn lại Karofi. Đối tác Admin chọn được ưu tiên cho đúng ca này ở mọi nơi dùng đối tác chuẩn (vd Mẫu tính lương); import CRM không ghi đè.": ["Auto: NSKX (per the NSKX menu) → B2B → otherwise Karofi. The partner chosen by Admin takes priority for this case wherever the standard partner is used (e.g. Payroll template); CRM imports do not overwrite it.","Otomatis: NSKX (sesuai menu NSKX) → B2B → selain itu Karofi. Mitra pilihan Admin diutamakan untuk kasus ini di semua tempat yang memakai mitra standar (mis. Template gaji); impor CRM tidak menimpanya."],
+ "Hoặc thêm đối tác mới vào danh mục…": ["Or add a new partner to the list…","Atau tambahkan mitra baru ke daftar…"],
+ "Lý do (không bắt buộc)": ["Reason (optional)","Alasan (opsional)"]
 }

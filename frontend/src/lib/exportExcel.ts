@@ -4,6 +4,7 @@ import type { LinhKienLoiItem } from "../types";
 import { pickExportColumns } from "../components/ExportColumnPicker";
 import { exportTemplateKey } from "./exportTemplate";
 import { taoSheetMauTinhLuong } from "./exportMauTinhLuong";
+import { taiGhiDeDoiTac } from "./doiTacChuan";
 import { taoSheetMauTinhBaoCao } from "./exportMauTinhBaoCao";
 import { COT_DG_1, COT_DG_2, cotFormTon } from "./exportMauFormTon";
 import { ghiFileExcel, napXlsxGhi, taoSheetTuDong } from "./excelChung";
@@ -105,7 +106,9 @@ export async function exportRowsToExcel<T extends object>(
     }
     if ("preset" in picked) {
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, taoSheetMauTinhLuong(XLSX, rows as Record<string, unknown>[]), "Sheet1");
+      // Cot "Đối tác": lua chon Admin sua tay duoc uu tien (lib/doiTacChuan.ts); loi mang -> van xuat theo tu tinh.
+      const ghiDe = await taiGhiDeDoiTac().catch(() => undefined);
+      XLSX.utils.book_append_sheet(wb, taoSheetMauTinhLuong(XLSX, rows as Record<string, unknown>[], ghiDe), "Sheet1");
       ghiFileExcel(XLSX, wb, filename.replace(/(\.xlsx)?$/i, "_mau_tinh_luong.xlsx"), { khongDich: true });
       return;
     }

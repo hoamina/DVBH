@@ -64,6 +64,7 @@ import quocGiaRoutes from "./routes/quocGia";
 import banDichRoutes from "./routes/banDich";
 import qlNskxRoutes from "./routes/qlNskx";
 import suaDoanhThuRoutes from "./routes/suaDoanhThu";
+import doiTacRoutes from "./routes/doiTac";
 import { layCuaSoThongTin } from "./lib/cuaSoThongTin";
 import { chayBoSungVip1330, guiKetQuaVip24hTelegram } from "./lib/vipTon24h";
 
@@ -104,6 +105,7 @@ app.route("/api/quoc-gia", quocGiaRoutes);
 app.route("/api/ban-dich", banDichRoutes);
 app.route("/api/ql-nskx", qlNskxRoutes);
 app.route("/api/sua-doanh-thu", suaDoanhThuRoutes);
+app.route("/api/doi-tac", doiTacRoutes);
 app.route("/api/tranh-chap", tranhChapRoutes);
 app.route("/api/nap-gas", napGasRoutes);
 app.route("/api/survey", surveyRoutes);

@@ -1094,3 +1094,11 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `DK_NSKX` backend `lib/nskxDatLoi.ts`) → B2B (khớp `b2bExpr` ở `backend/src/lib/phanLoaiCa.ts`: `quoc_gia = 'VN'` và mã ca có chữ T không phân biệt
   hoa thường hoặc đối tác có "B2B") → "Karofi". Đổi luật NSKX / B2B ở backend thì sửa theo ở đây. Nguyên văn: "file excel tải data mẫu tính lương, bổ sung
   cột cuối cùng là "Đối tác" (đối tác này thứ tự ưu tiên NSKX (logic tính ca NSKX) => B2B (logic tính b2b)=> còn lại là Karofi)".
+
+- **Đối tác chuẩn + Admin sửa tay (v1.754, 2026-12-08)**: migration 0193 (`case_doi_tac_sua` 1-1 không FK, `danh_muc_doi_tac` seed NSKX/B2B/Karofi);
+  `routes/doiTac.ts` mount `/api/doi-tac` (GET/PUT/DELETE `/ca/:id`, GET `/ghi-de`, GET/POST `/danh-muc`; ghi chỉ Admin; không bảng báo cáo nào đọc → không
+  bump domain). Frontend: `lib/doiTacChuan.ts` (`doiTacTuTinh`, `doiTacChuan`, `taiGhiDeDoiTac`) là nơi định nghĩa duy nhất; `CaseDetail.tsx` `DoiTacField`
+  thay Field "Đối tác" ở mục Phân loại (đọc riêng `/doi-tac/ca/:id`, không vào batch chi tiết ca nên không đụng cache version-tag); `exportExcel.ts` tải
+  `/doi-tac/ghi-de` trước khi tạo sheet Mẫu tính lương (lỗi mạng → vẫn xuất theo tự tính). Nguyên văn: "logic tính đối tác này chốt chung cho toàn hệ thống.
+  cho phép admin sửa đối tác thủ công, và ưu tiên theo lựa chọn đối tác của admin"; chủ hệ thống chọn: "hiện ở UI case chi tiết giống thay khu vực",
+  ca nước ngoài = Karofi, "Danh mục đối tác mở rộng".

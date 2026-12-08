@@ -68,6 +68,7 @@ import { DtHdBhPanel } from "../components/DtHdBhPanel";
 import { donLkHuyTuChoi, donLkNhanHang, donLkNhanHangLabel, MA_DON_LK_DUNG, useDonLkGoiY } from "../lib/linhKienTimeline";
 import { useLinhKienTimeline, linhKienEventLabel, linhKienSourceLabel, linhKienLoaiDonLabel, linhKienTrangThaiLabel, linhKienActorDisplay, linhKienIsoToVnLocal, linhKienSlThucXuat, linhKienEventLaLogPhu } from "../lib/linhKienTimeline";
 import { shortKhuVuc } from "../lib/khuVucShortLabel";
+import { doiTacTuTinh } from "../lib/doiTacChuan";
 import { usePersonDirectory, formatPersonDisplay } from "../lib/personDisplay";
 import {
   TRANG_THAI_DONG,
@@ -332,6 +333,145 @@ async function lamMoiCa(qc: ReturnType<typeof useQueryClient>, id: string) {
 function DtHdBhCaPanel({ c }: { c: CaseRow }) {
   const qc = useQueryClient();
   return <DtHdBhPanel c={c} onCaseChanged={() => lamMoiCa(qc, String(c.id))} />;
+}
+/** "Đối tác" chuẩn toàn hệ thống (lib/doiTacChuan.ts, 2026-12-08): tự tính NSKX → B2B → Karofi; Admin sửa tay (chọn từ danh mục, thêm được tên mới)
+ * thì lựa chọn của Admin được ưu tiên. Đối tác CRM gốc hiện ở dòng phụ. Ghi đè đọc riêng /doi-tac/ca/:id (không đụng cache chi tiết ca). */
+function DoiTacField({ c }: { c: CaseRow }) {
+  const auth = useAuth();
+  const isAdmin = auth.status === "authenticated" && auth.user.vai_tro === "Admin";
+  const qc = useQueryClient();
+  const addToast = useToast();
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState("");
+  const [tenMoi, setTenMoi] = useState("");
+  const [lyDo, setLyDo] = useState("");
+  type GhiDe = { doi_tac: string; sua_at: string; sua_by: string | null; ly_do: string | null };
+  const { data } = useQuery({
+    queryKey: ["doi-tac-ca", String(c.id)],
+    queryFn: () => api.get<{ ghiDe: GhiDe | null }>(`/doi-tac/ca/${encodeURIComponent(String(c.id))}`),
+    staleTime: 60_000,
+  });
+  const { data: dm } = useQuery({
+    queryKey: ["doi-tac-danh-muc"],
+    queryFn: () => api.get<{ rows: { ten: string }[] }>("/doi-tac/danh-muc"),
+    enabled: open,
+  });
+  const ghiDe = data?.ghiDe ?? null;
+  const tuTinh = doiTacTuTinh(c as unknown as Record<string, unknown>);
+  const hienTai = ghiDe?.doi_tac ?? tuTinh;
+  const lamMoi = () => qc.invalidateQueries({ queryKey: ["doi-tac-ca", String(c.id)] });
+  const save = useMutation({
+    mutationFn: async () => {
+      let ten = value;
+      if (tenMoi.trim()) {
+        const r = await api.post<{ ten: string }>("/doi-tac/danh-muc", { ten: tenMoi.trim() });
+        ten = r.ten;
+        qc.invalidateQueries({ queryKey: ["doi-tac-danh-muc"] });
+      }
+      await api.put(`/doi-tac/ca/${encodeURIComponent(String(c.id))}`, { doi_tac: ten, ly_do: lyDo.trim() || undefined });
+    },
+    onSuccess: async () => {
+      addToast(tr("Đã cập nhật đối tác"));
+      setOpen(false);
+      await lamMoi();
+    },
+    onError: () => addToast(tr("Không thể lưu đối tác, thử lại sau.")),
+  });
+  const restore = useMutation({
+    mutationFn: () => api.delete(`/doi-tac/ca/${encodeURIComponent(String(c.id))}`),
+    onSuccess: async () => {
+      addToast(tr("Đã bỏ sửa tay, đối tác tính tự động"));
+      await lamMoi();
+    },
+    onError: () => addToast(tr("Không thể khôi phục, thử lại sau.")),
+  });
+  const options = Array.from(new Set([...(dm?.rows.map((x) => x.ten) ?? ["NSKX", "B2B", "Karofi"]), hienTai]));
+  const chon = tenMoi.trim() || value;
+  return (
+    <>
+      <Field
+        label={tr("Đối tác")}
+        value={
+          <div className="space-y-1">
+            <span className="flex items-center gap-1.5">
+              <b>{hienTai}</b>
+              {isAdmin && (
+                <button
+                  type="button"
+                  title={tr("Sửa đối tác của ca này (Admin)")}
+                  onClick={() => {
+                    setValue(hienTai);
+                    setTenMoi("");
+                    setLyDo(ghiDe?.ly_do ?? "");
+                    setOpen(true);
+                  }}
+                  className="focus-ring rounded px-1 text-xs text-[var(--ink-400)] hover:text-[var(--ocean-600)]"
+                >
+                  ✎
+                </button>
+              )}
+            </span>
+            <div className="text-[11px] font-normal text-[var(--ink-400)]">
+              {ghiDe ? (
+                <>
+                  <Badge tone="amber">{tr("Sửa tay")}</Badge> {ghiDe.sua_by} · {fmtDateTime(ghiDe.sua_at)}
+                  {ghiDe.ly_do ? ` · ${ghiDe.ly_do}` : ""} · {tr("Tự tính")}: {tuTinh}
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => restore.mutate()}
+                      disabled={restore.isPending}
+                      className="ml-1 font-semibold text-[var(--ocean-600)] hover:underline disabled:opacity-40"
+                    >
+                      {restore.isPending ? tr("Đang khôi phục…") : tr("Bỏ sửa tay")}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>{tr("Tự tính")}</>
+              )}
+              {" · "}CRM: {c.doi_tac || "—"}
+            </div>
+          </div>
+        }
+      />
+      {isAdmin && (
+        <Modal
+          open={open}
+          onClose={() => setOpen(false)}
+          title={tr("Sửa đối tác ca {0}", c.id)}
+          footer={
+            <div className="flex justify-end gap-2">
+              <Btn variant="ghost" onClick={() => setOpen(false)}>
+                {tr("Hủy")}</Btn>
+              <Btn onClick={() => save.mutate()} disabled={!chon || (chon === ghiDe?.doi_tac && lyDo === (ghiDe?.ly_do ?? "")) || save.isPending}>
+                {save.isPending ? tr("Đang lưu…") : tr("Lưu")}
+              </Btn>
+            </div>
+          }
+        >
+          <div className="space-y-2 text-sm">
+            <div className="text-[var(--ink-600)]">
+              {tr("Tự tính: NSKX (theo menu QL NSKX) → B2B → còn lại Karofi. Đối tác Admin chọn được ưu tiên cho đúng ca này ở mọi nơi dùng đối tác chuẩn (vd Mẫu tính lương); import CRM không ghi đè.")}</div>
+            <Select value={value} onChange={setValue} options={options.map((k) => ({ value: k, label: k }))} className="w-full" />
+            <input
+              value={tenMoi}
+              onChange={(e) => setTenMoi(e.target.value)}
+              maxLength={60}
+              placeholder={tr("Hoặc thêm đối tác mới vào danh mục…")}
+              className="focus-ring w-full rounded-lg border border-[var(--line)] px-3 py-1.5"
+            />
+            <input
+              value={lyDo}
+              onChange={(e) => setLyDo(e.target.value)}
+              placeholder={tr("Lý do (không bắt buộc)")}
+              className="focus-ring w-full rounded-lg border border-[var(--line)] px-3 py-1.5"
+            />
+          </div>
+        </Modal>
+      )}
+    </>
+  );
 }
 function KhuVucField({ c }: { c: CaseRow }) {
   const auth = useAuth();
@@ -661,7 +801,7 @@ function renderCaseFieldsGrid(
     <>
       <div className="font-display font-bold text-sm mb-3">{tr("Phân loại & nguồn gốc")}</div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
-        <Field label={tr("Đối tác")} value={c.doi_tac ?? "—"} />
+        <DoiTacField c={c} />
         <Field label={tr("Ngày mua")} value={fmtDate(c.ngay_mua)} />
         <Field label={tr("Ngày sản xuất")} value={fmtDate(c.ngay_san_xuat)} />
         <Field label={tr("Nhóm khách hàng")} value={gt(c.nhom_kh) ?? "—"} />

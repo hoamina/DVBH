@@ -7728,3 +7728,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: `frontend/src/lib/exportMauTinhLuong.ts` thêm cột cuối "Đối tác" (sau "Phường / xã mới"): NSKX = đúng điều kiện menu QL NSKX (đối tác NSKX/[NSKX],
   hoặc tên KH / mô tả lỗi có "nskx", chỉ VN) → B2B = luật nhóm ca chung (VN và mã ca có chữ T hoặc đối tác có "B2B") → còn lại "Karofi".
 - Kiểm thử: typecheck frontend, `npm run build`.
+
+## 2026-12-08 — v1.754: Đối tác chuẩn toàn hệ thống + Admin sửa tay ở chi tiết ca
+
+- Yêu cầu (nguyên văn): "logic tính đối tác này chốt chung cho toàn hệ thống. cho phép admin sửa đối tác thủ công, và ưu tiên theo lựa chọn đối tác của admin".
+  Hỏi lại, chủ hệ thống chọn: "hiện ở UI case chi tiết giống thay khu vực"; ca nước ngoài = Karofi; danh mục đối tác mở rộng.
+- Đã làm: migration 0193 (bảng ghi đè 1-1 `case_doi_tac_sua` + `danh_muc_doi_tac`); route `/api/doi-tac`; `frontend/src/lib/doiTacChuan.ts` (nơi định nghĩa
+  duy nhất: Admin sửa tay → NSKX → B2B → Karofi); Chi tiết ca › Phân loại & nguồn gốc › "Đối tác" có ✎ (Admin) chọn từ danh mục / thêm tên mới / lý do,
+  "Bỏ sửa tay"; file Mẫu tính lương cột "Đối tác" ưu tiên lựa chọn của Admin.
+- Kiểm thử: typecheck backend + frontend, `i18n-kiem-tra`, `npm run build`; local (Test Admin) ca 1198426: hiện "NSKX · Tự tính · CRM: [NSKX]" → sửa thành
+  đối tác mới KORIHOME + lý do → hiện Sửa tay, danh mục có thêm KORIHOME → Bỏ sửa tay về Tự tính; API từ chối tên ngoài danh mục (400), thêm "karofi" trả
+  "Karofi" sẵn có; hàm sheet Mẫu tính lương với 5 dòng mẫu ra NSKX / B2B / KORIHOME (ghi đè) / Karofi (ca PH) / B2B.
+- Chưa làm: nút Phạm vi NSKX, nhóm ca báo cáo, menu QL NSKX vẫn theo luật riêng (chưa đọc lựa chọn của Admin).
