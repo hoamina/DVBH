@@ -698,7 +698,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - **Ai**: mọi vai trò có màn Danh sách tổng (Viewer, QC, Giám sát, TBP DVBH, Admin…), phạm vi khu vực như cũ.
 - **Ở đâu**: Vận hành › Danh sách tổng › tab "Theo tháng", thanh trên: ô chọn kỳ "Tháng | Tuần | Từ – Đến".
 - **Quy tắc**: cả 3 kỳ lọc theo ngày hoàn thành ca. Tuần = tuần ISO (thứ 2 → CN), chọn trong năm nay + năm trước, không chọn tuần chưa tới.
-  Từ – Đến tính cả 2 đầu, tối đa 31 ngày (dài hơn tự cắt còn 31 ngày từ "Từ" và báo), không chọn ngày tương lai, Từ > Đến tự đổi chỗ.
+  Từ – Đến tính cả 2 đầu, tối đa 2 tháng lịch (v1.756; trước 31 ngày) — Đến ≤ Từ + 2 tháng − 1 ngày (01/10 → 30/11, 15/10 → 14/12); ô Đến ngày không
+  cho chọn quá mốc đó, dài hơn (bộ lọc đã lưu) tự cắt và báo; không chọn ngày tương lai, Từ > Đến tự đổi chỗ.
 - **Kết quả**: bảng, số dòng và Xuất Excel theo đúng kỳ + Khu vực / Hãng / ID đang lọc. Kỳ và ngày đã chọn lưu trên máy; máy đã lưu bộ lọc tháng cũ vẫn mở ở Tháng.
 - **Phi chức năng**: không đọc thêm D1 (dùng file ngày đã đóng trên R2 + cache máy như chế độ Tháng).
 - **Giao diện (v1.748)**: dải lọc chính = kỳ xem + ô kỳ + tìm ID/Serial; Khu vực + Hãng nằm trong "≡ Lọc thêm (số đang bật)"; màn ≥1500px giữ 1 hàng cùng tiêu đề bảng / số dòng / Excel / Cột.
@@ -718,3 +719,10 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   lý do không bắt buộc; dòng phụ ghi Sửa tay (người · giờ · lý do · giá trị tự tính) hoặc Tự tính, kèm đối tác CRM gốc; nút "Bỏ sửa tay" quay về tự tính.
 - **Áp dụng**: chỉ đúng ca được sửa; import CRM không ghi đè. File Mẫu tính lương cột "Đối tác" dùng đối tác chuẩn (ưu tiên lựa chọn của Admin).
 - Chủ hệ thống chọn: hiện ở chi tiết ca (không thay luật nút Phạm vi NSKX / nhóm ca báo cáo); danh mục đối tác mở rộng được.
+
+## Tranh chấp, KN — tab trên thanh trên + thẻ số gọn (chốt 2026-12-08, v1.756)
+
+- Lỗi: trên màn laptop (vd 1366px) 2 tab cuối ("Quản lý tiến trình", "Tranh chấp bỏ qua") bị khuất, thanh cuộn ẩn nên không biết còn tab.
+- Sửa: tab trên thanh trên dùng nhãn ngắn (Chờ xử lý · Đổi máy · Chờ AI · Đổi trả · Luồng đổi trả · Tiến trình · Bỏ qua; rê chuột thấy nhãn đầy đủ).
+  Chung mọi màn có tab trên thanh trên: tab tràn thì hiện nút ‹ › + mép mờ để cuộn, tab đang chọn tự cuộn vào tầm nhìn; không thêm dòng thứ 2.
+- Thẻ số (Tổng ca chờ xử lý, Chờ ≥3/7/10/14 ngày… — mọi thẻ trong màn) dùng kiểu thẻ gọn như Quản lý tồn, bấm vẫn lọc như cũ.

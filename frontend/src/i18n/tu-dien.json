@@ -15571,5 +15571,9 @@
  "Hoặc thêm đối tác mới vào danh mục…": ["Or add a new partner to the list…","Atau tambahkan mitra baru ke daftar…"],
  "Lý do (không bắt buộc)": ["Reason (optional)","Alasan (opsional)"],
  "Đóng ≥96h": ["Closed ≥96h","Ditutup ≥96 jam"],
- "Tỷ lệ đóng ≥96h": ["Closed ≥96h rate","Rasio ditutup ≥96 jam"]
+ "Tỷ lệ đóng ≥96h": ["Closed ≥96h rate","Rasio ditutup ≥96 jam"],
+ "tính theo ngày hoàn thành, tối đa 2 tháng": ["by completion date, up to 2 months","menurut tanggal selesai, maksimal 2 bulan"],
+ "Khoảng ngày tối đa 2 tháng — đang xem {0}.": ["Date range is limited to 2 months — showing {0}.","Rentang tanggal maksimal 2 bulan — menampilkan {0}."],
+ "Đổi máy": ["Replacement","Ganti unit"],
+ "Chờ AI": ["Awaiting AI","Menunggu AI"]
 }

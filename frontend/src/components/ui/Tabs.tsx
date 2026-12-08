@@ -1,10 +1,58 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { KHUNG_MOI } from "../../lib/giaoDienKhung";
 export interface TabItem {
   key: string;
   label: string;
   count?: number;
+  /** Nhan NGAN khi tab len thanh tren (khung moi) - man nhieu tab (vd Tranh chap 7 tab) de vua 1 hang; re chuot hien nhan day du. */
+  ngan?: string;
+}
+
+/** Hang tab tren thanh tren (2026-12-08, loi "QL khieu nai: cac tab ben tren khong hien het"): .tabs cuon ngang an thanh cuon -> man hep
+ * khong biet con tab. Tran thi hien nut ‹ › (cuon 1 doan) o mep tuong ung; tab dang chon tu cuon vao tam nhin. */
+function HangTabTren({ tabs, active, onChange }: { tabs: TabItem[]; active: string; onChange: (key: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tran, setTran] = useState({ trai: false, phai: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const tinh = () => setTran({ trai: el.scrollLeft > 2, phai: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 });
+    tinh();
+    el.addEventListener("scroll", tinh, { passive: true });
+    const ro = new ResizeObserver(tinh);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", tinh);
+      ro.disconnect();
+    };
+  }, [tabs.length]);
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>("button.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active]);
+  const cuon = (huong: number) => ref.current?.scrollBy({ left: huong * Math.max(120, (ref.current?.clientWidth ?? 0) * 0.7), behavior: "smooth" });
+  return (
+    <div className={`tabs-cuon${tran.trai ? " tran-trai" : ""}${tran.phai ? " tran-phai" : ""}`}>
+      {tran.trai && (
+        <button type="button" className="tabs-mui trai" aria-label="‹" onClick={() => cuon(-1)}>
+          ‹
+        </button>
+      )}
+      <div className="tabs" ref={ref}>
+        {tabs.map((t) => (
+          <button key={t.key} type="button" className={active === t.key ? "on" : ""} title={t.ngan ? t.label : undefined} onClick={() => onChange(t.key)}>
+            {t.ngan ?? t.label}
+            {!!t.count && <span className="c red">{t.count > 99 ? "99+" : t.count}</span>}
+          </button>
+        ))}
+      </div>
+      {tran.phai && (
+        <button type="button" className="tabs-mui phai" aria-label="›" onClick={() => cuon(1)}>
+          ›
+        </button>
+      )}
+    </div>
+  );
 }
 
 /** extra (2026-11-13): noi dung phu nam CUNG HANG ben phai thanh tab (vd "Xem thêm N tab trống") - khong ton 1 hang rieng. */
@@ -26,17 +74,7 @@ export function Tabs({ tabs, active, onChange, extra, lenTren }: { tabs: TabItem
   if (oTren)
     return (
       <>
-        {createPortal(
-          <div className="tabs">
-            {tabs.map((t) => (
-              <button key={t.key} type="button" className={active === t.key ? "on" : ""} onClick={() => onChange(t.key)}>
-                {t.label}
-                {!!t.count && <span className="c red">{t.count > 99 ? "99+" : t.count}</span>}
-              </button>
-            ))}
-          </div>,
-          oTren,
-        )}
+        {createPortal(<HangTabTren tabs={tabs} active={active} onChange={onChange} />, oTren)}
         {extra && <div className="flex justify-end mb-2">{extra}</div>}
       </>
     );

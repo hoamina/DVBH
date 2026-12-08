@@ -45,8 +45,19 @@ function congNgay(ngay: string, n: number): string {
 }
 const ngayNgan = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const ngayDu = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
-/** v1.747: khoang "Từ ngày – Đến ngày" toi da 31 ngay (tinh ca 2 dau) - toi da 2 thang manifest, tai chunk R2 vua phai. */
-const KHOANG_TOI_DA_NGAY = 31;
+/** v1.747: khoang "Từ ngày – Đến ngày" toi da 31 ngay; v1.756 (chu he thong 2026-12-08 "cho chọn tối đa khoảng cách 2 tháng từ ngày - đến ngày"):
+ * toi da 2 THANG LICH tinh ca 2 dau - Den <= Tu + 2 thang - 1 ngay (01/10 -> 30/11, 15/10 -> 14/12, 31/12 -> 27/02 hoac 28/02).
+ * Co the cham 3 thang manifest - useDaDongChunked da goi manifest tung thang phu khoang, tai chunk theo dot 3 ngay. */
+const KHOANG_TOI_DA_THANG = 2;
+/** Ngay cuoi cung duoc chon khi bat dau tu `tu`: cung ngay sau n thang (ngay vuot cuoi thang lui ve cuoi thang) roi tru 1 ngay. */
+function denToiDa(tu: string, n = KHOANG_TOI_DA_THANG): string {
+  const y = Number(tu.slice(0, 4));
+  const m = Number(tu.slice(5, 7)) - 1 + n;
+  const d = Number(tu.slice(8, 10));
+  const cuoiThang = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const moc = new Date(Date.UTC(y, m, Math.min(d, cuoiThang))).toISOString().slice(0, 10);
+  return congNgay(moc, -1);
+}
 type KyXem = "thang" | "tuan" | "khoang";
 
 // CHOT 2026-07-30: bo the "Ca luu tru" rieng - gop hoan toan vao day. Snapshot R2 tung ngay (xem
@@ -106,7 +117,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
         return { value: `${y}-${w}`, label: `${y === tuanNay.year ? tr("Tuần {0}", w) : tr("Tuần {0}/{1}", w, y)} · ${khoangNgay}` };
       }),
   );
-  // Khoang ngay hieu luc (tinh ca 2 dau). Tu > Den thi doi cho; dai hon 31 ngay thi cat Den = Tu + 30 (bao cho nguoi dung).
+  // Khoang ngay hieu luc (tinh ca 2 dau). Tu > Den thi doi cho; dai hon 2 thang thi cat Den = denToiDa(Tu) (bao cho nguoi dung).
   let khoangBiCat = false;
   let khoang: { tu: string; den: string } | null = null;
   if (kyXem === "tuan") {
@@ -115,8 +126,8 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
   } else if (kyXem === "khoang" && tuNgayLuu && denNgayLuu) {
     const tu = tuNgayLuu <= denNgayLuu ? tuNgayLuu : denNgayLuu;
     let den = tuNgayLuu <= denNgayLuu ? denNgayLuu : tuNgayLuu;
-    if (den > congNgay(tu, KHOANG_TOI_DA_NGAY - 1)) {
-      den = congNgay(tu, KHOANG_TOI_DA_NGAY - 1);
+    if (den > denToiDa(tu)) {
+      den = denToiDa(tu);
       khoangBiCat = true;
     }
     khoang = { tu, den };
@@ -282,7 +293,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
               options={[
                 { value: "thang" as const, label: tr("Tháng") },
                 { value: "tuan" as const, label: tr("Tuần"), title: tr("tính theo ngày hoàn thành") },
-                { value: "khoang" as const, label: tr("Từ – Đến"), title: tr("tính theo ngày hoàn thành, tối đa 31 ngày") },
+                { value: "khoang" as const, label: tr("Từ – Đến"), title: tr("tính theo ngày hoàn thành, tối đa 2 tháng") },
               ]}
             />
             {kyXem === "thang" && (
@@ -328,7 +339,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
                   title={tr("Đến ngày")}
                   value={denNgayLuu}
                   min={tuNgayLuu || undefined}
-                  max={homNayVn()}
+                  max={tuNgayLuu && denToiDa(tuNgayLuu) < homNayVn() ? denToiDa(tuNgayLuu) : homNayVn()}
                   onChange={(e) => {
                     setDenNgay(e.target.value);
                     setPage(1);
@@ -367,7 +378,7 @@ export function DanhSachTongModule({ openCase }: { openCase: (id: string) => voi
       )}
       {tab === "thang" && khoangBiCat && khoang && (
         <div className="text-xs text-amber-700 mb-2">
-          {tr("Khoảng ngày tối đa 31 ngày — đang xem {0}.", `${ngayDu(khoang.tu)} – ${ngayDu(khoang.den)}`)}</div>
+          {tr("Khoảng ngày tối đa 2 tháng — đang xem {0}.", `${ngayDu(khoang.tu)} – ${ngayDu(khoang.den)}`)}</div>
       )}
       {tab === "thang" && monthThrottled.length > 0 && (
         <div className="text-xs text-[var(--ink-400)] italic mb-2">

@@ -1111,3 +1111,12 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   (`cotGuiBh<T>()`, `xuatGuiBh`, `NHAN_XUAT_GUI_BH`) — BacklogModule + QlNskxModule cùng gọi. Backend `routes/qlNskx.ts`: `COT_NSKX` thêm han_bh /
   so_lk_odoo_bh / gui_bh_so_lk / gui_bh_trang_thai / gui_bh_ton_ngay (biểu thức `lib/guiBhCa.ts`), `ganGuiBh()` ghép `layGuiBhTheoCa` cho trang + export
   (lô 1000), `COT_DS` thêm `c.ngay_san_xuat` (hạn BH). Nguyên văn: "trong danh sách đã có cột thực tế gửi về bảo hành (theo api app đổi trả linh kiện) hay chưa?" → "Thêm vào QL NSKX".
+
+- **v1.756 (2026-12-08) — Danh sách tổng 2 tháng · tab thanh trên tràn · thẻ số Tranh chấp gọn**:
+  - `DanhSachTongModule.tsx`: `KHOANG_TOI_DA_THANG = 2`, `denToiDa(tu)` (cùng ngày sau 2 tháng, vượt cuối tháng lùi về cuối tháng, trừ 1 ngày); ô Đến ngày
+    `max = min(denToiDa(Từ), hôm nay)`. `useDaDongChunked` đã gọi manifest từng tháng phủ khoảng (có thể 3 tháng) — không đổi.
+    Nguyên văn: "kiểm tra lại phần danh sách tổng data (cho chọn tối đa khoảng cách 2 tháng từ ngày - đến ngày)".
+  - `components/ui/Tabs.tsx` `HangTabTren`: tab `lenTren` bọc `.tabs-cuon` + nút `.tabs-mui` ‹ › khi tràn (ResizeObserver + scroll), mask mép mờ, tab đang
+    chọn `scrollIntoView`; `TabItem.ngan` = nhãn ngắn trên thanh trên (title = nhãn đầy đủ). CSS ở `gd/bo-sung.css` (điện thoại: `.tabs-cuon` order 5 full width,
+    `.top.searching` ẩn). TranhChapModule VIEWS có `ngan`. Nguyên văn: "bug giao diện QL khiếu nại, các tab bên trên không hiện hết trên web người dùng".
+  - TranhChapModule: mọi `StatCard` `size="sm"`, hàng thẻ `gap-2 mb-3`. Nguyên văn: "thu gọn các ô này trong mục quản lý khiếu nại, tranh chấp".

@@ -7756,3 +7756,16 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   4 cột còn lại tuỳ chọn; lọc / sắp xếp phía server; Xuất Excel có đủ 7 cột (kèm ngày gửi xe cuối).
 - Kiểm thử: typecheck backend + frontend; local (chèn tạm 1 dòng `gui_bh_ca` cho ca 1255708, đã xoá sau): danh sách hiện "2" · "Đang gửi trả KTV", sắp xếp giảm
   dần đưa ca lên đầu, lọc số LK ≥1 → 1 ca, lọc trạng thái → 1 ca, export 851 dòng có cột mới.
+
+## 2026-12-08 — v1.756: QL NSKX cột gửi BH · Danh sách tổng 2 tháng · tab Tranh chấp không hiện hết · thẻ số gọn
+
+- Yêu cầu (nguyên văn): "3. kiểm tra lại phần danh sách tổng data (cho chọn tối đa khoảng cách 2 tháng từ ngày - đến ngày)"; "4. bug giao diện QL khiếu nại,
+  các tab bên trên không hiện hết trên web người dùng"; "5. thu gọn các ô này trong mục quản lý khiếu nại, tranh chấp" (kèm ảnh hàng thẻ Chờ ≥3/7/10/14 ngày).
+  (Việc 2 — cột gửi BH ở QL NSKX — ghi ở mục riêng ngay trên, deploy chung bản này.)
+- Đã làm:
+  3. Danh sách tổng › Từ – Đến: tối đa 2 tháng lịch thay 31 ngày; ô Đến ngày chặn quá mốc; bộ lọc đã lưu dài hơn tự cắt + báo.
+  4. Tái hiện ở 1366px: 7 tab cần 827px, chỉ có 619px → 2 tab cuối khuất (thanh cuộn ẩn). Sửa: nhãn ngắn cho 7 tab (còn 509px, vừa ở 1366px) + nút ‹ › chung
+     cho mọi màn có tab trên thanh trên khi vẫn tràn.
+  5. Mọi thẻ số trong màn Tranh chấp, KN dùng kiểu thẻ gọn (cao ~56px thay ~110px).
+- Kiểm thử: typecheck, `i18n-kiem-tra`, `npm run build`; local: 15/10 → 31/12 tự cắt còn 15/10 – 14/12 kèm báo; hàm mốc 01/10→30/11, 15/10→14/12, 31/12→27/02;
+  Tranh chấp 1366px đủ 7 tab, 1100px hiện nút ›, bấm cuộn đúng và hiện ‹; thẻ số cao 56px.

@@ -78,13 +78,14 @@ interface TranhChapImportSummary {
 }
 
 const VIEWS = [
+  // v1.756 (loi tab tren khong hien het tren man hep): nhan ngan khi len thanh tren, re chuot hien nhan day du.
   { key: "cho-xu-ly", label: tr("Chờ xử lý") },
-  { key: "doi-may", label: tr("KN đổi máy") },
-  { key: "cho-xac-nhan-ai", label: tr("Chờ xác nhận AI") },
-  { key: "theo-doi-doi-tra", label: tr("Theo dõi đổi trả") },
-  { key: "luong-doi-tra", label: tr("Luồng duyệt đổi trả") },
-  { key: "tien-trinh", label: tr("Quản lý tiến trình") },
-  { key: "bo-qua", label: tr("Tranh chấp bỏ qua") },
+  { key: "doi-may", label: tr("KN đổi máy"), ngan: tr("Đổi máy") },
+  { key: "cho-xac-nhan-ai", label: tr("Chờ xác nhận AI"), ngan: tr("Chờ AI") },
+  { key: "theo-doi-doi-tra", label: tr("Theo dõi đổi trả"), ngan: tr("Đổi trả") },
+  { key: "luong-doi-tra", label: tr("Luồng duyệt đổi trả"), ngan: tr("Luồng đổi trả") },
+  { key: "tien-trinh", label: tr("Quản lý tiến trình"), ngan: tr("Tiến trình") },
+  { key: "bo-qua", label: tr("Tranh chấp bỏ qua"), ngan: tr("Bỏ qua") },
 ];
 
 // CHOT 2026-08-21: gia tri settings_phan_loai_tranh_chap.ten_phan_loai dung de loc tab "Đòi đổi máy"
@@ -1234,8 +1235,8 @@ export function TranhChapModule({
               buildBody={(rows) => ({ rows })}
               renderSummary={(s) => (
                 <div className="grid grid-cols-2 gap-3 mb-2">
-                  <StatCard label={tr("Sẵn sàng tạo tiến trình")} value={s.thanhCong} tone="teal" />
-                  <StatCard label={tr("Bỏ qua")} value={s.boQua} tone={s.boQua > 0 ? "amber" : "gray"} />
+                  <StatCard size="sm" label={tr("Sẵn sàng tạo tiến trình")} value={s.thanhCong} tone="teal" />
+                  <StatCard size="sm" label={tr("Bỏ qua")} value={s.boQua} tone={s.boQua > 0 ? "amber" : "gray"} />
                 </div>
               )}
               getErrors={(s) => s.errors}
@@ -1252,8 +1253,9 @@ export function TranhChapModule({
           {/* Thang leo thang "cho bao lau" (CHOT 2026-08-06 - thiet ke lai) - dung chung 1 quy uoc
               "active" cua StatCard (xem components/ui/StatCard.tsx) thay vi tung div rieng bam boc
               rieng nhu truoc (khong dong bo voi tab "Quan ly tien trinh" ben duoi). */}
-          <div className="flex flex-wrap gap-3 mb-4">
+          <div className="flex flex-wrap gap-2 mb-3">
             <StatCard
+              size="sm"
               label={tr("Tổng ca chờ xử lý")}
               value={choXuLy?.unfilteredTotal ?? choXuLy?.total ?? 0}
               tone="ocean"
@@ -1264,6 +1266,7 @@ export function TranhChapModule({
               }}
             />
             <StatCard
+              size="sm"
               label={tr("Chờ ≥3 ngày")}
               value={choXuLy?.choTuNgay3 ?? 0}
               tone="amber"
@@ -1274,6 +1277,7 @@ export function TranhChapModule({
               }}
             />
             <StatCard
+              size="sm"
               label={tr("Chờ ≥7 ngày")}
               value={choXuLy?.choTuNgay7 ?? 0}
               tone="coral"
@@ -1284,6 +1288,7 @@ export function TranhChapModule({
               }}
             />
             <StatCard
+              size="sm"
               label={tr("Chờ ≥10 ngày")}
               value={choXuLy?.choTuNgay10 ?? 0}
               tone="coral"
@@ -1294,6 +1299,7 @@ export function TranhChapModule({
               }}
             />
             <StatCard
+              size="sm"
               label={tr("Chờ ≥14 ngày")}
               value={choXuLy?.choTuNgay14 ?? 0}
               tone="coral"
@@ -1409,9 +1415,10 @@ export function TranhChapModule({
             <IdSerialSearchInput value={dmIdSearch} onChange={(v) => { setDmIdSearch(v); setDmPage(1); }} />
           </LocTren>
 
-          <div className="flex flex-wrap gap-3 mb-4">
-            <StatCard label={tr("Đang mở")} value={dmStats?.dangMo ?? 0} tone="ocean" active={dmTrangThai === "" && dmHan === ""} onClick={() => resetDmFilterTo({})} />
+          <div className="flex flex-wrap gap-2 mb-3">
+            <StatCard size="sm" label={tr("Đang mở")} value={dmStats?.dangMo ?? 0} tone="ocean" active={dmTrangThai === "" && dmHan === ""} onClick={() => resetDmFilterTo({})} />
             <StatCard
+              size="sm"
               label={tr("Giám sát chưa xử lý")}
               value={dmStats?.giamSatChuaXuLy ?? 0}
               tone="gray"
@@ -1419,13 +1426,14 @@ export function TranhChapModule({
               onClick={() => resetDmFilterTo({ trangThai: "Giam sat chua xu ly" })}
             />
             <StatCard
+              size="sm"
               label={tr("Sắp đến hạn (≤1 ngày)")}
               value={dmStats?.sapDenHan ?? 0}
               tone="amber"
               active={dmHan === "sap-den-han"}
               onClick={() => resetDmFilterTo({ han: "sap-den-han" })}
             />
-            <StatCard label={tr("Quá hạn chưa đóng")} value={dmStats?.quaHan ?? 0} tone="coral" active={dmHan === "qua-han"} onClick={() => resetDmFilterTo({ han: "qua-han" })} />
+            <StatCard size="sm" label={tr("Quá hạn chưa đóng")} value={dmStats?.quaHan ?? 0} tone="coral" active={dmHan === "qua-han"} onClick={() => resetDmFilterTo({ han: "qua-han" })} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
@@ -1806,9 +1814,10 @@ export function TranhChapModule({
 
           {/* CHOT 2026-08-06: them "active" (dong bo voi tab "Cho xu ly" o tren) - truoc bam vao 1 the
               o day khong co phan hoi thi giac nao cho biet dang loc theo tieu chi nao. */}
-          <div className="flex flex-wrap gap-3 mb-4">
-            <StatCard label={tr("Đang mở")} value={ttStats?.dangMo ?? 0} tone="ocean" active={ttTrangThai === "" && ttHan === ""} onClick={() => resetTtFilterTo({})} />
+          <div className="flex flex-wrap gap-2 mb-3">
+            <StatCard size="sm" label={tr("Đang mở")} value={ttStats?.dangMo ?? 0} tone="ocean" active={ttTrangThai === "" && ttHan === ""} onClick={() => resetTtFilterTo({})} />
             <StatCard
+              size="sm"
               label={tr("Giám sát chưa xử lý")}
               value={ttStats?.giamSatChuaXuLy ?? 0}
               tone="gray"
@@ -1816,6 +1825,7 @@ export function TranhChapModule({
               onClick={() => resetTtFilterTo({ trangThai: "Giam sat chua xu ly" })}
             />
             <StatCard
+              size="sm"
               label={tr("🔎 Cần GQKN theo dõi")}
               value={(ttStats?.giamSatChuyenCskh ?? 0) + (ttStats?.cskhDangXuLy ?? 0)}
               tone="teal"
@@ -1823,18 +1833,20 @@ export function TranhChapModule({
               onClick={() => resetTtFilterTo({ trangThai: KSNB_WATCH_STATUSES.join(",") })}
             />
             <StatCard
+              size="sm"
               label={tr("Sắp đến hạn (≤1 ngày)")}
               value={ttStats?.sapDenHan ?? 0}
               tone="amber"
               active={ttHan === "sap-den-han"}
               onClick={() => resetTtFilterTo({ han: "sap-den-han" })}
             />
-            <StatCard label={tr("Quá hạn chưa đóng")} value={ttStats?.quaHan ?? 0} tone="coral" active={ttHan === "qua-han"} onClick={() => resetTtFilterTo({ han: "qua-han" })} />
+            <StatCard size="sm" label={tr("Quá hạn chưa đóng")} value={ttStats?.quaHan ?? 0} tone="coral" active={ttHan === "qua-han"} onClick={() => resetTtFilterTo({ han: "qua-han" })} />
             {/* CHOT 2026-08-22: "Qua han cap nhat" - ca dang MO nhung >=3 ngay chua co log moi (khac
                 "Qua han chua dong" la han thoi_gian_du_kien_xong tu chon). Khong co onClick/active vi
                 KHONG co bo loc server-side tuong ung (chi so lieu tong tu /tien-trinh/stats - xem cot
                 canh bao rieng tung dong trong bang ben duoi de xem chi tiet ca nao). */}
             <StatCard
+              size="sm"
               label={tr("⚠ Quá hạn cập nhật (≥3 ngày)")}
               value={ttStats?.quaHanCapNhat ?? 0}
               tone="coral"
