@@ -1137,3 +1137,9 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   POST log: `Giam sat chuyen CSKH` + trống dang_cho → tự điền ngay; cron `DAILY_SNAPSHOT_CRON` (index.ts) gọi tự điền mỗi lần fire, có điền thì bump `tranh_chap`.
   `/handling-users` trả thêm `la_ksnb_doi_tac`. Frontend `TienTrinhPanel.tsx` LogFormModal: `caseId` prop, `laChuyenGqkn`, chip gợi ý. Tỉnh = COALESCE(tinh_moi, tinh).
   Nguyên văn: "thêm nút "Đang chờ người xử lý" vào hiện đề xuất GQKN theo tỉnh thường được chọn" · "tự điền bổ sung các đơn gửi GQKN chưa set ai xử lý".
+
+- **v1.760 (2026-12-08) — Nhóm trạm PH dùng chung + ẩn Retail**: `backend/src/lib/nhomTramPh.ts` (CAU_HINH_MAC_DINH = 2 danh sách chủ hệ thống gửi, `khuVucConPh`,
+  `apDungNhomPh` (ca họ MM + users.khu_vuc_phu_trach / khu_vuc_duoc_xem), `apDungNhomPhLanDau` gọi ở cron DAILY_SNAPSHOT_CRON, bump `cases`);
+  importProcessor ánh xạ "MM" → khu vực con sau quy tắc khuVucTheoKtv (cấu hình chỉ đọc khi file có dòng "MM"); importRoute update-column khu_vuc = "MM" → apDungNhomPh;
+  routes/settings.ts GET/PUT `/nhom-tram-ph` (dbGoc). "Retail" thêm vào KHU_VUC_AN_KHOI_BAO_CAO (backend filterParams.ts + frontend constants.ts).
+  Frontend: `lib/phReportGroups.ts` đọc server (bỏ localStorage `reports:PH:station-groups:v1`), `components/PhReportGroupSettings.tsx` viết lại.

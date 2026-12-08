@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { tuDienGqknChoDonChuaCoNguoi } from "./lib/goiYGqkn";
+import { apDungNhomPhLanDau } from "./lib/nhomTramPh";
 import { bumpVersions } from "./lib/dataVersions";
 import { tuDongThemNgayLe } from "./lib/ngayLeTuDong";
 import { danhDauMoiTruongLocal } from "./lib/telegram";
@@ -373,6 +374,16 @@ export default {
         await withD1Retry(() => selfHealDaDongDayChunks(env), 4);
       } catch (err) {
         console.error("[self-heal] da-dong-day-chunks loi:", err instanceof Error ? err.message : String(err));
+      }
+      // v1.760 "Nhom tram PH" (lib/nhomTramPh.ts): lan dau chua co cau hinh -> luu mac dinh + tach ca PH "MM" cu theo KTV + pham vi nguoi dung.
+      try {
+        const kq = await apDungNhomPhLanDau(env.DB);
+        if (kq) {
+          console.log(`[cron-nhom-ph] ap lan dau: xet ${kq.xet}, doi ${kq.doi}, ${JSON.stringify(kq.theoKhuVuc)}, ${kq.nguoiDung} nguoi dung`);
+          await bumpVersions(env.DB, ["cases"]);
+        }
+      } catch (err) {
+        console.error("[cron-nhom-ph] loi:", err instanceof Error ? err.message : String(err));
       }
       // v1.759: don da chuyen GQKN ("Giam sat chuyen CSKH") chua co "Dang cho nguoi xu ly" -> tu dien GQKN hay duoc chon o tinh (lib/goiYGqkn.ts).
       try {

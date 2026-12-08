@@ -499,3 +499,14 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   "Đặt lõi hàng loạt" (QL NSKX), "Thêm HĐ thủ công" + "Đồng bộ đơn hóa đơn" (Sửa DT), "Đồng bộ tồn kho" (Ca thiếu LK, Cấu hình kho có thanh việc riêng),
   "Cập nhật báo cáo" (Khảo sát). Giữ tại chỗ: nút của từng thẻ nguồn (Import "Đồng bộ ngay" theo từng sheet, "Tính lại" từng báo cáo KPIs) và nút lưu của form.
   Settings: 17–21 mục cấu hình vào CỘT 2 (`components/MucCon.tsx`, ô `#side-con` trong KhungMoi; cột 2 thu gọn / điện thoại -> tab như cũ), tên bảng = tên mục.
+
+## Khu vực PH — Nhóm trạm PH (v1.760, 2026-12-08)
+
+- Khu vực PH "MM" được TÁCH theo KTV thành khu vực con ghi thẳng vào cột khu vực của ca (mọi báo cáo, bộ lọc, cột Khu vực, phân quyền theo):
+  MM-KRF, MM-Brills (danh sách KTV cấu hình), KTV còn lại → "Sales team". So khớp tên "Trạm / KTV" hoặc "KTV triển khai", bỏ tiền tố "(mã)",
+  không phân biệt hoa thường / khoảng trắng thừa. Cấu hình chung ở Settings › Nhóm trạm PH (Admin sửa, lưu = áp ngay); bảng `cai_dat_he_thong` khoá `nhom_tram_ph`.
+- Áp dụng: lúc import (dòng khu vực "MM" → khu vực con); lúc lưu cấu hình (ca PH thuộc họ MM — MM + tên khu vực con cũ / mới — được gán lại, bỏ ca Admin
+  sửa tay khu vực); lần đầu sau deploy cron mỗi giờ lưu cấu hình mặc định + áp. Người phụ trách / được xem khu vực họ MM được cộng đủ khu vực con mới.
+- "Retail" (PH) ẩn khỏi báo cáo (thêm vào `KHU_VUC_AN_KHOI_BAO_CAO`). Tổng quát "Thu gọn theo nhóm PH" và báo cáo Lý do giải trình dùng cùng cấu hình
+  (nhóm mặc định = khu vực còn lại).
+- Giới hạn: số chốt các ngày đã qua và file R2 "Ca đã đóng" đã ghi giữ khu vực cũ tới lần import kế tiếp ghi lại ngày đó.

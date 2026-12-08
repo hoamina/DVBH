@@ -1,4 +1,5 @@
 import { laKtvVeKrfBanLe, KHU_VUC_KRF_BAN_LE, khuVucChuanTuTaiKhoan } from "./khuVucTheoKtv";
+import { CAU_HINH_MAC_DINH, docCauHinhNhomPh, khuVucConPh } from "./nhomTramPh";
 import {
   BUSINESS_FIELDS,
   OPTIONAL_FIELDS,
@@ -357,6 +358,9 @@ export async function processImport(
   // lai) - dong BO_QUA/GHI_DE-khong-doi-co khong can tinh lai vi khong co gi lien quan thay doi.
   const canKhaoSatIds = new Set<string>();
 
+  // v1.760 "Nhóm trạm PH" (lib/nhomTramPh.ts): khu vực PH "MM" -> khu vực con theo KTV. Chỉ đọc cấu hình khi file có dòng khu vực gốc.
+  const khuVucGocPh = CAU_HINH_MAC_DINH.khuVucGoc;
+  const cauHinhPh = valid.some((r) => r.khu_vuc === khuVucGocPh || khuVucChuanTuTaiKhoan(r.khu_vuc) === khuVucGocPh) ? await docCauHinhNhomPh(db) : null;
   for (const incoming of valid) {
     // Quy tac khu vuc theo tai khoan KTV (lib/khuVucTheoKtv.ts) - TRUOC khi tinh crm_hash de hash on dinh qua cac lan import.
     if (laKtvVeKrfBanLe(incoming.ky_thuat_vien)) incoming.khu_vuc = KHU_VUC_KRF_BAN_LE;
@@ -364,6 +368,7 @@ export async function processImport(
       const kvChuan = khuVucChuanTuTaiKhoan(incoming.khu_vuc);
       if (kvChuan) incoming.khu_vuc = kvChuan;
     }
+    if (cauHinhPh && incoming.khu_vuc === cauHinhPh.khuVucGoc) incoming.khu_vuc = khuVucConPh(cauHinhPh, incoming.ky_thuat_vien, incoming.ktv_trien_khai);
     const existing = existingById.get(incoming.id);
     const normalizedFlags = Object.fromEntries(
       VIOLATION_FIELDS.map((f) => [f, normalizeViolationFlag(incoming[f])]),

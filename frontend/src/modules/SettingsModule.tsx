@@ -1147,7 +1147,7 @@ export function SettingsModule() {
 
   // Đợt E (v1.727): danh sách mục cấu hình dùng chung cho cột 2 (MucConHoacTab) + tên bảng trên dải trên (tenMuc)
   const dsTab = [
-        ...(isPH ? [{ key: "nhom-tram-ph", label: tr("Nhóm trạm PH (cục bộ)") }] : []),
+        ...(isPH ? [{ key: "nhom-tram-ph", label: tr("Nhóm trạm PH") }] : []),
         { key: "ly-do", label: tr("Lý do chậm") },
         { key: "loai-vi-pham", label: tr("Loại lỗi vi phạm") },
         { key: "ktv-lien-he", label: tr("Danh sách KTV") },

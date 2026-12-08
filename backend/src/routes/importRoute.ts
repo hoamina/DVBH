@@ -1,4 +1,5 @@
 import { autoLogCaKetThucTrongNgay } from "../lib/autoLogCaKetThuc";
+import { CAU_HINH_MAC_DINH, apDungNhomPh, docCauHinhNhomPh } from "../lib/nhomTramPh";
 import { Hono } from "hono";
 import { envVn } from "../lib/phamViChot";
 import { chotNhom, tatCaNhom } from "../lib/chotTon";
@@ -440,6 +441,10 @@ importRoute.post("/update-column/commit", requireRole("Admin"), async (c) => {
   });
   for (let i = 0; i < statements.length; i += 500) {
     await c.env.DB.batch(statements.slice(i, i + 500));
+  }
+  // v1.760: cap nhat cot khu vuc ve "MM" (PH) -> ap lai Nhom tram PH (dong cap nhat 1 cot khong co ten KTV de tinh ngay).
+  if (parsed.column === "khu_vuc" && [...existing].some((id) => businessFieldValue("khu_vuc", valid.get(id)!) === CAU_HINH_MAC_DINH.khuVucGoc)) {
+    await apDungNhomPh(c.env.DB, await docCauHinhNhomPh(c.env.DB)).catch((err) => console.error("apDungNhomPh loi:", err));
   }
 
   const user = c.get("user");

@@ -1,38 +1,165 @@
 import { tr } from "../i18n/tr";
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "../api/client";
-import { usePhReportGroups } from "../lib/phReportGroups";
-import { MultiSelectFilter } from "./MultiSelectFilter";
+import { useEffect, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { api, ApiError } from "../api/client";
+import { useAuth } from "../auth/AuthContext";
+import { useToast } from "./ui/Toast";
+import { NHOM_TRAM_PH_KEY, useNhomTramPh, type CauHinhNhomPh } from "../lib/phReportGroups";
+import { BangMay } from "./ui/BangMay";
 import { Btn } from "./ui/Btn";
 import { Card } from "./ui/Card";
+import { fmtDateTime } from "../types";
+
+/**
+ * Settings › "Nhóm trạm PH" (v1.760, chủ hệ thống 2026-12-08): tách khu vực PH "MM" theo KTV, cấu hình CHUNG cho mọi người (trước v1.760 chỉ lưu
+ * trên trình duyệt). Lưu = áp ngay: khu vực mới ghi vào cột khu vực của ca PH (mọi báo cáo / cột Khu vực / phân quyền theo), người đang phụ trách
+ * "MM" được cộng đủ khu vực mới. Backend lib/nhomTramPh.ts. Chỉ Admin sửa; vai trò khác xem.
+ */
+type Nhap = { ten: string; tram: string };
 
 export function PhReportGroupSettings() {
-  const [groups, setGroups] = usePhReportGroups();
-  const [name, setName] = useState("");
-  const [error, setError] = useState("");
-  const { data, isPending, isError } = useQuery({ queryKey: ["dashboard-filters"], queryFn: () => api.get<{ kyThuatVien: string[] }>("/dashboard/filters") });
-  const stations = [...new Set([...(data?.kyThuatVien ?? []), ...groups.flatMap((g) => g.stations)])].sort();
-  return <Card className="p-4 mt-4">
-    <div className="font-bold mb-2">{tr("Nhóm trạm PH")}</div>
-    <p className="text-sm mb-3">{tr("Chỉ lưu trên trình duyệt này. KRF tự nhận tất cả trạm chưa thuộc nhóm nào. Mỗi trạm chỉ thuộc một nhóm; chuyển trạm sang nhóm mới sẽ gỡ khỏi nhóm cũ.")}</p>
-    {isPending && <p>{tr("Đang tải danh sách trạm…")}</p>}{isError && <p role="alert">{tr("Không tải được danh sách trạm.")}</p>}
-    {groups.map((g, i) => <div key={g.name} className="flex items-center gap-3 mb-3 flex-wrap">
-      <b>{g.name}</b>
-      <MultiSelectFilter label={tr("Trạm")} value={g.stations.join("|")} options={stations} onChange={(v) => {
-        const chosen = v.split("|").filter(Boolean);
-        setGroups(groups.map((other, j) => ({ ...other, stations: j === i ? chosen : other.stations.filter((s) => !chosen.includes(s)) })));
-      }} />
-      <Btn variant="ghost" size="sm" onClick={() => setGroups(groups.filter((_, j) => i !== j))}>{tr("Xóa nhóm")}</Btn>
-    </div>)}
-    <div className="flex gap-2 items-center">
-      <input aria-label={tr("Tên nhóm PH mới")} className="border rounded-lg p-2" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("Tên nhóm mới")} maxLength={60} />
-      <Btn size="sm" onClick={() => {
-        const n = name.trim();
-        if (!n || n.toLocaleLowerCase() === "krf" || groups.some((g) => g.name.toLocaleLowerCase() === n.toLocaleLowerCase())) { setError("Tên nhóm không được trống, trùng nhau hoặc là KRF."); return; }
-        setGroups([...groups, { name: n, stations: [] }]); setName(""); setError("");
-      }}>{tr("Thêm nhóm")}</Btn>
-    </div>
-    {error && <p role="alert" className="text-red-600 mt-2">{tr(error)}</p>}
-  </Card>;
+  const auth = useAuth();
+  const laAdmin = auth.status === "authenticated" && auth.user.vai_tro === "Admin";
+  const toast = useToast();
+  const qc = useQueryClient();
+  const { data, isPending, isError } = useNhomTramPh();
+  const [nhom, setNhom] = useState<Nhap[]>([]);
+  const [conLai, setConLai] = useState("");
+  const [loi, setLoi] = useState("");
+  useEffect(() => {
+    if (!data) return;
+    setNhom(data.cau_hinh.nhom.map((n) => ({ ten: n.ten, tram: n.tram.join("\n") })));
+    setConLai(data.cau_hinh.conLai);
+  }, [data]);
+
+  const luu = useMutation({
+    mutationFn: (cfg: CauHinhNhomPh) => api.put<{ xet: number; doi: number; theoKhuVuc: Record<string, number>; nguoiDung: number }>("/settings/nhom-tram-ph", cfg),
+    onSuccess: async (kq) => {
+      toast(tr("Đã lưu và áp dụng: {0} ca đổi khu vực, {1} người dùng được cập nhật phạm vi.", kq.doi, kq.nguoiDung));
+      await qc.invalidateQueries({ queryKey: NHOM_TRAM_PH_KEY });
+      qc.invalidateQueries({ queryKey: ["dashboard-filters"] });
+    },
+    onError: (e) => toast(e instanceof ApiError ? (e.detail ?? e.message) : String(e)),
+  });
+
+  function bamLuu() {
+    if (!data) return;
+    const cfg: CauHinhNhomPh = {
+      khuVucGoc: data.cau_hinh.khuVucGoc,
+      nhom: nhom.map((n) => ({ ten: n.ten.trim(), tram: n.tram.split("\n").map((s) => s.trim()).filter(Boolean) })).filter((n) => n.ten),
+      conLai: conLai.trim(),
+    };
+    const ten = [cfg.khuVucGoc, cfg.conLai, ...cfg.nhom.map((n) => n.ten)].map((t) => t.toLowerCase());
+    if (!cfg.conLai || new Set(ten).size !== ten.length) {
+      setLoi(tr("Tên khu vực không được trống hoặc trùng nhau (kể cả trùng \"{0}\").", cfg.khuVucGoc));
+      return;
+    }
+    setLoi("");
+    luu.mutate(cfg);
+  }
+
+  if (isPending) return <Card className="p-4 mt-4">{tr("Đang tải…")}</Card>;
+  if (isError || !data) return <Card className="p-4 mt-4"><span role="alert">{tr("Không tải được cấu hình Nhóm trạm PH.")}</span></Card>;
+  const goc = data.cau_hinh.khuVucGoc;
+
+  return (
+    <Card className="p-4 mt-4 space-y-4">
+      <div>
+        <div className="font-bold">{tr("Nhóm trạm PH")}</div>
+        <p className="text-sm text-[var(--ink-600)] mt-1">
+          {tr("Áp dụng cho mọi người. Ca PH khu vực \"{0}\" được tách theo KTV (Trạm / KTV hoặc KTV triển khai, không phân biệt hoa thường): KTV có trong nhóm nào thì vào khu vực đó, còn lại vào \"{1}\". Khu vực mới hiện thay \"{0}\" ở mọi báo cáo, bộ lọc và cột Khu vực. Khu vực \"Retail\" ẩn khỏi báo cáo.", goc, data.cau_hinh.conLai)}
+        </p>
+        {data.cap_nhat?.updated_at && (
+          <p className="text-xs text-[var(--ink-400)] mt-1">{tr("Cập nhật lần cuối: {0} · {1}", fmtDateTime(data.cap_nhat.updated_at), data.cap_nhat.updated_by ?? "")}</p>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        {nhom.map((n, i) => (
+          <div key={i} className="w-full sm:w-[300px] rounded-2xl bg-[var(--bg)] p-3 space-y-2">
+            <div className="flex items-center gap-2">
+              <input
+                aria-label={tr("Tên khu vực")}
+                value={n.ten}
+                disabled={!laAdmin}
+                maxLength={60}
+                onChange={(e) => setNhom(nhom.map((x, j) => (j === i ? { ...x, ten: e.target.value } : x)))}
+                className="focus-ring flex-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-sm font-semibold"
+              />
+              <span className="text-xs text-[var(--ink-400)] whitespace-nowrap">{tr("{0} ca", data.khu_vuc.find((k) => k.khu_vuc === n.ten)?.n ?? 0)}</span>
+              {laAdmin && (
+                <Btn variant="ghost" size="sm" onClick={() => setNhom(nhom.filter((_, j) => j !== i))}>
+                  {tr("Xóa")}
+                </Btn>
+              )}
+            </div>
+            <textarea
+              aria-label={tr("Danh sách KTV, mỗi dòng 1 người")}
+              value={n.tram}
+              disabled={!laAdmin}
+              rows={8}
+              placeholder={tr("Mỗi dòng 1 KTV…")}
+              onChange={(e) => setNhom(nhom.map((x, j) => (j === i ? { ...x, tram: e.target.value } : x)))}
+              className="focus-ring w-full rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-sm"
+            />
+          </div>
+        ))}
+        <div className="w-full sm:w-[300px] rounded-2xl bg-[var(--bg)] p-3 space-y-2">
+          <label className="text-xs font-semibold text-[var(--ink-400)]">{tr("Khu vực cho KTV còn lại")}</label>
+          <div className="flex items-center gap-2">
+            <input
+              value={conLai}
+              disabled={!laAdmin}
+              maxLength={60}
+              onChange={(e) => setConLai(e.target.value)}
+              className="focus-ring flex-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-sm font-semibold"
+            />
+            <span className="text-xs text-[var(--ink-400)] whitespace-nowrap">{tr("{0} ca", data.khu_vuc.find((k) => k.khu_vuc === data.cau_hinh.conLai)?.n ?? 0)}</span>
+          </div>
+          {laAdmin && (
+            <Btn variant="ghost" size="sm" onClick={() => setNhom([...nhom, { ten: "", tram: "" }])}>
+              {tr("＋ Thêm khu vực")}
+            </Btn>
+          )}
+        </div>
+      </div>
+
+      {loi && <p role="alert" className="text-sm text-[var(--coral-600)]">{loi}</p>}
+      {laAdmin && (
+        <div className="flex items-center gap-3">
+          <Btn onClick={bamLuu} disabled={luu.isPending}>
+            {luu.isPending ? tr("Đang áp dụng…") : tr("Lưu và áp dụng")}
+          </Btn>
+          <span className="text-xs text-[var(--ink-400)]">{tr("Ca Admin đã sửa tay khu vực giữ nguyên. Người đang phụ trách khu vực cũ được cộng đủ khu vực mới.")}</span>
+        </div>
+      )}
+
+      <div>
+        <div className="text-sm font-semibold mb-1">{tr("Số ca PH theo khu vực")}</div>
+        <div className="flex flex-wrap gap-1.5 text-xs">
+          {data.khu_vuc.map((k) => (
+            <span key={k.khu_vuc ?? "-"} className="rounded-full bg-[var(--bg)] px-2.5 py-1">
+              {k.khu_vuc ?? tr("(Trống)")} · <b>{k.n}</b>
+              {k.khu_vuc === "Retail" && <span className="text-[var(--ink-400)]"> · {tr("ẩn khỏi báo cáo")}</span>}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <BangMay
+        rows={data.ktv}
+        rowKey={(r) => `${r.ky_thuat_vien}|${r.ktv_trien_khai}`}
+        tieuDe={tr("KTV có ca thuộc khu vực {0} (theo cấu hình đang lưu)", goc)}
+        storageKey="settings-nhom-tram-ph-ktv"
+        sapMacDinh={{ by: "n", dir: "desc" }}
+        emptyText={tr("Chưa có ca PH nào thuộc khu vực này.")}
+        cot={[
+          { key: "ky_thuat_vien", header: tr("Trạm / KTV"), kieu: "text", render: (r) => r.ky_thuat_vien ?? "—" },
+          { key: "ktv_trien_khai", header: tr("KTV triển khai"), kieu: "text", render: (r) => r.ktv_trien_khai ?? "—" },
+          { key: "khu_vuc", header: tr("Khu vực"), kieu: "list", render: (r) => <b>{r.khu_vuc}</b> },
+          { key: "n", header: tr("Số ca"), kieu: "number", className: "text-right tabular-nums", render: (r) => r.n },
+        ]}
+      />
+    </Card>
+  );
 }

@@ -7798,3 +7798,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck backend + frontend, `i18n-kiem-tra`, `npm run build`; local (đánh dấu tạm 1 tài khoản thử là GQKN + 1 log cũ cùng tỉnh, đã hoàn tác):
   API gợi ý trả đúng người theo tỉnh Thanh Hóa; chạy cron thử → "[cron-gqkn] da tu dien 1/1 don". Chưa bấm thử form trên giao diện (local không có tiến trình
   ở giai đoạn Giám sát). Số đơn được tự điền trên bản thật xem log cron "[cron-gqkn]" sau lần chạy kế tiếp.
+
+## 2026-12-08 — v1.760: PH tách khu vực MM (MM-KRF / MM-Brills / Sales team) dùng chung + ẩn Retail
+
+- Yêu cầu (nguyên văn): "Data PH: ẩn khu vực "Retail", chỉ hiện khu vực MM, tách khu vực MM thành 2 khu vực: 1. MM-KRF = … 2. MM-Brills = … 3. Còn lại là Sales team
+  => việc tách khu vực này cho phép khai báo ở mục settings: "Nhóm trạm PH" nhưng áp dụng cho tất cả mọi người. và khu vực này sẽ hiện thay cho khu vực MM cũ ở
+  tất cả các báo cáo. cột Khu vực cũng sẽ hiện theo khu vực mới setup này".
+- Đã làm: cấu hình Nhóm trạm PH chuyển lên server (trước chỉ lưu trên trình duyệt), ghi thẳng khu vực con vào ca PH (import + lưu cấu hình + lần đầu ở cron),
+  cộng khu vực mới cho người đang phụ trách / được xem "MM", ẩn "Retail" khỏi báo cáo, viết lại màn Settings.
+- Kiểm thử: typecheck backend + frontend, `i18n-kiem-tra`, `npm run build`; local (chèn tạm 4 ca PH + 1 Giám sát phụ trách "MM", đã xoá): cron lần đầu →
+  "(allan.ph) Allan D. Mesina" → MM-KRF, "Norberto  Escarcha Lim" (2 khoảng trắng) → MM-Brills, KTV khác → Sales team, Retail giữ; Giám sát thành phụ trách
+  MM-KRF / MM-Brills / Sales team; PUT đổi tên nhóm → ca + người dùng theo; tên trùng → 400; màn Settings hiển thị đúng. Không xem được dữ liệu PH thật (truy vấn
+  D1 thật bị chặn) — số ca đổi xem log "[cron-nhom-ph]" lần chạy kế tiếp hoặc màn Settings.

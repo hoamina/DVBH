@@ -749,3 +749,13 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - **Quy tắc gợi ý**: đếm số lần mỗi GQKN được chọn "Đang chờ" ở log tranh chấp của ca cùng tỉnh; tỉnh chưa có thì cùng khu vực; không có thì để trống.
 - **Tự điền**: đơn đang mở ở "Giám sát chuyển CSKH" chưa có người chờ → hệ thống điền người đứng đầu gợi ý (mỗi giờ 8h–18h + ngay khi lưu log chuyển CSKH để trống).
   Không đổi người đã được chọn tay.
+
+## PH — tách khu vực MM (Nhóm trạm PH dùng chung) + ẩn Retail (chốt 2026-12-08, v1.760)
+
+- **Yêu cầu** (nguyên văn): "Data PH: ẩn khu vực "Retail", chỉ hiện khu vực MM, tách khu vực MM thành 2 khu vực: 1. MM-KRF = (10 KTV) 2. MM-Brills = (6 KTV)
+  3. Còn lại là Sales team => việc tách khu vực này cho phép khai báo ở mục settings: "Nhóm trạm PH" nhưng áp dụng cho tất cả mọi người. và khu vực này sẽ
+  hiện thay cho khu vực MM cũ ở tất cả các báo cáo. cột Khu vực cũng sẽ hiện theo khu vực mới setup này".
+- **Ở đâu**: Hệ thống › Settings › Nhóm trạm PH (hiện khi đang xem PH). Mỗi khu vực con: tên + danh sách KTV (mỗi dòng 1 người, dán được); ô "Khu vực cho KTV
+  còn lại"; "＋ Thêm khu vực"; "Lưu và áp dụng" (Admin). Kèm số ca PH theo khu vực và bảng KTV có ca thuộc MM với khu vực tính ra (lọc / sắp xếp kiểu Excel)
+  để thấy tên chưa khớp (tên gõ sai → rơi vào "Sales team").
+- **Quy tắc**: xem TONG_HOP_LOGIC "Khu vực PH — Nhóm trạm PH". Ca Admin sửa tay khu vực giữ nguyên.

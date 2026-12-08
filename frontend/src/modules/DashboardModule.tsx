@@ -144,7 +144,7 @@ export function DashboardModule({ onNavigate }: { onNavigate?: (module: string) 
 function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => void }) {
   const [filters, setFilters] = useLocalStorageState<DashboardFilters>("filters:dashboard", { khu_vuc: ALL_KHU_VUC, hang: ALL_HANG, thang: CURRENT_MONTH_VALUE });
   const isPH = useQuocGiaDangXem() === "PH";
-  const [phGroups] = usePhReportGroups();
+  const [phGroups, phConLai] = usePhReportGroups();
   const [collapseKtv, setCollapseKtv] = useLocalStorageState("filters:dashboard-ph-collapse", false);
   const [week, setWeek] = useLocalStorageState("filters:dashboard-week", "");
   const [weekYear, setWeekYear] = useLocalStorageState("filters:dashboard-week-year", String(new Date(Date.now() + 7 * 3600000).getUTCFullYear()));
@@ -268,7 +268,7 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
     pivotDim === "tinh"
       ? gopBangTheoTinh(rows, dgMode, dgIdx).sort((a, b) => soSanhTen(a.nhom, b.nhom))
       : (groupPH
-          ? sumReportRows(rows, (r) => phGroupForStation(r.tram, phGroups))
+          ? sumReportRows(rows, (r) => phGroupForStation(r.tram, phGroups, phConLai))
           : pivotDim === "khu_vuc"
             ? sumReportRows(rows, (r) => khuVucGop(r.nhom)) // 2026-11-20: gop khu vuc la (B2B doi ma, CTV/TEST) ve khu vuc chuan
             : [...rows]

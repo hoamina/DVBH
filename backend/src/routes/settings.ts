@@ -25,6 +25,7 @@ import { getVnDateStr } from "../lib/reportCache";
 import { refreshCaLapPrecompute } from "../lib/caLapRefresh";
 import { syncGiaiTrinhTonB2B } from "../lib/etxGiaiTrinhSync";
 import { allInChunks } from "../lib/d1InChunks";
+import { apDungNhomPh, docCauHinhNhomPh, hoKhuVuc, khuVucConPh, kiemTraCauHinh, luuCauHinhNhomPh } from "../lib/nhomTramPh";
 
 const VALID_LOAI_DONG_BO = new Set(["case", "linh_kien", "giai_trinh_cu", "giai_trinh_lap_cu", "khao_sat_cu", "nap_gas_danh_gia_cu"]);
 
@@ -72,6 +73,39 @@ async function logAudit(
 
 // Phan loai ly do qua han (migration 0183, file khai bao cua chu he thong 2026-12-02). NULL = chua phan loai.
 const PHAN_LOAI_LY_DO = ["Chủ quan", "Khách quan"];
+
+// ---- "Nhóm trạm PH" (v1.760, lib/nhomTramPh.ts): tách khu vực PH "MM" theo KTV, áp cho mọi người ----
+// GET: cấu hình + số ca từng khu vực họ MM + danh sách KTV đang có ca họ MM (kèm khu vực tính ra) để Admin thấy tên chưa khớp.
+settings.get("/nhom-tram-ph", async (c) => {
+  const db = dbGoc(c.env.DB);
+  const cfg = await docCauHinhNhomPh(db);
+  const ho = hoKhuVuc(cfg);
+  const [kv, ktv, meta] = await db.batch([
+    db.prepare("SELECT khu_vuc, COUNT(*) AS n FROM case_dvbh WHERE quoc_gia = 'PH' GROUP BY 1 ORDER BY n DESC"),
+    db.prepare(
+      `SELECT ky_thuat_vien, ktv_trien_khai, COUNT(*) AS n FROM case_dvbh WHERE quoc_gia = 'PH' AND khu_vuc IN (SELECT value FROM json_each(?))
+       GROUP BY 1, 2 ORDER BY n DESC LIMIT 500`,
+    ).bind(JSON.stringify(ho)),
+    db.prepare("SELECT updated_at, updated_by FROM cai_dat_he_thong WHERE khoa = 'nhom_tram_ph'"),
+  ]);
+  const ktvRows = (ktv.results as { ky_thuat_vien: string | null; ktv_trien_khai: string | null; n: number }[]).map((r) => ({
+    ...r,
+    khu_vuc: khuVucConPh(cfg, r.ky_thuat_vien, r.ktv_trien_khai),
+  }));
+  return c.json({ cau_hinh: cfg, khu_vuc: kv.results, ktv: ktvRows, cap_nhat: meta.results[0] ?? null });
+});
+
+// PUT (Admin): lưu + áp ngay cho ca cũ (bỏ ca Admin sửa tay khu vực) + phạm vi người dùng; bump "cases" (khu vực đổi -> mọi báo cáo tính lại).
+settings.put("/nhom-tram-ph", adminOnly, async (c) => {
+  const db = dbGoc(c.env.DB);
+  const cfg = kiemTraCauHinh(await c.req.json().catch(() => null));
+  if (!cfg) return c.json({ error: "INVALID", message: "Tên khu vực không được trống hoặc trùng nhau." }, 400);
+  const cu = await docCauHinhNhomPh(db);
+  await luuCauHinhNhomPh(db, cfg, c.get("user").email);
+  const kq = await apDungNhomPh(db, cfg, hoKhuVuc(cu));
+  await bumpVersions(db, ["cases"]);
+  return c.json({ ok: true, ...kq });
+});
 
 settings.get("/ly-do", async (c) => {
   const { results } = await c.env.DB.prepare("SELECT * FROM settings_ly_do ORDER BY id").all();

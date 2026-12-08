@@ -21,7 +21,8 @@ export const CURRENT_MONTH_VALUE = "CURRENT";
 // vi kinh doanh that, chi la nhan/ghi chu lot vao du lieu CRM) chu he thong yeu cau an khoi danh sach
 // loc khu vuc - ap dung CHUNG co che voi 2 gia tri cu (an khoi bao cao, KHONG xoa du lieu, van hien o
 // "Danh sach tong").
-export const KHU_VUC_AN_KHOI_BAO_CAO = ["(teamkdbl.krf) Kinh doanh bán lẻ KRF", "Quản lý ĐMX CSKH", "Bản nháp đẩy lên drive truy vấn NSKX"];
+// v1.760 (chu he thong 2026-12-08 "Data PH: ẩn khu vực "Retail""): them "Retail" (chi PH co).
+export const KHU_VUC_AN_KHOI_BAO_CAO = ["(teamkdbl.krf) Kinh doanh bán lẻ KRF", "Quản lý ĐMX CSKH", "Bản nháp đẩy lên drive truy vấn NSKX", "Retail"];
 
 /** Doan " AND <column> NOT IN (...)" + bind - ghep vao CUOI (hoac bat ky vi tri nao trong) 1 WHERE da
  * co san cua cac truy van bao cao/thong ke doc case_dvbh. AN TOAN de ghep vao outer WHERE cua truy van
