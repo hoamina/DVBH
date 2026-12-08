@@ -7719,3 +7719,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck, `i18n-kiem-tra`, `npm run build`; script 8 tình huống đơn LK (không đơn / chờ TN / thiếu chờ kho / kho đã cập nhật / chưa phiếu / chờ kế toán /
   đang gửi / đã nhận) ra đúng bước + vai trò; local (dev-login): ô tìm ca hiện cạnh tab, tấm BỘ LỌC có 13 bộ lọc, lọc Hãng = KAROFI → nút "1", 1248/1426 dòng;
   chi tiết ca local (không nối app LK) hiện "chưa rõ đang chờ ai". Chưa xem trên bản thật với đơn LK thật.
+
+
+## 2026-12-08 — v1.753: Mẫu tính lương thêm cột cuối "Đối tác"
+
+- Yêu cầu (nguyên văn): "file excel tải data mẫu tính lương, bổ sung cột cuối cùng là "Đối tác" (đối tác này thứ tự ưu tiên NSKX (logic tính ca NSKX) => B2B
+  (logic tính b2b)=> còn lại là Karofi)".
+- Đã làm: `frontend/src/lib/exportMauTinhLuong.ts` thêm cột cuối "Đối tác" (sau "Phường / xã mới"): NSKX = đúng điều kiện menu QL NSKX (đối tác NSKX/[NSKX],
+  hoặc tên KH / mô tả lỗi có "nskx", chỉ VN) → B2B = luật nhóm ca chung (VN và mã ca có chữ T hoặc đối tác có "B2B") → còn lại "Karofi".
+- Kiểm thử: typecheck frontend, `npm run build`.

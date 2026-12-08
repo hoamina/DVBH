@@ -1089,3 +1089,8 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - `components/BoLocMan.tsx` + `KhungCtx.hostBoLoc` / `datBoLocMan` (gd/ThanhTren.tsx): KhungMoi tạo 1 div host cố định, tấm ≡ BỘ LỌC `appendChild` host khi mở;
   màn portal chip vào host (giữ state khi tấm đóng). Khung cũ: `taiCho`. Đang dùng: `BacklogModule` (`chipLocMan`), `QlNskxModule`. Màn khác có dải chip riêng → bọc `BoLocMan` y vậy.
 
+
+- **Mẫu tính lương — cột cuối "Đối tác" (v1.753, 2026-12-08)**: `lib/exportMauTinhLuong.ts` `doiTacTinhLuong()` — ưu tiên NSKX (`laCaQlNskx` =
+  `DK_NSKX` backend `lib/nskxDatLoi.ts`) → B2B (khớp `b2bExpr` ở `backend/src/lib/phanLoaiCa.ts`: `quoc_gia = 'VN'` và mã ca có chữ T không phân biệt
+  hoa thường hoặc đối tác có "B2B") → "Karofi". Đổi luật NSKX / B2B ở backend thì sửa theo ở đây. Nguyên văn: "file excel tải data mẫu tính lương, bổ sung
+  cột cuối cùng là "Đối tác" (đối tác này thứ tự ưu tiên NSKX (logic tính ca NSKX) => B2B (logic tính b2b)=> còn lại là Karofi)".

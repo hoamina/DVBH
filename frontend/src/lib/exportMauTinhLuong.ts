@@ -1,4 +1,5 @@
 import type * as XLSXNS from "xlsx";
+import { laCaQlNskx } from "../components/NskxPanel";
 
 /**
  * "Mẫu tính lương" (CHOT 2026-10-28, chu he thong): mau CO DINH chon duoc trong bang chon cot khi tai danh sach CA
@@ -54,6 +55,16 @@ export function kenhTiepNhan(khachHang: unknown): string {
   return docNhom()?.trim() ?? "";
 }
 
+/** Cot cuoi "Đối tác" (chu he thong 2026-12-08): uu tien NSKX (DUNG dieu kien menu QL NSKX - laCaQlNskx = DK_NSKX backend)
+ * -> B2B (luat nhom ca chung backend/src/lib/phanLoaiCa.ts b2bExpr: quoc gia VN VA (ma ca co chu T - LIKE khong phan biet hoa
+ * thuong - HOAC doi tac co "B2B")) -> con lai "Karofi". */
+export function doiTacTinhLuong(r: Row): "NSKX" | "B2B" | "Karofi" {
+  const s = (k: string) => (r[k] == null ? null : String(r[k]));
+  if (laCaQlNskx({ doi_tac: s("doi_tac"), khach_hang: s("khach_hang"), mo_ta_loi: s("mo_ta_loi"), quoc_gia: s("quoc_gia") })) return "NSKX";
+  if (s("quoc_gia") === "VN" && (/t/i.test(s("id") ?? "") || /B2B/i.test(s("doi_tac") ?? ""))) return "B2B";
+  return "Karofi";
+}
+
 export const MAU_TINH_LUONG_COT: CotMau[] = [
   { tieuDe: "Mã yêu cầu", lay: f("id"), kieu: "ma" },
   { tieuDe: "Kỹ thuật viên", lay: f("ky_thuat_vien") },
@@ -90,6 +101,7 @@ export const MAU_TINH_LUONG_COT: CotMau[] = [
   { tieuDe: "Thời gian gốc của ca mở lại", lay: f("thoi_gian_goc_dong_ca"), kieu: "ngay_gio" },
   { tieuDe: "Tỉnh mới", lay: f("tinh_moi") },
   { tieuDe: "Phường / xã mới", lay: f("xa_moi") },
+  { tieuDe: "Đối tác", lay: doiTacTinhLuong },
 ];
 
 const EXCEL_EPOCH = Date.UTC(1899, 11, 30);
