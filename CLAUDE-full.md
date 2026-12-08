@@ -1131,3 +1131,4 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
     tự vẽ). `handleAccountCountClick` (bấm số ở bảng tài khoản tồn) vẫn đặt nguoi_dang_xu_ly + loai, hiện chip "Người đang xử lý".
   - `components/ui/Tabs.tsx`: `useOSideCon` (chuyển từ MucCon.tsx, MucCon import lại) + `MenuNhanh` + prop `menuNhanh`; BacklogModule bật. CSS `gd/bo-sung.css`
     `.menu-nhanh`, `.it.con`. Nguyên văn: "xử lý lại màn hình này" (chọn cả 4 hướng) · "thêm danh sách menu nhánh ở bên dưới".
+- **v1.758 (2026-12-08)**: `menuNhanh` bật thêm ở SurveyModule + TranhChapModule (Tabs lenTren). Nguyên văn: "tương tự tạo menu nhánh cho khảo sát và tranh chấp".

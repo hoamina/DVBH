@@ -1219,7 +1219,7 @@ export function TranhChapModule({
   return (
     <div className="anim-in">
       {headerExtra ? createPortal(monthControl, headerExtra) : <div className="flex items-center gap-2 flex-wrap mb-2">{monthControl}</div>}
-      <Tabs active={view} onChange={setView} tabs={viewsWithCount} lenTren />
+      <Tabs active={view} onChange={setView} tabs={viewsWithCount} lenTren menuNhanh />
 
       {view === "cho-xu-ly" ? (
         <div className="mt-4">

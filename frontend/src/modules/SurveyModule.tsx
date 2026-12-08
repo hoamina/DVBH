@@ -1064,7 +1064,7 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
         />
       )}
 
-      <Tabs active={effectiveView} onChange={setView} tabs={visibleViews} lenTren />
+      <Tabs active={effectiveView} onChange={setView} tabs={visibleViews} lenTren menuNhanh />
 
       {effectiveView === "bao-cao" ? (
         <div className="mt-4">

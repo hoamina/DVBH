@@ -739,3 +739,4 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Lọc cột Trạng thái: chọn được cả trạng thái đã đóng (mặc định chỉ đang mở). Bộ lọc cũ 1 giá trị lưu trên máy không còn áp.
 - **Menu nhánh** (chủ hệ thống: "thêm danh sách menu nhánh ở bên dưới", ảnh cột 2 Quản lý tồn chỉ 1 dòng): cột 2 hiện 6 mục con của Quản lý tồn
   (Báo cáo · Lý do giải trình theo tháng · Tuổi tồn TB · Cảnh báo tồn Cấp 1 · Cấp 2 · Danh sách chi tiết) thụt vào dưới "Quản lý tồn", mục đang mở tô xanh.
+  v1.758 ("tương tự tạo menu nhánh cho khảo sát và tranh chấp"): Quản lý khảo sát (5 mục) và Tranh chấp, KN (7 mục, nhãn đầy đủ, có số đếm) cùng kiểu.

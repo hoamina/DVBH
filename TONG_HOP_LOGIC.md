@@ -419,7 +419,7 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   Lịch sử khảo sát); thanh việc đáy: nút chính "🎧 Vào chế độ gọi" (CSKH / TN CSKH / TBP CSKH / Admin), nút phụ "⇄ Gán CSKH hàng loạt" (TN / TBP CSKH, Admin;
   chỉ tab con Cần gọi). Tab con, thanh lọc nhanh và nút từng dòng (Báo cáo cuộc gọi, Phân công) giữ trong trang; màn Chế độ gọi giữ nguyên.
 - **Menu nhánh cột 2 (v1.757)**: màn có tab trên thanh trên bật `menuNhanh` (hiện: Quản lý tồn) thì các tab hiện thêm thành mục con thụt vào dưới
-  module ở cột 2 (máy tính, cột 2 đang mở); tab trên thanh trên vẫn giữ.
+  module ở cột 2 (máy tính, cột 2 đang mở); tab trên thanh trên vẫn giữ. v1.758 bật thêm Khảo sát, Tranh chấp, KN.
 - **Tranh chấp, KN (v1.711)**: 7 tab lên thanh trên (v1.756: nhãn ngắn Chờ xử lý · Đổi máy · Chờ AI · Đổi trả · Luồng đổi trả · Tiến trình · Bỏ qua,
   rê chuột thấy nhãn đầy đủ; mọi màn có tab trên thanh trên: tràn thì nút ‹ › + mép mờ; mọi thẻ số trong màn kiểu gọn);
   tab Tiến trình (v1.757): bảng kiểu Excel (lọc chọn nhiều / sắp xếp trên tiêu đề, gửi `loc_cot` / `gia_tri_cot` / `sortBy` lên `/tranh-chap/tien-trinh`;

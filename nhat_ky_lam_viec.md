@@ -7782,3 +7782,9 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   trạng thái đóng, sắp xếp số ngày tồn, Hạn "qua-han|sap-den-han", tìm khách hàng không dấu, phân loại cũ 1 giá trị (tab Đổi máy) vẫn chạy; giao diện: đặt sẵn
   bộ lọc như ảnh → chip "Trạng thái: CSKH chưa tiếp nhận ×" + "0 dòng khớp (đang mở: 1)"; bấm thẻ "Quá hạn cập nhật" → thẻ tô viền, chip Hạn, 1 dòng,
   Lọc thêm có số 1; cột 2 Quản lý tồn hiện 6 mục con, bấm "Danh sách chi tiết" chuyển đúng màn. Dữ liệu tranh chấp local ít (3 tiến trình).
+
+## 2026-12-08 — v1.758: menu nhánh cột 2 cho Khảo sát + Tranh chấp
+
+- Yêu cầu (nguyên văn): "tương tự tạo menu nhánh cho khảo sát và tranh chấp".
+- Đã làm: bật `menuNhanh` cho tab chính của Quản lý khảo sát (5 mục) và Tranh chấp, KN (7 mục, nhãn đầy đủ + số đếm), cùng kiểu Quản lý tồn (v1.757).
+- Kiểm thử: typecheck, `npm run build`; local: cột 2 Khảo sát hiện 5 mục, Tranh chấp hiện 7 mục, mục đang mở tô xanh.
