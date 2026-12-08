@@ -1102,3 +1102,7 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `/doi-tac/ghi-de` trước khi tạo sheet Mẫu tính lương (lỗi mạng → vẫn xuất theo tự tính). Nguyên văn: "logic tính đối tác này chốt chung cho toàn hệ thống.
   cho phép admin sửa đối tác thủ công, và ưu tiên theo lựa chọn đối tác của admin"; chủ hệ thống chọn: "hiện ở UI case chi tiết giống thay khu vực",
   ca nước ngoài = Karofi, "Danh mục đối tác mở rộng".
+
+- **QL NSKX › Báo cáo — cột "Đóng ≥96h" + tỷ lệ (v1.755, 2026-12-08)**: `routes/qlNskx.ts` thêm `["gio_tu96", 96, 8760]` vào `MOC_GIO` (sinh `gio_tu96` +
+  `gio_tu96_moi`; không phải mốc loại trừ nhau, chỉ thêm 1 cột đếm); `QlNskxModule.tsx` 2 cột cuối `gio_tu96`, `ty_96h` = gio_tu96 / gio_co, có trong Xuất
+  Excel. Nguyên văn: "thêm cột cuối cùng: số ca đóng >= 96h + tỷ lệ đóng >= 96h".

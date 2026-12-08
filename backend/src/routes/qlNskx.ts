@@ -394,7 +394,9 @@ qlNskx.post("/dong-bo-don", async (c) => {
 // Dưới 4h / 4–6h / 6–8h / 8–12h / 12–24h / Trên 24h + "Trong 6h" (= <6h) va ty le trong 6h. Mau so (gio_co) = ca tinh KPI, da hoan thanh, co so gio
 // hop le (0 .. <8760, cung dieu kien co_tinh_24h_moi). 2 bo: SLA cu (so_gio_xu_ly, co loai tru) va SLA moi (_moi: so gio khong loai tru) - cong tac
 // SLA cu/moi tren UI doi bo nhu cot Tỷ lệ 24h.
-const MOC_GIO: [string, number, number][] = [["gio_lt4", 0, 4], ["gio_4_6", 4, 6], ["gio_6_8", 6, 8], ["gio_8_12", 8, 12], ["gio_12_24", 12, 24], ["gio_tren24", 24, 8760]];
+const MOC_GIO: [string, number, number][] = [["gio_lt4", 0, 4], ["gio_4_6", 4, 6], ["gio_6_8", 6, 8], ["gio_8_12", 8, 12], ["gio_12_24", 12, 24], ["gio_tren24", 24, 8760],
+  // v1.755 (chu he thong 2026-12-08): cot cuoi "Đóng ≥96h" + ty le (mau = gio_co, cung SLA cu/moi) - KHONG phai moc loai tru nhau, chi them 1 cot dem.
+  ["gio_tu96", 96, 8760]];
 const mocGioSql = (expr: string, hauTo: string) =>
   [
     ...MOC_GIO.map(([k, tu, den]) => `SUM(CASE WHEN c.tinh_vao_kpi = 1 AND c.thoi_gian_hoan_thanh IS NOT NULL AND ${expr} >= ${tu} AND ${expr} < ${den} THEN 1 ELSE 0 END) AS ${k}${hauTo}`),

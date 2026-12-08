@@ -119,6 +119,7 @@ interface BaoCaoRow {
   gio_12_24: number;
   gio_tren24: number;
   gio_co: number;
+  gio_tu96: number;
   gio_lt4_moi?: number;
   gio_4_6_moi?: number;
   gio_6_8_moi?: number;
@@ -126,9 +127,10 @@ interface BaoCaoRow {
   gio_12_24_moi?: number;
   gio_tren24_moi?: number;
   gio_co_moi?: number;
+  gio_tu96_moi?: number;
 }
-const MOC_GIO_KEYS = ["gio_lt4", "gio_4_6", "gio_6_8", "gio_8_12", "gio_12_24", "gio_tren24", "gio_co"] as const;
-const GIO_ZERO = { gio_lt4: 0, gio_4_6: 0, gio_6_8: 0, gio_8_12: 0, gio_12_24: 0, gio_tren24: 0, gio_co: 0 };
+const MOC_GIO_KEYS = ["gio_lt4", "gio_4_6", "gio_6_8", "gio_8_12", "gio_12_24", "gio_tren24", "gio_co", "gio_tu96"] as const;
+const GIO_ZERO = { gio_lt4: 0, gio_4_6: 0, gio_6_8: 0, gio_8_12: 0, gio_12_24: 0, gio_tren24: 0, gio_co: 0, gio_tu96: 0 };
 /** Trong 6h = dưới 4h + 4–6h. */
 const trong6h = (r: BaoCaoRow) => (r.gio_lt4 ?? 0) + (r.gio_4_6 ?? 0);
 
@@ -646,7 +648,7 @@ function DanhSachNskx({
 
 type CotBaoCao =
   | "nhom" | "tong_ca" | "da_hoan_thanh" | "ty_24h" | "ty_sla" | "da_dat_loi" | "khong_thay_loi" | "chua_dat_loi" | "khong_ap_dung" | "chua_danh_gia" | "ca_svip"
-  | (typeof MOC_GIO_KEYS)[number] | "trong_6h" | "ty_6h";
+  | (typeof MOC_GIO_KEYS)[number] | "trong_6h" | "ty_6h" | "ty_96h";
 
 function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; onDrill: (nhom: string | null, dim: "khu_vuc" | "ktv", tt?: string, svip?: string) => void }) {
   const [dim, setDim] = useLocalStorageState<"khu_vuc" | "ktv">("filters:ql-nskx-bao-cao-dim", "khu_vuc");
@@ -666,6 +668,7 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
     if (cot === "ty_sla") return r.co_tinh_sla ? r.dung_han / r.co_tinh_sla : -1;
     if (cot === "trong_6h") return trong6h(r);
     if (cot === "ty_6h") return r.gio_co ? trong6h(r) / r.gio_co : -1;
+    if (cot === "ty_96h") return r.gio_co ? r.gio_tu96 / r.gio_co : -1;
     return r[cot] ?? 0;
   };
   const rows = useMemo(() => {
@@ -719,6 +722,9 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
     { cot: "gio_tren24", label: tr("Trên 24h") },
     { cot: "trong_6h", label: tr("Trong 6h") },
     { cot: "ty_6h", label: tr("Tỷ lệ trong 6h") },
+    // v1.755: ca dong >= 96h (cung mau so + cong tac SLA cu/moi nhu cac moc gio).
+    { cot: "gio_tu96", label: tr("Đóng ≥96h") },
+    { cot: "ty_96h", label: tr("Tỷ lệ đóng ≥96h") },
   ];
   // Cot gio xu ly: so thuan (khong bam xem danh sach - danh sach chua loc theo so gio).
   const COT_GIO = new Set<CotBaoCao>([...MOC_GIO_KEYS, "trong_6h"]);
@@ -726,6 +732,7 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
     if (c.cot === "ty_24h") return pct(r.duoi_24h, r.co_tinh_24h);
     if (c.cot === "ty_sla") return pct(r.dung_han, r.co_tinh_sla);
     if (c.cot === "ty_6h") return pct(trong6h(r), r.gio_co);
+    if (c.cot === "ty_96h") return pct(r.gio_tu96, r.gio_co);
     if (COT_GIO.has(c.cot)) return <span title={tr("Tính trên {0} ca đã hoàn thành, tính KPI, có số giờ xử lý", r.gio_co)}>{c.cot === "trong_6h" ? trong6h(r) : (r[c.cot as keyof BaoCaoRow] as number) ?? 0}</span>;
     const v = r[c.cot as keyof BaoCaoRow] as number;
     return (
@@ -757,12 +764,15 @@ function BaoCaoTab({ thang, khuVuc, onDrill }: { thang: string; khuVuc: string; 
         gio_tren24: r.gio_tren24,
         trong_6h: trong6h(r),
         ty_6h: pct(trong6h(r), r.gio_co),
+        gio_tu96: r.gio_tu96,
+        ty_96h: pct(r.gio_tu96, r.gio_co),
       })),
       `bao_cao_nskx_${thang}${svip ? `_svip_${svip}` : ""}${sla.apDung === "moi" ? "_sla_moi" : ""}.xlsx`,
       "Data",
       { nhom: dim === "khu_vuc" ? "Khu vực" : "KTV", tong_ca: "Tổng ca", da_hoan_thanh: "Đã hoàn thành", ty_24h: sla.apDung === "moi" ? "Tỷ lệ 24h (SLA mới)" : "Tỷ lệ 24h", ty_sla: sla.apDung === "moi" ? "Tỷ lệ SLA mới (không loại trừ)" : "Tỷ lệ SLA", da_dat_loi: "Đã đặt lõi", khong_thay_loi: "Không thay lõi", chua_dat_loi: "Chưa đặt lõi", khong_ap_dung: "Không áp dụng", chua_danh_gia: "Chưa đánh giá lõi", ca_svip: "Ca SVIP",
         gio_lt4: "1. Dưới 4h", gio_4_6: "2. Từ 4–6h", gio_6_8: "3. Từ 6–8h", gio_8_12: "4. Từ 8–12h", gio_12_24: "5. Từ 12–24h", gio_tren24: "6. Trên 24h",
-        trong_6h: "Trong 6h", ty_6h: sla.apDung === "moi" ? "Tỷ lệ trong 6h (SLA mới)" : "Tỷ lệ trong 6h" },
+        trong_6h: "Trong 6h", ty_6h: sla.apDung === "moi" ? "Tỷ lệ trong 6h (SLA mới)" : "Tỷ lệ trong 6h",
+        gio_tu96: "Đóng ≥96h", ty_96h: sla.apDung === "moi" ? "Tỷ lệ đóng ≥96h (SLA mới)" : "Tỷ lệ đóng ≥96h" },
       { skipColumnPicker: true },
     );
   }

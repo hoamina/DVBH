@@ -15569,5 +15569,7 @@
  "Sửa đối tác ca {0}": ["Edit partner of case {0}","Ubah mitra kasus {0}"],
  "Tự tính: NSKX (theo menu QL NSKX) → B2B → còn lại Karofi. Đối tác Admin chọn được ưu tiên cho đúng ca này ở mọi nơi dùng đối tác chuẩn (vd Mẫu tính lương); import CRM không ghi đè.": ["Auto: NSKX (per the NSKX menu) → B2B → otherwise Karofi. The partner chosen by Admin takes priority for this case wherever the standard partner is used (e.g. Payroll template); CRM imports do not overwrite it.","Otomatis: NSKX (sesuai menu NSKX) → B2B → selain itu Karofi. Mitra pilihan Admin diutamakan untuk kasus ini di semua tempat yang memakai mitra standar (mis. Template gaji); impor CRM tidak menimpanya."],
  "Hoặc thêm đối tác mới vào danh mục…": ["Or add a new partner to the list…","Atau tambahkan mitra baru ke daftar…"],
- "Lý do (không bắt buộc)": ["Reason (optional)","Alasan (opsional)"]
+ "Lý do (không bắt buộc)": ["Reason (optional)","Alasan (opsional)"],
+ "Đóng ≥96h": ["Closed ≥96h","Ditutup ≥96 jam"],
+ "Tỷ lệ đóng ≥96h": ["Closed ≥96h rate","Rasio ditutup ≥96 jam"]
 }

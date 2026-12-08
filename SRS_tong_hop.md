@@ -376,6 +376,7 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   có ngày mua → không SVIP. Tab Danh sách: cột SVIP + Ngày mua, lọc kiểu Excel + nút lọc nhanh. Tab Báo cáo: ô chọn Tất cả KH / SVIP / Không SVIP, cột "Ca SVIP".
 - (v1.723, 2026-12-05) Tab Báo cáo thêm cột: 1. Dưới 4h · 2. Từ 4–6h · 3. Từ 6–8h · 4. Từ 8–12h · 5. Từ 12–24h · 6. Trên 24h · Trong 6h · Tỷ lệ trong 6h
   (mẫu sheet Excel "10.Tỷ lệ SVIP"); theo công tắc SLA cũ / mới; có trong file Xuất Excel.
+- (v1.755, 2026-12-08) Thêm 2 cột cuối: Đóng ≥96h · Tỷ lệ đóng ≥96h (cùng mẫu số + công tắc SLA như Tỷ lệ trong 6h); có trong Xuất Excel.
 - Tab **Báo cáo**: theo khu vực / KTV (`ky_thuat_vien`): tổng ca, đã hoàn thành, tỷ lệ 24h, tỷ lệ SLA (cùng công thức Tổng quát — trên ca
   tính KPI), đã đặt lõi, không thay lõi, chưa đặt lõi, chưa đánh giá lõi; bấm số → mở Danh sách đã lọc đúng nhóm.
 

@@ -7740,3 +7740,10 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   đối tác mới KORIHOME + lý do → hiện Sửa tay, danh mục có thêm KORIHOME → Bỏ sửa tay về Tự tính; API từ chối tên ngoài danh mục (400), thêm "karofi" trả
   "Karofi" sẵn có; hàm sheet Mẫu tính lương với 5 dòng mẫu ra NSKX / B2B / KORIHOME (ghi đè) / Karofi (ca PH) / B2B.
 - Chưa làm: nút Phạm vi NSKX, nhóm ca báo cáo, menu QL NSKX vẫn theo luật riêng (chưa đọc lựa chọn của Admin).
+
+## 2026-12-08 — v1.755: QL NSKX › Báo cáo thêm "Đóng ≥96h" + tỷ lệ
+
+- Yêu cầu (nguyên văn, kèm ảnh tab Báo cáo QL NSKX): "thêm cột cuối cùng: số ca đóng >= 96h + tỷ lệ đóng >= 96h".
+- Đã làm: backend `/ql-nskx/bao-cao` trả thêm `gio_tu96` (SLA cũ) / `gio_tu96_moi` (SLA mới); bảng thêm 2 cột cuối "Đóng ≥96h" + "Tỷ lệ đóng ≥96h"
+  (mẫu số = ca tính KPI, đã hoàn thành, có số giờ hợp lệ — giống Tỷ lệ trong 6h; theo công tắc SLA cũ / mới), dòng Tổng cộng và Xuất Excel có cả 2 cột.
+- Kiểm thử: typecheck backend + frontend, `npm run build`; local tháng 07/2026 theo khu vực: MN3 19/54 = 35,2%, tổng 33/79 = 41,8%; số ≥96h luôn ≤ Trên 24h.
