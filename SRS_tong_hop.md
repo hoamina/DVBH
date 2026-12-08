@@ -740,3 +740,12 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - **Menu nhánh** (chủ hệ thống: "thêm danh sách menu nhánh ở bên dưới", ảnh cột 2 Quản lý tồn chỉ 1 dòng): cột 2 hiện 6 mục con của Quản lý tồn
   (Báo cáo · Lý do giải trình theo tháng · Tuổi tồn TB · Cảnh báo tồn Cấp 1 · Cấp 2 · Danh sách chi tiết) thụt vào dưới "Quản lý tồn", mục đang mở tô xanh.
   v1.758 ("tương tự tạo menu nhánh cho khảo sát và tranh chấp"): Quản lý khảo sát (5 mục) và Tranh chấp, KN (7 mục, nhãn đầy đủ, có số đếm) cùng kiểu.
+
+## Tranh chấp — "Đang chờ người xử lý" khi gửi GQKN + gợi ý theo tỉnh + tự điền (chốt 2026-12-08, v1.759)
+
+- **Yêu cầu**: "thêm nút "Đang chờ người xử lý" vào hiện đề xuất GQKN theo tỉnh thường được chọn"; "tự điền bổ sung các đơn gửi GQKN chưa set ai xử lý".
+- **Ở đâu**: Chi tiết ca › tab Tranh chấp › "+ Thêm log xử lý" › Trạng thái "Giám sát chuyển CSKH" → hiện ô "Đang chờ người xử lý" (không bắt buộc) + dòng
+  "GQKN thường được chọn ở <tỉnh>: A · n lần, B · m lần…" (bấm chip để chọn); tự chọn sẵn người đứng đầu. Danh sách người ghi rõ "GQKN".
+- **Quy tắc gợi ý**: đếm số lần mỗi GQKN được chọn "Đang chờ" ở log tranh chấp của ca cùng tỉnh; tỉnh chưa có thì cùng khu vực; không có thì để trống.
+- **Tự điền**: đơn đang mở ở "Giám sát chuyển CSKH" chưa có người chờ → hệ thống điền người đứng đầu gợi ý (mỗi giờ 8h–18h + ngay khi lưu log chuyển CSKH để trống).
+  Không đổi người đã được chọn tay.

@@ -15582,5 +15582,8 @@
  "· {0} dòng khớp (đang mở: {1})": ["· {0} matching rows (open: {1})","· {0} baris cocok (terbuka: {1})"],
  "· {0} dòng khớp": ["· {0} matching rows","· {0} baris cocok"],
  "Xoá tất cả lọc": ["Clear all filters","Hapus semua filter"],
- "Người đang xử lý": ["Current handler","Penanggung jawab saat ini"]
+ "Người đang xử lý": ["Current handler","Penanggung jawab saat ini"],
+ "GQKN thường được chọn ở {0}:": ["GQKN usually picked in {0}:", "GQKN yang sering dipilih di {0}:"],
+ "GQKN thường được chọn ở khu vực {0}:": ["GQKN usually picked in area {0}:", "GQKN yang sering dipilih di area {0}:"],
+ "Chưa có lịch sử chọn GQKN cho tỉnh / khu vực này — chọn thủ công hoặc để trống (hệ thống tự điền khi có dữ liệu).": ["No GQKN history for this province / area yet — pick manually or leave empty (the system fills it once data exists).", "Belum ada riwayat GQKN untuk provinsi / area ini — pilih manual atau kosongkan (sistem mengisi otomatis saat ada data)."]
 }

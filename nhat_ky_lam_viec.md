@@ -7788,3 +7788,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Yêu cầu (nguyên văn): "tương tự tạo menu nhánh cho khảo sát và tranh chấp".
 - Đã làm: bật `menuNhanh` cho tab chính của Quản lý khảo sát (5 mục) và Tranh chấp, KN (7 mục, nhãn đầy đủ + số đếm), cùng kiểu Quản lý tồn (v1.757).
 - Kiểm thử: typecheck, `npm run build`; local: cột 2 Khảo sát hiện 5 mục, Tranh chấp hiện 7 mục, mục đang mở tô xanh.
+
+## 2026-12-08 — v1.759: "Đang chờ người xử lý" khi gửi GQKN + gợi ý theo tỉnh + tự điền đơn chưa có người
+
+- Yêu cầu (nguyên văn, kèm ảnh form "Thêm log xử lý mới" trạng thái Giám sát chuyển CSKH): "thêm nút "Đang chờ người xử lý" vào hiện đề xuất GQKN theo tỉnh thường
+  được chọn"; "2. tự điền bổ sung các đơn gửi GQKN chưa set ai xử lý".
+- Đã làm: form hiện ô "Đang chờ người xử lý" khi chọn "Giám sát chuyển CSKH", gợi ý tối đa 3 GQKN hay được chọn ở cùng tỉnh (không có thì cùng khu vực), tự chọn
+  người đứng đầu; server tự điền khi lưu log chuyển CSKH để trống; cron mỗi giờ tự điền các đơn đang mở ở "Giám sát chuyển CSKH" chưa có người chờ (gồm đơn cũ).
+- Kiểm thử: typecheck backend + frontend, `i18n-kiem-tra`, `npm run build`; local (đánh dấu tạm 1 tài khoản thử là GQKN + 1 log cũ cùng tỉnh, đã hoàn tác):
+  API gợi ý trả đúng người theo tỉnh Thanh Hóa; chạy cron thử → "[cron-gqkn] da tu dien 1/1 don". Chưa bấm thử form trên giao diện (local không có tiến trình
+  ở giai đoạn Giám sát). Số đơn được tự điền trên bản thật xem log cron "[cron-gqkn]" sau lần chạy kế tiếp.

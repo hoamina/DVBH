@@ -1132,3 +1132,8 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   - `components/ui/Tabs.tsx`: `useOSideCon` (chuyển từ MucCon.tsx, MucCon import lại) + `MenuNhanh` + prop `menuNhanh`; BacklogModule bật. CSS `gd/bo-sung.css`
     `.menu-nhanh`, `.it.con`. Nguyên văn: "xử lý lại màn hình này" (chọn cả 4 hướng) · "thêm danh sách menu nhánh ở bên dưới".
 - **v1.758 (2026-12-08)**: `menuNhanh` bật thêm ở SurveyModule + TranhChapModule (Tabs lenTren). Nguyên văn: "tương tự tạo menu nhánh cho khảo sát và tranh chấp".
+
+- **v1.759 (2026-12-08) — GQKN theo tỉnh**: `backend/src/lib/goiYGqkn.ts` (`goiYGqknTheoCa`, `tuDienGqknChoDonChuaCoNguoi`); route GET `/tranh-chap/goi-y-gqkn?case_id=`;
+  POST log: `Giam sat chuyen CSKH` + trống dang_cho → tự điền ngay; cron `DAILY_SNAPSHOT_CRON` (index.ts) gọi tự điền mỗi lần fire, có điền thì bump `tranh_chap`.
+  `/handling-users` trả thêm `la_ksnb_doi_tac`. Frontend `TienTrinhPanel.tsx` LogFormModal: `caseId` prop, `laChuyenGqkn`, chip gợi ý. Tỉnh = COALESCE(tinh_moi, tinh).
+  Nguyên văn: "thêm nút "Đang chờ người xử lý" vào hiện đề xuất GQKN theo tỉnh thường được chọn" · "tự điền bổ sung các đơn gửi GQKN chưa set ai xử lý".

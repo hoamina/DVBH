@@ -119,6 +119,10 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
 ## 6. Mô-đun liên quan
 
 - **Ca lặp** (cùng serial), **nạp gas**, **tranh chấp** (log riêng), **doanh thu** (sửa doanh thu có kiểm soát).
+- **Tranh chấp — người chờ khi gửi GQKN (v1.759)**: GQKN = tài khoản KSNB đối tác còn hoạt động. Log "Giám sát chuyển CSKH" có ô "Đang chờ người xử lý";
+  gợi ý tối đa 3 GQKN hay được chọn làm người chờ ở log của các ca CÙNG TỈNH (tỉnh mới, không có thì tỉnh cũ; tỉnh chưa có thì cùng khu vực), tự điền người
+  đứng đầu nếu ô trống / đang là người không phải GQKN. Tự điền bổ sung: tiến trình đang mở, trạng thái hiện tại "Giám sát chuyển CSKH", chưa có người chờ
+  → điền người đứng đầu gợi ý vào log mới nhất + cache tiến trình — chạy ở cron mỗi giờ 8h–18h và ngay khi thêm log chuyển CSKH để trống (`lib/goiYGqkn.ts`).
   Ô chọn tháng ở Ca lặp / Nạp gas / Khảo sát nhớ theo trình duyệt (dùng chung mọi nước): tháng đã nhớ không có dữ liệu ở nước đang xem → tự về
   tháng hiện tại (hoặc tháng mới nhất) (v1.662) — tránh trang trống trong khi badge menu (đếm tháng hiện tại) vẫn có số.
   **Xuất Excel Danh sách ca lặp** (v1.738): các ca lặp của tháng (theo tab trạng thái đang chọn) + "Ca gốc" (ca trước bị lặp lại, chỉ khi hoàn thành

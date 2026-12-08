@@ -1,4 +1,6 @@
 import { Hono } from "hono";
+import { tuDienGqknChoDonChuaCoNguoi } from "./lib/goiYGqkn";
+import { bumpVersions } from "./lib/dataVersions";
 import { tuDongThemNgayLe } from "./lib/ngayLeTuDong";
 import { danhDauMoiTruongLocal } from "./lib/telegram";
 import type { Env } from "./types";
@@ -371,6 +373,16 @@ export default {
         await withD1Retry(() => selfHealDaDongDayChunks(env), 4);
       } catch (err) {
         console.error("[self-heal] da-dong-day-chunks loi:", err instanceof Error ? err.message : String(err));
+      }
+      // v1.759: don da chuyen GQKN ("Giam sat chuyen CSKH") chua co "Dang cho nguoi xu ly" -> tu dien GQKN hay duoc chon o tinh (lib/goiYGqkn.ts).
+      try {
+        const kq = await tuDienGqknChoDonChuaCoNguoi(env.DB);
+        if (kq.dien > 0) {
+          console.log(`[cron-gqkn] da tu dien ${kq.dien}/${kq.xet} don, ${kq.khongGoiY} don khong co goi y`);
+          await bumpVersions(env.DB, ["tranh_chap"]);
+        }
+      } catch (err) {
+        console.error("[cron-gqkn] loi:", err instanceof Error ? err.message : String(err));
       }
       // Bang bo loc dashboard (goc + moi pham vi) - import chi ghi dau "can tinh lai", tinh o day (v1.750, routes/dashboard.ts
       // lamMoiBoLocNeuCan): cron co 15 phut, waitUntil sau import chi 30 s (bi cat ngang tu 03/11). Khong co dau -> 1 cau doc.

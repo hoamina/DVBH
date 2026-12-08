@@ -1,5 +1,5 @@
 import { dl } from "../lib/banDichDuLieu";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Btn } from "./ui/Btn";
 import { Badge } from "./ui/Badge";
@@ -543,6 +543,7 @@ export function TienTrinhPanel({
           lyDoTonOptions={lyDoTonOptions}
           latestTrangThai={latestLog?.trang_thai_xu_ly ?? null}
           giamSatPhuTrach={giamSatDeXuat}
+          caseId={tt.case_id}
           onClose={() => setAddLogOpen(false)}
           onSubmit={(body) => addLog.mutate(body)}
           isPending={addLog.isPending}
@@ -597,6 +598,7 @@ function LogFormModal({
   giamSatPhuTrach = [],
   onClose,
   onSubmit,
+  caseId,
   isPending,
 }: {
   title: string;
@@ -621,6 +623,8 @@ function LogFormModal({
   // KHU VUC" (tra cuu qua users.khu_vuc_phu_trach, quet ca bang users moi lan mo tien trinh) sang
   // "Giam sat DA TUNG XU LY CA NAY" (suy tu du lieu co san o client, khong quet DB nua).
   giamSatPhuTrach?: GiamSatInfo[];
+  /** v1.759: ma ca - lay goi y GQKN theo tinh khi "Giam sat chuyen CSKH". */
+  caseId?: string;
   onClose: () => void;
   onSubmit: (body: {
     trang_thai_xu_ly: string;
@@ -670,16 +674,32 @@ function LogFormModal({
 
   const { data: handlingUsersData } = useQuery({
     queryKey: ["tranh-chap-handling-users"],
-    queryFn: () => api.get<{ rows: { email: string; ten: string; vai_tro: string }[] }>("/tranh-chap/handling-users"),
+    queryFn: () => api.get<{ rows: { email: string; ten: string; vai_tro: string; la_ksnb_doi_tac?: number }[] }>("/tranh-chap/handling-users"),
   });
   const handlingUsers = handlingUsersData?.rows ?? [];
+
+  // v1.759 (chu he thong 2026-12-08): "Giam sat chuyen CSKH" (gui GQKN) cung chon "Dang cho nguoi xu ly" + goi y GQKN hay duoc chon o
+  // CUNG TINH (backend lib/goiYGqkn.ts). O trong / dang la nguoi khong phai GQKN (ke thua tu log truoc) -> tu dien nguoi dung dau goi y.
+  const laChuyenGqkn = trangThai === "Giam sat chuyen CSKH";
+  const { data: goiYGqkn } = useQuery({
+    queryKey: ["tranh-chap-goi-y-gqkn", caseId],
+    queryFn: () => api.get<{ tinh: string | null; khu_vuc: string | null; theo: "tinh" | "khu_vuc" | null; rows: { email: string; ten: string | null; so_lan: number }[] }>(`/tranh-chap/goi-y-gqkn?case_id=${encodeURIComponent(caseId ?? "")}`),
+    enabled: laChuyenGqkn && !!caseId,
+    staleTime: 5 * 60_000,
+  });
+  const laGqkn = (email: string) => !!handlingUsers.find((u) => u.email === email)?.la_ksnb_doi_tac;
+  useEffect(() => {
+    if (!laChuyenGqkn || !goiYGqkn?.rows.length || !handlingUsers.length) return;
+    if (!dangCho || !laGqkn(dangCho)) setDangCho(goiYGqkn.rows[0].email);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [laChuyenGqkn, goiYGqkn, handlingUsers.length]);
 
   // "Chuyen lai giam sat xu ly" (trangThai === "Giam sat chua xu ly" trong LUC dang o giai doan CSKH,
   // khac voi gia tri nay xuat hien binh thuong o giai doan Giam sat) cung can chon "Dang cho nguoi xu
   // ly" - CHOT 2026-08-20: tu dong dien Giam sat DA TUNG XU LY ca nay (neu xac dinh duoc DUY NHAT
   // 1 nguoi tu deriveGiamSatSuggestion()), nguoi tao log van chon lai duoc neu sai.
   const isChuyenLaiGiamSat = trangThai === "Giam sat chua xu ly" && currentPhase === "cskh";
-  const showDangCho = trangThai === "Giam sat dang xu ly" || trangThai === "CSKH dang xu ly" || isChuyenLaiGiamSat;
+  const showDangCho = trangThai === "Giam sat dang xu ly" || trangThai === "CSKH dang xu ly" || isChuyenLaiGiamSat || laChuyenGqkn;
 
   function handleTrangThaiChange(value: string) {
     setTrangThai(value);
@@ -703,10 +723,35 @@ function LogFormModal({
               onChange={setDangCho}
               options={[
                 { value: "", label: tr("Chọn người xử lý…") },
-                ...handlingUsers.map((u) => ({ value: u.email, label: `${u.ten} (${u.vai_tro} - ${u.email})` })),
+                ...handlingUsers.map((u) => ({ value: u.email, label: `${u.ten} (${u.la_ksnb_doi_tac ? "GQKN" : u.vai_tro} - ${u.email})` })),
               ]}
               className="w-full mt-1"
             />
+            {laChuyenGqkn && (
+              <div className="text-[11px] text-[var(--ink-400)] mt-1 flex flex-wrap items-center gap-1">
+                {goiYGqkn?.rows.length ? (
+                  <>
+                    <span>
+                      {goiYGqkn.theo === "tinh"
+                        ? tr("GQKN thường được chọn ở {0}:", goiYGqkn.tinh ?? "")
+                        : tr("GQKN thường được chọn ở khu vực {0}:", goiYGqkn.khu_vuc ?? "")}
+                    </span>
+                    {goiYGqkn.rows.map((g) => (
+                      <button
+                        key={g.email}
+                        type="button"
+                        onClick={() => setDangCho(g.email)}
+                        className={`rounded-full px-2 py-0.5 font-medium ${dangCho === g.email ? "bg-[var(--ocean-500)] text-white" : "bg-[var(--ocean-100)] text-[var(--ocean-700)] hover:bg-[var(--ocean-500)] hover:text-white"}`}
+                      >
+                        {g.ten ?? g.email} · {tr("{0} lần", g.so_lan)}
+                      </button>
+                    ))}
+                  </>
+                ) : goiYGqkn ? (
+                  <span>{tr("Chưa có lịch sử chọn GQKN cho tỉnh / khu vực này — chọn thủ công hoặc để trống (hệ thống tự điền khi có dữ liệu).")}</span>
+                ) : null}
+              </div>
+            )}
             {isChuyenLaiGiamSat && (
               <div className="text-[11px] text-[var(--ink-400)] mt-1">
                 {giamSatPhuTrach.length === 1

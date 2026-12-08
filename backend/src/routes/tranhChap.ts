@@ -17,6 +17,7 @@ import { caMoiLive, fetchLuongDoiTraList, type LuongDoiTraRow } from "../lib/mai
 import { fetchLuongDoiTraListCached } from "../lib/luongDoiTraTon";
 import { ktvHienThiSql } from "../lib/ktvHienThi";
 import { boDau, locCotClause, parseLocCot, type Kieu } from "../lib/locCot";
+import { goiYGqknTheoCa, tuDienGqknChoDonChuaCoNguoi } from "../lib/goiYGqkn";
 import {
   ALL_TRANG_THAI_LOG,
   GIAM_SAT_STATUSES,
@@ -88,9 +89,16 @@ function latestMonthBounds(): { start: string; end: string } {
 // ly" - trong khi KSNB chinh la nguoi thuong duoc chon o day khi ban giao/chuyen tiep giai doan CSKH.
 tranhChap.get("/handling-users", async (c) => {
   const { results } = await c.env.DB.prepare(
-    "SELECT email, ten, vai_tro FROM users WHERE trang_thai_duyet = 'Da duyet' AND bi_khoa = 0 AND (vai_tro IN ('Giam sat', 'TBP DVBH', 'QC') OR la_ksnb_doi_tac = 1) ORDER BY ten"
+    "SELECT email, ten, vai_tro, la_ksnb_doi_tac FROM users WHERE trang_thai_duyet = 'Da duyet' AND bi_khoa = 0 AND (vai_tro IN ('Giam sat', 'TBP DVBH', 'QC') OR la_ksnb_doi_tac = 1) ORDER BY ten"
   ).all();
   return c.json({ rows: results });
+});
+
+// GET /api/tranh-chap/goi-y-gqkn?case_id= - GQKN hay duoc chon "Dang cho nguoi xu ly" o ca cung tinh (khong co thi cung khu vuc), lib/goiYGqkn.ts.
+tranhChap.get("/goi-y-gqkn", async (c) => {
+  const caseId = (c.req.query("case_id") ?? "").trim();
+  if (!caseId) return c.json({ error: "MISSING_CASE_ID" }, 400);
+  return c.json(await goiYGqknTheoCa(c.env.DB, caseId));
 });
 
 tranhChap.get("/tai-khoan-ton", async (c) => {
@@ -1449,6 +1457,11 @@ tranhChap.post("/tien-trinh/:id/log", async (c) => {
     // Cache "ly do ton gan nhat" tren case_dvbh (migration 0107) - xem giai thich o POST /:caseId/tiep-nhan.
     c.env.DB.prepare("UPDATE case_dvbh SET ly_do_ton_tranh_chap_gan_nhat = ? WHERE id = ?").bind(lyDoTonTranhChap, tt.case_id),
   ]);
+
+  // v1.759: chuyen GQKN ("Giam sat chuyen CSKH") ma de trong "Dang cho nguoi xu ly" -> tu dien GQKN hay duoc chon o tinh do (lib/goiYGqkn.ts).
+  if (body.trang_thai_xu_ly === "Giam sat chuyen CSKH" && !body.dang_cho_nguoi_xu_ly) {
+    await tuDienGqknChoDonChuaCoNguoi(c.env.DB, [id]).catch((err) => console.error("tuDienGqkn loi:", err));
+  }
 
   c.executionCtx.waitUntil(bumpVersions(c.env.DB, ["tranh_chap"]));
   // Ca Canh bao ton cap 2: log tranh chap trong ngay tinh la da giai trinh (lib/canhBaoCap2GiaiTrinh.ts).
