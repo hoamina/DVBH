@@ -114,6 +114,26 @@ export async function recompute<T>(db: D1Database, key: string, compute: () => P
 const KEY_DUNG_BAN_CU = new Set<string>([DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY]);
 const MOC_DANH_DAU_CU = "datetime('now', '-100 years')";
 
+/*
+ * v1.753 (loi 08/12 15:40-16:00 VN: Giam sat "INTERNAL_ERROR" / Quan ly ton = 0): request cua nguoi dung KHONG BAO GIO tu quet bang
+ * bo loc nua - "luot gianh quyen" (getOrComputeDungBanCu) chay 9 cau quet ca bang ngay trong request (31 lan / 20 phut, moi cau toi 6 s)
+ * -> D1 chi chay 1 cau 1 luc nen moi truy van khac xep hang qua lau bi tu choi. Bang bo loc chi do CRON tinh (routes/dashboard.ts
+ * lamMoiBoLocNeuCan). Doc: ban cua pham vi dang xem -> ban GOC cung khoa -> `rong`. 2 cau doc theo khoa chinh, khong quet.
+ */
+export async function docCacheTinhSan<T>(db: D1Database, key: string, rong: T): Promise<T> {
+  const doc = async (d: D1Database) => {
+    const r = await d.prepare("SELECT payload FROM precomputed_cache WHERE key = ?").bind(key).first<{ payload: string }>();
+    return r ? (JSON.parse(r.payload) as T | null) : null;
+  };
+  const v = await doc(db);
+  if (v !== null) return v;
+  if (!laPhamViGoc(db)) {
+    const g = await doc(dbGoc(db));
+    if (g !== null) return g;
+  }
+  return rong;
+}
+
 // v1.742 (do D1 sau v1.741 van 16-35 lan / gio): (1) CHUA CO dong (ban sao bi import code cu xoa) truoc day khong gianh quyen -> ai cung
 // tinh; nay chen dong giu cho (payload "null", dang tinh) bang INSERT OR IGNORE - chi 1 luot thang. Luot thua khong co ban cu -> doc tam
 // ban GOC cung key (precomputed_cache, import tinh lai moi lan; gom moi nuoc nen loc khu vuc van dung, chi vai giay). (2) Phep tinh chay

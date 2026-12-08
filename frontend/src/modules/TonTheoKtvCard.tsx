@@ -59,7 +59,7 @@ interface Computed extends TonKtvRow {
   bienDong: number | null;
 }
 
-export function TonTheoKtvCard({ khuVucFilter, filterLabel }: { khuVucFilter: string; filterLabel: string }) {
+export function TonTheoKtvCard({ khuVucFilter, filterLabel, choTai = false }: { khuVucFilter: string; filterLabel: string; /** v1.753: cho so chinh cua man tai xong */ choTai?: boolean }) {
   const [thang, setThang] = useState(vnMonthStr);
   const [preset, setPreset] = useState<TuoiPreset>("all");
   const [customTu, setCustomTu] = useState("");
@@ -74,7 +74,7 @@ export function TonTheoKtvCard({ khuVucFilter, filterLabel }: { khuVucFilter: st
   const { data, isLoading } = useQuery({
     queryKey: ["ton-ktv", thang, khuVucFilter, tuoiTu, tuoiDen],
     queryFn: () => api.get<TonKtvReport>(`/cases/ton-ktv${buildQuery({ thang, khu_vuc: khuVucFilter, tuoi_tu: tuoiTu, tuoi_den: tuoiDen })}`),
-    enabled: /^\d{4}-\d{2}$/.test(thang),
+    enabled: !choTai && /^\d{4}-\d{2}$/.test(thang),
   });
 
   const days = data?.days ?? [];

@@ -1369,6 +1369,7 @@ export function BacklogModule({
   const { data: linhKienData } = useQuery({
     queryKey: ["settings-linh-kien"],
     queryFn: () => fetchWithHashCache<{ rows: LinhKienRow[] }>("settings-linh-kien", "/settings/linh-kien/version", "/settings/linh-kien"),
+    enabled: view === "danh-sach", // v1.753: ten linh kien chi dung o Danh sach chi tiet
   });
   const linhKienTenMap = useMemo(() => new Map((linhKienData?.rows ?? []).map((r) => [r.ma_linh_kien, r.ten_linh_kien])), [linhKienData]);
   const queryClient = useQueryClient();
@@ -1424,22 +1425,6 @@ export function BacklogModule({
   // khong remount/focus) - backend da co cachedReport()/tinh delta re (xem dailySnapshot.ts), polling
   // vai phut/lan khong dang ke so voi ngan sach doc D1.
   const BACKLOG_REPORT_REFETCH_MS = 3 * 60_000;
-  // Request gop cho the/tong quan. Bang ty le theo thang doc rieng theo thang/khu_vuc ben duoi;
-  // khong tai them 14 ngay khong su dung. Key backlog-stats giu invalidate tu CaseDetail/Import.
-  const { data: manQlt } = useQuery({
-    queryKey: ["backlog-stats", "man-quan-ly-ton", khuVucFilter || null],
-    queryFn: () =>
-      api.get<{
-        stats: BacklogStats;
-        counts: CanGiaiTrinhCounts;
-        backlogDaily: BacklogDailyPayload | null;
-        giaiTrinhTrend: { rows: GiaiTrinhTrendRow[]; excludedNgay: ExcludedNgayRow[] } | null;
-      }>(`/cases/man-quan-ly-ton${buildQuery({ khu_vuc: khuVucFilter })}`),
-    refetchInterval: BACKLOG_REPORT_REFETCH_MS,
-    placeholderData: (prev) => prev,
-  });
-  const stats = manQlt?.stats;
-  const counts = manQlt?.counts;
   // CHOT 2026-08-01: "Bao cao ngay 08:00" (dong bang + delta trong ngay, xem lib/dailySnapshot.ts)
   // CHI co y nghia khi khong bat bo loc phu nao (khong the dong bang truoc moi to hop filter) -
   // giong het isDefaultReportParams() da dung cho Dashboard/Revenue, ap dung rieng cho Quan ly ton
@@ -1459,17 +1444,61 @@ export function BacklogModule({
   // chon 6 khu vuc MB/MN) thay 2 so khac nhau.
   const isMultiKhuVuc = !!khuVucFilter && khuVucFilter !== QLDVBH_FILTER_VALUE && khuVucFilter.includes(",");
   const isFrozenEligible = isDefaultBacklogFilter || isSingleKhuVucOnly || isQldvbhGroup || isMultiKhuVuc;
+  // v1.753 (chu he thong 2026-12-08: "uu tien so luong con can giai trinh, cac so phu khac co the load lan luot" + "cac tab dang
+  // khong xem thi can gi load cung luc"): bo request gop /cases/man-quan-ly-ton (3 phan chay song song - 1 phan cham / loi la ca man
+  // ra 0). Nay 3 request NOI DUOI, chi khi dang xem tab can no:
+  //   1. So chinh: /cases/backlog-daily (so chot 08:00 + da xu ly trong ngay = "Can giai trinh" / "Ton hien tai") - tab Bao cao +
+  //      Danh sach chi tiet (loc theo so 08:00); khong du dieu kien dong bang thi so chinh = /cases/counts.
+  //   2. /cases/counts (so phu VIP / DMX / Loc tong ...) - sau khi so chinh xong (thanh cong hoac loi), chi tab Bao cao.
+  //   3. /cases/backlog-stats (ton theo tuoi song, KH VIP ton) - sau counts, chi tab Bao cao.
+  // Moi khoi loi rieng -> "Chua tai duoc · Tai lai" (KhoiTaiSo / TrangThaiPhu), khong hien 0 gia. Key van bat dau "backlog-stats"
+  // -> CaseDetail / Import invalidate nhu cu.
+  const xemBaoCao = view === "bao-cao";
+  const qsKhuVuc = buildQuery({ khu_vuc: khuVucFilter });
+  const dailyQ = useQuery({
+    queryKey: ["backlog-stats", "daily", khuVucFilter || null],
+    queryFn: () => api.get<BacklogDailyPayload | null>(`/cases/backlog-daily${qsKhuVuc}`),
+    enabled: isFrozenEligible && (xemBaoCao || view === "danh-sach"),
+    refetchInterval: BACKLOG_REPORT_REFETCH_MS,
+    placeholderData: (prev) => prev,
+  });
+  const countsQ = useQuery({
+    queryKey: ["backlog-stats", "counts", khuVucFilter || null],
+    queryFn: () => api.get<CanGiaiTrinhCounts>(`/cases/counts${qsKhuVuc}`),
+    enabled: xemBaoCao && (!isFrozenEligible || dailyQ.isFetched),
+    refetchInterval: BACKLOG_REPORT_REFETCH_MS,
+    placeholderData: (prev) => prev,
+  });
+  const statsQ = useQuery({
+    queryKey: ["backlog-stats", "stats", khuVucFilter || null],
+    queryFn: () => api.get<BacklogStats>(`/cases/backlog-stats${qsKhuVuc}`),
+    enabled: xemBaoCao && countsQ.isFetched,
+    refetchInterval: BACKLOG_REPORT_REFETCH_MS,
+    placeholderData: (prev) => prev,
+  });
+  const stats = statsQ.data;
+  const counts = countsQ.data;
+  // Khoi "Can giai trinh" / "Ton hien tai" lay so tu dau (dong bang -> dailyQ; khong -> counts / stats).
+  const qCanGt = isFrozenEligible ? dailyQ : countsQ;
+  const qTonHt = isFrozenEligible ? dailyQ : statsQ;
+  // Khoi phu cua tab Bao cao (xu huong, ton theo moc, ton theo KTV) cho so chinh tai xong (thanh cong hoac loi) moi tai.
+  const soChinhXong = qCanGt.isFetched;
+  const taiLaiSoLieu = () => {
+    if (isFrozenEligible) void dailyQ.refetch();
+    void countsQ.refetch();
+    void statsQ.refetch();
+  };
   // Bo qua khi dang xem bang dong bang (nhom Khu vuc + du dieu kien dong bang) - da co du lieu tu
   // backlogDaily.khuVucRows, khong can doc song them qua route nay (do rows_read).
   const { data: khuVucStats } = useQuery({
     queryKey: ["backlog-by-khu-vuc", reportDim, sharedFilterParams],
     queryFn: () => api.get<{ rows: KhuVucRow[] }>(`/cases/backlog-by-khu-vuc${buildQuery({ dim: reportDim, ...sharedFilterParams })}`),
-    enabled: !(reportDim === "khu_vuc" && isFrozenEligible),
+    enabled: xemBaoCao && !(reportDim === "khu_vuc" && isFrozenEligible), // v1.753: chi tab Bao cao
     refetchInterval: BACKLOG_REPORT_REFETCH_MS,
   });
   // Lay tu request gop o tren (truoc la query rieng, enabled: isFrozenEligible - khong du dieu kien thi coi nhu khong co).
   // 2026-11-20: so chot theo khu vuc gop ma la (B2B ma cu/moi, CTV/TEST) ve khu vuc chuan -> 1 dong / khu vuc (truoc hien 2 dong "B2B MN").
-  const backlogDailyGoc = isFrozenEligible ? manQlt?.backlogDaily : undefined;
+  const backlogDailyGoc = isFrozenEligible ? dailyQ.data ?? undefined : undefined;
   const backlogDaily = useMemo(
     () =>
       backlogDailyGoc
@@ -1496,7 +1525,7 @@ export function BacklogModule({
   const monthlyTrendQ = useQuery({
     queryKey: ["backlog-stats", "giai-trinh-monthly-trend", trendDays[0], trendDays[trendDays.length - 1], khuVucFilter],
     queryFn: () => api.get<{ rows: GiaiTrinhTrendRow[]; excludedNgay: ExcludedNgayRow[]; suaTay?: SuaTayGiaiTrinh[] }>(`/cases/giai-trinh-daily-trend${buildQuery({ tu_ngay: trendDays[0], den_ngay: trendDays[trendDays.length - 1], khu_vuc: khuVucFilter })}`),
-    enabled: view === "bao-cao" && trendDays.length > 0,
+    enabled: view === "bao-cao" && trendDays.length > 0 && soChinhXong,
     refetchInterval: BACKLOG_REPORT_REFETCH_MS,
   });
   // 2026-11-19: gop khu vuc la (B2B doi ma, tai khoan CTV/TEST ghi vao cot khu vuc) ve khu vuc chuan - lib/khuVucShortLabel KHU_VUC_GOP.
@@ -1560,7 +1589,7 @@ export function BacklogModule({
     queryKey: ["ton-trend", tonTrendFrom, tonTrendTo, khuVucFilter],
     queryFn: () =>
       api.get<{ rows: TonTrendRow[] }>(`/cases/ton-trend${buildQuery({ tu_ngay: tonTrendFrom, den_ngay: tonTrendTo, khu_vuc: khuVucFilter })}`),
-    enabled: view === "bao-cao",
+    enabled: view === "bao-cao" && soChinhXong,
   });
   // "Canh bao ton danh cho QL" - card tong quan (dong bang 08:00) + bang lich su theo ngay (khu_vuc x
   // 14 ngay, xem lib/canhBaoTon.ts). CHOT 2026-08-20: ca 2 GIO loc theo khuVucFilter (bo loc khu_vuc
@@ -2462,13 +2491,24 @@ export function BacklogModule({
           )}
           <div className="mb-1 mt-2 flex items-center gap-2 flex-wrap">
             <span className="text-xs font-semibold text-[var(--ink-400)] uppercase tracking-wide">{tr("Tồn hiện tại")}</span>
+            <button
+              type="button"
+              onClick={taiLaiSoLieu}
+              disabled={dailyQ.isFetching || countsQ.isFetching || statsQ.isFetching}
+              className="focus-ring ml-auto rounded-full bg-[var(--ink-100)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink-600)] disabled:opacity-50"
+              title={tr("Tải lại các số trên màn này")}
+            >
+              {dailyQ.isFetching || countsQ.isFetching || statsQ.isFetching ? tr("⏳ Đang tải…") : tr("↻ Tải lại số")}
+            </button>
             {isFrozenEligible && backlogDaily && (
               <span className="text-[11px] text-[var(--ink-400)]">
                 {tr("· chốt")} {fmtGeneratedAt(backlogDaily.generatedAt)} ({backlogDaily.generatedBy === "auto" ? tr("tự động") : backlogDaily.generatedBy})
               </span>
             )}
           </div>
-          {isFrozenEligible && backlogDaily ? (
+          {!qTonHt.data ? (
+            <KhoiTaiSo ten={tr("số tồn hiện tại")} q={qTonHt} />
+          ) : isFrozenEligible && backlogDaily ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-2">
               <DeltaBreakdownCard
                 label={tr("Tổng tồn hiện tại")}
@@ -2503,7 +2543,9 @@ export function BacklogModule({
                 {tr("— số liệu trực tiếp (nhiều bộ lọc đang bật, không đóng băng 08:00)")}</span>
             )}
           </div>
-          {isFrozenEligible && backlogDaily ? (
+          {!qCanGt.data ? (
+            <KhoiTaiSo ten={tr("số cần giải trình")} q={qCanGt} />
+          ) : isFrozenEligible && backlogDaily ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-2">
               <HeroStat
                 label={tr("Tổng cần giải trình")}
@@ -2679,6 +2721,13 @@ export function BacklogModule({
             </div>
           )}
 
+          {/* v1.753: so phu tai lan luot sau so chinh - khoi nao chua tai duoc thi bao + nut tai lai rieng */}
+          <TrangThaiPhu
+            ds={[
+              ...(isFrozenEligible ? [{ ten: tr("số phụ (VIP, ĐMX, lọc tổng…)"), q: countsQ }] : []),
+              { ten: tr("tồn theo tuổi / KH VIP"), q: statsQ },
+            ]}
+          />
           <Card className="p-3">
             <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
               <div>
@@ -3105,7 +3154,7 @@ export function BacklogModule({
             />
           </Card>
 
-          <TonTheoKtvCard khuVucFilter={khuVucFilter} filterLabel={tonTrendFilterLabel} />
+          <TonTheoKtvCard khuVucFilter={khuVucFilter} filterLabel={tonTrendFilterLabel} choTai={!soChinhXong} />
         </>
       ) : view === "canh-bao-ton-cap1" ? (
         <CanhBaoTonCapView
@@ -3273,6 +3322,50 @@ export function BacklogModule({
             );
           })()}
         </div>
+      )}
+    </div>
+  );
+}
+
+type TrangThaiQuery = { data?: unknown; isError: boolean; isFetching: boolean; isFetched: boolean; refetch: () => unknown };
+
+/** v1.753: khoi so chinh chua co du lieu -> "Dang tai…" / "Chua tai duoc · Tai lai" (khong ve the 0 gia). */
+function KhoiTaiSo({ ten, q }: { ten: string; q: TrangThaiQuery }) {
+  return (
+    <div className="mb-2 flex items-center gap-3 rounded-2xl bg-[var(--surface)] px-4 py-5 text-sm shadow-sm" role="status">
+      {q.isError && !q.isFetching ? (
+        <>
+          <span className="font-semibold text-[var(--coral-600)]">⚠ {tr("Chưa tải được {0}", ten)}</span>
+          <button type="button" onClick={() => void q.refetch()} className="focus-ring rounded-full bg-[#0071e3] px-3 py-1 text-xs font-semibold text-white">
+            {tr("↻ Tải lại")}
+          </button>
+        </>
+      ) : (
+        <span className="text-[var(--ink-500)]">⏳ {tr("Đang tải {0}…", ten)}</span>
+      )}
+    </div>
+  );
+}
+
+/** v1.753: so phu (tai sau so chinh) - chi hien khi dang tai lan dau / loi, kem nut tai lai rieng tung khoi. */
+function TrangThaiPhu({ ds }: { ds: { ten: string; q: TrangThaiQuery }[] }) {
+  const hien = ds.filter(({ q }) => (q.isError && !q.isFetching) || (!q.data && (q.isFetching || !q.isFetched)));
+  if (!hien.length) return null;
+  return (
+    <div className="mb-2 flex flex-wrap items-center gap-2 text-xs" role="status">
+      {hien.map(({ ten, q }) =>
+        q.isError && !q.isFetching ? (
+          <span key={ten} className="inline-flex items-center gap-2 rounded-full bg-[var(--coral-100)] px-3 py-1 text-[var(--coral-600)]">
+            ⚠ {tr("Chưa tải được {0}", ten)}
+            <button type="button" onClick={() => void q.refetch()} className="focus-ring font-semibold underline">
+              {tr("↻ Tải lại")}
+            </button>
+          </span>
+        ) : (
+          <span key={ten} className="rounded-full bg-[var(--ink-100)] px-3 py-1 text-[var(--ink-500)]">
+            ⏳ {tr("Đang tải {0}…", ten)}
+          </span>
+        ),
       )}
     </div>
   );

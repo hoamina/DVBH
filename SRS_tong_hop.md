@@ -759,3 +759,10 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   còn lại"; "＋ Thêm khu vực"; "Lưu và áp dụng" (Admin). Kèm số ca PH theo khu vực và bảng KTV có ca thuộc MM với khu vực tính ra (lọc / sắp xếp kiểu Excel)
   để thấy tên chưa khớp (tên gõ sai → rơi vào "Sales team").
 - **Quy tắc**: xem TONG_HOP_LOGIC "Khu vực PH — Nhóm trạm PH". Ca Admin sửa tay khu vực giữ nguyên.
+
+## Quản lý tồn — ưu tiên số cần giải trình, số phụ tải lần lượt (chốt 2026-12-08, v1.761)
+
+- Nguyên văn: "chỉ cần ưu tiên số lượng còn cần giải trình, các số phụ khác có thể load lần lượt" · "Thêm nút chưa tải được + thêm nút tải lại" · "các tab đang không
+  xem thì cần gì load cùng lúc?".
+- Số chính tải trước; số phụ tải sau; khối nào lỗi báo riêng "Chưa tải được" + nút "Tải lại" (không hiện 0 giả); có nút "↻ Tải lại số" chung; tab không xem không tải.
+

@@ -5303,6 +5303,46 @@
   "Part order data not loaded — waiting party unknown",
   "Data pesanan suku cadang belum dimuat — belum jelas menunggu siapa"
  ],
+ "Tải lại các số trên màn này": [
+  "Reload the numbers on this screen",
+  "Muat ulang angka di layar ini"
+ ],
+ "⏳ Đang tải…": [
+  "⏳ Loading…",
+  "⏳ Memuat…"
+ ],
+ "↻ Tải lại số": [
+  "↻ Reload numbers",
+  "↻ Muat ulang angka"
+ ],
+ "số tồn hiện tại": [
+  "current backlog numbers",
+  "angka tunggakan saat ini"
+ ],
+ "số cần giải trình": [
+  "numbers needing explanation",
+  "angka perlu penjelasan"
+ ],
+ "số phụ (VIP, ĐMX, lọc tổng…)": [
+  "secondary numbers (VIP, DMX, total filter…)",
+  "angka sekunder (VIP, DMX, filter total…)"
+ ],
+ "tồn theo tuổi / KH VIP": [
+  "backlog by age / VIP customers",
+  "tunggakan per umur / pelanggan VIP"
+ ],
+ "Chưa tải được {0}": [
+  "Could not load {0}",
+  "Belum bisa memuat {0}"
+ ],
+ "↻ Tải lại": [
+  "↻ Reload",
+  "↻ Muat ulang"
+ ],
+ "Đang tải {0}…": [
+  "Loading {0}…",
+  "Memuat {0}…"
+ ],
  "Đóng": [
   "Close",
   "Tutup"

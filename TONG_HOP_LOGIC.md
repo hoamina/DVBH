@@ -61,6 +61,10 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
 
 ## 4. Ca tồn & giải trình
 
+- **Tải màn Quản lý tồn (v1.761)**: số chính "Cần giải trình" (số chốt 08:00 + đã xử lý trong ngày) tải trước; số phụ (VIP / ĐMX / lọc tổng…, tồn theo tuổi, xu hướng,
+  tồn theo mốc, tồn theo KTV) tải lần lượt sau; khối lỗi hiện "Chưa tải được · Tải lại", không hiện 0. Tab không xem không tải. Danh sách giá trị bộ lọc chỉ đọc
+  bản cron tính sẵn (request không tự quét).
+
 - Ca tồn = chưa có thời gian hoàn thành. Giám sát giải trình định kỳ; mỗi lần 1 dòng log, không ghi đè, lưu vĩnh viễn.
 - **Popup chúc mừng "Giải trình xong"** (v1.743): Giám sát gửi giải trình trong chi tiết ca mà "Tổng cần giải trình" khu vực mình (số chốt 08:00 > 0) còn 0 →
   popup phủ 100% màn hình (v1.745) chạy hiệu ứng chủ hệ thống gửi (file trên R2, máy tải 1 lần, chỉ tải lại khi có bản mới). Tối đa 1 lần / người / ngày.

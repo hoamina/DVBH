@@ -1143,3 +1143,12 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   importProcessor ánh xạ "MM" → khu vực con sau quy tắc khuVucTheoKtv (cấu hình chỉ đọc khi file có dòng "MM"); importRoute update-column khu_vuc = "MM" → apDungNhomPh;
   routes/settings.ts GET/PUT `/nhom-tram-ph` (dbGoc). "Retail" thêm vào KHU_VUC_AN_KHOI_BAO_CAO (backend filterParams.ts + frontend constants.ts).
   Frontend: `lib/phReportGroups.ts` đọc server (bỏ localStorage `reports:PH:station-groups:v1`), `components/PhReportGroupSettings.tsx` viết lại.
+
+## Quản lý tồn tải theo thứ tự ưu tiên + request không tự quét bộ lọc (v1.761, 2026-12-08)
+
+- `lib/precomputedCache.ts docCacheTinhSan(db, key, rong)`: đọc bản phạm vi → bản gốc → `rong`; `routes/dashboard.ts` `/filters` + `computeDashboardFilters` dùng hàm này.
+  `getOrComputeDungBanCu` không còn chỗ gọi (để lại cho lịch sử). Bảng bộ lọc CHỈ do cron `lamMoiBoLocNeuCan` tính — đừng thêm lại đường tính trong request.
+- `BacklogModule.tsx`: `dailyQ` (`/cases/backlog-daily`, enabled tab bao-cao | danh-sach + đóng băng) → `countsQ` (`/cases/counts`, enabled bao-cao && (không đóng băng ||
+  dailyQ.isFetched)) → `statsQ` (`/cases/backlog-stats`, sau countsQ). `qCanGt` / `qTonHt` = khối chính; `soChinhXong` chặn monthlyTrendQ, tonTrend, `TonTheoKtvCard choTai`.
+  `KhoiTaiSo` / `TrangThaiPhu` (cuối file) = hộp đang tải / chưa tải được + Tải lại. Route gộp `/cases/man-quan-ly-ton` giữ cho client cũ, frontend không gọi nữa.
+

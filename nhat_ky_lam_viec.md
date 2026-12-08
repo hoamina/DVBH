@@ -7810,3 +7810,23 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   "(allan.ph) Allan D. Mesina" → MM-KRF, "Norberto  Escarcha Lim" (2 khoảng trắng) → MM-Brills, KTV khác → Sales team, Retail giữ; Giám sát thành phụ trách
   MM-KRF / MM-Brills / Sales team; PUT đổi tên nhóm → ca + người dùng theo; tên trùng → 400; màn Settings hiển thị đúng. Không xem được dữ liệu PH thật (truy vấn
   D1 thật bị chặn) — số ca đổi xem log "[cron-nhom-ph]" lần chạy kế tiếp hoặc màn Settings.
+
+## 2026-12-08 — v1.761: Giám sát thỉnh thoảng thấy toàn 0 / INTERNAL_ERROR — số chính tải trước, số phụ lần lượt, request không tự quét bộ lọc
+
+- Yêu cầu (nguyên văn): "sao đợt này hay bị lỗi thế, thỉnh thoảng giám sát lại bị lỗi data = 0 hết => xác định các lỗi, phân tích sâu để tìm nguyên nhân => giải
+  thích và đưa phương án" → "1. yêu cầu là người dùng phải load được đúng số lượng mình còn cần giải trình (số lượng này ít chỉ vài trăm ca, tại sao việc load này
+  lại thường xuyên lag? nó rất ít mà - chia ra báo cáo số chính và số phụ)=> chỉ cần ưu tiên số lượng còn cần giải trình, các số phụ khác có thể load lần lượt
+  2. Thêm nút chưa tải được + thêm nút tải lại." → "các tab đang không xem thì cần gì load cùng lúc?"
+- Phân tích (D1 / Worker analytics 08/12): D1 nhẹ (1–42 triệu dòng / giờ, p90 3–8 ms), Worker không lỗi hệ thống. Nhưng 15:40–16:00 câu dựng bộ lọc khu vực (bản VN)
+  chạy 31 lần, mỗi lần tới 6 s (14h: 90 lượt, 15h: 79 lượt) — do "lượt giành quyền tính lại" trong request khi bản VN cũ; D1 chạy 1 câu 1 lúc nên mọi truy vấn khác
+  xếp hàng → bị từ chối → Tổng quát INTERNAL_ERROR, Quản lý tồn ra 0 (màn này gộp 3 phần trong 1 request `/cases/man-quan-ly-ton`, 1 phần lỗi là cả màn 0, không báo lỗi).
+  Cron v1.751 (tính sẵn bộ lọc mọi phạm vi) mỗi lượt chỉ chạy 2/10 câu rồi dừng → bản VN không được làm mới (đang bắt log để chốt nguyên nhân cron).
+- Đã làm:
+  - `getOrComputeDungBanCu` → thay bằng `docCacheTinhSan` (lib/precomputedCache.ts): request chỉ ĐỌC bộ lọc tính sẵn (phạm vi → gốc → rỗng), không bao giờ tự quét.
+  - Quản lý tồn (`BacklogModule.tsx`): bỏ request gộp; số chính "Cần giải trình" (`/cases/backlog-daily`, hoặc `/cases/counts` khi không đóng băng) tải trước;
+    xong mới tải `counts` → `backlog-stats`, và các khối phụ (xu hướng giải trình, tồn theo mốc, tồn theo KTV) chờ số chính. Khối chưa có dữ liệu hiện
+    "⏳ Đang tải…" / "⚠ Chưa tải được … · ↻ Tải lại" (không vẽ thẻ 0 giả); nút "↻ Tải lại số" ở đầu khối Tồn hiện tại.
+  - Tab không xem không tải: số thẻ / bảng theo khu vực chỉ tab Báo cáo; số 08:00 tab Báo cáo + Danh sách; tên linh kiện chỉ tab Danh sách.
+- Kiểm thử: typecheck backend + frontend, `i18n-kiem-tra`, `npm run build`; local (dev-login): thứ tự request backlog-daily → (counts, ton-ktv, xu hướng, tồn theo mốc) →
+  backlog-stats; chặn backlog-daily trả 500 → 2 hộp "Chưa tải được" + Tải lại, bỏ chặn bấm Tải lại → số về đủ; tab Tuổi tồn TB chỉ gọi API của tab đó.
+- Việc còn dở: chốt nguyên nhân cron bộ lọc chỉ chạy 2/10 câu (log 17:00).

@@ -9,7 +9,7 @@ import { scopeByKhuVuc, khuVucWhereClause } from "../middleware/scopeByKhuVuc";
 import { getDailyReportWithDelta, getSnapshotForUserAnToan, isDefaultReportParams } from "../lib/dailySnapshot";
 import { type DashboardFilterParams, computeDashboardKpis, PIVOT_DIMS, computeDashboardPivot, computeBaoCaoNganh, BAO_CAO_NGANH_KEY } from "../lib/dashboardCompute";
 import { DIM_NGANH_HANG } from "../lib/backlogAgeSnapshot";
-import { getOrCompute, getOrComputeDungBanCu, docCacheKemHan, nhanLamMoiTrongNgay, ghiCache, DASHBOARD_MONTHS_CACHE_KEY, DASHBOARD_SYNC_STATUS_CACHE_KEY, DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, DASHBOARD_FILTERS_CAN_TINH_KEY } from "../lib/precomputedCache";
+import { getOrCompute, docCacheTinhSan, docCacheKemHan, nhanLamMoiTrongNgay, ghiCache, DASHBOARD_MONTHS_CACHE_KEY, DASHBOARD_SYNC_STATUS_CACHE_KEY, DASHBOARD_FILTERS_CACHE_KEY, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, DASHBOARD_FILTERS_CAN_TINH_KEY } from "../lib/precomputedCache";
 import { bocPhamVi, dbGoc, phamViTheoNuoc, type PhamViDb } from "../lib/phamVi";
 import { dsQuocGiaKichHoat } from "../lib/quocGia";
 import { cachedReport, buildReportKey, chayGomDoc } from "../lib/reportCache";
@@ -193,7 +193,9 @@ export async function computeDashboardFilters(
   scope: string[] | null,
   nen?: (p: Promise<unknown>) => void,
 ): Promise<DashboardFiltersPayload> {
-  const idx = await getOrComputeDungBanCu(db, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, () => computeDashboardFiltersByKhuVuc(db), nen, { cols: {}, tinhHuyen: {} } as unknown as DashboardFiltersByKhuVuc);
+  // v1.753: chi doc ban cron da tinh san (lib/precomputedCache.ts docCacheTinhSan) - khong tu quet trong request.
+  void nen;
+  const idx = await docCacheTinhSan(db, DASHBOARD_FILTERS_BY_KV_CACHE_KEY, { cols: {}, tinhHuyen: {} } as unknown as DashboardFiltersByKhuVuc);
   return deriveDashboardFilters(idx, scope);
 }
 
@@ -209,7 +211,7 @@ dashboard.get("/filters", async (c) => {
   // Toan he thong: 1 dong cache san. Theo pham vi: ghep trong bo nho tu bang theo khu_vuc (khong quet D1, khong cache rieng).
   let payload =
     scope === null
-      ? await getOrComputeDungBanCu(c.env.DB, DASHBOARD_FILTERS_CACHE_KEY, () => computeDashboardFilters(c.env.DB, null, nen), nen, deriveDashboardFilters({ cols: {}, tinhHuyen: {} } as unknown as DashboardFiltersByKhuVuc, null))
+      ? ((await docCacheTinhSan<DashboardFiltersPayload | null>(c.env.DB, DASHBOARD_FILTERS_CACHE_KEY, null)) ?? (await computeDashboardFilters(c.env.DB, null, nen)))
       : await computeDashboardFilters(c.env.DB, scope, nen);
   // Dropdown KTV: 1 dong / ma, ten moi nhat (lib/ktvTen.ts) - loc theo KTV khop moi ten cua cung ma (ktvLocClause).
   const bang = await layBangTenKtv(c.env.DB);
