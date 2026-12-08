@@ -15575,5 +15575,12 @@
  "tính theo ngày hoàn thành, tối đa 2 tháng": ["by completion date, up to 2 months","menurut tanggal selesai, maksimal 2 bulan"],
  "Khoảng ngày tối đa 2 tháng — đang xem {0}.": ["Date range is limited to 2 months — showing {0}.","Rentang tanggal maksimal 2 bulan — menampilkan {0}."],
  "Đổi máy": ["Replacement","Ganti unit"],
- "Chờ AI": ["Awaiting AI","Menunggu AI"]
+ "Chờ AI": ["Awaiting AI","Menunggu AI"],
+ "Hạn xử lý": ["Due status","Status tenggat"],
+ "theo cột": ["by column","per kolom"],
+ "Bỏ lọc này": ["Remove this filter","Hapus filter ini"],
+ "· {0} dòng khớp (đang mở: {1})": ["· {0} matching rows (open: {1})","· {0} baris cocok (terbuka: {1})"],
+ "· {0} dòng khớp": ["· {0} matching rows","· {0} baris cocok"],
+ "Xoá tất cả lọc": ["Clear all filters","Hapus semua filter"],
+ "Người đang xử lý": ["Current handler","Penanggung jawab saat ini"]
 }

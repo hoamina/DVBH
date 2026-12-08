@@ -726,3 +726,16 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Sửa: tab trên thanh trên dùng nhãn ngắn (Chờ xử lý · Đổi máy · Chờ AI · Đổi trả · Luồng đổi trả · Tiến trình · Bỏ qua; rê chuột thấy nhãn đầy đủ).
   Chung mọi màn có tab trên thanh trên: tab tràn thì hiện nút ‹ › + mép mờ để cuộn, tab đang chọn tự cuộn vào tầm nhìn; không thêm dòng thứ 2.
 - Thẻ số (Tổng ca chờ xử lý, Chờ ≥3/7/10/14 ngày… — mọi thẻ trong màn) dùng kiểu thẻ gọn như Quản lý tồn, bấm vẫn lọc như cũ.
+
+## Tranh chấp, KN › Tiến trình — làm lại bộ lọc + bảng; menu nhánh cột 2 (chốt 2026-12-08, v1.757)
+
+- **Vấn đề** (ảnh chủ hệ thống): bộ lọc trạng thái lưu trên máy ("CSKH chưa tiếp nhận") làm bảng 0 dòng trong khi thẻ ghi "Đang mở 23", không thẻ nào
+  sáng, không có dấu hiệu đang lọc; các ô lọc chọn 1 giá trị; bảng không lọc / sắp xếp được trên tiêu đề; dải lọc 2 dòng.
+- **Chủ hệ thống chọn cả 4**: (1) rõ đang lọc gì — dòng "Đang lọc:" chip × + "N dòng khớp (đang mở: M)" + "Xoá tất cả lọc"; (2) bộ lọc chọn nhiều —
+  Phân loại / Mức độ / Trạng thái / Người xử lý gần nhất / Đang chờ ai / Khu vực / Lý do tồn lọc chọn nhiều trên tiêu đề, Hạn xử lý chọn nhiều trong Lọc thêm;
+  (3) bảng kiểu Excel — lọc (chữ không dấu, danh sách có số đếm, ngày từ–đến, số từ–đến) + sắp xếp trên tiêu đề, phía server; (4) dải lọc gọn —
+  ngoài: Khu vực, Của tôi, Tìm ID; Tỉnh / Nhóm KH / Hạn vào "Lọc thêm".
+- Thẻ số: bấm = đặt lọc trạng thái / hạn tương ứng (giữ lọc cột khác), "Đang mở" = bỏ lọc trạng thái / hạn / người; thẻ đang bật tô viền.
+- Lọc cột Trạng thái: chọn được cả trạng thái đã đóng (mặc định chỉ đang mở). Bộ lọc cũ 1 giá trị lưu trên máy không còn áp.
+- **Menu nhánh** (chủ hệ thống: "thêm danh sách menu nhánh ở bên dưới", ảnh cột 2 Quản lý tồn chỉ 1 dòng): cột 2 hiện 6 mục con của Quản lý tồn
+  (Báo cáo · Lý do giải trình theo tháng · Tuổi tồn TB · Cảnh báo tồn Cấp 1 · Cấp 2 · Danh sách chi tiết) thụt vào dưới "Quản lý tồn", mục đang mở tô xanh.

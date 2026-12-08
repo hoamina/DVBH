@@ -158,4 +158,9 @@ body:has(.rsheet.open) .the-noi,body:has(.sheet.open) .the-noi{display:none}
 .gd .top .tabs-mui:hover{background:var(--brand);color:#fff}
 .gd .top.searching .tabs-cuon{display:none}
 @media (max-width:979px){.gd .top .tabs-cuon{order:5;width:100%}}
+/* v1.757 menu nhanh cot 2 (components/ui/Tabs.tsx MenuNhanh): muc con thut vao duoi module, duong ke doc ben trai, muc chon chu xanh dam */
+.gd .side .menu-nhanh{margin:2px 0 6px 18px;padding-left:8px;border-left:1.5px solid rgba(0,0,0,.08)}
+.gd .side .it.con{font-size:13px;padding:6px 10px;color:var(--ink5)}
+.gd .side .it.con.on{background:rgba(0,113,227,.08);color:var(--brand);font-weight:650}
+.gd .side .it.con.on::before{display:none}
 

@@ -2439,7 +2439,7 @@ export function BacklogModule({
         );
       })()}
 
-      <Tabs active={view} onChange={setView} tabs={VIEWS} lenTren />
+      <Tabs active={view} onChange={setView} tabs={VIEWS} lenTren menuNhanh />
 
       {view === "ly-do-thang" ? (
         <ExplanationReasonReport khuVuc={khuVucFilter} />

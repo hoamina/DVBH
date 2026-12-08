@@ -1120,3 +1120,14 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
     chọn `scrollIntoView`; `TabItem.ngan` = nhãn ngắn trên thanh trên (title = nhãn đầy đủ). CSS ở `gd/bo-sung.css` (điện thoại: `.tabs-cuon` order 5 full width,
     `.top.searching` ẩn). TranhChapModule VIEWS có `ngan`. Nguyên văn: "bug giao diện QL khiếu nại, các tab bên trên không hiện hết trên web người dùng".
   - TranhChapModule: mọi `StatCard` `size="sm"`, hàng thẻ `gap-2 mb-3`. Nguyên văn: "thu gọn các ô này trong mục quản lý khiếu nại, tranh chấp".
+
+- **v1.757 (2026-12-08) — Tranh chấp › Tiến trình làm lại + menu nhánh cột 2**:
+  - Backend `routes/tranhChap.ts` GET `/tien-trinh`: `COT_TT` (id, case_id, khach_hang, khu_vuc, phan_loai, muc_do, trang_thai, nguoi_xu_ly,
+    ly_do_ton_tranh_chap_gan_nhat, dang_cho_nguoi_xu_ly, han, so_ngay_ton, ngay_tao) + `loc_cot` (locCotClause, "q" không dấu qua qIds theo c.id) +
+    `gia_tri_cot` + `sortBy/sortDir` + `total_chua_loc`; `phan_loai` (tách "|"), `muc_do`, `han` (tách "|" hoặc ",", HOẶC) chọn nhiều — 1 giá trị cũ vẫn chạy
+    (tab Đổi máy dùng chung API không đổi). Lọc cột trang_thai / lấy giá trị cột trang_thai → bỏ điều kiện mặc định "chỉ đang mở".
+  - Frontend `TranhChapModule.tsx`: state `ttLocCot` (localStorage `filters:tranh-chap-tt-loc-cot`), `ttHan` (`…-han-v2`, "|"), `ttSort`; bỏ Select
+    Phân loại / Mức độ / Trạng thái / Người đang xử lý (+loại); cột có `sortKey` + `filter`; `TtDangLoc` (chip lọc ngoài cột — chip lọc cột do PaginatedTable
+    tự vẽ). `handleAccountCountClick` (bấm số ở bảng tài khoản tồn) vẫn đặt nguoi_dang_xu_ly + loai, hiện chip "Người đang xử lý".
+  - `components/ui/Tabs.tsx`: `useOSideCon` (chuyển từ MucCon.tsx, MucCon import lại) + `MenuNhanh` + prop `menuNhanh`; BacklogModule bật. CSS `gd/bo-sung.css`
+    `.menu-nhanh`, `.it.con`. Nguyên văn: "xử lý lại màn hình này" (chọn cả 4 hướng) · "thêm danh sách menu nhánh ở bên dưới".

@@ -418,8 +418,13 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   lên dải 2 (module nay nhận headerExtra); ⬇ Xuất Excel của danh sách lên dải công cụ bảng (cả 3 bảng: Cần gọi / Quá hạn, Chờ QC · Đã xử lý · Vi phạm đã chốt,
   Lịch sử khảo sát); thanh việc đáy: nút chính "🎧 Vào chế độ gọi" (CSKH / TN CSKH / TBP CSKH / Admin), nút phụ "⇄ Gán CSKH hàng loạt" (TN / TBP CSKH, Admin;
   chỉ tab con Cần gọi). Tab con, thanh lọc nhanh và nút từng dòng (Báo cáo cuộc gọi, Phân công) giữ trong trang; màn Chế độ gọi giữ nguyên.
+- **Menu nhánh cột 2 (v1.757)**: màn có tab trên thanh trên bật `menuNhanh` (hiện: Quản lý tồn) thì các tab hiện thêm thành mục con thụt vào dưới
+  module ở cột 2 (máy tính, cột 2 đang mở); tab trên thanh trên vẫn giữ.
 - **Tranh chấp, KN (v1.711)**: 7 tab lên thanh trên (v1.756: nhãn ngắn Chờ xử lý · Đổi máy · Chờ AI · Đổi trả · Luồng đổi trả · Tiến trình · Bỏ qua,
-  rê chuột thấy nhãn đầy đủ; mọi màn có tab trên thanh trên: tràn thì nút ‹ › + mép mờ; mọi thẻ số trong màn kiểu gọn); bộ chọn tháng dùng chung ở dải 2 (như trước, headerExtra); tab "Chờ xử lý": khu vực / tỉnh / nhóm KH / tìm
+  rê chuột thấy nhãn đầy đủ; mọi màn có tab trên thanh trên: tràn thì nút ‹ › + mép mờ; mọi thẻ số trong màn kiểu gọn);
+  tab Tiến trình (v1.757): bảng kiểu Excel (lọc chọn nhiều / sắp xếp trên tiêu đề, gửi `loc_cot` / `gia_tri_cot` / `sortBy` lên `/tranh-chap/tien-trinh`;
+  lọc cột Trạng thái thì bỏ mặc định "chỉ đang mở"), Hạn chọn nhiều (HOẶC) trong Lọc thêm, thẻ số bấm = đặt lọc trạng thái / hạn (thẻ đang bật tô viền),
+  dòng "Đang lọc" (chip × từng lọc ngoài cột + số dòng khớp / đang mở + Xoá tất cả lọc); bỏ ô chọn 1 giá trị Phân loại / Mức độ / Trạng thái / Người xử lý; bộ chọn tháng dùng chung ở dải 2 (như trước, headerExtra); tab "Chờ xử lý": khu vực / tỉnh / nhóm KH / tìm
   ID + "📥 Tải danh sách chi tiết" lên dải công cụ bảng, "📥 Import tranh chấp theo ID" (người có quyền import) ở thanh việc đáy. Tab Quản lý tiến trình và các tab
   khác giữ hàng lọc / thẻ số trong trang. Dải 2 nhiều bộ lọc tự xuống dòng (không bóp chữ).
 - **Ca thiếu linh kiện (v1.712)**: 4 tab (Báo cáo · Danh sách chi tiết · Linh kiện thiếu · Cấu hình kho) lên thanh trên; bộ lọc chung (tuổi tồn…) ở dải 2 như trước;

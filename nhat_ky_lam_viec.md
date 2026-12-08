@@ -7769,3 +7769,16 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   5. Mọi thẻ số trong màn Tranh chấp, KN dùng kiểu thẻ gọn (cao ~56px thay ~110px).
 - Kiểm thử: typecheck, `i18n-kiem-tra`, `npm run build`; local: 15/10 → 31/12 tự cắt còn 15/10 – 14/12 kèm báo; hàm mốc 01/10→30/11, 15/10→14/12, 31/12→27/02;
   Tranh chấp 1366px đủ 7 tab, 1100px hiện nút ›, bấm cuộn đúng và hiện ‹; thẻ số cao 56px.
+
+## 2026-12-08 — v1.757: Tranh chấp › Tiến trình làm lại bộ lọc + bảng Excel; menu nhánh Quản lý tồn
+
+- Yêu cầu (nguyên văn, kèm ảnh tab Tiến trình): "xử lý lại màn hình này" → hỏi lại, chủ hệ thống chọn cả 4: rõ đang lọc gì · bộ lọc chọn nhiều ·
+  bảng kiểu Excel · gọn dải lọc. Thêm (kèm ảnh cột 2 Quản lý tồn): "thêm danh sách menu nhánh ở bên dưới".
+- Nguyên nhân bảng 0 dòng trong ảnh: bộ lọc trạng thái "CSKH chưa tiếp nhận" lưu trên máy, không thẻ nào sáng, không có dấu hiệu đang lọc.
+- Đã làm: backend `/tien-trinh` lọc / sắp xếp theo cột (loc_cot, gia_tri_cot, sortBy) + phân loại / mức độ / hạn chọn nhiều; frontend bỏ 4 ô chọn 1 giá trị,
+  lọc chọn nhiều trên tiêu đề, Hạn chọn nhiều trong Lọc thêm, thẻ số bấm = đặt lọc (tô viền), dòng "Đang lọc" có × + số dòng khớp + Xoá tất cả lọc; khoá
+  lưu bộ lọc mới (bộ lọc cũ không còn áp). Menu nhánh: 6 tab Quản lý tồn hiện thêm thành mục con ở cột 2.
+- Kiểm thử: typecheck backend + frontend, `i18n-kiem-tra`, `npm run build`; local: API lọc trạng thái "CSKH chưa tiếp nhận" → 0/3, giá trị cột trạng thái có cả
+  trạng thái đóng, sắp xếp số ngày tồn, Hạn "qua-han|sap-den-han", tìm khách hàng không dấu, phân loại cũ 1 giá trị (tab Đổi máy) vẫn chạy; giao diện: đặt sẵn
+  bộ lọc như ảnh → chip "Trạng thái: CSKH chưa tiếp nhận ×" + "0 dòng khớp (đang mở: 1)"; bấm thẻ "Quá hạn cập nhật" → thẻ tô viền, chip Hạn, 1 dòng,
+  Lọc thêm có số 1; cột 2 Quản lý tồn hiện 6 mục con, bấm "Danh sách chi tiết" chuyển đúng màn. Dữ liệu tranh chấp local ít (3 tiến trình).

@@ -16,6 +16,7 @@ import { KhuVucFilterControl } from "../components/KhuVucFilterControl";
 import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { TiepNhanModal } from "../components/TienTrinhPanel";
 import { PaginatedTable, type Column } from "../components/ui/PaginatedTable";
+import { locCotDangBat, tomTatLoc, type GiaTriLoc, type LocCot } from "../components/ui/LocCotPopover";
 import { api, buildQuery } from "../api/client";
 import { fmtDateTime, type Paged } from "../types";
 import { useToast } from "../components/ui/Toast";
@@ -291,10 +292,12 @@ export function TranhChapModule({
   const [ttKhuVuc, setTtKhuVuc] = useLocalStorageState("filters:tranh-chap-tt-khu-vuc", "");
   const [ttTinh, setTtTinh] = useLocalStorageState("filters:tranh-chap-tt-tinh", "");
   const [ttNhomKh, setTtNhomKh] = useLocalStorageState("filters:tranh-chap-tt-nhom-kh", "");
-  const [ttPhanLoai, setTtPhanLoai] = useLocalStorageState("filters:tranh-chap-tt-phan-loai", "");
-  const [ttMucDo, setTtMucDo] = useLocalStorageState("filters:tranh-chap-tt-muc-do", "");
-  const [ttTrangThai, setTtTrangThai] = useLocalStorageState("filters:tranh-chap-tt-trang-thai", "");
-  const [ttHan, setTtHan] = useLocalStorageState("filters:tranh-chap-tt-han", "");
+  // v1.757 (chu he thong 2026-12-08 "xu ly lai man hinh nay"): Phan loai / Muc do / Trang thai / Nguoi xu ly loc CHON NHIEU tren tieu de cot
+  // (loc_cot gui server); Han chon nhieu ("|"). Khoa localStorage MOI - bo loc 1 gia tri cu (vd "CSKH chua tiep nhan" lam bang 0 dong ma khong
+  // thay dau hieu) khong con ap.
+  const [ttLocCot, setTtLocCotRaw] = useLocalStorageState<Record<string, LocCot>>("filters:tranh-chap-tt-loc-cot", {});
+  const [ttHan, setTtHan] = useLocalStorageState("filters:tranh-chap-tt-han-v2", "");
+  const [ttSort, setTtSort] = useState<{ by: string; dir: "asc" | "desc" }>({ by: "", dir: "desc" });
   const [ttCuaToi, setTtCuaToi] = useState(false);
   const [ttNguoiDangXuLy, setTtNguoiDangXuLy] = useLocalStorageState("filters:tranh-chap-tt-nguoi-dang-xu-ly", "");
   const [ttLoaiDangXuLy, setTtLoaiDangXuLy] = useLocalStorageState("filters:tranh-chap-tt-loai-dang-xu-ly", "");
@@ -739,9 +742,7 @@ export function TranhChapModule({
     
     // Clear other restrictive filters so we can load the selected user's cases successfully
     setTtKhuVuc("");
-    setTtPhanLoai("");
-    setTtMucDo("");
-    setTtTrangThai("");
+    setTtLocCotRaw({});
     setTtHan("");
     setTtCuaToi(false);
     
@@ -968,42 +969,57 @@ export function TranhChapModule({
     queryFn: () => api.get<TienTrinhStats>("/tranh-chap/tien-trinh/stats"),
     enabled: view === "tien-trinh",
   });
+  const ttLocCotGui = (() => {
+    const out = Object.fromEntries(Object.entries(ttLocCot).filter(([, f]) => locCotDangBat(f)));
+    return Object.keys(out).length ? JSON.stringify(out) : undefined;
+  })();
+  const ttParams = {
+    pageSize: 10,
+    khu_vuc: ttKhuVuc,
+    dg_loc: dgLocOf(ttTinh),
+    nhom_kh: ttNhomKh,
+    han: ttHan,
+    cua_toi: ttCuaToi ? "1" : "",
+    nguoi_dang_xu_ly: ttNguoiDangXuLy,
+    loai_dang_xu_ly: ttLoaiDangXuLy,
+    id: ttIdSearch || undefined,
+    loc_cot: ttLocCotGui,
+  };
   const { data: ttData, isLoading: ttLoading, isError: ttError, refetch: refetchTt } = useQuery({
-    queryKey: ["tranh-chap-tien-trinh", ttPage, ttKhuVuc, dgLocOf(ttTinh), ttNhomKh, ttPhanLoai, ttMucDo, ttTrangThai, ttHan, ttCuaToi, ttNguoiDangXuLy, ttLoaiDangXuLy, ttIdSearch],
+    queryKey: ["tranh-chap-tien-trinh", ttPage, ttParams, ttSort],
     queryFn: () =>
-      api.get<Paged<TienTrinhRow>>(
-        `/tranh-chap/tien-trinh${buildQuery({
-          page: ttPage,
-          pageSize: 10,
-          khu_vuc: ttKhuVuc,
-          dg_loc: dgLocOf(ttTinh),
-          nhom_kh: ttNhomKh,
-          phan_loai: ttPhanLoai,
-          muc_do: ttMucDo,
-          trang_thai: ttTrangThai,
-          han: ttHan,
-          cua_toi: ttCuaToi ? "1" : "",
-          nguoi_dang_xu_ly: ttNguoiDangXuLy,
-          loai_dang_xu_ly: ttLoaiDangXuLy,
-          id: ttIdSearch || undefined,
-        })}`,
+      api.get<Paged<TienTrinhRow> & { total_chua_loc?: number }>(
+        `/tranh-chap/tien-trinh${buildQuery({ ...ttParams, page: ttPage, sortBy: ttSort.by || undefined, sortDir: ttSort.by ? ttSort.dir : undefined })}`,
       ),
     enabled: view === "tien-trinh",
   });
-
-  function resetTtFilterTo(partial: Partial<{ trangThai: string; han: string }>) {
-    setTtTrangThai(partial.trangThai ?? "");
+  async function layGiaTriTt(cot: string): Promise<GiaTriLoc[]> {
+    const { rows } = await api.get<{ rows: GiaTriLoc[] }>(`/tranh-chap/tien-trinh${buildQuery({ ...ttParams, gia_tri_cot: cot })}`);
+    return rows;
+  }
+  const setTtLocCot = (v: Record<string, LocCot>) => {
+    setTtLocCotRaw(v);
+    setTtPage(1);
+  };
+  /** Bam the so: dat dung trang thai / han cua the (giu cac loc cot khac); "Dang mo" = xoa het loc trang thai / han / nguoi. */
+  function resetTtFilterTo(partial: Partial<{ trangThai: string[]; han: string }>) {
+    const { trang_thai: _bo, ...conLai } = ttLocCot;
+    setTtLocCotRaw(partial.trangThai?.length ? { ...conLai, trang_thai: { in: partial.trangThai } } : conLai);
     setTtHan(partial.han ?? "");
     setTtNguoiDangXuLy("");
     setTtLoaiDangXuLy("");
     setTtPage(1);
   }
+  const ttTrangThaiLoc = [...(ttLocCot.trang_thai?.in ?? [])].sort().join(",");
+  const laTtTrangThai = (ds: string[]) => ttTrangThaiLoc === [...ds].sort().join(",");
 
   const tienTrinhColumns: Column<TienTrinhRow>[] = [
-    { key: "id", header: tr("Tiến trình"), render: (r) => <span className="font-mono text-[var(--ocean-600)] font-semibold">{r.id}</span> },
-    { key: "case_id", header: tr("Ca sự vụ"), render: (r) => <span className="font-mono text-xs text-[var(--ocean-600)]">{r.case_id}</span> },
+    { key: "id", sortKey: "id", filter: "text", header: tr("Tiến trình"), render: (r) => <span className="font-mono text-[var(--ocean-600)] font-semibold">{r.id}</span> },
+    { key: "case_id", sortKey: "case_id", filter: "text", header: tr("Ca sự vụ"), render: (r) => <span className="font-mono text-xs text-[var(--ocean-600)]">{r.case_id}</span> },
     {
       key: "khach_hang",
+      sortKey: "khach_hang",
+      filter: "text",
       header: tr("Khách hàng"),
       render: (r) => (
         <>
@@ -1012,7 +1028,7 @@ export function TranhChapModule({
         </>
       ),
     },
-    { key: "khu_vuc", header: tr("Khu vực"), render: (r) => shortKhuVuc(r.khu_vuc) },
+    { key: "khu_vuc", sortKey: "khu_vuc", filter: "list", filterValueLabel: shortKhuVuc, header: tr("Khu vực"), render: (r) => shortKhuVuc(r.khu_vuc) },
     {
       key: "giam_sat_phu_trach",
       header: tr("Giám sát phụ trách"),
@@ -1031,22 +1047,31 @@ export function TranhChapModule({
         </>
       ),
     },
-    { key: "phan_loai", header: tr("Phân loại"), render: (r) => <Badge tone={phanLoaiTone(r.phan_loai_tranh_chap)}>{dl(r.phan_loai_tranh_chap)}</Badge> },
-    { key: "muc_do", header: tr("Mức độ"), render: (r) => <Badge tone={MUC_DO_TONE[r.muc_do] ?? "gray"}>{MUC_DO_LABELS[r.muc_do] ?? r.muc_do}</Badge> },
+    { key: "phan_loai", sortKey: "phan_loai", filter: "list", filterValueLabel: (v) => dl(v) ?? v, header: tr("Phân loại"), render: (r) => <Badge tone={phanLoaiTone(r.phan_loai_tranh_chap)}>{dl(r.phan_loai_tranh_chap)}</Badge> },
+    { key: "muc_do", sortKey: "muc_do", filter: "list", filterValueLabel: (v) => MUC_DO_LABELS[v] ?? v, header: tr("Mức độ"), render: (r) => <Badge tone={MUC_DO_TONE[r.muc_do] ?? "gray"}>{MUC_DO_LABELS[r.muc_do] ?? r.muc_do}</Badge> },
     {
       key: "trang_thai",
+      sortKey: "trang_thai",
+      filter: "list",
+      filterValueLabel: (v) => TRANG_THAI_LABELS[v] ?? v,
       header: tr("Trạng thái"),
       render: (r) => (r.trang_thai_xu_ly ? <Badge tone={TRANG_THAI_TONE[r.trang_thai_xu_ly] ?? "gray"}>{TRANG_THAI_LABELS[r.trang_thai_xu_ly] ?? r.trang_thai_xu_ly}</Badge> : "—"),
     },
     { key: "luong_doi_tra", header: tr("Luồng đổi trả"), render: (r) => luongDoiTraStatusBadge(r.luong_doi_tra) },
-    { key: "nguoi_xu_ly", header: tr("Người xử lý gần nhất"), render: (r) => (r.nguoi_xu_ly ? formatPersonDisplay(r.nguoi_xu_ly, personDir) : "—") },
+    { key: "nguoi_xu_ly", sortKey: "nguoi_xu_ly", filter: "list", filterValueLabel: (v) => formatPersonDisplay(v, personDir), header: tr("Người xử lý gần nhất"), render: (r) => (r.nguoi_xu_ly ? formatPersonDisplay(r.nguoi_xu_ly, personDir) : "—") },
     {
       key: "ly_do_ton_tranh_chap_gan_nhat",
+      sortKey: "ly_do_ton_tranh_chap_gan_nhat",
+      filter: "list",
+      filterValueLabel: (v) => dl(v) ?? v,
       header: tr("Lý do tồn tranh chấp gần nhất"),
       render: (r) => (r.ly_do_ton_tranh_chap_gan_nhat ? <span className="text-xs">{dl(r.ly_do_ton_tranh_chap_gan_nhat)}</span> : <span className="text-[var(--ink-400)] text-xs italic">—</span>),
     },
     {
       key: "dang_cho_nguoi_xu_ly",
+      sortKey: "dang_cho_nguoi_xu_ly",
+      filter: "list",
+      filterValueLabel: (v) => handlingUsers.find((u) => u.email === v)?.ten ?? formatPersonDisplay(v, personDir),
       header: tr("Đang chờ ai?"),
       render: (r) => {
         if (!r.dang_cho_nguoi_xu_ly) return <span className="text-[var(--ink-400)] text-xs italic">—</span>;
@@ -1056,6 +1081,8 @@ export function TranhChapModule({
     },
     {
       key: "han",
+      sortKey: "han",
+      filter: "date",
       header: tr("Ngày dự kiến xong"),
       render: (r) => {
         if (!r.thoi_gian_du_kien_xong) return <span className="text-[var(--ink-400)] text-xs italic">—</span>;
@@ -1064,7 +1091,7 @@ export function TranhChapModule({
         return <span className={`text-xs font-semibold ${quaHan ? "text-[var(--coral-500)]" : ""}`}>{r.thoi_gian_du_kien_xong}</span>;
       },
     },
-    { key: "so_ngay_ton", header: tr("Số ngày tồn"), render: (r) => <span className="font-mono">{r.so_ngay_ton}</span> },
+    { key: "so_ngay_ton", sortKey: "so_ngay_ton", filter: "number", header: tr("Số ngày tồn"), render: (r) => <span className="font-mono">{r.so_ngay_ton}</span> },
     {
       key: "canh_bao_cap_nhat",
       header: tr("Cảnh báo"),
@@ -1735,64 +1762,8 @@ export function TranhChapModule({
             <KhuVucFilterControl value={ttKhuVuc} onChange={(v) => { setTtKhuVuc(v); setTtPage(1); }} options={khuVucSelectOptions} myAreas={myAreas} />
             <LocPhu dangLoc={!!ttTinh}><MultiSelectFilter label={NHAN_CAP_1[diaGioi.mode]} value={ttTinh} onChange={(v) => { setTtTinh(v); setTtPage(1); }} options={tinhSelectOptions} /></LocPhu>
             <LocPhu dangLoc={!!ttNhomKh}><MultiSelectFilter label={tr("Nhóm KH")} value={ttNhomKh} onChange={(v) => { setTtNhomKh(v); setTtPage(1); }} options={nhomKhSelectOptions} /></LocPhu>
-            <LocPhu dangLoc={!!ttPhanLoai || !!ttMucDo}>
-            <Select
-              value={ttPhanLoai}
-              onChange={(v) => { setTtPhanLoai(v); setTtPage(1); }}
-              options={[{ value: "", label: tr("Tất cả phân loại") }, ...(phanLoaiOptions?.rows.map((r) => ({ value: r.ten_phan_loai, label: dl(r.ten_phan_loai) })) ?? [])]}
-            />
-            <Select
-              value={ttMucDo}
-              onChange={(v) => { setTtMucDo(v); setTtPage(1); }}
-              options={[{ value: "", label: tr("Tất cả mức độ") }, ...MUC_DO_OPTIONS]}
-            />
-            </LocPhu>
-            <Select
-              value={ttTrangThai}
-              onChange={(v) => { setTtTrangThai(v); setTtPage(1); }}
-              options={[
-                { value: "", label: tr("Đang mở (mặc định)") },
-                { value: KSNB_WATCH_STATUSES.join(","), label: tr("🔎 Cần GQKN theo dõi (Chuyển CSKH / CSKH đang xử lý)") },
-                ...TRANG_THAI_LOG_OPTIONS,
-                { value: Object.keys(TRANG_THAI_LABELS).join(","), label: tr("Tất cả (gồm đã đóng)") },
-              ]}
-            />
             <LocPhu dangLoc={!!ttHan}>
-            <Select value={ttHan} onChange={(v) => { setTtHan(v); setTtPage(1); }} options={HAN_OPTIONS} />
-            </LocPhu>
-            <LocPhu dangLoc={!!ttNguoiDangXuLy}>
-            <Select
-              value={ttNguoiDangXuLy}
-              onChange={(v) => {
-                setTtNguoiDangXuLy(v);
-                setTtPage(1);
-                if (!v) setTtLoaiDangXuLy("");
-              }}
-              options={(() => {
-                const opts = [
-                  { value: "", label: tr("Tất cả người đang xử lý") },
-                  ...filterUsers.map((u) => ({ value: u.email, label: `${u.ten} (${u.vai_tro})` })),
-                ];
-                if (ttNguoiDangXuLy && !filterUsers.some((u) => u.email === ttNguoiDangXuLy)) {
-                  const matched = handlingUsers.find((u) => u.email === ttNguoiDangXuLy);
-                  if (matched) {
-                    opts.push({ value: matched.email, label: `${matched.ten} (${matched.vai_tro})` });
-                  }
-                }
-                return opts;
-              })()}
-            />
-            {ttNguoiDangXuLy && (
-              <Select
-                value={ttLoaiDangXuLy}
-                onChange={(v) => { setTtLoaiDangXuLy(v); setTtPage(1); }}
-                options={[
-                  { value: "", label: tr("Tất cả (Chưa xong + Được nhắc)") },
-                  { value: "chua-xong", label: tr("Xử lý chưa xong") },
-                  { value: "duoc-nhac-ten", label: tr("Được nhắc tên xử lý") },
-                ]}
-              />
-            )}
+              <MultiSelectFilter label={tr("Hạn xử lý")} nhanTatCa={tr("Tất cả hạn xử lý")} value={ttHan} onChange={(v) => { setTtHan(v); setTtPage(1); }} options={HAN_OPTIONS.filter((o) => o.value)} />
             </LocPhu>
             <Btn
               variant={ttCuaToi ? "primary" : "ghost"}
@@ -1815,46 +1786,74 @@ export function TranhChapModule({
           {/* CHOT 2026-08-06: them "active" (dong bo voi tab "Cho xu ly" o tren) - truoc bam vao 1 the
               o day khong co phan hoi thi giac nao cho biet dang loc theo tieu chi nao. */}
           <div className="flex flex-wrap gap-2 mb-3">
-            <StatCard size="sm" label={tr("Đang mở")} value={ttStats?.dangMo ?? 0} tone="ocean" active={ttTrangThai === "" && ttHan === ""} onClick={() => resetTtFilterTo({})} />
+            <StatCard size="sm" label={tr("Đang mở")} value={ttStats?.dangMo ?? 0} tone="ocean" active={!ttTrangThaiLoc && !ttHan && !ttNguoiDangXuLy} onClick={() => resetTtFilterTo({})} />
             <StatCard
               size="sm"
               label={tr("Giám sát chưa xử lý")}
               value={ttStats?.giamSatChuaXuLy ?? 0}
               tone="gray"
-              active={ttTrangThai === "Giam sat chua xu ly"}
-              onClick={() => resetTtFilterTo({ trangThai: "Giam sat chua xu ly" })}
+              active={laTtTrangThai(["Giam sat chua xu ly"]) && !ttHan}
+              onClick={() => resetTtFilterTo({ trangThai: ["Giam sat chua xu ly"] })}
             />
             <StatCard
               size="sm"
               label={tr("🔎 Cần GQKN theo dõi")}
               value={(ttStats?.giamSatChuyenCskh ?? 0) + (ttStats?.cskhDangXuLy ?? 0)}
               tone="teal"
-              active={ttTrangThai === KSNB_WATCH_STATUSES.join(",")}
-              onClick={() => resetTtFilterTo({ trangThai: KSNB_WATCH_STATUSES.join(",") })}
+              active={laTtTrangThai([...KSNB_WATCH_STATUSES]) && !ttHan}
+              onClick={() => resetTtFilterTo({ trangThai: [...KSNB_WATCH_STATUSES] })}
             />
             <StatCard
               size="sm"
               label={tr("Sắp đến hạn (≤1 ngày)")}
               value={ttStats?.sapDenHan ?? 0}
               tone="amber"
-              active={ttHan === "sap-den-han"}
+              active={ttHan === "sap-den-han" && !ttTrangThaiLoc}
               onClick={() => resetTtFilterTo({ han: "sap-den-han" })}
             />
-            <StatCard size="sm" label={tr("Quá hạn chưa đóng")} value={ttStats?.quaHan ?? 0} tone="coral" active={ttHan === "qua-han"} onClick={() => resetTtFilterTo({ han: "qua-han" })} />
-            {/* CHOT 2026-08-22: "Qua han cap nhat" - ca dang MO nhung >=3 ngay chua co log moi (khac
-                "Qua han chua dong" la han thoi_gian_du_kien_xong tu chon). Khong co onClick/active vi
-                KHONG co bo loc server-side tuong ung (chi so lieu tong tu /tien-trinh/stats - xem cot
-                canh bao rieng tung dong trong bang ben duoi de xem chi tiet ca nao). */}
+            <StatCard size="sm" label={tr("Quá hạn chưa đóng")} value={ttStats?.quaHan ?? 0} tone="coral" active={ttHan === "qua-han" && !ttTrangThaiLoc} onClick={() => resetTtFilterTo({ han: "qua-han" })} />
+            {/* CHOT 2026-08-22: "Qua han cap nhat" - ca dang MO nhung >=3 ngay chua co log moi (khac "Qua han chua dong" la han
+                thoi_gian_du_kien_xong tu chon) - loc server han=qua-han-cap-nhat. */}
             <StatCard
               size="sm"
               label={tr("⚠ Quá hạn cập nhật (≥3 ngày)")}
               value={ttStats?.quaHanCapNhat ?? 0}
               tone="coral"
-              active={ttHan === "qua-han-cap-nhat"}
+              active={ttHan === "qua-han-cap-nhat" && !ttTrangThaiLoc}
               onClick={() => resetTtFilterTo({ han: "qua-han-cap-nhat" })}
             />
           </div>
 
+          <TtDangLoc
+            chips={[
+              ...(ttHan
+                ? [{ key: "han", nhan: `${tr("Hạn xử lý")}: ${ttHan.split("|").map((h) => HAN_OPTIONS.find((o) => o.value === h)?.label ?? h).join(", ")}`, xoa: () => { setTtHan(""); setTtPage(1); } }]
+                : []),
+              ...(ttNguoiDangXuLy
+                ? [{ key: "nguoi", nhan: `${tr("Người đang xử lý")}: ${handlingUsers.find((u) => u.email === ttNguoiDangXuLy)?.ten ?? ttNguoiDangXuLy}`, xoa: () => { setTtNguoiDangXuLy(""); setTtLoaiDangXuLy(""); setTtPage(1); } }]
+                : []),
+              ...(ttCuaToi ? [{ key: "cua-toi", nhan: tr("Của tôi"), xoa: () => { setTtCuaToi(false); setTtPage(1); } }] : []),
+              ...(ttTinh ? [{ key: "tinh", nhan: `${NHAN_CAP_1[diaGioi.mode]}: ${ttTinh.split("|").length}`, xoa: () => { setTtTinh(""); setTtPage(1); } }] : []),
+              ...(ttNhomKh ? [{ key: "nhom-kh", nhan: `${tr("Nhóm KH")}: ${ttNhomKh.split("|").length}`, xoa: () => { setTtNhomKh(""); setTtPage(1); } }] : []),
+              ...(ttKhuVuc ? [{ key: "kv", nhan: `${tr("Khu vực")}: ${ttKhuVuc.split("|").map(shortKhuVuc).join(", ")}`, xoa: () => { setTtKhuVuc(""); setTtPage(1); } }] : []),
+              ...(ttIdSearch ? [{ key: "id", nhan: `ID: ${ttIdSearch}`, xoa: () => { setTtIdSearch(""); setTtPage(1); } }] : []),
+            ]}
+            coLocCot={Object.values(ttLocCot).some(locCotDangBat)}
+            soDong={ttData?.total}
+            tongMo={ttStats?.dangMo}
+            xoaHet={() => {
+              setTtLocCotRaw({});
+              setTtHan("");
+              setTtNguoiDangXuLy("");
+              setTtLoaiDangXuLy("");
+              setTtCuaToi(false);
+              setTtTinh("");
+              setTtNhomKh("");
+              setTtKhuVuc("");
+              setTtIdSearch("");
+              setTtPage(1);
+            }}
+          />
           <PaginatedTable
             columns={tienTrinhColumns}
             rows={ttData?.rows ?? []}
@@ -1865,6 +1864,16 @@ export function TranhChapModule({
             pageSize={10}
             total={ttData?.total ?? 0}
             onPageChange={setTtPage}
+            sortBy={ttSort.by}
+            sortDir={ttSort.dir}
+            onSortChange={(by, dir) => {
+              setTtSort({ by, dir });
+              setTtPage(1);
+            }}
+            colFilters={ttLocCot}
+            onColFiltersChange={setTtLocCot}
+            loadFilterValues={layGiaTriTt}
+            totalUnfiltered={ttData?.total_chua_loc}
             onRowClick={(r) => openCase(r.case_id, "tranh-chap")}
             rowKey={(r) => r.id}
             rowClassName={(r) => vipRowClassName(r.nhom_kh)}
@@ -1885,6 +1894,35 @@ export function TranhChapModule({
           isPending={tiepNhan.isPending}
         />
       )}
+    </div>
+  );
+}
+
+/** v1.757: dong "Đang lọc" cua tab Tien trinh - moi bo loc dang bat 1 chip co ×, kem so dong / tong dang mo + "Xoá tất cả lọc".
+ * Truoc day loc trang thai luu tren may lam bang 0 dong trong khi the ghi "Đang mở 23" ma khong co dau hieu gi. */
+function TtDangLoc({ chips, coLocCot, soDong, tongMo, xoaHet }: { chips: { key: string; nhan: string; xoa: () => void }[]; coLocCot: boolean; soDong?: number; tongMo?: number; xoaHet: () => void }) {
+  // Loc tren tieu de cot: bang dung chung (PaginatedTable) da tu hien chip rieng -> o day chi chip loc NGOAI cot + so dong + Xoa het.
+  if (!chips.length && !coLocCot) return null;
+  return (
+    <div className="flex items-center gap-1.5 flex-wrap mb-2 text-xs">
+      <span className="font-semibold text-[var(--ink-500)]">{tr("Đang lọc:")}</span>
+      {!chips.length && <span className="text-[var(--ink-500)]">{tr("theo cột")}</span>}
+      {chips.map((c) => (
+        <span key={c.key} className="inline-flex items-center gap-1 rounded-full bg-[var(--ocean-100)] text-[var(--ocean-700)] pl-2.5 pr-1 py-0.5 font-medium">
+          {c.nhan}
+          <button type="button" className="w-4 h-4 rounded-full grid place-items-center hover:bg-[var(--ocean-500)] hover:text-white" title={tr("Bỏ lọc này")} onClick={c.xoa}>
+            ×
+          </button>
+        </span>
+      ))}
+      {soDong != null && (
+        <span className="text-[var(--ink-500)]">
+          {tongMo != null ? tr("· {0} dòng khớp (đang mở: {1})", soDong, tongMo) : tr("· {0} dòng khớp", soDong)}
+        </span>
+      )}
+      <button type="button" className="ml-1 font-semibold text-[var(--ocean-600)] hover:underline" onClick={xoaHet}>
+        {tr("Xoá tất cả lọc")}
+      </button>
     </div>
   );
 }

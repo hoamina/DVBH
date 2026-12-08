@@ -16,6 +16,7 @@ import { csvTemplateResponse } from "../lib/csvTemplate";
 import { caMoiLive, fetchLuongDoiTraList, type LuongDoiTraRow } from "../lib/mailTimeline";
 import { fetchLuongDoiTraListCached } from "../lib/luongDoiTraTon";
 import { ktvHienThiSql } from "../lib/ktvHienThi";
+import { boDau, locCotClause, parseLocCot, type Kieu } from "../lib/locCot";
 import {
   ALL_TRANG_THAI_LOG,
   GIAM_SAT_STATUSES,
@@ -953,6 +954,26 @@ tranhChap.post("/:caseId/tiep-nhan", async (c) => {
 // trang_thai) AN 2 trang thai dong - nguoi dung phai chu dong bat "trang_thai" chua 2 gia tri do
 // moi thay lai (tranh rac man hinh chinh voi tien trinh da xong). "han=qua-han|sap-den-han" loc
 // theo thoi_gian_du_kien_xong cua LOG MOI NHAT so voi AGE_ANCHOR (0h sang VN hom nay).
+/** v1.757 (chu he thong 2026-12-08 "xu ly lai man hinh nay" - tab Tien trinh): cot loc / sap xep kieu Excel tren tieu de
+ * (alias tt = tranh_chap_tien_trinh, c = case, ll = log moi nhat). Gui qua loc_cot (lib/locCot.ts locCotClause), gia_tri_cot, sortBy. */
+const COT_TT: Record<string, { expr: string; kieu: Kieu }> = {
+  id: { expr: "tt.id", kieu: "text" },
+  case_id: { expr: "c.id", kieu: "text" },
+  khach_hang: { expr: "c.khach_hang", kieu: "text" },
+  khu_vuc: { expr: "c.khu_vuc", kieu: "list" },
+  phan_loai: { expr: "tt.phan_loai_tranh_chap", kieu: "list" },
+  muc_do: { expr: "tt.muc_do", kieu: "list" },
+  trang_thai: { expr: "ll.trang_thai_xu_ly", kieu: "list" },
+  nguoi_xu_ly: { expr: "ll.nguoi_xu_ly", kieu: "list" },
+  ly_do_ton_tranh_chap_gan_nhat: { expr: "c.ly_do_ton_tranh_chap_gan_nhat", kieu: "list" },
+  dang_cho_nguoi_xu_ly: { expr: "ll.dang_cho_nguoi_xu_ly", kieu: "list" },
+  han: { expr: "ll.thoi_gian_du_kien_xong", kieu: "date" },
+  so_ngay_ton: { expr: TUOI_TIEN_TRINH_EXPR, kieu: "number" },
+  ngay_tao: { expr: "tt.ngay_tao", kieu: "date" },
+};
+/** "a|b" hoac "a,b" -> mang (giu tuong thich link / bo loc da luu 1 gia tri cu). */
+const nhieuGiaTri = (v: string | undefined) => (v ?? "").split(/[|,]/).map((s) => s.trim()).filter(Boolean);
+
 tranhChap.get("/tien-trinh", async (c) => {
   // "case_id" - nhanh rieng cho tab "Tranh chap, khieu nai" trong CaseDetail.tsx (nguoi dung duy
   // nhat truyen case_id, xem frontend/src/modules/CaseDetail.tsx). CHOT 2026-08-20 (rao soat lag):
@@ -1039,16 +1060,25 @@ tranhChap.get("/tien-trinh", async (c) => {
 
   const binds: unknown[] = [...scopeClause.binds, ...khuVucClause.binds, ...tinhClause.binds, ...nhomKhClause.binds];
   let whereSql = `1=1${scopeClause.sql}${khuVucClause.sql}${tinhClause.sql}${nhomKhClause.sql}`;
-  if (phanLoai) {
-    whereSql += " AND tt.phan_loai_tranh_chap = ?";
-    binds.push(phanLoai);
+  // v1.757: phan_loai / muc_do / han chon nhieu ("|"), 1 gia tri cu van chay. Ten phan loai co the co dau phay -> chi tach theo "|".
+  const dsPhanLoai = (phanLoai ?? "").split("|").map((s) => s.trim()).filter(Boolean);
+  if (dsPhanLoai.length) {
+    whereSql += ` AND tt.phan_loai_tranh_chap IN (${dsPhanLoai.map(() => "?").join(", ")})`;
+    binds.push(...dsPhanLoai);
   }
-  if (mucDo) {
-    whereSql += " AND tt.muc_do = ?";
-    binds.push(mucDo);
+  const dsMucDo = nhieuGiaTri(mucDo);
+  if (dsMucDo.length) {
+    whereSql += ` AND tt.muc_do IN (${dsMucDo.map(() => "?").join(", ")})`;
+    binds.push(...dsMucDo);
   }
   const dongList = TRANH_CHAP_TRANG_THAI_DONG as readonly string[];
-  if (trangThaiParam) {
+  const locCot = parseLocCot(c.req.query("loc_cot"));
+  const giaTriCot = c.req.query("gia_tri_cot") ?? "";
+  // Loc trang thai tren tieu de (hoac dang lay gia tri cot trang thai) -> bo mac dinh "chi dang mo" de chon duoc ca trang thai da dong.
+  const locTrangThaiCot = (Array.isArray(locCot.trang_thai?.in) && locCot.trang_thai.in.length > 0) || giaTriCot === "trang_thai";
+  if (locTrangThaiCot) {
+    // khong them dieu kien trang thai mac dinh
+  } else if (trangThaiParam) {
     const list = trangThaiParam
       .split(",")
       .map((s) => s.trim())
@@ -1061,17 +1091,17 @@ tranhChap.get("/tien-trinh", async (c) => {
     whereSql += ` AND ll.trang_thai_xu_ly NOT IN (${dongList.map(() => "?").join(", ")})`;
     binds.push(...dongList);
   }
-  if (han === "qua-han") {
-    whereSql += ` AND ll.thoi_gian_du_kien_xong IS NOT NULL AND ll.thoi_gian_du_kien_xong < ${AGE_ANCHOR} AND ll.trang_thai_xu_ly NOT IN (${dongList.map(() => "?").join(", ")})`;
-    binds.push(...dongList);
-  } else if (han === "sap-den-han") {
-    whereSql += ` AND ll.thoi_gian_du_kien_xong IS NOT NULL AND ll.thoi_gian_du_kien_xong >= ${AGE_ANCHOR} AND ll.thoi_gian_du_kien_xong < date(${AGE_ANCHOR}, '+2 day') AND ll.trang_thai_xu_ly NOT IN (${dongList.map(() => "?").join(", ")})`;
-    binds.push(...dongList);
-  } else if (han === "qua-han-cap-nhat") {
-    // "Qua han cap nhat" (CHOT 2026-08-22) - dua vao ll.created_at cua LOG MOI NHAT, cot audit RAW
-    // UTC (KHAC ll.thoi_gian_du_kien_xong la cot nghiep vu VN-local) - so sanh voi datetime('now')
-    // THUAN UTC, khop dung logic voi bucket qua_han_cap_nhat trong computeTienTrinhStats() o tren.
-    whereSql += ` AND ll.trang_thai_xu_ly NOT IN (${dongList.map(() => "?").join(", ")}) AND CAST((julianday(datetime('now')) - julianday(ll.created_at)) AS INTEGER) >= 3`;
+  // Han (v1.757 chon nhieu = HOAC giua cac muc). "Qua han cap nhat" (CHOT 2026-08-22) dua vao ll.created_at cua LOG MOI NHAT - cot audit
+  // RAW UTC (KHAC ll.thoi_gian_du_kien_xong la cot nghiep vu VN-local) - so voi datetime('now') THUAN UTC, khop bucket qua_han_cap_nhat
+  // trong computeTienTrinhStats().
+  const dkHan: Record<string, string> = {
+    "qua-han": `(ll.thoi_gian_du_kien_xong IS NOT NULL AND ll.thoi_gian_du_kien_xong < ${AGE_ANCHOR})`,
+    "sap-den-han": `(ll.thoi_gian_du_kien_xong IS NOT NULL AND ll.thoi_gian_du_kien_xong >= ${AGE_ANCHOR} AND ll.thoi_gian_du_kien_xong < date(${AGE_ANCHOR}, '+2 day'))`,
+    "qua-han-cap-nhat": "(CAST((julianday(datetime('now')) - julianday(ll.created_at)) AS INTEGER) >= 3)",
+  };
+  const dsHan = nhieuGiaTri(han).filter((h) => dkHan[h]);
+  if (dsHan.length) {
+    whereSql += ` AND ll.trang_thai_xu_ly NOT IN (${dongList.map(() => "?").join(", ")}) AND (${dsHan.map((h) => dkHan[h]).join(" OR ")})`;
     binds.push(...dongList);
   }
   if (nguoiDangXuLy) {
@@ -1112,17 +1142,52 @@ tranhChap.get("/tien-trinh", async (c) => {
     LEFT JOIN tranh_chap_log ll ON ll.id = (SELECT id FROM tranh_chap_log WHERE tien_trinh_id = tt.id ORDER BY id DESC LIMIT 1)
     WHERE ${whereSql}`;
 
-  const countRow = await c.env.DB.prepare(`SELECT COUNT(*) as total ${baseFrom}`)
+  const baseFromGoc = baseFrom;
+  const bindsGoc = [...binds];
+
+  // v1.757: loc cot kieu Excel. "Chua tu khoa" khong dau: doc (case id, gia tri) roi so trong Worker -> tap id (giong QL NSKX).
+  const qIds: Record<string, string[]> = {};
+  const cotQ = Object.entries(locCot).filter(([k, f]) => COT_TT[k] && k !== giaTriCot && typeof f?.q === "string" && f.q.trim() !== "");
+  if (cotQ.length) {
+    const w0 = locCotClause(locCot, giaTriCot || undefined, undefined, undefined, COT_TT);
+    for (const [k, f] of cotQ) {
+      const tuKhoa = boDau(String(f.q).trim());
+      const { results: rq } = await c.env.DB.prepare(`SELECT CAST(c.id AS TEXT) AS id, CAST(${COT_TT[k].expr} AS TEXT) AS v ${baseFromGoc}${w0.sql}`)
+        .bind(...bindsGoc, ...w0.binds)
+        .all<{ id: string; v: string | null }>();
+      qIds[k] = rq.filter((r) => boDau(r.v ?? "").includes(tuKhoa)).map((r) => r.id);
+    }
+  }
+  const loc = locCotClause(locCot, giaTriCot || undefined, undefined, qIds, COT_TT);
+  const coLoc = loc.sql !== "";
+  if (giaTriCot) {
+    const def = COT_TT[giaTriCot];
+    if (!def) return c.json({ error: "INVALID_COT" }, 400);
+    const { results: gv } = await c.env.DB.prepare(`SELECT CAST(${def.expr} AS TEXT) AS v, COUNT(*) AS n ${baseFromGoc}${loc.sql} GROUP BY 1 ORDER BY n DESC LIMIT 3000`)
+      .bind(...bindsGoc, ...loc.binds)
+      .all<{ v: string | null; n: number }>();
+    return c.json({ cot: giaTriCot, rows: gv });
+  }
+  const baseFromLoc = `${baseFromGoc}${loc.sql}`;
+  binds.push(...loc.binds);
+  const sortDef = COT_TT[c.req.query("sortBy") ?? ""];
+  const sortDir = c.req.query("sortDir") === "asc" ? "ASC" : "DESC";
+
+  const countRow = await c.env.DB.prepare(`SELECT COUNT(*) as total ${baseFromLoc}`)
     .bind(...binds)
     .first<{ total: number }>();
+  const totalChuaLoc = coLoc
+    ? ((await c.env.DB.prepare(`SELECT COUNT(*) as total ${baseFromGoc}`).bind(...bindsGoc).first<{ total: number }>())?.total ?? 0)
+    : undefined;
   const { results } = await c.env.DB.prepare(
     `SELECT tt.id, tt.case_id, tt.phan_loai_tranh_chap, tt.muc_do, tt.ngay_tao,
        c.khach_hang, c.khu_vuc, c.nhom_kh, c.ly_do_ton_tranh_chap_gan_nhat,
        ll.trang_thai_xu_ly, ll.nguoi_xu_ly, ll.ngay_xu_ly, ll.thoi_gian_du_kien_xong, ll.ghi_chu as log_ghi_chu, ll.dang_cho_nguoi_xu_ly,
        ll.created_at as log_created_at,
        ${TUOI_TIEN_TRINH_EXPR} as so_ngay_ton
-     ${baseFrom}
+     ${baseFromLoc}
      ORDER BY
+       ${sortDef ? `${sortDef.expr} ${sortDir}, tt.id DESC,` : ""}
        CASE WHEN c.nhom_kh LIKE '%VIP%' THEN 0 ELSE 1 END,
        CASE WHEN ll.thoi_gian_du_kien_xong IS NOT NULL AND ll.thoi_gian_du_kien_xong < ${AGE_ANCHOR} THEN 0 ELSE 1 END,
        CASE WHEN ll.thoi_gian_du_kien_xong IS NULL THEN 1 ELSE 0 END,
@@ -1175,7 +1240,7 @@ tranhChap.get("/tien-trinh", async (c) => {
   }
   const rowsWithLuong = rows.map((r) => ({ ...r, luong_doi_tra: luongByCase.get(String((r as unknown as { case_id: string }).case_id).toUpperCase()) ?? null }));
 
-  return c.json({ rows: rowsWithLuong, page, pageSize, total: countRow?.total ?? 0, luongLoi });
+  return c.json({ rows: rowsWithLuong, page, pageSize, total: countRow?.total ?? 0, total_chua_loc: totalChuaLoc, luongLoi });
 });
 
 /** Tach tu tranhChap.get("/tien-trinh/stats") - so lieu StatCard cua tab quan ly tien trinh.

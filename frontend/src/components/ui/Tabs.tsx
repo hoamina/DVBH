@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { KHUNG_MOI } from "../../lib/giaoDienKhung";
+import { useMayTinh } from "../../gd/ThanhTren";
 export interface TabItem {
   key: string;
   label: string;
@@ -56,6 +57,44 @@ function HangTabTren({ tabs, active, onChange }: { tabs: TabItem[]; active: stri
 }
 
 /** extra (2026-11-13): noi dung phu nam CUNG HANG ben phai thanh tab (vd "Xem thêm N tab trống") - khong ton 1 hang rieng. */
+/** O #side-con cuoi cot 2 (layout/KhungMoi.tsx) - chi khi khung moi, may tinh, cot 2 dang mo (theo doi class c2off). Dung chung MucCon.tsx. */
+export function useOSideCon(bat: boolean): HTMLElement | null {
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!bat) {
+      setEl(null);
+      return;
+    }
+    const app = document.querySelector<HTMLElement>("#gd-goc > .app");
+    const capNhat = () => setEl(app && !app.classList.contains("c2off") ? document.getElementById("side-con") : null);
+    capNhat();
+    if (!app) return;
+    const mo = new MutationObserver(capNhat);
+    mo.observe(app, { attributes: true, attributeFilter: ["class"] });
+    return () => mo.disconnect();
+  }, [bat]);
+  return el;
+}
+
+/** Menu nhanh (v1.757, chu he thong 2026-12-08 "thêm danh sách menu nhánh ở bên dưới" - anh cot 2 Quan ly ton chi co 1 dong): cac tab cua man
+ * hien them thanh muc con thut vao duoi module o cot 2; tab tren thanh tren van giu. */
+function MenuNhanh({ tabs, active, onChange }: { tabs: TabItem[]; active: string; onChange: (key: string) => void }) {
+  const mayTinh = useMayTinh();
+  const o = useOSideCon(KHUNG_MOI && mayTinh);
+  if (!o) return null;
+  return createPortal(
+    <div className="menu-nhanh" role="tablist">
+      {tabs.map((t) => (
+        <button key={t.key} type="button" role="tab" aria-selected={t.key === active} className={`it con${t.key === active ? " on" : ""}`} onClick={() => onChange(t.key)}>
+          <span className="l" title={t.label}>{t.label}</span>
+          {!!t.count && <span className="n">{t.count}</span>}
+        </button>
+      ))}
+    </div>,
+    o,
+  );
+}
+
 /** GĐ3 (khung mới): ô #tabs-tren trên thanh trên (layout/KhungMoi.tsx) - tìm sau khi gắn DOM (lần vẽ đầu chưa có) */
 function useOTabTren(bat: boolean): HTMLElement | null {
   const [el, setEl] = useState<HTMLElement | null>(null);
@@ -69,12 +108,13 @@ function useOTabTren(bat: boolean): HTMLElement | null {
  * lenTren (GĐ3 chuyển giao diện, 04/12/2026): tab CHÍNH của màn - ở khung Apple mới đưa lên thanh trên dạng tab chữ (kit: tab chọn chữ xanh +
  * gạch dưới, số đếm = viên đỏ). Bản cũ / không có ô trên thanh trên -> vẽ như cũ. extra vẫn vẽ tại chỗ (ngay dưới).
  */
-export function Tabs({ tabs, active, onChange, extra, lenTren }: { tabs: TabItem[]; active: string; onChange: (key: string) => void; extra?: ReactNode; lenTren?: boolean }) {
+export function Tabs({ tabs, active, onChange, extra, lenTren, menuNhanh }: { tabs: TabItem[]; active: string; onChange: (key: string) => void; extra?: ReactNode; lenTren?: boolean; menuNhanh?: boolean }) {
   const oTren = useOTabTren(KHUNG_MOI && !!lenTren);
   if (oTren)
     return (
       <>
         {createPortal(<HangTabTren tabs={tabs} active={active} onChange={onChange} />, oTren)}
+        {menuNhanh && <MenuNhanh tabs={tabs} active={active} onChange={onChange} />}
         {extra && <div className="flex justify-end mb-2">{extra}</div>}
       </>
     );
