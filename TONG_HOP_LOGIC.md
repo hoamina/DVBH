@@ -144,6 +144,8 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   không loại trừ (theo công tắc SLA). Kết hợp ô chọn SVIP = đúng sheet "Tỷ lệ SVIP". Các cột giờ là số thuần (không bấm xem danh sách).
   2 cột cuối (v1.755): "Đóng ≥96h" = số ca có số giờ xử lý ≥ 96 (cùng điều kiện đếm + công tắc SLA cũ/mới như các mốc giờ) và
   "Tỷ lệ đóng ≥96h" = Đóng ≥96h / tổng 6 mốc (cùng mẫu số Tỷ lệ trong 6h).
+- QL NSKX › Danh sách (v1.756): cột gửi bảo hành theo ca dùng chung Quản lý tồn (`components/cotGuiBh.tsx`, số thô `lib/guiBhCa.ts layGuiBhTheoCa`
+  từ bảng `gui_bh_ca` app Gửi bảo hành đẩy 15 phút/lần); "Số LK thực tế đã gửi BH" = mọi trạng thái trừ đơn huỷ / từ chối.
 - Chi tiết ca, tab PO: PO theo ID CRM / mã LK thiếu + PO có "ID đặt hàng" trùng mã đặt hàng của ca (đơn LK, mã xuất hàng trong giải trình,
   ID Lada). PO liên quan trực tiếp (ID CRM = ID ca hoặc trùng ID đặt hàng) xếp trên cùng kèm lý do; còn lại là PO cùng mã LK thiếu.
 - Hồ sơ linh kiện, cột "PO cho ca này" / ô "Ca thiếu đã có PO riêng" (v1.648): tách mọi mã trong "ID CRM" + "ID đặt hàng" của PO (ô có thể ghi

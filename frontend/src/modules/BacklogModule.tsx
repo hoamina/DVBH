@@ -23,6 +23,7 @@ import { StatCard } from "../components/ui/StatCard";
 import { HeroStat } from "../components/ui/HeroStat";
 import { Pill } from "../components/ui/Pill";
 import { PaginatedTable, type Column } from "../components/ui/PaginatedTable";
+import { cotGuiBh } from "../components/cotGuiBh";
 import { useDaDongChunked } from "../hooks/useDaDongChunked";
 import { useBacklogAgeReport } from "../hooks/useBacklogAgeReport";
 import { api, buildQuery } from "../api/client";
@@ -2309,74 +2310,8 @@ export function BacklogModule({
     dateCol("last_ngay_giai_trinh", CASE_FIELD_LABELS.last_ngay_giai_trinh),
     textCol("last_noi_dung_giai_trinh", CASE_FIELD_LABELS.last_noi_dung_giai_trinh, "text"),
     // 2026-11-18 (chu he thong): han BH + gui bao hanh theo ca. Loc / sap xep tren server (locCot.ts COT_LOC), hien thi tinh tai may.
-    {
-      key: "han_bh",
-      header: tr("Hạn bảo hành"),
-      sortKey: "han_bh",
-      filter: "list",
-      filterValueLabel: (v) => (v === GIA_TRI_TRONG ? tr("(Trống)") : nhanHanBh(v)),
-      render: (c) => {
-        const { ma, han } = hanBhCa(c);
-        const mau = ma === "het" ? "text-[var(--coral-500)] font-semibold" : ma === "con" ? "text-[var(--ocean-600)]" : "text-[var(--ink-400)]";
-        return (
-          <span className={`text-xs whitespace-nowrap ${mau}`} title={[han ? tr("Hạn: {0}", ngayVn(han)) : "", c.han_bh_tay != null ? tr("Đã sửa tay") : ""].filter(Boolean).join(" · ")}>
-            {nhanHanBh(ma)}
-          </span>
-        );
-      },
-    },
-    {
-      key: "so_lk_odoo_bh",
-      header: tr("Số LK Odoo báo gửi BH"),
-      sortKey: "so_lk_odoo_bh",
-      filter: "number",
-      render: (c) => <span className="text-xs tabular-nums">{c.so_lk_odoo_bh ?? "—"}</span>,
-    },
-    {
-      key: "gui_bh_so_lk",
-      header: tr("Số LK thực tế đã gửi BH"),
-      sortKey: "gui_bh_so_lk",
-      filter: "number",
-      render: (c) => <span className="text-xs tabular-nums" title={c.gui_bh_cap_nhat ? tr("Cập nhật: {0}", fmtDateTime(c.gui_bh_cap_nhat)) : undefined}>{c.gui_bh_so_lk ?? "—"}</span>,
-    },
-    {
-      key: "gui_bh_trang_thai",
-      header: tr("Trạng thái đổi trả BH"),
-      sortKey: "gui_bh_trang_thai",
-      filter: "list",
-      filterValueLabel: (v) => (v === GIA_TRI_TRONG ? tr("(Trống)") : nhanGiaiDoanBh(v)),
-      render: (c) =>
-        c.gui_bh_trang_thai ? (
-          <span className={`text-xs ${c.gui_bh_hoan_tat === 1 ? "text-[var(--ocean-600)]" : "font-semibold"}`}>{nhanGiaiDoanBh(c.gui_bh_trang_thai)}</span>
-        ) : (
-          <span className="text-[var(--ink-400)] text-xs">—</span>
-        ),
-    },
-    {
-      key: "gui_bh_dien_giai",
-      header: tr("Diễn giải đổi trả BH"),
-      render: (c) => <span className="text-xs">{dienGiaiGuiBh(c) || "—"}</span>,
-    },
-    {
-      key: "gui_bh_ton_ngay",
-      header: tr("Tốc độ tồn đổi trả (ngày)"),
-      sortKey: "gui_bh_ton_ngay",
-      filter: "number",
-      render: (c) => {
-        const n = tonDoiTraNgay(c);
-        if (n == null) return <span className="text-[var(--ink-400)] text-xs">—</span>;
-        const xong = c.gui_bh_hoan_tat === 1;
-        return (
-          <span
-            className={`text-xs tabular-nums ${xong ? "text-[var(--ink-500)]" : n >= 7 ? "text-[var(--coral-500)] font-semibold" : ""}`}
-            title={xong ? tr("Đã xong hết: thời gian xử lý lâu nhất trong các đơn") : c.gui_bh_ngay_gui_cuoi ? tr("Gửi xe lần cuối: {0}", fmtDateTime(c.gui_bh_ngay_gui_cuoi)) : undefined}
-          >
-            {n}
-            {xong ? " ✓" : ""}
-          </span>
-        );
-      },
-    },
+    // 2026-12-08: tach ra components/cotGuiBh.tsx (QL NSKX dung chung).
+    ...cotGuiBh<CaseRow>(),
     {
       key: "khoang_ton",
       header: tr("Khoảng tồn"),

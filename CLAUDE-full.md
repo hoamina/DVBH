@@ -1106,3 +1106,8 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - **QL NSKX › Báo cáo — cột "Đóng ≥96h" + tỷ lệ (v1.755, 2026-12-08)**: `routes/qlNskx.ts` thêm `["gio_tu96", 96, 8760]` vào `MOC_GIO` (sinh `gio_tu96` +
   `gio_tu96_moi`; không phải mốc loại trừ nhau, chỉ thêm 1 cột đếm); `QlNskxModule.tsx` 2 cột cuối `gio_tu96`, `ty_96h` = gio_tu96 / gio_co, có trong Xuất
   Excel. Nguyên văn: "thêm cột cuối cùng: số ca đóng >= 96h + tỷ lệ đóng >= 96h".
+
+- **QL NSKX › Danh sách — cột gửi bảo hành (v1.756, 2026-12-08)**: 6 cột của Quản lý tồn tách ra `frontend/src/components/cotGuiBh.tsx`
+  (`cotGuiBh<T>()`, `xuatGuiBh`, `NHAN_XUAT_GUI_BH`) — BacklogModule + QlNskxModule cùng gọi. Backend `routes/qlNskx.ts`: `COT_NSKX` thêm han_bh /
+  so_lk_odoo_bh / gui_bh_so_lk / gui_bh_trang_thai / gui_bh_ton_ngay (biểu thức `lib/guiBhCa.ts`), `ganGuiBh()` ghép `layGuiBhTheoCa` cho trang + export
+  (lô 1000), `COT_DS` thêm `c.ngay_san_xuat` (hạn BH). Nguyên văn: "trong danh sách đã có cột thực tế gửi về bảo hành (theo api app đổi trả linh kiện) hay chưa?" → "Thêm vào QL NSKX".

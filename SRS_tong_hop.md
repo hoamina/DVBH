@@ -356,6 +356,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   Không phụ thuộc nút "Phạm vi báo cáo". Quyền mặc định: Admin, Viewer, QC, Giám sát, TBP DVBH (tài khoản đã tuỳ chỉnh module phải tick thêm).
 - Tab **Danh sách**: lọc/sắp xếp kiểu Excel trên tiêu đề cột + thanh "Bộ lọc" (trạng thái ca, đánh giá lõi, đơn lõi lọc, đề xuất lõi,
   tỉnh, KTV, model, loại yêu cầu, SLA, 24h, ngày tiếp nhận/hoàn thành), xuất Excel.
+  (v1.756, 2026-12-08) Thêm cột gửi bảo hành giống Quản lý tồn (cùng dữ liệu app Gửi bảo hành): hiện sẵn "Số LK thực tế đã gửi BH" +
+  "Trạng thái đổi trả BH"; tuỳ chọn Hạn bảo hành, Số LK Odoo báo gửi BH, Diễn giải đổi trả BH, Tốc độ tồn đổi trả; lọc / sắp xếp server, có trong Excel.
 - Tab **Đánh giá lõi lọc**: hệ thống đề xuất lõi từ linh kiện sửa chữa trên ca (báo cáo linh kiện xử lý Odoo, tên/nhóm có chữ "lõi").
   Giám sát (khu vực mình) / TBP DVBH / Admin xác nhận **Có thay / Không thay**; nếu thay thì chọn lõi + SL, chỉ được chọn mã có trong
   danh mục linh kiện (đồng bộ từ linh-kien-app). Lưu ở bảng `nskx_loi_loc` (người + giờ xác nhận), sửa lại được.

@@ -23,6 +23,7 @@ import { useToast } from "../components/ui/Toast";
 import { KhuVucFilterControl } from "../components/KhuVucFilterControl";
 import { LocCotPopover, locCotDangBat, tomTatLoc, GIA_TRI_TRONG, type GiaTriLoc, type KieuLocCot, type LocCot } from "../components/ui/LocCotPopover";
 import { PaginatedTable, type Column } from "../components/ui/PaginatedTable";
+import { cotGuiBh, xuatGuiBh, NHAN_XUAT_GUI_BH, type DongCotGuiBh } from "../components/cotGuiBh";
 import { api, buildQuery, ApiError } from "../api/client";
 import { fmtDate, fmtDateTime } from "../types";
 import { exportRowsToExcel } from "../lib/exportExcel";
@@ -49,7 +50,7 @@ interface DonLoi {
 }
 const nhanSvip = (v: string) => (v === "co" ? "SVIP" : v === "khong" ? tr("Không SVIP") : v);
 
-interface NskxRow {
+interface NskxRow extends DongCotGuiBh {
   id: string;
   khach_hang: string | null;
   khu_vuc: string | null;
@@ -79,6 +80,7 @@ interface NskxRow {
   /** v1.705: "co" | "khong" - SVIP cua QL NSKX (mua trong 2 thang lich toi ngay tiep nhan, hoac nhom KH CRM co "SVIP"). */
   svip: string;
   ngay_mua: string | null;
+  ngay_san_xuat?: string | null;
   thay_loi: number | null;
   ds_loi: string | null;
   ghi_chu_loi: string | null;
@@ -428,6 +430,10 @@ function DanhSachNskx({
     },
   };
 
+  // 2026-12-08 (chu he thong): cot gui bao hanh theo ca dung chung Quan ly ton (components/cotGuiBh.tsx); 2 cot chinh hien san o "Danh sach",
+  // 4 cot con lai tuy chon. Loc / sap xep server (COT_NSKX backend).
+  const cotBh = cotGuiBh<NskxRow>();
+  const COT_BH_CHINH = new Set(["gui_bh_so_lk", "gui_bh_trang_thai"]);
   const columns: Column<NskxRow>[] = [
     { key: "id", header: "ID", sortKey: "id", filter: "text", render: (r) => <span className="font-mono text-[var(--ocean-600)] font-semibold">{r.id}</span> },
     { key: "khach_hang", header: tr("Khách hàng"), sortKey: "khach_hang", filter: "text", render: (r) => r.khach_hang ?? "—" },
@@ -446,6 +452,7 @@ function DanhSachNskx({
           { key: "xu_ly_24h_bucket", header: tr("Xử lý 24h"), sortKey: "xu_ly_24h_bucket", filter: "list" as const, render: (r: NskxRow) => r.xu_ly_24h_bucket ?? "—" },
           cotTtLoi,
           cotTtDon,
+          ...cotBh.filter((c) => COT_BH_CHINH.has(c.key)),
         ]),
     ...(cheDo === "danh-gia" && duocXacNhan
       ? [
@@ -476,6 +483,7 @@ function DanhSachNskx({
     { key: "mo_ta_loi", header: tr("Mô tả lỗi"), sortKey: "mo_ta_loi", filter: "text", render: (r) => <span className="line-clamp-2">{r.mo_ta_loi ?? "—"}</span> },
     ...(cheDo === "danh-sach" ? [cotLinhKien] : []),
     { key: "nguoi_xac_nhan", header: tr("Người xác nhận lõi"), sortKey: "nguoi_xac_nhan", filter: "list", render: (r) => r.nguoi_xac_nhan ?? "—" },
+    ...cotBh.filter((c) => cheDo === "danh-gia" || !COT_BH_CHINH.has(c.key)),
   ];
 
   const exportRunner = useExportRunner();
@@ -504,6 +512,7 @@ function DanhSachNskx({
       ngay_xac_nhan: r.ngay_xac_nhan,
       tt_don: TT_DON[r.tt_don]?.label,
       don_loi: parseJson<DonLoi>(r.don_loi).map((d) => `${d.don_id} ${d.ma_lk} x${d.so_luong_de_xuat}`).join("; "),
+      ...xuatGuiBh(r),
     }));
     await exportRowsToExcel(rows, `ql_nskx_${thang}.xlsx`, "Data", {
       id: "ID",
@@ -528,6 +537,7 @@ function DanhSachNskx({
       ngay_xac_nhan: "Ngày xác nhận lõi",
       tt_don: "Đơn lõi lọc",
       don_loi: "Đơn đặt lõi (linh-kien-app)",
+      ...NHAN_XUAT_GUI_BH,
     });
   }
 

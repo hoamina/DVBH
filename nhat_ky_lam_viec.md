@@ -7747,3 +7747,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: backend `/ql-nskx/bao-cao` trả thêm `gio_tu96` (SLA cũ) / `gio_tu96_moi` (SLA mới); bảng thêm 2 cột cuối "Đóng ≥96h" + "Tỷ lệ đóng ≥96h"
   (mẫu số = ca tính KPI, đã hoàn thành, có số giờ hợp lệ — giống Tỷ lệ trong 6h; theo công tắc SLA cũ / mới), dòng Tổng cộng và Xuất Excel có cả 2 cột.
 - Kiểm thử: typecheck backend + frontend, `npm run build`; local tháng 07/2026 theo khu vực: MN3 19/54 = 35,2%, tổng 33/79 = 41,8%; số ≥96h luôn ≤ Trên 24h.
+
+## 2026-12-08 — v1.756: QL NSKX › Danh sách thêm cột gửi bảo hành
+
+- Yêu cầu (nguyên văn): "trong danh sách đã có cột thực tế gửi về bảo hành (theo api app đổi trả linh kiện) hay chưa?" → trả lời: mới có ở Quản lý tồn →
+  "Thêm vào QL NSKX".
+- Đã làm: tách 6 cột gửi BH của Quản lý tồn thành component dùng chung; QL NSKX › Danh sách hiện sẵn "Số LK thực tế đã gửi BH" + "Trạng thái đổi trả BH",
+  4 cột còn lại tuỳ chọn; lọc / sắp xếp phía server; Xuất Excel có đủ 7 cột (kèm ngày gửi xe cuối).
+- Kiểm thử: typecheck backend + frontend; local (chèn tạm 1 dòng `gui_bh_ca` cho ca 1255708, đã xoá sau): danh sách hiện "2" · "Đang gửi trả KTV", sắp xếp giảm
+  dần đưa ca lên đầu, lọc số LK ≥1 → 1 ca, lọc trạng thái → 1 ca, export 851 dòng có cột mới.

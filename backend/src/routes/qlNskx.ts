@@ -16,6 +16,7 @@
  * Doc song (khong cachedReport): so ca NSKX/thang nho (vai tram), loc qua partial index idx_case_doi_tac.
  * Frontend KHONG gan ?pv= cho /ql-nskx (api/client.ts) - menu nay tu loc NSKX, khong phu thuoc nut "Pham vi bao cao".
  */
+import { GUI_BH_SO_LK_EXPR, GUI_BH_TON_NGAY_EXPR, GUI_BH_TRANG_THAI_EXPR, HAN_BH_EXPR, SO_LK_ODOO_BH_EXPR, layGuiBhTheoCa } from "../lib/guiBhCa";
 import { Hono, type Context } from "hono";
 import type { Env } from "../types";
 import { verifySessionMiddleware } from "../middleware/session";
@@ -88,6 +89,12 @@ const COT_NSKX: Record<string, { expr: string; kieu: Kieu }> = {
   svip: { expr: SVIP_EXPR, kieu: "list" },
   ngay_mua: { expr: "c.ngay_mua", kieu: "date" },
   nguoi_xac_nhan: { expr: "n.nguoi_xac_nhan", kieu: "list" },
+  // 2026-12-08 (chu he thong): cot gui bao hanh theo ca - cung bieu thuc Quan ly ton (lib/guiBhCa.ts, subquery theo khoa chinh, chi chay khi loc / sap xep).
+  han_bh: { expr: HAN_BH_EXPR, kieu: "list" },
+  so_lk_odoo_bh: { expr: SO_LK_ODOO_BH_EXPR, kieu: "number" },
+  gui_bh_so_lk: { expr: GUI_BH_SO_LK_EXPR, kieu: "number" },
+  gui_bh_trang_thai: { expr: GUI_BH_TRANG_THAI_EXPR, kieu: "list" },
+  gui_bh_ton_ngay: { expr: GUI_BH_TON_NGAY_EXPR, kieu: "number" },
 };
 
 const FROM_NSKX = "FROM case_hieu_luc c LEFT JOIN nskx_loi_loc n ON n.case_id = c.id LEFT JOIN nskx_don_lk d ON d.case_id = c.id";
@@ -153,7 +160,7 @@ const COT_DS = `c.id, c.khach_hang, c.khu_vuc, ${ktvHienThiSql("c.")} AS ky_thua
   c.nganh, c.nhom_kh, c.doi_tac, c.nhom_yeu_cau, c.loai_yeu_cau, c.mo_ta_loi, c.noi_dung_xu_ly, c.tien_do_hoan_thanh, c.dung_han,
   c.xu_ly_24h_bucket, c.thoi_gian_cskh_tiep_nhan, c.thoi_gian_hoan_thanh, c.linh_kien_loi,
   ${COT_NSKX.tuoi_ton.expr} AS tuoi_ton, ${TRANG_THAI_EXPR} AS trang_thai, ${DE_XUAT_LOI_EXPR} AS de_xuat_loi,
-  ${TT_LOI_LOC_EXPR} AS tt_loi_loc, ${TT_DON_EXPR} AS tt_don, ${SVIP_EXPR} AS svip, c.ngay_mua,
+  ${TT_LOI_LOC_EXPR} AS tt_loi_loc, ${TT_DON_EXPR} AS tt_don, ${SVIP_EXPR} AS svip, c.ngay_mua, c.ngay_san_xuat,
   n.thay_loi, n.ds_loi, n.ghi_chu AS ghi_chu_loi, n.nguoi_xac_nhan, n.ngay_xac_nhan, d.don AS don_loi, d.ngay_dong_bo`;
 
 /** WHERE cua danh sach theo DUNG bo loc dang xem (thang / khu vuc / ID / loc cot kieu Excel, ke ca tim tu khoa khong dau) -
@@ -184,6 +191,14 @@ async function whereTheoLoc(c: Context<{ Bindings: Env }>, giaTriCot = "") {
   return { goc, loc, whereSql, binds };
 }
 
+/** Ghep so lieu gui bao hanh (so tho - lib/guiBhCa.ts layGuiBhTheoCa, doc theo khoa chinh) vao dung cac dong tra ve; lo 1000 ca / luot. */
+async function ganGuiBh(db: D1Database, rows: Record<string, unknown>[]): Promise<Record<string, unknown>[]> {
+  const ids = rows.map((r) => String(r.id));
+  const bh = new Map<string, Record<string, unknown>>();
+  for (let i = 0; i < ids.length; i += 1000) for (const [k, v] of await layGuiBhTheoCa(db, ids.slice(i, i + 1000))) bh.set(k, v);
+  return rows.map((r) => ({ ...(bh.get(String(r.id)) ?? {}), ...r }));
+}
+
 qlNskx.get("/danh-sach", async (c) => {
   const giaTriCot = c.req.query("gia_tri_cot") ?? "";
   const isExport = c.req.query("export") === "true";
@@ -210,7 +225,7 @@ qlNskx.get("/danh-sach", async (c) => {
 
   if (isExport) {
     const { results } = await c.env.DB.prepare(`${base} LIMIT 5000`).bind(...binds).all();
-    return c.json({ rows: results });
+    return c.json({ rows: await ganGuiBh(c.env.DB, results as Record<string, unknown>[]) });
   }
   const page = Math.max(1, Number(c.req.query("page") ?? 1));
   const pageSize = Math.min(200, Math.max(1, Number(c.req.query("pageSize") ?? 20)));
@@ -223,7 +238,8 @@ qlNskx.get("/danh-sach", async (c) => {
   const res = await c.env.DB.batch(stmts);
   const total = (res[1].results[0] as { total: number } | undefined)?.total ?? 0;
   const totalChuaLoc = coLoc ? ((res[2].results[0] as { total: number } | undefined)?.total ?? 0) : undefined;
-  return c.json({ rows: res[0].results, page, pageSize, total, total_chua_loc: totalChuaLoc });
+  const rows = await ganGuiBh(c.env.DB, res[0].results as Record<string, unknown>[]);
+  return c.json({ rows, page, pageSize, total, total_chua_loc: totalChuaLoc });
 });
 
 /** linh_kien_loi (chuoi JSON mang {ma_linh_kien, ten_linh_kien, ...} tu Odoo) -> [{ma, ten}]; loi parse = rong. */
