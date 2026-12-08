@@ -3360,7 +3360,7 @@ export function CaseDetail({
                   ? tr("✓ Đã đóng ca")
                   : tr("Chi tiết ca")
             }
-            vaiTro={quyTrinh8Buoc?.buocHienTai?.ai}
+            vaiTro={quyTrinh8Buoc?.buocHienTai?.choAi ?? quyTrinh8Buoc?.buocHienTai?.ai} // v1.752: dang cho ai (lib/buocQuyTrinh.ts)
             moTa={quyTrinh8Buoc?.tomTat}
             chinh={canGiaiTrinh ? { label: tr("+ Thêm giải trình"), onClick: openGiaiTrinhModal } : null}
             hienPhu={2}

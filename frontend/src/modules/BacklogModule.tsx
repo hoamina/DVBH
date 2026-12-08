@@ -1,4 +1,5 @@
 import { ExplanationReasonReport } from "../components/ExplanationReasonReport";
+import { BoLocMan } from "../components/BoLocMan";
 import { LocTren } from "../components/LocTren";
 import { BangMay } from "../components/ui/BangMay";
 import { coNhomDvbh, useKhuVucHieuLuc } from "../lib/phamVi";
@@ -2436,6 +2437,51 @@ export function BacklogModule({
 
   const tongTon = stats?.tongTon;
 
+  // v1.752: chip loc rieng cua man (dung chung cho tam ≡ BO LOC / tai cho o khung cu).
+  const chipLocMan = (
+    <>
+              {LOC_NHANH.map((lc) => {
+                const f = locCot[lc.key];
+                const nhan = lc.nhanGiaTri ?? ((v: string) => (v === GIA_TRI_TRONG ? tr("(Trống)") : (dl(v) ?? v)));
+                return (
+                  <LocCotPopover
+                    key={lc.key}
+                    kieu={lc.kieu}
+                    tieuDe={lc.label}
+                    value={f}
+                    onChange={(v) => {
+                      const next = { ...locCot };
+                      if (v) next[lc.key] = v;
+                      else delete next[lc.key];
+                      setLocCot(next);
+                    }}
+                    layGiaTri={lc.kieu === "list" ? () => layGiaTriCot(lc.key) : undefined}
+                    nhanGiaTri={nhan}
+                    nut={({ dangBat, mo, ref }) => (
+                      <button
+                        ref={ref}
+                        type="button"
+                        onClick={mo}
+                        className={`focus-ring inline-flex items-center gap-1 rounded-full border px-2.5 py-1 transition-colors ${
+                          dangBat
+                            ? "border-[var(--ocean-500)] bg-[var(--ocean-100)] text-[var(--ocean-700)] font-semibold"
+                            : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink-600)] hover:border-[var(--ocean-400)]"
+                        }`}
+                      >
+                        {lc.label}
+                        {dangBat ? <span className="font-normal">: {tomTatLoc(f, nhan, lc.kieu)}</span> : <span className="opacity-50">▾</span>}
+                      </button>
+                    )}
+                  />
+                );
+              })}
+              {Object.values(locCot).some(locCotDangBat) && (
+                <button type="button" onClick={() => setLocCot({})} className="ml-1 text-[var(--coral-600)] hover:underline">
+                  {tr("✕ Xóa tất cả lọc")}
+                </button>
+              )}
+    </>
+  );
   return (
     <div className="anim-in">
       {(() => {
@@ -3240,49 +3286,17 @@ export function BacklogModule({
             />
           )}
           {dsTab !== "da-dong" && (
-            <div className="flex items-center gap-1.5 flex-wrap mb-2 text-xs">
-              <span className="font-semibold text-[var(--ink-400)] mr-0.5">{tr("Bộ lọc:")}</span>
-              {LOC_NHANH.map((lc) => {
-                const f = locCot[lc.key];
-                const nhan = lc.nhanGiaTri ?? ((v: string) => (v === GIA_TRI_TRONG ? tr("(Trống)") : (dl(v) ?? v)));
-                return (
-                  <LocCotPopover
-                    key={lc.key}
-                    kieu={lc.kieu}
-                    tieuDe={lc.label}
-                    value={f}
-                    onChange={(v) => {
-                      const next = { ...locCot };
-                      if (v) next[lc.key] = v;
-                      else delete next[lc.key];
-                      setLocCot(next);
-                    }}
-                    layGiaTri={lc.kieu === "list" ? () => layGiaTriCot(lc.key) : undefined}
-                    nhanGiaTri={nhan}
-                    nut={({ dangBat, mo, ref }) => (
-                      <button
-                        ref={ref}
-                        type="button"
-                        onClick={mo}
-                        className={`focus-ring inline-flex items-center gap-1 rounded-full border px-2.5 py-1 transition-colors ${
-                          dangBat
-                            ? "border-[var(--ocean-500)] bg-[var(--ocean-100)] text-[var(--ocean-700)] font-semibold"
-                            : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink-600)] hover:border-[var(--ocean-400)]"
-                        }`}
-                      >
-                        {lc.label}
-                        {dangBat ? <span className="font-normal">: {tomTatLoc(f, nhan, lc.kieu)}</span> : <span className="opacity-50">▾</span>}
-                      </button>
-                    )}
-                  />
-                );
-              })}
-              {Object.values(locCot).some(locCotDangBat) && (
-                <button type="button" onClick={() => setLocCot({})} className="ml-1 text-[var(--coral-600)] hover:underline">
-                  {tr("✕ Xóa tất cả lọc")}
-                </button>
-              )}
-            </div>
+            <BoLocMan
+              so={Object.values(locCot).filter(locCotDangBat).length}
+              taiCho={
+                <div className="flex items-center gap-1.5 flex-wrap mb-2 text-xs">
+                  <span className="font-semibold text-[var(--ink-400)] mr-0.5">{tr("Bộ lọc:")}</span>
+                  {chipLocMan}
+                </div>
+              }
+            >
+              <div className="flex items-center gap-1.5 flex-wrap text-xs">{chipLocMan}</div>
+            </BoLocMan>
           )}
           {dsTab === "da-dong" ? (
             <DaDongMonthList columns={closedColumns} khuVucFilter={khuVucFilter} onRowClick={(c) => openCase(c.id, preferredCaseTab(c))} />

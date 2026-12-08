@@ -10,7 +10,7 @@
 //   chua   = chua toi
 //   bo_qua = khong ap dung cho ca nay (vd ca khong dat linh kien -> bo qua 3,4,5,7,8; kho co san -> bo qua 4)
 import type { CaseRow, LichHenItem } from "../types";
-import { ticketKetThuc, type LinhKienOrder } from "./linhKienTimeline";
+import { ticketKetThuc, suKienCuaTicket, donLkHuyTuChoi, type LinhKienOrder } from "./linhKienTimeline";
 import type { SuaChuaDon } from "./suaChuaTimeline";
 import { tr } from "../i18n/tr";
 import { phutLamViec, fmtPhut, type KieuGio } from "./gioLamViec";
@@ -34,6 +34,9 @@ export interface BuocQuyTrinh {
   ghiChu: string | null;
   // SLA cua buoc (chot 2026-11-28) - null khi buoc chua bat dau / khong ap dung / thieu moc bat dau.
   sla: SlaBuoc | null;
+  // v1.752 (chu he thong: "vao 1 cai la biet don dung o buoc nao + dung o vai tro nao"): buoc "dang" -> dang CHO AI lam gi,
+  // vd "Chờ Kho tiếp nhận thiếu LK", "Chờ Mua hàng (dự kiến về 12/12)", "Chờ Kế toán duyệt phiếu xuất". null = khong phai buoc dang.
+  choAi: string | null;
 }
 
 export interface SlaBuoc {
@@ -88,6 +91,7 @@ export interface KetQuaBuocQuyTrinh {
   tongMs: number | null; // ca da dong: tu khoi tao toi dong ca; ca mo: tu khoi tao toi nay
   tomTat: string; // "Đang ở bước 3 · Đặt linh kiện — chờ 2 ngày" / "Ca đã đóng — 5/8 bước có dữ liệu."
   tomTatTong: string; // "Tổng thời gian xử lý 3 ngày" / "Đã mở 17 ngày"
+  choAi: string | null; // = buocHienTai.choAi (v1.752)
 }
 
 /** "YYYY-MM-DD HH:MM:SS" (gio VN) hoac ISO 8601 -> ms. Chuoi rong / sai -> null. */
@@ -148,6 +152,63 @@ function daTaiScSom(dv: DauVaoBuocQuyTrinh): boolean {
   return dv.daTaiSc !== false;
 }
 
+// ---- "Dang cho ai" (v1.752) - suy tu trang thai don LK (app Dat mua linh kien) / ticket thieu hang. ----
+const maTt = (v: string | null | undefined) => (v ?? "").trim().toLowerCase().replace(/\s+/g, "_");
+const CHO_DUYET = new Set(["cho_tram_duyet", "cho_tbp_xac_nhan", "cho_tn_duyet"]);
+const NHAN_CHO_DUYET: Record<string, string> = {
+  cho_tram_duyet: tr("Chờ Trạm duyệt đơn LK"),
+  cho_tbp_xac_nhan: tr("Chờ TBP xác nhận đơn LK"),
+  cho_tn_duyet: tr("Chờ Tác nghiệp (TN) duyệt đơn LK"),
+};
+// Trang thai phieu xuat kho (trang_thai_pxk / su kien pxk_*) -> dang cho ai.
+const NHAN_CHO_PXK: Record<string, string> = {
+  dang_tao_phieu: tr("Chờ Kho hoàn tất phiếu xuất kho"),
+  cho_ke_toan: tr("Chờ Kế toán duyệt phiếu xuất"),
+  chuyen_tien_yeu_cau: tr("Chờ KTV chuyển tiền"),
+  chuyen_tien_da_dinh_bang_chung: tr("Chờ Kế toán duyệt chuyển tiền"),
+  chuyen_tien_ke_toan_duyet: tr("Chờ Kho gửi hàng cho KTV"),
+  da_chot_don_xuat: tr("Chờ Kho gửi hàng cho KTV"),
+  dang_gui_ktv: tr("Chờ KTV nhận hàng"),
+};
+const PXK_XONG = new Set(["ktv_da_nhan", "hang_tru_kho", "kho_da_ket_thuc", "kho_da_nhan_hang_tra", "ke_toan_huy"]);
+
+function trangThaiPxk(o: LinhKienOrder): string | null {
+  if (o.trang_thai_pxk) return maTt(o.trang_thai_pxk);
+  const ev = [...o.timeline].reverse().find((e) => e.source === "phieu_xuat_kho" && e.event.startsWith("pxk_") && /^pxk_[a-z_]+$/.test(e.event));
+  return ev ? ev.event.slice(4) : null;
+}
+
+/** Ticket thieu hang chua xong cua cac don -> dang cho ai (theo su kien cuoi cua ticket). */
+function choAiThieuLk(orders: LinhKienOrder[]): string | null {
+  for (const o of orders) {
+    for (const t of o.thieu_lk ?? []) {
+      if (t.ngay_hang_ve_thuc_te || ticketKetThuc(o, t)) continue;
+      const ev = suKienCuaTicket(o, t);
+      const cuoi = ev[ev.length - 1]?.event ?? "thieu_lk_cho_kho_xu_ly";
+      if (cuoi === "thieu_lk_cho_kho_xu_ly") return tr("Chờ Kho tiếp nhận yêu cầu thiếu LK");
+      if (cuoi === "thieu_lk_kho_tu_choi") return tr("Chờ KTV sửa thông tin (Kho từ chối yêu cầu)");
+      if (cuoi === "thieu_lk_kho_da_tiep_nhan") return tr("Chờ Mua hàng báo ngày hàng về");
+      const duKien = t.ngay_du_kien_co_hang ? tr(" (dự kiến về {0})", t.ngay_du_kien_co_hang.slice(5, 10).split("-").reverse().join("/")) : "";
+      return tr("Chờ Mua hàng: hàng chưa về") + duKien;
+    }
+  }
+  return orders.some((o) => maTt(o.trang_thai_hien_tai) === "cho_hang") ? tr("Chờ Mua hàng: hàng chưa về") : null;
+}
+
+/** Buoc giao LK (5): don da duyet, chua toi tay KTV -> cho ai. */
+function choAiGiaoLk(orders: LinhKienOrder[]): string | null {
+  for (const o of orders) {
+    if (donLkHuyTuChoi(o)) continue;
+    const tt = maTt(o.trang_thai_hien_tai);
+    if (CHO_DUYET.has(tt)) return NHAN_CHO_DUYET[tt];
+    const pxk = trangThaiPxk(o);
+    if (pxk && PXK_XONG.has(pxk)) continue;
+    if (pxk && NHAN_CHO_PXK[pxk]) return NHAN_CHO_PXK[pxk];
+    return tr("Chờ Kho tạo phiếu xuất kho");
+  }
+  return null;
+}
+
 export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
   const c = dv.ca;
   const daDongCa = !!c?.thoi_gian_hoan_thanh;
@@ -161,6 +222,7 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
     chiSo: [],
     ghiChu: null,
     sla: null,
+    choAi: null,
   }));
   const b = (so: number) => ds[so - 1];
   const dat = (so: number, luc: { luc: string | null; ms: number | null }, nguoi: string | null = null) => {
@@ -190,6 +252,9 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
     const dau = minLuc(orders.map((o) => o.ngay_tao));
     dat(3, dau, orders[0]?.nguoi_tao_ten ?? orders[0]?.nguoi_tao ?? null);
     b(3).chiSo.push(tr("{0} đơn LK", orders.length));
+    // v1.752: moi don con song deu dang cho duyet (Tram / TBP / TN) -> buoc Dat LK CHUA xong (SLA buoc 3 = KTV dat -> BO duyet).
+    const song = orders.filter((o) => !donLkHuyTuChoi(o));
+    if (!daDongCa && song.length && song.every((o) => CHO_DUYET.has(maTt(o.trang_thai_hien_tai)))) b(3).trangThai = "dang";
   }
 
   // 4. Mua hang - chi co khi co yeu cau thieu LK / PO. Co don LK ma khong thieu -> kho co san -> bo qua.
@@ -213,11 +278,16 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
   }
 
   // 5. Giao LK cho KTV - phieu xuat kho
+  let pxkMs5: number | null = null;
   if (orders.length) {
     const pxk = minLuc(orders.flatMap((o) => o.timeline.filter((e) => e.source === "phieu_xuat_kho").map((e) => e.at)));
     const soPxk = orders.reduce((n, o) => n + o.phieu_xuat_kho.length, 0);
     if (!dat(5, pxk, tr("Kho")) && soPxk > 0) Object.assign(b(5), { trangThai: "xong" as TrangThaiBuoc });
     if (soPxk) b(5).chiSo.push(tr("{0} phiếu xuất kho", soPxk));
+    pxkMs5 = pxk.ms;
+    // v1.752: co phieu xuat nhung hang CHUA toi tay KTV (cho Ke toan / dang gui...) -> buoc Giao LK chua xong (truoc coi la xong ->
+    // nhay sang "Dong ca" trong khi van dang cho Ke toan / Kho). SLA buoc 5 van tinh toi moc phieu xuat (pxkMs5) nhu luat da chot.
+    if (!daDongCa && b(5).trangThai === "xong" && orders.some((o) => !donLkHuyTuChoi(o) && !PXK_XONG.has(trangThaiPxk(o) ?? ""))) b(5).trangThai = "dang";
   }
 
   // 6. Dong ca
@@ -343,6 +413,34 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
   };
   if (!daDongCa) danhDang(1, 6);
 
+  // v1.752: buoc "dang" -> dang cho ai.
+  const songLk = orders.filter((o) => !donLkHuyTuChoi(o));
+  const CHO_AI_MAC_DINH: Record<number, string> = {
+    1: tr("Chờ CSKH tiếp nhận"),
+    2: tr("Chờ KTV / Trạm hẹn lịch với khách"),
+    3: tr("Chờ KTV / Giám sát đặt linh kiện"),
+    4: tr("Chờ Mua hàng"),
+    5: tr("Chờ Kho giao LK cho KTV"),
+    6: tr("Chờ KTV / Trạm xử lý và đóng ca"),
+    7: tr("Chờ Admin BH / NV sửa chữa xử lý bảo hành"),
+    8: tr("Chờ Admin BH / Kế toán xử lý xác"),
+  };
+  for (const x of ds) {
+    if (x.trangThai !== "dang") continue;
+    // Chua tai duoc don LK (app Dat mua LK loi / dang tai) -> KHONG doan "cho ai" cho cac buoc lien quan LK.
+    if (!daTaiLk && !orders.length && x.so >= 3 && x.so <= 5) {
+      x.choAi = tr("Chưa tải được dữ liệu đơn LK — chưa rõ đang chờ ai");
+      continue;
+    }
+    let ai: string | null = null;
+    if (x.so === 3) ai = songLk.length ? choAiGiaoLk(songLk) : null;
+    else if (x.so === 4) ai = choAiThieuLk(songLk);
+    else if (x.so === 5) ai = choAiGiaoLk(songLk);
+    else if (x.so === 6 && songLk.length && songLk.some((o) => !PXK_XONG.has(trangThaiPxk(o) ?? ""))) ai = choAiGiaoLk(songLk);
+    else if ((x.so === 7 || x.so === 8) && x.ghiChu) ai = x.ghiChu;
+    x.choAi = ai ?? CHO_AI_MAC_DINH[x.so];
+  }
+
   // Khoang cach toi buoc truoc co moc.
   let truoc: number | null = null;
   for (const x of ds) {
@@ -376,7 +474,7 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
     // 4: bao thieu -> Mua hang phan hoi (cap nhat ngay du kien / hang ve) trong 8h hanh chinh.
     4: { bd: b(4).trangThai === "bo_qua" ? null : baoThieu.ms, kt: phanHoiMua.ms },
     // 5: tiep nhan don cua KTV (BO duyet) - hoac hang ve neu thieu -> phieu xuat kho trong 8h hanh chinh.
-    5: { bd: b(4).trangThai !== "bo_qua" && baoThieu.ms !== null ? hangVe.ms : boDuyet.ms ?? minLuc(orders.map((o) => o.ngay_tao)).ms, kt: b(5).trangThai === "xong" ? b(5).lucMs : null },
+    5: { bd: b(4).trangThai !== "bo_qua" && baoThieu.ms !== null ? hangVe.ms : boDuyet.ms ?? minLuc(orders.map((o) => o.ngay_tao)).ms, kt: b(5).trangThai === "xong" ? b(5).lucMs : b(5).trangThai === "dang" ? pxkMs5 : null },
     // 6: tu luc KTV nhan LK (hoac giao LK / hen neu khong can LK) -> dong ca trong 3 ngay KTV.
     6: { bd: ktvNhanLk.ms ?? (b(5).trangThai === "xong" ? b(5).lucMs : null) ?? (orders.length ? null : b(2).lucMs ?? b(1).lucMs), kt: b(6).lucMs },
     // 7: tu dong ca -> hoan tat qua trinh gui sua / doi moi bao hanh trong 7 ngay.
@@ -415,8 +513,8 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
   const tongMs = dau !== null && cuoi !== null && cuoi >= dau ? cuoi - dau : null;
   const tomTat = buocHienTai
     ? choMs !== null
-      ? tr("Đang ở bước {0} · {1} — chờ {2}", buocHienTai.so, buocHienTai.ten, fmtKhoang(choMs))
-      : tr("Đang ở bước {0} · {1}", buocHienTai.so, buocHienTai.ten)
+      ? tr("Đang ở bước {0} · {1} — {2} · đã chờ {3}", buocHienTai.so, buocHienTai.ten, buocHienTai.choAi ?? "", fmtKhoang(choMs))
+      : tr("Đang ở bước {0} · {1} — {2}", buocHienTai.so, buocHienTai.ten, buocHienTai.choAi ?? "")
     : daDongCa
       ? tr("Ca đã đóng — {0}/8 bước có dữ liệu.", soXong)
       : tr("{0}/8 bước có dữ liệu.", soXong);
@@ -427,5 +525,5 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
   ]
     .filter(Boolean)
     .join(" · ");
-  return { buoc: ds, buocHienTai, soXong, daDongCa, choMs, tongMs, tomTat, tomTatTong };
+  return { buoc: ds, buocHienTai, soXong, daDongCa, choMs, tongMs, tomTat, tomTatTong, choAi: buocHienTai?.choAi ?? null };
 }

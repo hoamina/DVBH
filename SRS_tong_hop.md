@@ -699,3 +699,12 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - **Kết quả**: bảng, số dòng và Xuất Excel theo đúng kỳ + Khu vực / Hãng / ID đang lọc. Kỳ và ngày đã chọn lưu trên máy; máy đã lưu bộ lọc tháng cũ vẫn mở ở Tháng.
 - **Phi chức năng**: không đọc thêm D1 (dùng file ngày đã đóng trên R2 + cache máy như chế độ Tháng).
 - **Giao diện (v1.748)**: dải lọc chính = kỳ xem + ô kỳ + tìm ID/Serial; Khu vực + Hãng nằm trong "≡ Lọc thêm (số đang bật)"; màn ≥1500px giữ 1 hàng cùng tiêu đề bảng / số dòng / Excel / Cột.
+
+## Chi tiết ca — đang dừng ở bước nào, chờ vai trò nào (chốt 2026-12-08, v1.752)
+
+- Yêu cầu (nguyên văn): "trong giao diện UI chi tiết case. tôi cần người xem vào 1 cái là biết đơn đó bị dừng ở bước nào + dừng ở vai trò nào? ví dụ thiếu lk
+  (chờ kho xác nhận) hoặc (chờ mua hàng)".
+- Bước đang dừng ghi "Chờ <vai trò> <việc>" ở câu tóm tắt đầu popup, ô bước, thẻ bước và thanh việc đáy (bảng ánh xạ trạng thái → vai trò: xem TONG_HOP_LOGIC).
+- Kèm (cùng đợt): "ưu tiên hiện nút tìm kiếm case ra" → ô tìm ca luôn hiện trên thanh trên (máy tính); "bộ lọc này cho chung lên chức năng bộ lọc chung theo
+  từng màn hình" → chip lọc riêng của màn vào tấm "≡ BỘ LỌC" (mục "Bộ lọc của màn này"), nút có số bộ lọc đang bật.
+

@@ -387,10 +387,20 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
 - **Quản lý tồn (v1.708)**: 6 tab lên thanh trên; Danh sách chi tiết: Nhóm / tuổi tồn / ô tìm ID + ⬇ Xuất Excel lên dải 2, "⟳ Đồng bộ trước khi tải" + trạng thái
   đồng bộ ở thanh việc đáy (nhóm "Ca đã đóng" giữ hộp cũ vì không dùng bảng phân trang); Báo cáo: "🔄 Kiểm tra hôm nay" (tạm tính tỷ lệ GT) ở thanh việc đáy.
   Nút Excel của từng thẻ báo cáo giữ cạnh thẻ. Bản cũ không đổi.
+- **Đang chờ ai (v1.752)**: bước đang dừng của luồng 8 bước ghi rõ vai trò đang chờ, suy từ trạng thái đơn / phiếu xuất / ticket thiếu hàng của app Đặt mua LK:
+  bước 3 có đơn nhưng mọi đơn còn chờ duyệt → bước 3 CHƯA xong, "Chờ Trạm duyệt / TBP xác nhận / Tác nghiệp (TN) duyệt đơn LK"; chưa có đơn → "Chờ KTV / Giám sát
+  đặt linh kiện"; bước 4 theo sự kiện cuối của ticket thiếu: "Chờ Kho tiếp nhận yêu cầu thiếu LK" → "Chờ Mua hàng báo ngày hàng về" → "Chờ Mua hàng: hàng chưa về
+  (dự kiến về dd/mm)", Kho từ chối → "Chờ KTV sửa thông tin"; bước 5 chỉ xong khi KTV đã nhận hàng (hoặc kho kết thúc / trừ kho) — trước đó "Chờ Kho tạo phiếu
+  xuất kho" / "Chờ Kế toán duyệt phiếu xuất" / "Chờ Kho gửi hàng cho KTV" / "Chờ KTV nhận hàng" (SLA bước 5 vẫn tính tới mốc phiếu xuất); bước 6 "Chờ KTV / Trạm
+  xử lý và đóng ca"; 7–8 lấy ghi chú "Đang chờ: …". Chưa tải được dữ liệu đơn LK → "chưa rõ đang chờ ai" (không đoán). Hiện ở câu tóm tắt, ô bước, thẻ bước
+  ("⏳ Đang chờ: …"), luồng ngang v1 và chip vai trò trên thanh việc đáy popup.
 - **Chi tiết ca (v1.709)**: vẫn là popup (Mở rộng 98% / Ngắn gọn trượt phải, v1 tab / v2 8 bước) nhưng ở khung mới: thanh tiêu đề kính mờ (tiêu đề + huy hiệu;
   v1/v2, Ngắn gọn/Mở rộng, ✕); **thanh việc đáy popup** = "Bước N · tên ngắn" (bước hiện tại của 8 bước, hoặc "✓ Đã đóng ca") + vai trò thường làm bước đó + câu
   tóm tắt; nút chính "+ Thêm giải trình" (người có quyền giải trình); nút phụ / ⋯: Tạo vi phạm thủ công, 🔗 Link CRM, 🔄 Đồng bộ lại (ca đã đóng, dữ liệu lưu
   máy), Hủy ca / Bỏ hủy ca (Admin). Các nút này không còn ở thanh tiêu đề / thẻ tóm tắt v2 / hàng "Lịch sử giải trình". Tấm ⋯ lớp 70 (trên popup 50).
+- **Thanh trên (v1.752)**: màn có tab chữ vẫn hiện sẵn ô "Tra cứu ID/Serial" (tìm ca); ô tra tồn LK nằm sau nút 🔍. Chip bộ lọc riêng của màn
+  (Quản lý tồn › danh sách, QL NSKX — `components/BoLocMan.tsx`) nằm trong tấm "≡ BỘ LỌC" mục "Bộ lọc của màn này" (trên "Phạm vi chung"); nút BỘ LỌC hiện số
+  bộ lọc đang bật. Bản cũ giữ dải chip tại chỗ.
 - **Quản lý khảo sát (v1.710)**: tab chính (Báo cáo · Danh sách chi tiết · Nhập Excel · Danh sách loại trừ · Theo dõi KTV loại trừ) lên thanh trên; bộ lọc khu vực
   lên dải 2 (module nay nhận headerExtra); ⬇ Xuất Excel của danh sách lên dải công cụ bảng (cả 3 bảng: Cần gọi / Quá hạn, Chờ QC · Đã xử lý · Vi phạm đã chốt,
   Lịch sử khảo sát); thanh việc đáy: nút chính "🎧 Vào chế độ gọi" (CSKH / TN CSKH / TBP CSKH / Admin), nút phụ "⇄ Gán CSKH hàng loạt" (TN / TBP CSKH, Admin;

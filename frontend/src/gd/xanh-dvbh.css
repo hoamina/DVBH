@@ -95,7 +95,9 @@
 .gd .dai2 .tb-tren.hang2{padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;flex:1;min-width:0}
 /* màn có tab chữ trên hàng 1: 2 ô tìm thu thành nút 🔍, bấm mới mở (tạm ẩn tab) */
 @media (min-width:980px){
-  .gd .top:has(.tabs-tren .tabs) .cong-cu-cu{display:none}
+  /* v1.752 (chu he thong "uu tien hien nut tim kiem case ra"): man co tab van HIEN SAN o tim ca; chi o tra ton LK nam sau nut 🔍 */
+  .gd .top:has(.tabs-tren .tabs) .cong-cu-cu{display:flex}
+  .gd .top:has(.tabs-tren .tabs):not(.searching) .cong-cu-cu > :not(.tim-ca){display:none}
   .gd .top:has(.tabs-tren .tabs) .sbtn{display:grid}
   .gd .top.searching:has(.tabs-tren .tabs) .cong-cu-cu{display:flex}
   .gd .top.searching .tabs{display:none}
@@ -184,3 +186,7 @@
 .loc-them-ds > *{max-width:100%}
 .gd .dai2 .tb-module{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .gd .dai2 .tb-module > .loc-tren{display:contents}
+/* v1.752: "Bộ lọc của màn này" trong tấm ≡ BỘ LỌC (components/BoLocMan.tsx) + số bộ lọc đang bật trên nút */
+.gd .fbtn.co-loc{background:rgba(0,113,227,.12);color:#0071e3}
+.gd .fbtn .fbtn-so{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#0071e3;color:#fff;font-size:11px;font-weight:700;line-height:1}
+.gd .boloc-man{margin-bottom:6px}

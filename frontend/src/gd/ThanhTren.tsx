@@ -33,6 +33,9 @@ interface KhungCtx {
   q: string; datQ: (s: string) => void;
   datDock: (d: number) => void;
   toast: (s: string) => void;
+  /** v1.752: o chua "Bo loc cua man nay" trong tam ≡ BO LOC (components/BoLocMan.tsx) - chi khung moi co. */
+  hostBoLoc?: HTMLElement;
+  datBoLocMan?: (v: { co: boolean; so: number }) => void;
 }
 export const KhungCtx = createContext<KhungCtx>({ datTren: () => {}, q: "", datQ: () => {}, datDock: () => {}, toast: () => {} });
 

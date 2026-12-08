@@ -5195,6 +5195,114 @@
   "Check again",
   "Periksa lagi"
  ],
+ "Bộ lọc của màn này": [
+  "Filters for this screen",
+  "Filter layar ini"
+ ],
+ "Phạm vi chung": [
+  "General scope",
+  "Cakupan umum"
+ ],
+ "Chờ Trạm duyệt đơn LK": [
+  "Waiting for Station to approve part order",
+  "Menunggu Stasiun menyetujui pesanan suku cadang"
+ ],
+ "Chờ TBP xác nhận đơn LK": [
+  "Waiting for Dept. head to confirm part order",
+  "Menunggu Kepala bagian mengonfirmasi pesanan suku cadang"
+ ],
+ "Chờ Tác nghiệp (TN) duyệt đơn LK": [
+  "Waiting for Operations (TN) to approve part order",
+  "Menunggu Operasional (TN) menyetujui pesanan suku cadang"
+ ],
+ "Chờ Kho hoàn tất phiếu xuất kho": [
+  "Waiting for Warehouse to complete issue slip",
+  "Menunggu Gudang menyelesaikan slip pengeluaran"
+ ],
+ "Chờ Kế toán duyệt phiếu xuất": [
+  "Waiting for Accounting to approve issue slip",
+  "Menunggu Akuntansi menyetujui slip pengeluaran"
+ ],
+ "Chờ Kế toán duyệt chuyển tiền": [
+  "Waiting for Accounting to approve transfer",
+  "Menunggu Akuntansi menyetujui transfer"
+ ],
+ "Chờ Kho gửi hàng cho KTV": [
+  "Waiting for Warehouse to ship to technician",
+  "Menunggu Gudang mengirim ke teknisi"
+ ],
+ "Chờ KTV nhận hàng": [
+  "Waiting for technician to receive parts",
+  "Menunggu teknisi menerima suku cadang"
+ ],
+ "Chờ Kho tiếp nhận yêu cầu thiếu LK": [
+  "Waiting for Warehouse to accept shortage request",
+  "Menunggu Gudang menerima permintaan kekurangan"
+ ],
+ "Chờ KTV sửa thông tin (Kho từ chối yêu cầu)": [
+  "Waiting for technician to fix info (Warehouse rejected)",
+  "Menunggu teknisi memperbaiki info (Gudang menolak)"
+ ],
+ "Chờ Mua hàng báo ngày hàng về": [
+  "Waiting for Purchasing to give arrival date",
+  "Menunggu Pembelian memberi tanggal kedatangan"
+ ],
+ " (dự kiến về {0})": [
+  " (expected {0})",
+  " (perkiraan tiba {0})"
+ ],
+ "Chờ Mua hàng: hàng chưa về": [
+  "Waiting for Purchasing: goods not arrived",
+  "Menunggu Pembelian: barang belum tiba"
+ ],
+ "Chờ Kho tạo phiếu xuất kho": [
+  "Waiting for Warehouse to create issue slip",
+  "Menunggu Gudang membuat slip pengeluaran"
+ ],
+ "Chờ CSKH tiếp nhận": [
+  "Waiting for Customer Care intake",
+  "Menunggu penerimaan Layanan Pelanggan"
+ ],
+ "Chờ KTV / Trạm hẹn lịch với khách": [
+  "Waiting for technician / station to schedule with customer",
+  "Menunggu teknisi / stasiun menjadwalkan dengan pelanggan"
+ ],
+ "Chờ KTV / Giám sát đặt linh kiện": [
+  "Waiting for technician / supervisor to order parts",
+  "Menunggu teknisi / supervisor memesan suku cadang"
+ ],
+ "Chờ Mua hàng": [
+  "Waiting for Purchasing",
+  "Menunggu Pembelian"
+ ],
+ "Chờ Kho giao LK cho KTV": [
+  "Waiting for Warehouse to deliver parts",
+  "Menunggu Gudang mengirim suku cadang"
+ ],
+ "Chờ KTV / Trạm xử lý và đóng ca": [
+  "Waiting for technician / station to fix and close",
+  "Menunggu teknisi / stasiun memperbaiki dan menutup kasus"
+ ],
+ "Chờ Admin BH / NV sửa chữa xử lý bảo hành": [
+  "Waiting for Warranty admin / repair staff",
+  "Menunggu Admin garansi / staf perbaikan"
+ ],
+ "Chờ Admin BH / Kế toán xử lý xác": [
+  "Waiting for Warranty admin / Accounting to handle returned parts",
+  "Menunggu Admin garansi / Akuntansi menangani suku cadang bekas"
+ ],
+ "Đang ở bước {0} · {1} — {2} · đã chờ {3}": [
+  "At step {0} · {1} — {2} · waited {3}",
+  "Di langkah {0} · {1} — {2} · sudah menunggu {3}"
+ ],
+ "Đang ở bước {0} · {1} — {2}": [
+  "At step {0} · {1} — {2}",
+  "Di langkah {0} · {1} — {2}"
+ ],
+ "Chưa tải được dữ liệu đơn LK — chưa rõ đang chờ ai": [
+  "Part order data not loaded — waiting party unknown",
+  "Data pesanan suku cadang belum dimuat — belum jelas menunggu siapa"
+ ],
  "Đóng": [
   "Close",
   "Tutup"

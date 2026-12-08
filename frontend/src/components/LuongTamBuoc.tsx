@@ -114,6 +114,7 @@ export function LuongTamBuoc({ kq }: { kq: KetQuaBuocQuyTrinh }) {
               <span className="text-[10.5px] leading-tight italic text-[var(--ink-400)]">{b.ghiChu}</span>
             ) : null}
             {b.cachTruocMs !== null && <span className="text-[10.5px] leading-tight tabular-nums text-[var(--ink-400)]">+{fmtKhoang(b.cachTruocMs)}</span>}
+            {b.trangThai === "dang" && b.choAi && <span className="mt-0.5 text-[10.5px] leading-tight font-semibold text-[var(--amber-600)]">{b.choAi}</span>}
             {b.sla?.quaHan && <span className="mt-0.5 rounded-full bg-[var(--coral-100)] px-1.5 text-[10px] font-semibold text-[var(--coral-600)]">{tr("Quá SLA")}</span>}
           </li>
         ))}
@@ -159,7 +160,8 @@ export function LuongTamBuoc({ kq }: { kq: KetQuaBuocQuyTrinh }) {
                   )}
                   {b.nguoi && <span> · {b.nguoi}</span>}
                   {b.chiSo.length > 0 && <span> · {b.chiSo.join(" · ")}</span>}
-                  {b.ghiChu && <span className="italic text-[var(--ink-400)]"> · {b.ghiChu}</span>}
+                  {b.trangThai === "dang" && b.choAi && <span className="font-semibold text-[var(--amber-600)]"> · {b.choAi}</span>}
+                  {b.ghiChu && b.ghiChu !== b.choAi && <span className="italic text-[var(--ink-400)]"> · {b.ghiChu}</span>}
                   {b.sla && <span className={b.sla.quaHan ? "font-semibold text-[var(--coral-600)]" : "text-[var(--ink-500)]"}> · ⏱ {b.sla.nhan}</span>}
                 </div>
               </div>

@@ -140,7 +140,15 @@ export function KhungMoi({
   // GĐ3: thanh việc đáy (components/ThanhViec) tự đăng ký -> bỏ class nodock để vùng cuộn chừa chỗ dưới đáy
   const [soDock, setSoDock] = useState(0);
   const datDock = useCallback((d: number) => setSoDock((x) => x + d), []);
-  const ctx = useMemo(() => ({ datTren: () => {}, q: "", datQ: () => {}, datDock, toast: () => {} }), [datDock]);
+  // v1.752: "Bo loc cua man nay" - man ve chip loc rieng vao hostBoLoc (components/BoLocMan.tsx), tam ≡ BO LOC gan host vao than tam.
+  const [hostBoLoc] = useState(() => {
+    const el = document.createElement("div");
+    el.className = "noi-dung-cu boloc-man";
+    return el;
+  });
+  const [boLocMan, setBoLocMan] = useState<{ co: boolean; so: number }>({ co: false, so: 0 });
+  const datBoLocMan = useCallback((v: { co: boolean; so: number }) => setBoLocMan((cu) => (cu.co === v.co && cu.so === v.so ? cu : v)), []);
+  const ctx = useMemo(() => ({ datTren: () => {}, q: "", datQ: () => {}, datDock, toast: () => {}, hostBoLoc, datBoLocMan }), [datDock, hostBoLoc, datBoLocMan]);
   const mucGoc = (n: (typeof dsNhom)[number]) => {
     const Icon = I[n.icon];
     const v = demNhom(n);
@@ -212,13 +220,13 @@ export function KhungMoi({
                 <span className="chi-may"><QuocGiaToggle className="flex" /></span>
                 <span className="chi-may"><PhamViToggle className="flex" /></span>
                 <span className="chi-may"><DiaGioiToggle className="flex" /></span>
-                <GlobalSearch onFound={(id, tb) => { onSearch(id, tb); setTimMo(false); }} className="w-44 xl:w-52" />
-                <TonKhoSearch className="w-40 xl:w-48" />
+                <GlobalSearch onFound={(id, tb) => { onSearch(id, tb); setTimMo(false); }} className="tim-ca w-44 xl:w-52" />
+                <TonKhoSearch className="tim-lk w-40 xl:w-48" />
               </div>
               <button className="sbtn" aria-label={t("topbar.searchLabel")} onClick={() => setTimMo((v) => !v)}>
                 <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
               </button>
-              <button className="fbtn" aria-label={tr("Bộ lọc")} onClick={() => setTam("boloc")}>≡<span>{tr("BỘ LỌC")}</span></button>
+              <button className={`fbtn${boLocMan.so > 0 ? " co-loc" : ""}`} aria-label={tr("Bộ lọc")} onClick={() => setTam("boloc")}>≡<span>{tr("BỘ LỌC")}</span>{boLocMan.so > 0 && <span className="fbtn-so">{boLocMan.so}</span>}</button>
             </header>
             {/* GĐ2 (v1.707): công cụ BẢNG CHÍNH của màn (tên bảng + "x / y dòng" + Cột ▾) — PaginatedTable tự đưa lên đây (useChiemTb, máy tính).
                 Luôn là dải mỏng thứ 2 dưới thanh trên vì hàng 1 của DVBH đã có 2 ô tìm + bộ lọc riêng của module. Rỗng thì ẩn. */}
@@ -254,6 +262,9 @@ export function KhungMoi({
         )}
         {tam === "boloc" && (
           <TamTruot tieuDe={tr("Bộ lọc chung")} onClose={() => setTam(null)}>
+            {boLocMan.co && <div className="sec" style={{ marginTop: 0 }}>{tr("Bộ lọc của màn này")}</div>}
+            <div ref={(el) => { if (el && hostBoLoc.parentElement !== el) el.appendChild(hostBoLoc); }} />
+            {boLocMan.co && <div className="sec">{tr("Phạm vi chung")}</div>}
             <div className="muted" style={{ fontSize: 12.5, marginBottom: 12 }}>
               {tr("Áp cho mọi màn. Lọc theo từng cột nằm trên tiêu đề bảng của từng màn.")}
             </div>

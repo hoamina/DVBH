@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { BoLocMan } from "../components/BoLocMan";
 import { LocTren } from "../components/LocTren";
 import { BangMay } from "../components/ui/BangMay";
 import { ThanhViec, useViecThem } from "../components/ThanhViec";
@@ -528,35 +529,9 @@ function DanhSachNskx({
     });
   }
 
-  return (
-    <div>
-      <div className="flex items-center gap-2 flex-wrap mb-2">
-        <input
-          type="text"
-          value={idSearch}
-          onChange={(e) => {
-            setIdSearch(e.target.value);
-            setPage(1);
-          }}
-          placeholder={tr("Tìm theo ID/Serial…")}
-          className="focus-ring w-40 border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm"
-        />
-        {cheDo === "danh-gia" && (
-          <span className="text-xs text-[var(--ink-500)]">
-            {tr("Mặc định: ca đã hoàn thành, chưa đánh giá. Ca hoàn thành không có linh kiện “lõi” tự tính “Không thay lõi”. Bấm Xác nhận để mở tab NSKX của ca.")}
-          </span>
-        )}
-        <div className="ml-auto flex items-center gap-2">
-          {duocXacNhan && <DatLoiHangLoatNut params={{ ...params, page: undefined, pageSize: undefined, sortBy: undefined, sortDir: undefined }} />}
-          {!KHUNG_MOI && (
-          <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>
-            {exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}
-          </Btn>
-          )}
-        </div>
-      </div>
-      <div className="flex items-center gap-1.5 flex-wrap mb-2 text-xs">
-        <span className="font-semibold text-[var(--ink-400)] mr-0.5">{tr("Bộ lọc:")}</span>
+  // v1.752: chip loc rieng cua man (dung chung cho tam ≡ BO LOC / tai cho o khung cu).
+  const chipLocMan = (
+    <>
         {LOC_NHANH.map((lc) => {
           const f = locCot[lc.key];
           const nhan = lc.nhanGiaTri ?? ((v: string) => (v === GIA_TRI_TRONG ? tr("(Trống)") : (dl(v) ?? v)));
@@ -597,7 +572,46 @@ function DanhSachNskx({
             {tr("✕ Xóa tất cả lọc")}
           </button>
         )}
+    </>
+  );
+  return (
+    <div>
+      <div className="flex items-center gap-2 flex-wrap mb-2">
+        <input
+          type="text"
+          value={idSearch}
+          onChange={(e) => {
+            setIdSearch(e.target.value);
+            setPage(1);
+          }}
+          placeholder={tr("Tìm theo ID/Serial…")}
+          className="focus-ring w-40 border border-[var(--line)] rounded-lg px-2.5 py-1.5 text-sm"
+        />
+        {cheDo === "danh-gia" && (
+          <span className="text-xs text-[var(--ink-500)]">
+            {tr("Mặc định: ca đã hoàn thành, chưa đánh giá. Ca hoàn thành không có linh kiện “lõi” tự tính “Không thay lõi”. Bấm Xác nhận để mở tab NSKX của ca.")}
+          </span>
+        )}
+        <div className="ml-auto flex items-center gap-2">
+          {duocXacNhan && <DatLoiHangLoatNut params={{ ...params, page: undefined, pageSize: undefined, sortBy: undefined, sortDir: undefined }} />}
+          {!KHUNG_MOI && (
+          <Btn variant="ghost" size="sm" onClick={exportRunner.run(handleExport)} disabled={exportRunner.busy}>
+            {exportRunner.busy ? tr("⏳ Đang xuất…") : tr("⬇ Xuất Excel")}
+          </Btn>
+          )}
+        </div>
       </div>
+      <BoLocMan
+        so={Object.values(locCot).filter(locCotDangBat).length}
+        taiCho={
+          <div className="flex items-center gap-1.5 flex-wrap mb-2 text-xs">
+            <span className="font-semibold text-[var(--ink-400)] mr-0.5">{tr("Bộ lọc:")}</span>
+            {chipLocMan}
+          </div>
+        }
+      >
+        <div className="flex items-center gap-1.5 flex-wrap text-xs">{chipLocMan}</div>
+      </BoLocMan>
       <PaginatedTable
         columns={columns}
         optionalColumns={optionalColumns}

@@ -7705,3 +7705,17 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   bảng gốc + `precomputed_cache_vn/_ph…` có dòng mới.
 - Việc còn dở: các tác vụ nền khác sau import (ca lặp, snapshot R2, warm báo cáo) cũng cùng giới hạn 30 s — chưa đo xem có bị cắt ngang không.
 
+
+## 2026-12-08 — v1.752: Chi tiết ca "đang chờ ai" + ô tìm ca luôn hiện + bộ lọc màn vào ≡ BỘ LỌC
+
+- Yêu cầu (nguyên văn): (1) "trong giao diện UI chi tiết case. tôi cần người xem vào 1 cái là biết đơn đó bị dừng ở bước nào + dừng ở vai trò nào? ví dụ thiếu lk
+  (chờ kho xác nhận) hoặc (chờ mua hàng)"; (2) "ưu tiên hiện nút tìm kiếm case ra"; (3) "bộ lọc này cho chung lên chức năng bộ lọc chung theo từng màn hình".
+- Đã làm:
+  1. `lib/buocQuyTrinh.ts` tính `choAi` cho bước đang dừng từ trạng thái đơn LK / ticket thiếu / phiếu xuất (vd "Chờ Tác nghiệp (TN) duyệt đơn LK", "Chờ Kho tiếp nhận
+     yêu cầu thiếu LK", "Chờ Mua hàng: hàng chưa về (dự kiến về 12/12)", "Chờ Kế toán duyệt phiếu xuất", "Chờ KTV nhận hàng"); hiện ở câu tóm tắt, ô bước, thẻ bước,
+     luồng v1, thanh việc đáy. Sửa kèm: bước 3 chưa xong khi đơn còn chờ duyệt; bước 5 chưa xong tới khi KTV nhận hàng (trước nhảy sang "Đóng ca" khi phiếu còn chờ Kế toán).
+  2. Thanh trên màn có tab hiện sẵn ô "Tra cứu ID/Serial"; ô tra tồn LK sau nút 🔍.
+  3. `components/BoLocMan.tsx`: chip lọc riêng của Quản lý tồn › danh sách và QL NSKX vào tấm ≡ BỘ LỌC ("Bộ lọc của màn này"), nút BỘ LỌC có số bộ lọc đang bật.
+- Kiểm thử: typecheck, `i18n-kiem-tra`, `npm run build`; script 8 tình huống đơn LK (không đơn / chờ TN / thiếu chờ kho / kho đã cập nhật / chưa phiếu / chờ kế toán /
+  đang gửi / đã nhận) ra đúng bước + vai trò; local (dev-login): ô tìm ca hiện cạnh tab, tấm BỘ LỌC có 13 bộ lọc, lọc Hãng = KAROFI → nút "1", 1248/1426 dòng;
+  chi tiết ca local (không nối app LK) hiện "chưa rõ đang chờ ai". Chưa xem trên bản thật với đơn LK thật.

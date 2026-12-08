@@ -1078,3 +1078,14 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   Tab "Ca đang tồn" không đổi (vẫn `/cases/tong-hop` phân trang server).
 - v1.748 (thu gọn, skill giao-dien-apple): Khu vực + Hãng bọc `LocPhu` (khung mới → "≡ Lọc thêm"); ô ngày `w-[128px] text-[13px]`; ô ID `w-40`;
   nhãn tuần `Tuần {0} · dd–dd/mm` (năm trước `Tuần {0}/{1}`); `tieuDe` bảng = "Ca đã đóng"; mô tả 1 dòng 12.5px.
+
+## Chi tiết ca "đang chờ ai" + ô tìm ca + bộ lọc màn vào ≡ BỘ LỌC (v1.752, 2026-12-08)
+
+- `lib/buocQuyTrinh.ts`: `BuocQuyTrinh.choAi` + `KetQuaBuocQuyTrinh.choAi`; hàm `choAiThieuLk` (sự kiện cuối ticket qua `suKienCuaTicket`), `choAiGiaoLk`
+  (`trang_thai_hien_tai` chờ duyệt → `NHAN_CHO_DUYET`; `trang_thai_pxk` / sự kiện `pxk_*` → `NHAN_CHO_PXK`; `PXK_XONG` = đã tới tay KTV / kết thúc).
+  Đổi trạng thái: bước 3 "dang" khi mọi đơn sống còn chờ duyệt; bước 5 "dang" khi có phiếu nhưng chưa `PXK_XONG` (SLA 5 kết thúc = `pxkMs5`, không đổi luật).
+  `daTaiLk === false` + chưa có đơn → choAi = "chưa rõ đang chờ ai". Hiển thị: `ChiTietCaV2` (`.cdv2-choai`, `.cdv2-choai-line`), `LuongTamBuoc`, `CaseDetail` ThanhViec `vaiTro`.
+- `gd/xanh-dvbh.css`: màn có tab — `.cong-cu-cu` vẫn hiện, ẩn mọi con trừ `.tim-ca` khi chưa bấm 🔍 (`KhungMoi` gắn class `tim-ca` / `tim-lk`).
+- `components/BoLocMan.tsx` + `KhungCtx.hostBoLoc` / `datBoLocMan` (gd/ThanhTren.tsx): KhungMoi tạo 1 div host cố định, tấm ≡ BỘ LỌC `appendChild` host khi mở;
+  màn portal chip vào host (giữ state khi tấm đóng). Khung cũ: `taiCho`. Đang dùng: `BacklogModule` (`chipLocMan`), `QlNskxModule`. Màn khác có dải chip riêng → bọc `BoLocMan` y vậy.
+

@@ -884,3 +884,26 @@
     margin-left: 0;
   }
 }
+
+/* v1.752: buoc dang dung - dang cho ai (lib/buocQuyTrinh.ts choAi) */
+.cdv2-choai {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #c2410c;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.cdv2-choai-line {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #fff4e5;
+  color: #9a3412;
+  font-size: 12.5px;
+}
+.cdv2-choai-line b {
+  font-weight: 700;
+}
