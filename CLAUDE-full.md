@@ -1172,3 +1172,10 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 
 - **v1.764 (2026-12-09) — Bộ lọc khu vực tự bỏ giá trị không còn tồn tại**: `KhuVucFilterControl.tsx` — options đã tải (có ≥1 khu vực thật ngoài "Tất cả"/QLDVBH) mà `value`
   chứa khu vực không có trong options → `onChange` giá trị đã lọc (rỗng → allValue). Lỗi gốc: localStorage `filters:backlog-khu-vuc` = "MM" sau tách v1.760 → 403.
+
+## Lịch sử theo khu vực sau khi tách khu vực PH (v1.765, 2026-12-09)
+
+- Bảng lịch sử chốt theo khu vực (vd `giai_trinh_daily_log_<pv>`) KHÔNG được đổi tên khi tách "MM" → khu vực con (v1.760). Đọc lịch sử theo phạm vi người dùng phải
+  qua `phamViLichSuCoKhuVucGoc(db, scope)` (lib/nhomTramPh.ts) để thấy cả ngày cũ "MM". Đang áp: `docGiaiTrinhTrend`, `/giai-trinh-chi-tiet-ngay`.
+  Bảng lịch sử khác lọc theo khu vực phụ trách (canh_bao_ton_daily_log, ton_ktv_daily…) nếu Giám sát PH báo trống ngày cũ → áp cùng hàm.
+

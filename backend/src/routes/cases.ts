@@ -1,4 +1,5 @@
 import { computeExplanationReasons } from "../lib/explanationReasonReport";
+import { phamViLichSuCoKhuVucGoc } from "../lib/nhomTramPh";
 import { layGuiBhTheoCa } from "../lib/guiBhCa";
 import { Hono } from "hono";
 import { layKhuVucQldvbh } from "../lib/khuVucQldvbh";
@@ -1062,7 +1063,8 @@ cases.get("/backlog-daily", async (c) => {
 // BacklogModule.tsx) - khi truyen CA HAI, uu tien dung khoang ngay tuong minh nay THAY THE "days"
 // (khong gioi han 60 ngay nhu "days", vi 1 thang bat ky <=31 ngay la du an toan).
 async function docGiaiTrinhTrend(c: Context<{ Bindings: Env }>) {
-  const scope = scopeByKhuVuc(c);
+  // v1.763: lich su chot truoc khi tach khu vuc PH mang ten goc "MM" -> pham vi co khu vuc con thi doc kem (lib/nhomTramPh.ts).
+  const scope = await phamViLichSuCoKhuVucGoc(dbGoc(c.env.DB), scopeByKhuVuc(c));
   const scopeClause = khuVucWhereClause(scope, "khu_vuc");
   const area = khuVucAdHocClause("khu_vuc", c.req.query("khu_vuc"));
   const tuNgay = c.req.query("tu_ngay");
@@ -1221,7 +1223,7 @@ cases.get("/giai-trinh-chi-tiet-ngay", async (c) => {
   const goc = dbGoc(db);
   const pv = hauToPhamVi({ qg: quocGiaCua(db), pv: phamViCua(db) });
   const homNay = getVnDateStr();
-  const scope = scopeByKhuVuc(c);
+  const scope = await phamViLichSuCoKhuVucGoc(goc, scopeByKhuVuc(c)); // v1.763: ngay cu truoc khi tach PH mang ten "MM"
   const dsYeuCau = new Set((c.req.query("ds_khu_vuc") ?? "").split(",").map((s) => s.trim()).filter(Boolean));
   const khop = (kv: string) => (scope === null || scope.includes(kv)) && (dsYeuCau.size === 0 || dsYeuCau.has(kv));
 

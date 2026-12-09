@@ -124,6 +124,20 @@ export async function docCauHinhNhomPh(db: D1Database): Promise<CauHinhNhomPh> {
   return cfg;
 }
 
+/**
+ * v1.763 (lỗi 09/12: Giám sát PH thấy "Tỷ lệ giải trình theo ngày" trống cả tháng): số chốt LỊCH SỬ theo khu vực (giai_trinh_daily_log…)
+ * trước khi tách vẫn mang tên khu vực gốc "MM", nhưng phạm vi người dùng giờ chỉ còn khu vực con (MM-KRF / MM-Brills / Sales team) và
+ * "MM" không còn ca nào -> lọc khu_vuc IN (con) ra rỗng. Đọc LỊCH SỬ thì phạm vi có khu vực con nào của họ MM -> cộng thêm khu vực gốc.
+ * Chỉ dùng cho bảng lịch sử (không dùng cho số sống / danh sách ca). scope null (xem toàn bộ) giữ nguyên.
+ */
+export async function phamViLichSuCoKhuVucGoc(db: D1Database, scope: string[] | null): Promise<string[] | null> {
+  if (scope === null || !scope.length) return scope;
+  const cfg = await docCauHinhNhomPh(db);
+  const con = hoKhuVuc(cfg).filter((k) => k !== cfg.khuVucGoc);
+  if (scope.includes(cfg.khuVucGoc) || !scope.some((k) => con.includes(k))) return scope;
+  return [...scope, cfg.khuVucGoc];
+}
+
 /** Áp cấu hình cho ca cũ + phạm vi người dùng. hoCu = tên họ MM trước khi đổi (để ca đã gán nhóm cũ được gán lại). */
 export async function apDungNhomPh(
   db: D1Database,

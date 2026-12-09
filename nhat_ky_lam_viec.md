@@ -7863,3 +7863,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   (hết thì về "Tất cả khu vực"); giữ nguyên giá trị "Tất cả DVBH".
 - Kiểm thử: typecheck frontend, `npm run build`. Không tái hiện được trên máy thật của người dùng (không có phiên đăng nhập của họ); `wrangler tail` không bắt được lượt PH
   trong lúc nghe. Người dùng chỉ cần mở lại trang sau deploy.
+
+## 2026-12-09 — v1.765: Giám sát PH thấy "Tỷ lệ giải trình theo ngày" trống cả tháng
+
+- Yêu cầu: "lỗi đã fix, giờ chuyển sang kiểm tra lỗi này" (ảnh: Daily explanation rate · Month-to-date 2026-12: 0/0, "No history yet").
+- Nguyên nhân (đã đối chiếu D1 thật, chỉ đọc): v1.760 tách khu vực PH "MM" → MM-KRF / MM-Brills / Sales team, ghi vào ca (nay: MM-KRF 610, Sales team 151, Retail 36,
+  không còn "MM") và thay "MM" trong phạm vi người dùng bằng khu vực con. Lịch sử chốt `giai_trinh_daily_log_ph` 25/11–08/12 vẫn mang tên "MM" / "Retail" → lọc
+  `khu_vuc IN (khu vực con)` ra rỗng; "Retail" ẩn khỏi báo cáo.
+- Đã làm: `lib/nhomTramPh.ts phamViLichSuCoKhuVucGoc()` — đọc lịch sử, phạm vi có khu vực con họ MM thì cộng khu vực gốc "MM"; áp cho `/cases/giai-trinh-daily-trend`
+  và `/cases/giai-trinh-chi-tiet-ngay` (bấm ô ngày). Bảng hiện dòng "MM" cho các ngày trước khi tách, dòng khu vực con từ lần chốt sau khi tách.
+- Kiểm thử: typecheck; thử hàm với cấu hình mặc định (PH con → + "MM"; VN / xem toàn bộ / rỗng giữ nguyên).
