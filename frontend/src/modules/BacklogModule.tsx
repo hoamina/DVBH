@@ -1461,6 +1461,9 @@ export function BacklogModule({
     enabled: isFrozenEligible && (xemBaoCao || view === "danh-sach"),
     refetchInterval: BACKLOG_REPORT_REFETCH_MS,
     placeholderData: (prev) => prev,
+    // v1.762: D1 "overloaded ... 10 second window" chi keo dai vai giay -> so chinh tu thu lai 3 lan (2 s, 4 s, 8 s) truoc khi bao "Chua tai duoc".
+    retry: 3,
+    retryDelay: (n) => 2000 * 2 ** n,
   });
   const countsQ = useQuery({
     queryKey: ["backlog-stats", "counts", khuVucFilter || null],
@@ -1468,6 +1471,8 @@ export function BacklogModule({
     enabled: xemBaoCao && (!isFrozenEligible || dailyQ.isFetched),
     refetchInterval: BACKLOG_REPORT_REFETCH_MS,
     placeholderData: (prev) => prev,
+    retry: 3,
+    retryDelay: (n) => 2000 * 2 ** n,
   });
   const statsQ = useQuery({
     queryKey: ["backlog-stats", "stats", khuVucFilter || null],

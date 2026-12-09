@@ -200,7 +200,12 @@ const TRANH_CHAP_UNG_VIEN_CHO_XU_LY = `c.id IN (SELECT id FROM case_dvbh WHERE n
 // CHOT 2026-08-20: "nghi_ngo_tranh_chap = 2" = AI phat hien, DANG CHO xac nhan thu cong (khac "= 1" la
 // DA XAC NHAN, hoac tu CRM that hoac sau khi qua buoc xac nhan nay) - xem ratchetNghiNgoTranhChap()
 // trong lib/ratchet.ts va migration 0096. Dieu kien "da dong" giong het TRANH_CHAP_ELIGIBLE.
-const TRANH_CHAP_AI_CHO_XAC_NHAN = `c.nghi_ngo_tranh_chap = 2 AND c.tien_do_hoan_thanh IN ('Hoàn thành XLSC', 'Không hoàn thành XLSC')`;
+const TRANH_CHAP_AI_CHO_XAC_NHAN = `c.nghi_ngo_tranh_chap = 2 AND c.huy_bo_at IS NULL AND c.tien_do_hoan_thanh IN ('Hoàn thành XLSC', 'Không hoàn thành XLSC')`;
+// v1.762 (loi 09/12 sang: "D1 DB is overloaded. Too many resources consumed within a 10 second window"): dem / liet ke "cho xac nhan AI" doc
+// qua view case_hieu_luc_<nuoc> KHONG dung duoc index rieng (migration 0096) -> moi lan quet ~340 nghin dong, toi 5,6 s (24 lan / 1h40 =
+// 134 s), an het han muc 10 giay cua D1 -> request khac cua moi nguoi bi tu choi. Doc thang case_dvbh INDEXED BY index rieng (dieu kien
+// huy_bo_at IS NULL cua case_hieu_luc da gom trong TRANH_CHAP_AI_CHO_XAC_NHAN); lib/phamVi.ts doi thanh subquery theo nuoc giu INDEXED BY.
+const NGUON_AI_CHO_XAC_NHAN = "case_dvbh c INDEXED BY idx_case_nghi_ngo_tranh_chap_2";
 
 // CHOT 2026-08-21: tab rieng "Đòi đổi máy" trong module Tranh chap - loc theo dung 1 gia tri
 // settings_phan_loai_tranh_chap.ten_phan_loai (id=5, da co san tu 2026-07-31). Gia tri la text tu do
@@ -368,13 +373,13 @@ tranhChap.get("/cho-xac-nhan-ai", async (c) => {
   const listBinds = [...binds, ...idBinds];
   const ageColExpr = `CAST((julianday(${AGE_ANCHOR}) - julianday(c.thoi_gian_hoan_thanh)) AS INTEGER)`;
 
-  const countRow = await c.env.DB.prepare(`SELECT COUNT(*) as total FROM case_hieu_luc c WHERE ${listWhereSql}`)
+  const countRow = await c.env.DB.prepare(`SELECT COUNT(*) as total FROM ${NGUON_AI_CHO_XAC_NHAN} WHERE ${listWhereSql}`)
     .bind(...listBinds)
     .first<{ total: number }>();
   const { results } = await c.env.DB.prepare(
     `SELECT c.id, c.khach_hang, c.khu_vuc, c.nhom_kh, c.thoi_gian_hoan_thanh, c.ly_do_qua_han as last_ly_do_cham,
        ${ageColExpr} as so_ngay_cho
-     FROM case_hieu_luc c WHERE ${listWhereSql}
+     FROM ${NGUON_AI_CHO_XAC_NHAN} WHERE ${listWhereSql}
      ORDER BY (CASE WHEN c.nhom_kh LIKE '%VIP%' THEN 0 ELSE 1 END), c.thoi_gian_hoan_thanh ASC
      LIMIT ? OFFSET ?`,
   )
@@ -397,7 +402,7 @@ async function computeChoXacNhanAiCount(db: D1Database, scope: string[] | null):
   const scopeClause = { sql: scopeClauseBase.sql + exclusion.sql, binds: [...scopeClauseBase.binds, ...exclusion.binds] };
   const row = await db
     .prepare(
-      `SELECT COUNT(*) as n FROM case_hieu_luc c
+      `SELECT COUNT(*) as n FROM ${NGUON_AI_CHO_XAC_NHAN}
        WHERE ${TRANH_CHAP_AI_CHO_XAC_NHAN} AND NOT EXISTS (SELECT 1 FROM tranh_chap_tien_trinh tt WHERE tt.case_id = c.id)${scopeClause.sql}`,
     )
     .bind(...scopeClause.binds)

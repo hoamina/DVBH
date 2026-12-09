@@ -7830,3 +7830,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck backend + frontend, `i18n-kiem-tra`, `npm run build`; local (dev-login): thứ tự request backlog-daily → (counts, ton-ktv, xu hướng, tồn theo mốc) →
   backlog-stats; chặn backlog-daily trả 500 → 2 hộp "Chưa tải được" + Tải lại, bỏ chặn bấm Tải lại → số về đủ; tab Tuổi tồn TB chỉ gọi API của tab đó.
 - Việc còn dở: chốt nguyên nhân cron bộ lọc chỉ chạy 2/10 câu (log 17:00).
+
+## 2026-12-09 — v1.762: "D1 DB is overloaded" — câu đếm "Chờ xác nhận AI" quét cả bảng, cron bộ lọc quét dồn
+
+- Bối cảnh: sáng 09/12 người dùng thấy "Chưa tải được số tồn hiện tại / số cần giải trình" (khung báo lỗi mới của v1.761).
+- Bằng chứng: log cron 17:00 08/12 (`wrangler tail`): `D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.` — sau đó mọi việc
+  cron và request người dùng (17:06) đều 500. D1 giới hạn tài nguyên mỗi khung 10 giây / DB.
+  Sáng 09/12 (D1 analytics): `COUNT(*) … nghi_ngo_tranh_chap = 2` (badge "Chờ xác nhận AI", Tranh chấp) 24 lần / 1h40, tổng 134 s, tới 5,6 s / lần, ~340 nghìn dòng / lần
+  — qua view `case_hieu_luc_<nước>` bản thật không dùng index riêng (local thì có — khác thống kê bảng). Chiều 08/12: cron bộ lọc 10 câu quét cả bảng liền nhau.
+- Đã làm: `routes/tranhChap.ts` đếm + liệt kê "Chờ xác nhận AI" đọc `case_dvbh INDEXED BY idx_case_nghi_ngo_tranh_chap_2` (+ `huy_bo_at IS NULL`); cron bộ lọc nghỉ 3 s
+  giữa các câu; Quản lý tồn: số chính + số phụ tự thử lại 3 lần (2 / 4 / 8 s) trước khi báo "Chưa tải được".
+- Kiểm thử: typecheck; câu mới qua lớp phạm vi (gốc / VN / Không NSKX) chạy được trên D1 local, kế hoạch "SCAN … USING INDEX idx_case_nghi_ngo_tranh_chap_2".
+  Sẽ đo lại D1 analytics sau deploy.

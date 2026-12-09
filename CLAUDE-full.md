@@ -1152,3 +1152,11 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   dailyQ.isFetched)) → `statsQ` (`/cases/backlog-stats`, sau countsQ). `qCanGt` / `qTonHt` = khối chính; `soChinhXong` chặn monthlyTrendQ, tonTrend, `TonTheoKtvCard choTai`.
   `KhoiTaiSo` / `TrangThaiPhu` (cuối file) = hộp đang tải / chưa tải được + Tải lại. Route gộp `/cases/man-quan-ly-ton` giữ cho client cũ, frontend không gọi nữa.
 
+## D1 "overloaded … 10 second window" (v1.762, 2026-12-09)
+
+- Lỗi `D1 DB is overloaded. Too many resources consumed within a 10 second window` = vượt hạn mức tài nguyên / 10 s của 1 DB (không phải số dòng / ngày). Thủ phạm điển hình:
+  câu quét cả bảng chạy lặp (badge / đếm) hoặc nhiều câu quét liền nhau trong cron. Sau khi vượt, MỌI câu của DB đó bị từ chối vài giây (cron + người dùng).
+- Badge "Chờ xác nhận AI" (`routes/tranhChap.ts` `NGUON_AI_CHO_XAC_NHAN`): đọc `case_dvbh INDEXED BY idx_case_nghi_ngo_tranh_chap_2` — qua view `case_hieu_luc_<nước>` bản thật
+  không dùng index (thống kê khác local). Câu đếm theo cờ hiếm (=1 / =2) nên ép INDEXED BY index riêng (mẫu `idx_case_nghi_ngo_nap_gas`).
+- Cron bộ lọc (`tinhLaiBoLocMoiPhamVi`) nghỉ 3 s giữa các câu quét. Kiểm D1 analytics `d1QueriesAdaptiveGroups` theo `sum_queryDurationMs_DESC` để tìm câu ăn hạn mức.
+

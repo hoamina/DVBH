@@ -138,6 +138,9 @@ export async function tinhLaiBoLocMoiPhamVi(db: D1Database): Promise<number> {
              GROUP BY 1, 2, 3, 4, 5) t) WHERE v IS NOT NULL GROUP BY 1, 2, 3, 4`
         : `SELECT ${NHOM}, ${cot} AS v FROM case_hieu_luc WHERE ${cot} IS NOT NULL GROUP BY 1, 2, 3, 4`;
     dsCot.push((await goc.prepare(sql).all<Dong>()).results);
+    // v1.762: nghi 3 s giua cac cau quet ca bang - D1 gioi han tai nguyen moi khung 10 giay; 10 cau lien nhau (17:00 08/12) lam
+    // "D1 DB is overloaded" cho ca cron lan nguoi dung. Cron duoc chay toi 15 phut nen du cho.
+    await new Promise((r) => setTimeout(r, 3000));
   }
   const dsTinhHuyen = (
     await goc
