@@ -7873,3 +7873,16 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: `lib/nhomTramPh.ts phamViLichSuCoKhuVucGoc()` — đọc lịch sử, phạm vi có khu vực con họ MM thì cộng khu vực gốc "MM"; áp cho `/cases/giai-trinh-daily-trend`
   và `/cases/giai-trinh-chi-tiet-ngay` (bấm ô ngày). Bảng hiện dòng "MM" cho các ngày trước khi tách, dòng khu vực con từ lần chốt sau khi tách.
 - Kiểm thử: typecheck; thử hàm với cấu hình mặc định (PH con → + "MM"; VN / xem toàn bộ / rỗng giữ nguyên).
+
+## 2026-12-09 — v1.766: Rà hết các bảng lịch sử theo khu vực sau khi tách khu vực PH
+
+- Yêu cầu (nguyên văn): "kiểm tra hết fix".
+- Rà: mọi chỗ đọc số chốt LỊCH SỬ theo khu vực có lọc phạm vi người dùng. Đã sửa thêm (ngoài bảng Tỷ lệ giải trình theo ngày ở v1.765):
+  - Số ca tồn theo KTV (`/cases/ton-ktv`, `ton_ktv_daily`) — phạm vi Giám sát cộng "MM".
+  - Xu hướng Cảnh báo tồn (`/cases/canh-bao-ton-daily-trend`, `canh_bao_ton_daily_log`) — cộng "MM".
+  - Báo cáo tháng — phần tỷ lệ giải trình (`routes/baoCaoThang.ts`, `giai_trinh_daily_log`) — cộng "MM".
+  - Báo cáo đúng hạn theo ngành — tồn bình quân (`/dashboard/bao-cao-nganh`, `backlog_age_daily`) — cộng "MM".
+  - Số ca tồn theo mốc (`/cases/ton-trend`, `daily_snapshot` khoá `giam_sat|<danh sách>`): đọc kèm khoá danh sách TRƯỚC khi tách (`danhSachKhuVucTruocKhiTach`, vd
+    `MM,Retail`), ngày có khoá mới thì ưu tiên khoá mới. Đối chiếu D1 thật: khoá `giam_sat|MM,Retail` 25/11–08/12, khoá mới từ 09/12.
+- Không cần sửa: Tuổi tồn TB (số toàn hệ thống), số trong ngày / danh sách ca (đọc khu vực mới trên ca).
+- Kiểm thử: typecheck backend.

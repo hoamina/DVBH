@@ -8,6 +8,8 @@
 //   - Giai trinh ton: so chot 17:30 giai_trinh_daily_log + ngay loai tru (giong bang "Tỷ lệ giải trình theo ngày").
 // Quyen: module "bao-cao-thang"; Giam sat chi thay khu vuc phu trach (scopeByKhuVuc). Doc tuan tu (khong Promise.all) - ngan sach D1.
 import { Hono, type Context } from "hono";
+import { dbGoc } from "../lib/phamVi";
+import { phamViLichSuCoKhuVucGoc } from "../lib/nhomTramPh";
 import type { Env } from "../types";
 import { verifySessionMiddleware } from "../middleware/session";
 import { loadUser } from "../middleware/loadUser";
@@ -296,7 +298,8 @@ baoCaoThang.get("/kpi", async (c: Context<{ Bindings: Env }>) => {
 
     // Giai trinh ton: so chot 17:30 moi ngay trong thang + ngay loai tru (Admin them) - giong GET /cases/giai-trinh-daily-trend.
     const lastDay = new Date(Date.parse(`${ky.end}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
-    const scopeLog = khuVucWhereClause(scope, "khu_vuc");
+    // v1.766: ngay cu truoc khi tach khu vuc PH mang ten goc "MM" (lib/nhomTramPh.ts).
+    const scopeLog = khuVucWhereClause(await phamViLichSuCoKhuVucGoc(dbGoc(db), scope), "khu_vuc");
     const { results: logRows } = await db
       .prepare(`SELECT ngay, khu_vuc, can_giai_trinh, da_giai_trinh FROM giai_trinh_daily_log WHERE ngay >= ? AND ngay <= ?${scopeLog.sql}`)
       .bind(ky.start, lastDay, ...scopeLog.binds)

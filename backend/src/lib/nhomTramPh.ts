@@ -138,6 +138,17 @@ export async function phamViLichSuCoKhuVucGoc(db: D1Database, scope: string[] | 
   return [...scope, cfg.khuVucGoc];
 }
 
+/** v1.766: danh sách khu vực TRƯỚC khi tách của 1 danh sách phụ trách hiện tại (khoá số chốt cũ `giam_sat|…` các ngày trước khi tách):
+ * bỏ mọi khu vực họ MM, cộng khu vực gốc. null = danh sách không có khu vực con nào (không đổi). */
+export async function danhSachKhuVucTruocKhiTach(db: D1Database, ds: string[]): Promise<string[] | null> {
+  if (!ds.length) return null;
+  const cfg = await docCauHinhNhomPh(db);
+  const ho = hoKhuVuc(cfg);
+  const con = ho.filter((k) => k !== cfg.khuVucGoc);
+  if (!ds.some((k) => con.includes(k))) return null;
+  return [...new Set([...ds.filter((k) => !ho.includes(k)), cfg.khuVucGoc])];
+}
+
 /** Áp cấu hình cho ca cũ + phạm vi người dùng. hoCu = tên họ MM trước khi đổi (để ca đã gán nhóm cũ được gán lại). */
 export async function apDungNhomPh(
   db: D1Database,

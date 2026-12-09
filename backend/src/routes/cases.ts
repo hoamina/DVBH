@@ -1,5 +1,5 @@
 import { computeExplanationReasons } from "../lib/explanationReasonReport";
-import { phamViLichSuCoKhuVucGoc } from "../lib/nhomTramPh";
+import { phamViLichSuCoKhuVucGoc, danhSachKhuVucTruocKhiTach } from "../lib/nhomTramPh";
 import { layGuiBhTheoCa } from "../lib/guiBhCa";
 import { Hono } from "hono";
 import { layKhuVucQldvbh } from "../lib/khuVucQldvbh";
@@ -1394,12 +1394,15 @@ cases.get("/ton-trend", async (c) => {
   const khuVucList = roleVariant === "giam_sat" ? user.khu_vuc_phu_trach : [];
   if (roleVariant === "giam_sat" && khuVucList.length === 0) return c.json({ rows: [] });
   const scopeKey = buildSnapshotScopeKey(roleVariant, khuVucList);
+  // v1.766: ngay truoc khi tach khu vuc PH duoc chot duoi khoa danh sach cu (co "MM") -> doc kem, ngay nao co khoa moi thi uu tien khoa moi.
+  const dsCu = roleVariant === "giam_sat" ? await danhSachKhuVucTruocKhiTach(dbGoc(c.env.DB), khuVucList) : null;
+  const scopeKeys = dsCu ? [scopeKey, buildSnapshotScopeKey(roleVariant, dsCu)] : [scopeKey];
 
   const tuNgay = c.req.query("tu_ngay");
   const denNgay = c.req.query("den_ngay");
   const khuVucFilter = c.req.query("khu_vuc");
-  let whereSql = "scope_key = ?";
-  const binds: unknown[] = [scopeKey];
+  let whereSql = `scope_key IN (${scopeKeys.map(() => "?").join(", ")})`;
+  const binds: unknown[] = [...scopeKeys];
   if (tuNgay) {
     whereSql += " AND ngay >= ?";
     binds.push(tuNgay);
@@ -1416,13 +1419,19 @@ cases.get("/ton-trend", async (c) => {
        json_extract(payload, '$.backlogTren5') as tren_5,
        json_extract(payload, '$.backlogTren7') as tren_7,
        json_extract(payload, '$.backlogTren14') as tren_14,
-       json_extract(payload, '$.khuVucReportRows') as kv_rows
+       json_extract(payload, '$.khuVucReportRows') as kv_rows,
+       scope_key
      FROM daily_snapshot
      WHERE ${whereSql}
      ORDER BY ngay ASC`,
   )
     .bind(...binds)
-    .all<{ ngay: string; tong: number; tren_3: number; tren_5: number; tren_7: number; tren_14: number; kv_rows: string | null }>();
+    .all<{ ngay: string; tong: number; tren_3: number; tren_5: number; tren_7: number; tren_14: number; kv_rows: string | null; scope_key: string }>();
+  if (scopeKeys.length > 1) {
+    // 1 dong / ngay: co khoa moi thi bo dong khoa cu cung ngay.
+    const coMoi = new Set(results.filter((r) => r.scope_key === scopeKey).map((r) => r.ngay));
+    for (let i = results.length - 1; i >= 0; i--) if (results[i].scope_key !== scopeKey && coMoi.has(results[i].ngay)) results.splice(i, 1);
+  }
 
   // "khu_vuc" (them 2026-08-22, ad-hoc giong khuVucAdHocClause nhung tinh tren khuVucReportRows da co
   // san trong JSON thay vi WHERE tren cot, vi day la du lieu dong bang - xem chu thich BacklogBuckets.
@@ -1461,7 +1470,8 @@ cases.get("/ton-ktv", async (c) => {
   const user = c.get("user");
   const isGiamSat = roleVariantOf(user.vai_tro) === "giam_sat";
   // Giam sat chua duoc phan khu vuc -> phamVi rong -> khong khop dong nao (giong ton-trend tra rows rong).
-  const phamVi = isGiamSat ? user.khu_vuc_phu_trach : null;
+  // v1.766: lich su chot truoc khi tach khu vuc PH mang ten goc "MM" (lib/nhomTramPh.ts).
+  const phamVi = isGiamSat ? await phamViLichSuCoKhuVucGoc(dbGoc(c.env.DB), user.khu_vuc_phu_trach) : null;
 
   const thang = c.req.query("thang") ?? "";
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(thang)) return c.json({ error: "INVALID_THANG", message: "Tháng không hợp lệ (YYYY-MM)." }, 400);
@@ -1501,7 +1511,7 @@ cases.get("/canh-bao-ton", async (c) => {
 // CA HAI: pham vi khu_vuc cua nguoi xem (scope) VA bo loc khu_vuc dang chon tren UI (them 2026-08-20,
 // khuVucClause - dong bo voi /canh-bao-ton o tren khi nguoi dung chu dong loc theo khu_vuc).
 cases.get("/canh-bao-ton-daily-trend", async (c) => {
-  const scope = scopeByKhuVuc(c);
+  const scope = await phamViLichSuCoKhuVucGoc(dbGoc(c.env.DB), scopeByKhuVuc(c)); // v1.766: ngay cu PH mang ten "MM"
   const days = Math.min(60, Math.max(1, Number(c.req.query("days") ?? 14)));
   const scopeClause = khuVucWhereClause(scope, "khu_vuc");
   const khuVucClause = khuVucAdHocClause("khu_vuc", c.req.query("khu_vuc"));

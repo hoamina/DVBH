@@ -1177,5 +1177,7 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 
 - Bảng lịch sử chốt theo khu vực (vd `giai_trinh_daily_log_<pv>`) KHÔNG được đổi tên khi tách "MM" → khu vực con (v1.760). Đọc lịch sử theo phạm vi người dùng phải
   qua `phamViLichSuCoKhuVucGoc(db, scope)` (lib/nhomTramPh.ts) để thấy cả ngày cũ "MM". Đang áp: `docGiaiTrinhTrend`, `/giai-trinh-chi-tiet-ngay`.
-  Bảng lịch sử khác lọc theo khu vực phụ trách (canh_bao_ton_daily_log, ton_ktv_daily…) nếu Giám sát PH báo trống ngày cũ → áp cùng hàm.
+- v1.766 áp thêm: `/cases/ton-ktv`, `/cases/canh-bao-ton-daily-trend`, `baoCaoThang.ts` (giai_trinh_daily_log), `/dashboard/bao-cao-nganh` (backlog_age_daily).
+  `daily_snapshot` của Giám sát khoá theo danh sách khu vực → `/cases/ton-trend` đọc kèm khoá cũ `danhSachKhuVucTruocKhiTach(db, ds)` (bỏ họ MM, cộng "MM"), ưu tiên khoá mới
+  cùng ngày. Thêm bảng / route lịch sử mới lọc theo khu vực phụ trách → dùng 2 hàm này.
 

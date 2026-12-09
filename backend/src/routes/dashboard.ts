@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { phamViLichSuCoKhuVucGoc } from "../lib/nhomTramPh";
 import { layBangTenKtv, gopDongTheoKtv, tenKtvChuan } from "../lib/ktvTen";
 import { ktvHienThiSql } from "../lib/ktvHienThi";
 import type { Context } from "hono";
@@ -370,7 +371,9 @@ dashboard.get("/bao-cao-nganh", async (c) => {
       c.env.DB.prepare("SELECT COUNT(DISTINCT ngay) AS n FROM backlog_age_daily WHERE dim = ? AND ngay >= ? AND ngay < ?").bind(DIM_NGANH_HANG, tu, den),
   ]);
   const anKhoi = new Set<string>(KHU_VUC_AN_KHOI_BAO_CAO);
-  const phamVi = scope ? new Set(scope) : null;
+  // v1.766: ton 08:00 ngay cu truoc khi tach khu vuc PH mang ten goc "MM" (lib/nhomTramPh.ts).
+  const scopeLs = await phamViLichSuCoKhuVucGoc(dbGoc(c.env.DB), scope);
+  const phamVi = scopeLs ? new Set(scopeLs) : null;
   const ton = (a.results as { gia_tri: string; so_ca: number }[]).filter((t) => {
     const kv = t.gia_tri.split("\u001f")[2] ?? "";
     return !anKhoi.has(kv) && (!phamVi || phamVi.has(kv));

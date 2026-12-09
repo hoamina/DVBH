@@ -63,6 +63,7 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
 
 - **Lịch sử tỷ lệ giải trình sau khi tách khu vực PH (v1.765)**: ngày trước khi tách hiện ở dòng khu vực gốc "MM"; người phụ trách khu vực con (MM-KRF / MM-Brills /
   Sales team) vẫn thấy dòng này (kể cả bấm ô ngày xem chi tiết). Từ lần chốt sau khi tách, số ghi theo khu vực con.
+  Áp cho mọi báo cáo lịch sử theo khu vực: tồn theo KTV, xu hướng Cảnh báo tồn, báo cáo tháng, tồn bình quân theo ngành, số ca tồn theo mốc (v1.766).
 
 - **Tải màn Quản lý tồn (v1.761)**: số chính "Cần giải trình" (số chốt 08:00 + đã xử lý trong ngày) tải trước; số phụ (VIP / ĐMX / lọc tổng…, tồn theo tuổi, xu hướng,
   tồn theo mốc, tồn theo KTV) tải lần lượt sau; khối lỗi hiện "Chưa tải được · Tải lại", không hiện 0. Tab không xem không tải. Danh sách giá trị bộ lọc chỉ đọc
