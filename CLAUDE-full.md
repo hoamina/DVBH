@@ -1169,3 +1169,6 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   không dùng index (thống kê khác local). Câu đếm theo cờ hiếm (=1 / =2) nên ép INDEXED BY index riêng (mẫu `idx_case_nghi_ngo_nap_gas`).
 - Cron bộ lọc (`tinhLaiBoLocMoiPhamVi`) nghỉ 3 s giữa các câu quét. Kiểm D1 analytics `d1QueriesAdaptiveGroups` theo `sum_queryDurationMs_DESC` để tìm câu ăn hạn mức.
 
+
+- **v1.764 (2026-12-09) — Bộ lọc khu vực tự bỏ giá trị không còn tồn tại**: `KhuVucFilterControl.tsx` — options đã tải (có ≥1 khu vực thật ngoài "Tất cả"/QLDVBH) mà `value`
+  chứa khu vực không có trong options → `onChange` giá trị đã lọc (rỗng → allValue). Lỗi gốc: localStorage `filters:backlog-khu-vuc` = "MM" sau tách v1.760 → 403.

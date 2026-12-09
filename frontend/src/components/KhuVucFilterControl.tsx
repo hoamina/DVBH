@@ -3,6 +3,7 @@ import { Select, type SelectOption } from "./ui/Select";
 import { shortKhuVuc, soSanhNhom } from "../lib/khuVucShortLabel";
 import { tr } from "../i18n/tr";
 import { coNhomDvbh, useQuocGiaDangXem } from "../lib/phamVi";
+import { QLDVBH_FILTER_VALUE } from "../constants";
 
 /**
  * Bo loc "khu vuc" dung chung cho moi module (FilterBar + 6 module co Select khu_vuc rieng le).
@@ -61,6 +62,22 @@ export function KhuVucFilterControl({
     if (myAreas.length === 1 && value === allValue) onChange(myAreas[0]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // v1.764 (loi 2026-12-09 "fix bug load data PH"): bo loc khu vuc luu tren trinh duyet con giu khu vuc KHONG con ton tai / ngoai
+  // pham vi (vd "MM" truoc khi tach MM-KRF / MM-Brills / Sales team o v1.760) -> server tra 403 FORBIDDEN_KHU_VUC, Quan ly ton
+  // bao "Khong tai duoc", chip cua nguoi dung deu trang. Danh sach options (/dashboard/filters) da theo pham vi nguoi xem, nen khi
+  // da tai xong (co it nhat 1 khu vuc that) ma gia tri dang luu co phan tu khong co trong options -> bo phan tu do (het thi "Tat ca").
+  const giaTriOptions = options.map((o) => (typeof o === "string" ? o : o.value));
+  const daTaiOptions = giaTriOptions.some((v) => v !== allValue && v !== QLDVBH_FILTER_VALUE);
+  const giaTriHopLe = (() => {
+    if (!daTaiOptions || value === allValue || value === QLDVBH_FILTER_VALUE || giaTriOptions.includes(value)) return value;
+    const conLai = value.split(",").map((v) => v.trim()).filter((v) => v && giaTriOptions.includes(v));
+    return conLai.length ? conLai.join(",") : allValue;
+  })();
+  useEffect(() => {
+    if (giaTriHopLe !== value) onChange(giaTriHopLe);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [giaTriHopLe, value]);
 
   if (myAreas.length <= 1 || showFullList) {
     return (

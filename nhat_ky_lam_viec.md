@@ -7852,3 +7852,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   (giao diện + backend); nút "✎ Gán lại" ở log mới nhất + route `POST /tranh-chap/log/:id/gan-lai`, ghi log con làm dấu vết.
 - Kiểm thử: typecheck backend + frontend, `npm run build`, i18n (không thêm câu chưa dịch). Chưa thử bấm trên app thật (đăng nhập Google);
   không truy vấn được D1 thật để đếm số lần Hương được chọn ở Nam Định.
+
+## 2026-12-09 — v1.764: PH — Quản lý tồn "Không tải được" trên máy người dùng (bộ lọc khu vực cũ "MM")
+
+- Yêu cầu (nguyên văn): "fix bug load data PH" (ảnh Quản lý tồn PH: "Could not load current backlog numbers" / "numbers needing explanation", bảng khu vực trống;
+  chủ hệ thống: "chỉ máy của người dùng bị, máy tôi không bị").
+- Nguyên nhân: bộ lọc khu vực lưu trên trình duyệt người dùng vẫn là "MM" (trước khi v1.760 tách MM-KRF / MM-Brills / Sales team) — 2 chip phạm vi của họ đều
+  không được chọn. Lọc 1 khu vực ngoài phạm vi → `/cases/backlog-daily` trả 403 FORBIDDEN_KHU_VUC → khung "Chưa tải được".
+- Đã làm: `components/KhuVucFilterControl.tsx` (dùng chung 19 màn) — khi danh sách khu vực đã tải, bỏ các khu vực đang lưu không còn trong danh sách
+  (hết thì về "Tất cả khu vực"); giữ nguyên giá trị "Tất cả DVBH".
+- Kiểm thử: typecheck frontend, `npm run build`. Không tái hiện được trên máy thật của người dùng (không có phiên đăng nhập của họ); `wrangler tail` không bắt được lượt PH
+  trong lúc nghe. Người dùng chỉ cần mở lại trang sau deploy.

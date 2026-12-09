@@ -517,3 +517,5 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
 - "Retail" (PH) ẩn khỏi báo cáo (thêm vào `KHU_VUC_AN_KHOI_BAO_CAO`). Tổng quát "Thu gọn theo nhóm PH" và báo cáo Lý do giải trình dùng cùng cấu hình
   (nhóm mặc định = khu vực còn lại).
 - Giới hạn: số chốt các ngày đã qua và file R2 "Ca đã đóng" đã ghi giữ khu vực cũ tới lần import kế tiếp ghi lại ngày đó.
+- Bộ lọc khu vực lưu trên trình duyệt (dùng chung mọi màn, `KhuVucFilterControl`): khi danh sách khu vực (theo phạm vi người xem) đã tải mà giá trị
+  đang lưu có khu vực không còn trong danh sách (vd "MM" cũ) → tự bỏ khu vực đó, hết thì về "Tất cả khu vực" (v1.764) — tránh 403 "Không tải được".
