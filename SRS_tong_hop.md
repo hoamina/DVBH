@@ -750,6 +750,18 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - **Tự điền**: đơn đang mở ở "Giám sát chuyển CSKH" chưa có người chờ → hệ thống điền người đứng đầu gợi ý (mỗi giờ 8h–18h + ngay khi lưu log chuyển CSKH để trống).
   Không đổi người đã được chọn tay.
 
+## Tranh chấp — log CSKH bắt buộc chọn người xử lý + gán lại (chốt 2026-12-09, v1.763)
+
+- **Yêu cầu** (nguyên văn): "khi thêm log xử lý CSKH bắt buộc phải chọn ai là người xử lý, ưu tiên hiện người xử lý đề xuất dựa theo tỉnh + CSKH" ·
+  "ví dụ ca Khu vực Nam Định thuộc Hương" · "Cho phép gán lại người xử lý (nếu chọn người xử lý sai)".
+- **Bắt buộc**: trạng thái "Giám sát chuyển CSKH", "CSKH chưa tiếp nhận", "CSKH đang xử lý" → ô "Đang chờ người xử lý *"; chưa chọn thì nút "Thêm log" mờ,
+  gọi API trực tiếp bị từ chối. "CSKH xử lý xong" / "CSKH không cần xử lý" (đóng) không cần. Thay thế mục "không bắt buộc" của v1.759.
+- **Gợi ý**: GQKN hay được chọn ở ca cùng **tỉnh cũ** trước (sau sáp nhập, Ninh Bình mới gộp Nam Định + Hà Nam + Ninh Bình nhưng GQKN vẫn chia theo tỉnh cũ),
+  rồi tỉnh mới, rồi khu vực; tự chọn sẵn người đứng đầu, bấm chip để đổi.
+- **Gán lại**: dòng "→ Đang chờ: …" ở log mới nhất (tiến trình chưa đóng) có nút "✎ Gán lại" (chưa có người thì "+ Gán người xử lý") → popup chọn người + chip gợi ý
+  → "Gán lại". Không giới hạn 24h, không đổi trạng thái; lịch sử thêm log con "Gán lại người xử lý: A → B". Ai bấm được: người ghi được log chính ở giai đoạn đó,
+  tác giả log, người đang được gán.
+
 ## PH — tách khu vực MM (Nhóm trạm PH dùng chung) + ẩn Retail (chốt 2026-12-08, v1.760)
 
 - **Yêu cầu** (nguyên văn): "Data PH: ẩn khu vực "Retail", chỉ hiện khu vực MM, tách khu vực MM thành 2 khu vực: 1. MM-KRF = (10 KTV) 2. MM-Brills = (6 KTV)

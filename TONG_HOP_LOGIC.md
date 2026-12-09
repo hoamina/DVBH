@@ -123,10 +123,13 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
 ## 6. Mô-đun liên quan
 
 - **Ca lặp** (cùng serial), **nạp gas**, **tranh chấp** (log riêng), **doanh thu** (sửa doanh thu có kiểm soát).
-- **Tranh chấp — người chờ khi gửi GQKN (v1.759)**: GQKN = tài khoản KSNB đối tác còn hoạt động. Log "Giám sát chuyển CSKH" có ô "Đang chờ người xử lý";
-  gợi ý tối đa 3 GQKN hay được chọn làm người chờ ở log của các ca CÙNG TỈNH (tỉnh mới, không có thì tỉnh cũ; tỉnh chưa có thì cùng khu vực), tự điền người
-  đứng đầu nếu ô trống / đang là người không phải GQKN. Tự điền bổ sung: tiến trình đang mở, trạng thái hiện tại "Giám sát chuyển CSKH", chưa có người chờ
-  → điền người đứng đầu gợi ý vào log mới nhất + cache tiến trình — chạy ở cron mỗi giờ 8h–18h và ngay khi thêm log chuyển CSKH để trống (`lib/goiYGqkn.ts`).
+- **Tranh chấp — người chờ khi gửi GQKN / log CSKH (v1.759, v1.763)**: GQKN = tài khoản KSNB đối tác còn hoạt động. Log "Giám sát chuyển CSKH",
+  "CSKH chưa tiếp nhận", "CSKH đang xử lý" BẮT BUỘC chọn "Đang chờ người xử lý" (frontend + backend `MISSING_DANG_CHO_NGUOI_XU_LY_CSKH`); 2 trạng thái đóng CSKH không cần.
+  Gợi ý tối đa 3 GQKN hay được chọn làm người chờ ở log của các ca CÙNG TỈNH CŨ (vd Nam Định), chưa có thì cùng tỉnh mới, rồi cùng khu vực; tự điền người
+  đứng đầu nếu ô trống / đang là người không phải GQKN. Tự điền bổ sung (cron mỗi giờ 8h–18h): tiến trình đang mở ở "Giám sát chuyển CSKH" chưa có người chờ
+  → điền người đứng đầu gợi ý vào log mới nhất + cache tiến trình (`lib/goiYGqkn.ts`).
+  **Gán lại** (v1.763): log mới nhất của tiến trình chưa đóng có nút "✎ Gán lại" cạnh "→ Đang chờ" — đổi người chờ không giới hạn 24h, không đổi trạng thái,
+  ghi 1 log con "Gán lại người xử lý: A → B". Quyền: người ghi được log chính, tác giả log, người đang được gán (`POST /tranh-chap/log/:id/gan-lai`).
   Ô chọn tháng ở Ca lặp / Nạp gas / Khảo sát nhớ theo trình duyệt (dùng chung mọi nước): tháng đã nhớ không có dữ liệu ở nước đang xem → tự về
   tháng hiện tại (hoặc tháng mới nhất) (v1.662) — tránh trang trống trong khi badge menu (đếm tháng hiện tại) vẫn có số.
   **Xuất Excel Danh sách ca lặp** (v1.738): các ca lặp của tháng (theo tab trạng thái đang chọn) + "Ca gốc" (ca trước bị lặp lại, chỉ khi hoàn thành

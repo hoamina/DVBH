@@ -1138,6 +1138,15 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `/handling-users` trả thêm `la_ksnb_doi_tac`. Frontend `TienTrinhPanel.tsx` LogFormModal: `caseId` prop, `laChuyenGqkn`, chip gợi ý. Tỉnh = COALESCE(tinh_moi, tinh).
   Nguyên văn: "thêm nút "Đang chờ người xử lý" vào hiện đề xuất GQKN theo tỉnh thường được chọn" · "tự điền bổ sung các đơn gửi GQKN chưa set ai xử lý".
 
+- **v1.763 (2026-12-09) — Log CSKH bắt buộc người xử lý + gán lại**: `TRANG_THAI_CAN_NGUOI_XU_LY_CSKH` (= Giam sat chuyen CSKH, CSKH chua tiep nhan,
+  CSKH dang xu ly) khai báo ở CẢ `routes/tranhChap.ts` và `frontend/src/lib/tranhChapShared.ts` (đồng bộ tay); POST log trống → 400 `MISSING_DANG_CHO_NGUOI_XU_LY_CSKH`
+  (bỏ nhánh tự điền ngay trong POST log của v1.759, cron tự điền giữ nguyên). `lib/goiYGqkn.ts`: thứ tự tỉnh CŨ (`c.tinh`) → tỉnh mới (`c.tinh_moi`) → khu vực
+  (cả gợi ý theo ca lẫn cron). Route mới `POST /tranh-chap/log/:id/gan-lai` { dang_cho_nguoi_xu_ly }: log mới nhất, tiến trình chưa đóng, người mới phải thuộc
+  danh sách `/handling-users`, cập nhật log + `tranh_chap_tien_trinh.dang_cho_nguoi_xu_ly_hien_tai` + chèn `tranh_chap_log_con`, bump `tranh_chap`.
+  Frontend `TienTrinhPanel.tsx`: `GanLaiModal`, nút ở dòng "→ Đang chờ"; LogFormModal sửa log cũng nhận `caseId`.
+  Nguyên văn: "khi thêm log xử lý CSKH bắt buộc phải chọn ai là người xử lý, ưu tiên hiện người xử lý đề xuất dựa theo tỉnh + CSKH" · "ví dụ ca Khu vực Nam Định
+  thuộc Hương" · "Cho phép gán lại người xử lý (nếu chọn người xử lý sai)".
+
 - **v1.760 (2026-12-08) — Nhóm trạm PH dùng chung + ẩn Retail**: `backend/src/lib/nhomTramPh.ts` (CAU_HINH_MAC_DINH = 2 danh sách chủ hệ thống gửi, `khuVucConPh`,
   `apDungNhomPh` (ca họ MM + users.khu_vuc_phu_trach / khu_vuc_duoc_xem), `apDungNhomPhLanDau` gọi ở cron DAILY_SNAPSHOT_CRON, bump `cases`);
   importProcessor ánh xạ "MM" → khu vực con sau quy tắc khuVucTheoKtv (cấu hình chỉ đọc khi file có dòng "MM"); importRoute update-column khu_vuc = "MM" → apDungNhomPh;

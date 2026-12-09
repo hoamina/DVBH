@@ -7842,3 +7842,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   giữa các câu; Quản lý tồn: số chính + số phụ tự thử lại 3 lần (2 / 4 / 8 s) trước khi báo "Chưa tải được".
 - Kiểm thử: typecheck; câu mới qua lớp phạm vi (gốc / VN / Không NSKX) chạy được trên D1 local, kế hoạch "SCAN … USING INDEX idx_case_nghi_ngo_tranh_chap_2".
   Sẽ đo lại D1 analytics sau deploy.
+
+## 2026-12-09 — v1.763: Tranh chấp — log CSKH bắt buộc chọn người xử lý, gợi ý theo tỉnh cũ, gán lại người xử lý
+
+- Yêu cầu (nguyên văn): "khi thêm log xử lý CSKH bắt buộc phải chọn ai là người xử lý, ưu tiên hiện người xử lý đề xuất dựa theo tỉnh + CSKH" ·
+  "ví dụ ca Khu vực Nam Định thuộc Hương" · (bổ sung) "Cho phép gán lại người xử lý (nếu chọn người xử lý sai)".
+- Nguyên nhân gợi ý sai: v1.759 xét tỉnh MỚI trước → ca Nam Định (tỉnh mới Ninh Bình) bị gợi ý theo cả Ninh Bình gộp.
+- Đã làm: gợi ý GQKN xét tỉnh cũ → tỉnh mới → khu vực; "Giám sát chuyển CSKH" / "CSKH chưa tiếp nhận" / "CSKH đang xử lý" bắt buộc "Đang chờ người xử lý"
+  (giao diện + backend); nút "✎ Gán lại" ở log mới nhất + route `POST /tranh-chap/log/:id/gan-lai`, ghi log con làm dấu vết.
+- Kiểm thử: typecheck backend + frontend, `npm run build`, i18n (không thêm câu chưa dịch). Chưa thử bấm trên app thật (đăng nhập Google);
+  không truy vấn được D1 thật để đếm số lần Hương được chọn ở Nam Định.

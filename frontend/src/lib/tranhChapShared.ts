@@ -186,6 +186,8 @@ export const GIAM_SAT_DONG_STATUSES = ["Giam sat dong hoan thanh", "Giam sat don
 export const KSNB_WATCH_STATUSES = ["Giam sat chuyen CSKH", "CSKH dang xu ly"];
 // Chi 2 trang thai "thanh cong" bat buoc "Ket qua xu ly"/"Hai long sau tranh chap" (chot 2026-07-31) -
 // khop TRANG_THAI_CAN_KET_QUA trong backend/src/lib/tranhChapTienTrinh.ts.
+// v1.763 (chu he thong 2026-12-09): log CSKH bat buoc chon "Dang cho nguoi xu ly" - khop backend routes/tranhChap.ts.
+export const TRANG_THAI_CAN_NGUOI_XU_LY_CSKH = ["Giam sat chuyen CSKH", "CSKH chua tiep nhan", "CSKH dang xu ly"];
 export const TRANG_THAI_CAN_KET_QUA = ["Giam sat dong hoan thanh", "CSKH xu ly xong"];
 
 /** Suy ra danh sach Giam sat "de xuat" cho 1 ca TU CHINH lich su cua ca do, khong con quet bang
@@ -295,6 +297,8 @@ export function describeTranhChapError(err: unknown, fallback: string): string {
     if (err.code === "FORBIDDEN_NOT_AUTHOR") return tr("Chỉ người tạo log mới được sửa.");
     if (err.code === "MISSING_KET_QUA_XU_LY") return tr("Cần chọn Kết quả xử lý khi đóng tranh chấp.");
     if (err.code === "MISSING_HAI_LONG") return tr("Cần chọn Hài lòng sau tranh chấp khi đóng tranh chấp.");
+    if (err.code === "INVALID_NGUOI_XU_LY") return tr("Người được chọn không còn trong danh sách xử lý tranh chấp.");
+    if (err.code === "MISSING_DANG_CHO_NGUOI_XU_LY_CSKH") return tr("Cần chọn Đang chờ người xử lý cho log CSKH.");
     if (err.code === "MISSING_DANG_CHO_NGUOI_XU_LY") return tr("Cần chọn Đang chờ người xử lý khi Chuyển lại giám sát xử lý.");
     if (err.code === "MISSING_LY_DO_TON") return tr("Cần chọn Lý do tồn tranh chấp (bắt buộc khi tiến trình chưa đóng).");
     if (err.code === "KHONG_PHAI_CHO_XAC_NHAN") return tr("Ca này không còn ở trạng thái chờ xác nhận AI (có thể đã được xác nhận hoặc đã tạo tiến trình).");

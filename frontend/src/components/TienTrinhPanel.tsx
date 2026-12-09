@@ -16,6 +16,7 @@ import {
   TRANG_THAI_TONE,
   TRANG_THAI_DONG,
   TRANG_THAI_CAN_KET_QUA,
+  TRANG_THAI_CAN_NGUOI_XU_LY_CSKH,
   GIAM_SAT_STATUS_OPTIONS,
   CSKH_STATUS_OPTIONS,
   phaseOfStatus,
@@ -285,6 +286,18 @@ export function TienTrinhPanel({
     onError: (err) => addToast(describeTranhChapError(err, tr("Không thể thêm log con, thử lại sau."))),
   });
 
+  // v1.763: gan lai "Dang cho nguoi xu ly" cua log moi nhat (chon sai nguoi) - backend POST /log/:id/gan-lai.
+  const [ganLaiLog, setGanLaiLog] = useState<TranhChapLogRow | null>(null);
+  const ganLai = useMutation({
+    mutationFn: ({ logId, email }: { logId: number; email: string }) => api.post(`/tranh-chap/log/${logId}/gan-lai`, { dang_cho_nguoi_xu_ly: email }),
+    onSuccess: () => {
+      addToast(tr("Đã gán lại người xử lý"));
+      setGanLaiLog(null);
+      invalidateAfterWrite();
+    },
+    onError: (err) => addToast(describeTranhChapError(err, tr("Không thể gán lại người xử lý, thử lại sau."))),
+  });
+
   const editLog = useMutation({
     mutationFn: ({
       logId,
@@ -442,8 +455,19 @@ export function TienTrinhPanel({
                       hien trong dong lich su - chi thay o cot rieng cua bang "Quan ly tien trinh"
                       (TranhChapModule.tsx), MAT DAU VET ngay tren chinh log da "day" viec cho ai. Hien
                       lai o day de minh bach: ai xem lai lich su cung biet log nay da chuyen giao cho ai. */}
-                  {log.dang_cho_nguoi_xu_ly && (
-                    <div className="text-xs text-[var(--ocean-600)] font-semibold mt-1">{tr("→ Đang chờ:")} {formatPersonDisplay(log.dang_cho_nguoi_xu_ly, personDir)}</div>
+                  {(log.dang_cho_nguoi_xu_ly || (isLatest && !isDaDong && (canWrite || isAuthor))) && (
+                    <div className="text-xs text-[var(--ocean-600)] font-semibold mt-1 flex items-center gap-2 flex-wrap">
+                      {log.dang_cho_nguoi_xu_ly ? (
+                        <span>{tr("→ Đang chờ:")} {formatPersonDisplay(log.dang_cho_nguoi_xu_ly, personDir)}</span>
+                      ) : (
+                        <span className="text-[var(--ink-400)] font-normal">{tr("Chưa gán người xử lý")}</span>
+                      )}
+                      {isLatest && !isDaDong && (canWrite || isAuthor) && (
+                        <button className="rounded-full px-2 py-0.5 bg-[var(--ocean-100)] text-[var(--ocean-700)] font-medium hover:bg-[var(--ocean-500)] hover:text-white" onClick={() => setGanLaiLog(log)}>
+                          {log.dang_cho_nguoi_xu_ly ? tr("✎ Gán lại") : tr("+ Gán người xử lý")}
+                        </button>
+                      )}
+                    </div>
                   )}
                   {log.ly_do_ton_tranh_chap && (
                     <div className="text-xs mt-1.5">
@@ -568,9 +592,20 @@ export function TienTrinhPanel({
           // Giai doan tinh tu log NGAY TRUOC log dang sua (khong phai chinh no) - editingLog luon la
           // logs[0] (chi log moi nhat moi sua duoc, xem canEdit), nen log truoc no la logs[1].
           latestTrangThai={logs[1]?.trang_thai_xu_ly ?? null}
+          caseId={tt.case_id}
           onClose={() => setEditingLog(null)}
           onSubmit={(body) => editLog.mutate({ logId: editingLog.id, body })}
           isPending={editLog.isPending}
+        />
+      )}
+
+      {ganLaiLog && (
+        <GanLaiModal
+          current={ganLaiLog.dang_cho_nguoi_xu_ly ?? ""}
+          caseId={tt.case_id}
+          onClose={() => setGanLaiLog(null)}
+          onSubmit={(email) => ganLai.mutate({ logId: ganLaiLog.id, email })}
+          isPending={ganLai.isPending}
         />
       )}
 
@@ -585,6 +620,60 @@ export function TienTrinhPanel({
         />
       )}
     </div>
+  );
+}
+
+type GoiYGqknResp = { tinh: string | null; khu_vuc: string | null; theo: "tinh" | "khu_vuc" | null; rows: { email: string; ten: string | null; so_lan: number }[] };
+
+/** v1.763: popup gan lai "Dang cho nguoi xu ly" - goi y GQKN theo tinh cu -> tinh moi -> khu vuc (lib/goiYGqkn.ts backend). */
+function GanLaiModal({ current, caseId, onClose, onSubmit, isPending }: { current: string; caseId: string; onClose: () => void; onSubmit: (email: string) => void; isPending: boolean }) {
+  const [chon, setChon] = useState(current);
+  const { data: handlingUsersData } = useQuery({
+    queryKey: ["tranh-chap-handling-users"],
+    queryFn: () => api.get<{ rows: { email: string; ten: string; vai_tro: string; la_ksnb_doi_tac?: number }[] }>("/tranh-chap/handling-users"),
+  });
+  const { data: goiY } = useQuery({
+    queryKey: ["tranh-chap-goi-y-gqkn", caseId],
+    queryFn: () => api.get<GoiYGqknResp>(`/tranh-chap/goi-y-gqkn?case_id=${encodeURIComponent(caseId)}`),
+    staleTime: 5 * 60_000,
+  });
+  const users = handlingUsersData?.rows ?? [];
+  return (
+    <Modal open onClose={onClose} title={tr("Gán lại người xử lý")} width="max-w-lg">
+      <div className="space-y-3">
+        <div>
+          <label className="text-xs font-semibold text-[var(--ink-400)]">{tr("Đang chờ người xử lý")} *</label>
+          <Select
+            value={chon}
+            onChange={setChon}
+            options={[{ value: "", label: tr("Chọn người xử lý…") }, ...users.map((u) => ({ value: u.email, label: `${u.ten} (${u.la_ksnb_doi_tac ? "GQKN" : u.vai_tro} - ${u.email})` }))]}
+            className="w-full mt-1"
+          />
+          {!!goiY?.rows.length && (
+            <div className="text-[11px] text-[var(--ink-400)] mt-1 flex flex-wrap items-center gap-1">
+              <span>{goiY.theo === "tinh" ? tr("GQKN thường được chọn ở {0}:", goiY.tinh ?? "") : tr("GQKN thường được chọn ở khu vực {0}:", goiY.khu_vuc ?? "")}</span>
+              {goiY.rows.map((g) => (
+                <button
+                  key={g.email}
+                  type="button"
+                  onClick={() => setChon(g.email)}
+                  className={`rounded-full px-2 py-0.5 font-medium ${chon === g.email ? "bg-[var(--ocean-500)] text-white" : "bg-[var(--ocean-100)] text-[var(--ocean-700)] hover:bg-[var(--ocean-500)] hover:text-white"}`}
+                >
+                  {g.ten ?? g.email} · {tr("{0} lần", g.so_lan)}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="text-[11px] text-[var(--ink-400)] mt-1">{tr("Chỉ đổi người đang chờ xử lý của log mới nhất — trạng thái giữ nguyên, lịch sử ghi lại 1 log con.")}</div>
+        </div>
+        <div className="flex justify-end gap-2 pt-1">
+          <Btn variant="ghost" onClick={onClose}>{tr("Hủy")}</Btn>
+          <Btn disabled={!chon || chon === current || isPending} onClick={() => onSubmit(chon)}>
+            {isPending ? tr("Đang lưu…") : tr("Gán lại")}
+          </Btn>
+        </div>
+      </div>
+    </Modal>
   );
 }
 
@@ -680,7 +769,9 @@ function LogFormModal({
 
   // v1.759 (chu he thong 2026-12-08): "Giam sat chuyen CSKH" (gui GQKN) cung chon "Dang cho nguoi xu ly" + goi y GQKN hay duoc chon o
   // CUNG TINH (backend lib/goiYGqkn.ts). O trong / dang la nguoi khong phai GQKN (ke thua tu log truoc) -> tu dien nguoi dung dau goi y.
-  const laChuyenGqkn = trangThai === "Giam sat chuyen CSKH";
+  // v1.763 (2026-12-09): mo rong sang "CSKH chua tiep nhan" / "CSKH dang xu ly" va BAT BUOC chon (TRANG_THAI_CAN_NGUOI_XU_LY_CSKH);
+  // goi y xet tinh CU truoc (Nam Dinh -> Huong) roi tinh moi, khu vuc.
+  const laChuyenGqkn = TRANG_THAI_CAN_NGUOI_XU_LY_CSKH.includes(trangThai);
   const { data: goiYGqkn } = useQuery({
     queryKey: ["tranh-chap-goi-y-gqkn", caseId],
     queryFn: () => api.get<{ tinh: string | null; khu_vuc: string | null; theo: "tinh" | "khu_vuc" | null; rows: { email: string; ten: string | null; so_lan: number }[] }>(`/tranh-chap/goi-y-gqkn?case_id=${encodeURIComponent(caseId ?? "")}`),
@@ -699,7 +790,7 @@ function LogFormModal({
   // ly" - CHOT 2026-08-20: tu dong dien Giam sat DA TUNG XU LY ca nay (neu xac dinh duoc DUY NHAT
   // 1 nguoi tu deriveGiamSatSuggestion()), nguoi tao log van chon lai duoc neu sai.
   const isChuyenLaiGiamSat = trangThai === "Giam sat chua xu ly" && currentPhase === "cskh";
-  const showDangCho = trangThai === "Giam sat dang xu ly" || trangThai === "CSKH dang xu ly" || isChuyenLaiGiamSat || laChuyenGqkn;
+  const showDangCho = trangThai === "Giam sat dang xu ly" || isChuyenLaiGiamSat || laChuyenGqkn;
 
   function handleTrangThaiChange(value: string) {
     setTrangThai(value);
@@ -717,7 +808,7 @@ function LogFormModal({
         </div>
         {showDangCho && (
           <div>
-            <label className="text-xs font-semibold text-[var(--ink-400)]">{tr("Đang chờ người xử lý")}{isChuyenLaiGiamSat ? " *" : ""}</label>
+            <label className="text-xs font-semibold text-[var(--ink-400)]">{tr("Đang chờ người xử lý")}{isChuyenLaiGiamSat || laChuyenGqkn ? " *" : ""}</label>
             <Select
               value={dangCho}
               onChange={setDangCho}
@@ -748,7 +839,7 @@ function LogFormModal({
                     ))}
                   </>
                 ) : goiYGqkn ? (
-                  <span>{tr("Chưa có lịch sử chọn GQKN cho tỉnh / khu vực này — chọn thủ công hoặc để trống (hệ thống tự điền khi có dữ liệu).")}</span>
+                  <span>{tr("Chưa có lịch sử chọn GQKN cho tỉnh / khu vực này — vui lòng chọn thủ công.")}</span>
                 ) : null}
               </div>
             )}
@@ -836,7 +927,7 @@ function LogFormModal({
                 ly_do_ton_tranh_chap: canLyDoTon ? lyDoTon : undefined,
               })
             }
-            disabled={!trangThai || (canKetQua && (!ketQua || !haiLong)) || (isChuyenLaiGiamSat && !dangCho) || (canLyDoTon && !lyDoTon) || isPending}
+            disabled={!trangThai || (canKetQua && (!ketQua || !haiLong)) || ((isChuyenLaiGiamSat || laChuyenGqkn) && !dangCho) || (canLyDoTon && !lyDoTon) || isPending}
           >
             {isPending ? tr("Đang lưu…") : submitLabel}
           </Btn>

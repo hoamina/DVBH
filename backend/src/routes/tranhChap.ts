@@ -17,7 +17,7 @@ import { caMoiLive, fetchLuongDoiTraList, type LuongDoiTraRow } from "../lib/mai
 import { fetchLuongDoiTraListCached } from "../lib/luongDoiTraTon";
 import { ktvHienThiSql } from "../lib/ktvHienThi";
 import { boDau, locCotClause, parseLocCot, type Kieu } from "../lib/locCot";
-import { goiYGqknTheoCa, tuDienGqknChoDonChuaCoNguoi } from "../lib/goiYGqkn";
+import { goiYGqknTheoCa } from "../lib/goiYGqkn";
 import {
   ALL_TRANG_THAI_LOG,
   GIAM_SAT_STATUSES,
@@ -43,6 +43,9 @@ import {
   nowUtcSqlite,
   type GiamSatInfo,
 } from "../lib/tranhChapTienTrinh";
+
+// v1.763: trang thai log bat buoc chon "Dang cho nguoi xu ly" (khop TRANG_THAI_CAN_NGUOI_XU_LY_CSKH o frontend lib/tranhChapShared.ts).
+const TRANG_THAI_CAN_NGUOI_XU_LY_CSKH = ["Giam sat chuyen CSKH", "CSKH chua tiep nhan", "CSKH dang xu ly"];
 
 const tranhChap = new Hono<{ Bindings: Env }>();
 tranhChap.use("*", verifySessionMiddleware, loadUser);
@@ -1416,6 +1419,11 @@ tranhChap.post("/tien-trinh/:id/log", async (c) => {
   if (isChuyenLaiGiamSat && !body.dang_cho_nguoi_xu_ly?.trim()) {
     return c.json({ error: "MISSING_DANG_CHO_NGUOI_XU_LY" }, 400);
   }
+  // v1.763 (chu he thong 2026-12-09): "khi them log xu ly CSKH bat buoc phai chon ai la nguoi xu ly" - chuyen GQKN + 2 trang thai
+  // CSKH con mo bat buoc "Dang cho nguoi xu ly" (frontend goi y GQKN theo tinh cu -> tinh moi -> khu vuc, lib/goiYGqkn.ts).
+  if (TRANG_THAI_CAN_NGUOI_XU_LY_CSKH.includes(body.trang_thai_xu_ly) && !body.dang_cho_nguoi_xu_ly?.trim()) {
+    return c.json({ error: "MISSING_DANG_CHO_NGUOI_XU_LY_CSKH" }, 400);
+  }
 
   let thoiGianDuKien = body.thoi_gian_du_kien_xong;
   if (thoiGianDuKien === undefined) {
@@ -1462,11 +1470,6 @@ tranhChap.post("/tien-trinh/:id/log", async (c) => {
     // Cache "ly do ton gan nhat" tren case_dvbh (migration 0107) - xem giai thich o POST /:caseId/tiep-nhan.
     c.env.DB.prepare("UPDATE case_dvbh SET ly_do_ton_tranh_chap_gan_nhat = ? WHERE id = ?").bind(lyDoTonTranhChap, tt.case_id),
   ]);
-
-  // v1.759: chuyen GQKN ("Giam sat chuyen CSKH") ma de trong "Dang cho nguoi xu ly" -> tu dien GQKN hay duoc chon o tinh do (lib/goiYGqkn.ts).
-  if (body.trang_thai_xu_ly === "Giam sat chuyen CSKH" && !body.dang_cho_nguoi_xu_ly) {
-    await tuDienGqknChoDonChuaCoNguoi(c.env.DB, [id]).catch((err) => console.error("tuDienGqkn loi:", err));
-  }
 
   c.executionCtx.waitUntil(bumpVersions(c.env.DB, ["tranh_chap"]));
   // Ca Canh bao ton cap 2: log tranh chap trong ngay tinh la da giai trinh (lib/canhBaoCap2GiaiTrinh.ts).
@@ -1524,6 +1527,60 @@ tranhChap.post("/log/:logId/log-con", async (c) => {
   // Ca Canh bao ton cap 2: log tranh chap trong ngay tinh la da giai trinh (lib/canhBaoCap2GiaiTrinh.ts).
   c.executionCtx.waitUntil(autoLogGiaiTrinhQuaTranhChap(c.env.DB).catch((err) => console.error("autoLogGiaiTrinhQuaTranhChap loi:", err)));
   return c.json({ ok: true }, 201);
+});
+
+// POST /api/tranh-chap/log/:id/gan-lai { dang_cho_nguoi_xu_ly } - v1.763 (chu he thong 2026-12-09: "Cho phep gan lai nguoi xu ly
+// (neu chon nguoi xu ly sai)"). Chi doi "Dang cho nguoi xu ly" cua log MOI NHAT, tien trinh CHUA DONG, KHONG gioi han 24h / tac gia nhu
+// PATCH ben duoi. Quyen = nguoi ghi duoc log chinh (khop canWrite o TienTrinhPanel) + tac gia log + nguoi dang duoc gan.
+// De lai dau vet bang 1 log con "Gán lại người xử lý: A → B".
+tranhChap.post("/log/:id/gan-lai", async (c) => {
+  const id = Number(c.req.param("id"));
+  const body = await c.req.json<{ dang_cho_nguoi_xu_ly?: string | null }>();
+  const moi = (body.dang_cho_nguoi_xu_ly ?? "").trim();
+  if (!moi) return c.json({ error: "MISSING_DANG_CHO_NGUOI_XU_LY_CSKH" }, 400);
+
+  const log = await c.env.DB.prepare(
+    `SELECT tl.id, tl.tien_trinh_id, tl.nguoi_xu_ly, tl.trang_thai_xu_ly, tl.dang_cho_nguoi_xu_ly, c.khu_vuc
+     FROM tranh_chap_log tl JOIN tranh_chap_tien_trinh tt ON tt.id = tl.tien_trinh_id JOIN case_hieu_luc c ON c.id = tt.case_id
+     WHERE tl.id = ?`,
+  )
+    .bind(id)
+    .first<{ id: number; tien_trinh_id: string; nguoi_xu_ly: string; trang_thai_xu_ly: string; dang_cho_nguoi_xu_ly: string | null; khu_vuc: string | null }>();
+  if (!log) return c.json({ error: "NOT_FOUND" }, 404);
+  const user = c.get("user");
+  const latestRow = await c.env.DB.prepare("SELECT id FROM tranh_chap_log WHERE tien_trinh_id = ? ORDER BY id DESC LIMIT 1")
+    .bind(log.tien_trinh_id)
+    .first<{ id: number }>();
+  if (latestRow?.id !== log.id) return c.json({ error: "NOT_LATEST_LOG" }, 409);
+  if ((TRANH_CHAP_TRANG_THAI_DONG as readonly string[]).includes(log.trang_thai_xu_ly)) return c.json({ error: "TIEN_TRINH_DA_DONG" }, 409);
+
+  const laTacGia = log.nguoi_xu_ly === user.email;
+  const dangDuocGan = !!log.dang_cho_nguoi_xu_ly && log.dang_cho_nguoi_xu_ly === user.email;
+  const phase = phaseOfStatus(log.trang_thai_xu_ly);
+  const ghiDuoc = canWriteTranhChap(c, log.khu_vuc) && (phase !== "cskh" || canWriteCskhPhase(c));
+  if (!ghiDuoc && !laTacGia && !dangDuocGan) return c.json({ error: "FORBIDDEN_ROLE" }, 403);
+
+  const nguoi = await c.env.DB.prepare(
+    "SELECT email FROM users WHERE email = ? AND trang_thai_duyet = 'Da duyet' AND bi_khoa = 0 AND (vai_tro IN ('Giam sat', 'TBP DVBH', 'QC') OR la_ksnb_doi_tac = 1)",
+  )
+    .bind(moi)
+    .first<{ email: string }>();
+  if (!nguoi) return c.json({ error: "INVALID_NGUOI_XU_LY" }, 400);
+  if (moi === log.dang_cho_nguoi_xu_ly) return c.json({ ok: true, unchanged: true });
+
+  const bayGio = nowVN();
+  await c.env.DB.batch([
+    c.env.DB.prepare("UPDATE tranh_chap_log SET dang_cho_nguoi_xu_ly = ?, updated_at = ? WHERE id = ?").bind(moi, bayGio, id),
+    c.env.DB.prepare("UPDATE tranh_chap_tien_trinh SET dang_cho_nguoi_xu_ly_hien_tai = ? WHERE id = ?").bind(moi, log.tien_trinh_id),
+    c.env.DB.prepare("INSERT INTO tranh_chap_log_con (tranh_chap_log_id, nguoi_ghi, noi_dung, created_at) VALUES (?, ?, ?, ?)").bind(
+      id,
+      user.email,
+      `Gán lại người xử lý: ${log.dang_cho_nguoi_xu_ly || "(trống)"} → ${moi}`,
+      bayGio,
+    ),
+  ]);
+  c.executionCtx.waitUntil(bumpVersions(c.env.DB, ["tranh_chap"]));
+  return c.json({ ok: true });
 });
 
 // PATCH /api/tranh-chap/log/:id - sua 1 log DA GHI. Chi cho phep neu CA 3: (1) chinh minh la tac
