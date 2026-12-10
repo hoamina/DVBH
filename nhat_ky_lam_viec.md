@@ -7912,3 +7912,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Cron mỗi giờ áp lại cấu hình đang lưu cho ca cũ ĐÚNG 1 LẦN (dấu `nhom_tram_ph_khop` = `v2-ten-hoac-email`) + bump `cases`.
 - Kiểm thử: typecheck backend + frontend; chạy hàm với đúng cấu hình đang lưu + tên KTV thật: Norberto / Renel (thiếu ")") / Willy → MM-Brills, Allan / Denver → MM-KRF,
   người lạ → Sales team, sai hoa thường / thừa khoảng trắng / chỉ trùng email vẫn khớp.
+
+## 2026-12-10 — v1.770: File Excel tải về — cột tiền / số đếm hiện "00/01/1900 00:00:00"
+
+- Yêu cầu: "file tải về bị sai format" (ảnh: Form tồn — "XLSC Doanh thu sản phẩm / linh kiện / dịch vụ", "Lỡ kế hoạch", "Tái giải trình", "Chưa GT >3 ngày", "B2B",
+  "NSKX", "Lọc tổng", "VIP/SVIP >=24h"… đều dạng ngày giờ).
+- Nguyên nhân (tái hiện bằng file thử): `lamDepSheet` (lib/excelChung.ts, v1.724 tô màu + viền) gán CÙNG 1 object kiểu cho mọi ô; xlsx-js-style khi ghi ô ngày (có `.z`) chép
+  `numFmt` vào chính object đó → mọi ô số dùng chung kiểu phía sau thành "dd/mm/yyyy hh:mm:ss" (0 → 00/01/1900). Ảnh hưởng mọi file danh sách có cả cột ngày giờ lẫn cột số.
+- Đã làm: mỗi ô nhận bản sao kiểu (`o.s = { ...kieu }`). Báo cáo tháng (baoCaoThangExcel.ts) vốn tạo kiểu riêng từng ô — không dính.
+- Kiểm thử: file thử xlsx-js-style — dùng chung kiểu: ô số → "dd/mm/yyyy hh:mm:ss" (lỗi); bản sao: ô số "General", ô ngày giữ định dạng ngày. Typecheck frontend.

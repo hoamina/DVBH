@@ -1198,3 +1198,8 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `ktv_trien_khai`. Bản sao `frontend/src/lib/phReportGroups.ts` (khoaKtv / khopKtv / phGroupForStation).
 - Đổi cách khớp → tăng `PHIEN_BAN_KHOP` (khoá `nhom_tram_ph_khop` trong cai_dat_he_thong): cron `apDungNhomPhLanDau` thấy khác thì `apDungNhomPh(db, cfg, hoKhuVuc(cfg))` 1 lần.
 
+## Excel: không dùng chung object kiểu ô (v1.770, 2026-12-10)
+
+- xlsx-js-style khi ghi ô có `.z` (ngày giờ) GHI `numFmt` vào object `cell.s` → nếu nhiều ô cùng trỏ 1 object kiểu thì ô số phía sau thành định dạng ngày.
+  `lamDepSheet` (lib/excelChung.ts) gán `o.s = { ...kieu }`. Viết chỗ tô kiểu mới → luôn tạo object kiểu riêng cho từng ô.
+

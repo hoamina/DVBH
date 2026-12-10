@@ -179,7 +179,9 @@ export function lamDepSheet(XLSX: typeof XLSXNS, ws: XLSXNS.WorkSheet): void {
         o = { t: "s", v: "" };
         ws[k] = o;
       }
-      o.s = kieu;
+      // v1.770 (loi 10/12 "file tai ve bi sai format": cot tien / so dem hien "00/01/1900 00:00:00"): PHAI la ban sao - xlsx-js-style khi ghi o
+      // ngay (co .z) chep numFmt vao CHINH object kieu cua o -> object dung chung lam moi o so phia sau cung thanh dinh dang ngay gio.
+      o.s = { ...kieu };
     }
   }
   // Do rong: tieu de duoc xuong dong (wrapText) nen khong de tieu de dai keo rong qua 30; giu do rong san co neu lon hon.
