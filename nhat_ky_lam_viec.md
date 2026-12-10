@@ -7900,3 +7900,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Yêu cầu (nguyên văn): "đổi tên tiêu đề 168h" → "SLA <=168h".
 - Đã làm: tiêu đề cột pivot Tổng quát "Tỷ lệ ≤7×24h" → "SLA ≤168h" (cùng kiểu SLA ≤8/24/48/72h), rê chuột hiện "7×24 giờ"; Excel "Tỷ lệ SLA ≤168h". Số liệu không đổi.
 - Kiểm thử: typecheck frontend, `npm run build`, `i18n-kiem-tra`.
+
+## 2026-12-10 — v1.769: Nhóm trạm PH — đổi tên người mà báo cáo không đổi
+
+- Yêu cầu (nguyên văn): "1. cái này setup theo tên người xử lý thật sao lại dùng tên test thế này 2. tôi đổi tên người sao báo cáo không thay đổi" (ảnh: Cài đặt ›
+  Nhóm trạm PH, cập nhật 09:22 10/12).
+- Nguyên nhân (đối chiếu D1 thật, chỉ đọc): khớp tên so NGUYÊN chuỗi "Tên (email)"; dòng cấu hình "Renel Rafael Oquendo Rebenito (renelrebenito061972@gmail.com" thiếu ")"
+  → 26 ca của Renel (KTV triển khai) vẫn ở "Sales team" thay vì MM-Brills.
+- Đã làm: `lib/nhomTramPh.ts khoaKtv / khopKtv` — tách {tên, email} (bỏ "(mã)" đầu; email trong "(…@…)" cuối, thiếu ")" vẫn nhận; dòng chỉ có email cũng được), khớp khi
+  cùng tên (không phân biệt hoa thường / khoảng trắng) hoặc cùng email; so với cả Trạm / KTV và KTV triển khai. Bản sao frontend `lib/phReportGroups.ts`.
+  Cron mỗi giờ áp lại cấu hình đang lưu cho ca cũ ĐÚNG 1 LẦN (dấu `nhom_tram_ph_khop` = `v2-ten-hoac-email`) + bump `cases`.
+- Kiểm thử: typecheck backend + frontend; chạy hàm với đúng cấu hình đang lưu + tên KTV thật: Norberto / Renel (thiếu ")") / Willy → MM-Brills, Allan / Denver → MM-KRF,
+  người lạ → Sales team, sai hoa thường / thừa khoảng trắng / chỉ trùng email vẫn khớp.

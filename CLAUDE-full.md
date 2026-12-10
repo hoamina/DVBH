@@ -1191,3 +1191,10 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `sla_168h_moi` (bản chốt cũ → tính lại). Khoá cache `dashboard/pivot-v5` → `dashboard/pivot-v6`.
 - Frontend `DashboardModule.tsx`: cột `sla_168` (tiêu đề `SLA ≤168h` cùng kiểu SLA ≤Xh — v1.768 đổi từ "Tỷ lệ ≤7×24h" theo chủ hệ thống; rê chuột
   "7×24 giờ"), sau SLA ≤72h; `theoSla()` map `sla_168h_moi`; Excel cột `ty_le_sla_168h` "Tỷ lệ SLA ≤168h". Bảng So sánh SLA cũ / mới không có cột ≤Xh nên không đổi; dòng tổng (`congDong`) / gộp KTV (`gopDongTheoKtv`) cộng chung mọi cột số.
+
+## Nhóm trạm PH — khớp tên KTV theo tên hoặc email (v1.769, 2026-12-10)
+
+- `lib/nhomTramPh.ts khoaKtv(v)` → {ten, email}; `khopKtv(cauHinh, giaTriCa)` = cùng tên hoặc cùng email; `khuVucConPh` so mỗi dòng cấu hình với `ky_thuat_vien` VÀ
+  `ktv_trien_khai`. Bản sao `frontend/src/lib/phReportGroups.ts` (khoaKtv / khopKtv / phGroupForStation).
+- Đổi cách khớp → tăng `PHIEN_BAN_KHOP` (khoá `nhom_tram_ph_khop` trong cai_dat_he_thong): cron `apDungNhomPhLanDau` thấy khác thì `apDungNhomPh(db, cfg, hoKhuVuc(cfg))` 1 lần.
+

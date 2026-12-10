@@ -29,12 +29,29 @@ export function usePhReportGroups(): [PhReportGroup[], string] {
 
 /** Khớp backend chuanTenKtv: bỏ tiền tố "(mã)", không phân biệt hoa thường / khoảng trắng thừa. */
 export function chuanTenKtv(v: string | null | undefined): string {
-  return (v ?? "").normalize("NFC").replace(/^\s*\([^)]*\)\s*/, "").toLowerCase().replace(/\s+/g, " ").trim();
+  return khoaKtv(v).ten;
+}
+
+/** BẢN SAO backend lib/nhomTramPh.ts khoaKtv / khopKtv (v1.769): tách {tên, email} ("(mã)" đầu bỏ; email trong "(…@…)" cuối, thiếu ")" vẫn nhận),
+ * khớp khi cùng tên hoặc cùng email. Đổi 1 bên phải đổi bên kia. */
+export function khoaKtv(v: string | null | undefined): { ten: string; email: string } {
+  if (typeof v !== "string") return { ten: "", email: "" };
+  let s = v.normalize("NFC").replace(/^\s*\([^)]*\)\s*/, "").trim();
+  if (/^[^\s()@]+@[^\s()@]+$/.test(s)) return { ten: "", email: s.toLowerCase() };
+  const m = /\(\s*([^()\s]+@[^()\s]+?)\s*\)?\s*$/.exec(s);
+  const email = m ? m[1].toLowerCase() : "";
+  if (m) s = s.slice(0, m.index);
+  return { ten: s.toLowerCase().replace(/\s+/g, " ").trim(), email };
+}
+
+export function khopKtv(cauHinh: string | null | undefined, giaTri: string | null | undefined): boolean {
+  const a = khoaKtv(cauHinh);
+  const b = khoaKtv(giaTri);
+  return (!!a.ten && a.ten === b.ten) || (!!a.email && a.email === b.email);
 }
 
 export function phGroupForStation(station: string | null | undefined, groups: PhReportGroup[], macDinh = "Sales team"): string {
-  const k = chuanTenKtv(station);
-  return groups.find((g) => g.stations.some((s) => chuanTenKtv(s) === k))?.name ?? macDinh;
+  return groups.find((g) => g.stations.some((s) => khopKtv(s, station)))?.name ?? macDinh;
 }
 
 export function sumReportRows<T extends { nhom: string }>(rows: T[], group: (row: T) => string): T[] {

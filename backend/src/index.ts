@@ -376,6 +376,7 @@ export default {
         console.error("[self-heal] da-dong-day-chunks loi:", err instanceof Error ? err.message : String(err));
       }
       // v1.760 "Nhom tram PH" (lib/nhomTramPh.ts): lan dau chua co cau hinh -> luu mac dinh + tach ca PH "MM" cu theo KTV + pham vi nguoi dung.
+      // v1.769: doi cach khop ten KTV -> ap lai cau hinh dang luu cho ca cu 1 lan.
       try {
         const kq = await apDungNhomPhLanDau(env.DB);
         if (kq) {

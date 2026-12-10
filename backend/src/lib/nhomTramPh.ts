@@ -15,6 +15,9 @@
 import { nowVN } from "./vnTime";
 
 export const KHOA_NHOM_TRAM_PH = "nhom_tram_ph";
+// v1.769: phien ban cach khop ten KTV da ap cho ca cu (doi khopKtv -> tang de cron ap lai 1 lan).
+const KHOA_PHIEN_BAN_KHOP = "nhom_tram_ph_khop";
+const PHIEN_BAN_KHOP = "v2-ten-hoac-email";
 export const NGUON_SUA_NHOM_PH = "Quy tắc hệ thống: Nhóm trạm PH";
 
 export interface NhomTramPh {
@@ -75,14 +78,33 @@ export function hoKhuVuc(cfg: CauHinhNhomPh): string[] {
   return [...new Set([cfg.khuVucGoc, ...cfg.nhom.map((n) => n.ten), cfg.conLai].filter(Boolean))];
 }
 
+/**
+ * v1.769 (chủ hệ thống 10/12: "tôi đổi tên người sao báo cáo không thay đổi"): trước so NGUYÊN chuỗi "Tên (email)" -> dòng cấu hình thiếu 1 dấu ")"
+ * ("Renel Rafael Oquendo Rebenito (renel…@gmail.com") là không khớp, 26 ca rơi vào "Sales team". Nay tách {tên, email}: bỏ "(mã)" đầu, email trong
+ * "(…@…)" cuối (thiếu ")" vẫn nhận; dòng chỉ có email cũng được), tên không phân biệt hoa thường / khoảng trắng. Khớp khi CÙNG TÊN hoặc CÙNG EMAIL.
+ * BẢN SAO ở frontend/src/lib/phReportGroups.ts (khoaKtv / khopKtv) - đổi 1 bên phải đổi bên kia.
+ */
+export function khoaKtv(v: unknown): { ten: string; email: string } {
+  if (typeof v !== "string") return { ten: "", email: "" };
+  let s = v.normalize("NFC").replace(/^\s*\([^)]*\)\s*/, "").trim();
+  if (/^[^\s()@]+@[^\s()@]+$/.test(s)) return { ten: "", email: s.toLowerCase() };
+  const m = /\(\s*([^()\s]+@[^()\s]+?)\s*\)?\s*$/.exec(s);
+  const email = m ? m[1].toLowerCase() : "";
+  if (m) s = s.slice(0, m.index);
+  return { ten: s.toLowerCase().replace(/\s+/g, " ").trim(), email };
+}
+
+export function khopKtv(cauHinh: unknown, giaTriCa: unknown): boolean {
+  const a = khoaKtv(cauHinh);
+  const b = khoaKtv(giaTriCa);
+  return (!!a.ten && a.ten === b.ten) || (!!a.email && a.email === b.email);
+}
+
 /** Khu vực con của 1 ca thuộc họ MM. */
 export function khuVucConPh(cfg: CauHinhNhomPh, kyThuatVien: unknown, ktvTrienKhai: unknown): string {
-  const a = chuanTenKtv(kyThuatVien);
-  const b = chuanTenKtv(ktvTrienKhai);
   for (const n of cfg.nhom) {
     for (const t of n.tram) {
-      const k = chuanTenKtv(t);
-      if (k && (k === a || k === b)) return n.ten;
+      if (khopKtv(t, kyThuatVien) || khopKtv(t, ktvTrienKhai)) return n.ten;
     }
   }
   return cfg.conLai;
@@ -239,7 +261,21 @@ export async function luuCauHinhNhomPh(db: D1Database, cfg: CauHinhNhomPh, nguoi
  * Đã có dòng cấu hình -> 1 câu đọc, không làm gì. Trả null nếu không áp. */
 export async function apDungNhomPhLanDau(db: D1Database): Promise<Awaited<ReturnType<typeof apDungNhomPh>> | null> {
   const co = await db.prepare("SELECT 1 AS x FROM cai_dat_he_thong WHERE khoa = ?").bind(KHOA_NHOM_TRAM_PH).first();
-  if (co) return null;
+  if (co) {
+    // v1.769: doi cach khop ten (khopKtv) -> ap lai cau hinh dang luu cho ca cu DUNG 1 LAN (dau KHOA_PHIEN_BAN_KHOP).
+    const pb = await db.prepare("SELECT gia_tri FROM cai_dat_he_thong WHERE khoa = ?").bind(KHOA_PHIEN_BAN_KHOP).first<{ gia_tri: string }>();
+    if (pb?.gia_tri === PHIEN_BAN_KHOP) return null;
+    const cfg = await docCauHinhNhomPh(db);
+    const kq = await apDungNhomPh(db, cfg, hoKhuVuc(cfg));
+    await db
+      .prepare(
+        `INSERT INTO cai_dat_he_thong (khoa, gia_tri, updated_at, updated_by) VALUES (?, ?, ?, ?)
+         ON CONFLICT(khoa) DO UPDATE SET gia_tri = excluded.gia_tri, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
+      )
+      .bind(KHOA_PHIEN_BAN_KHOP, PHIEN_BAN_KHOP, nowVN(), "Hệ thống (đổi cách khớp tên KTV)")
+      .run();
+    return kq;
+  }
   await luuCauHinhNhomPh(db, CAU_HINH_MAC_DINH, "Hệ thống (mặc định lần đầu)");
   return apDungNhomPh(db, CAU_HINH_MAC_DINH);
 }
