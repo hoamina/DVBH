@@ -497,7 +497,7 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
                     nhom: "Nhóm",
                     ty_le_sla: laSlaMoi ? "Tỷ lệ SLA mới (không loại trừ)" : "Tỷ lệ SLA",
                     ty_le_24h: "Tỷ lệ ≤24h",
-                    ty_le_sla_8h: "Tỷ lệ SLA ≤8h", ty_le_sla_24h: "Tỷ lệ SLA ≤24h", ty_le_sla_48h: "Tỷ lệ SLA ≤48h", ty_le_sla_72h: "Tỷ lệ SLA ≤72h", ty_le_sla_168h: "Tỷ lệ ≤7×24h (≤168h)", co_tinh_gio: "Số ca có giờ xử lý hợp lệ",
+                    ty_le_sla_8h: "Tỷ lệ SLA ≤8h", ty_le_sla_24h: "Tỷ lệ SLA ≤24h", ty_le_sla_48h: "Tỷ lệ SLA ≤48h", ty_le_sla_72h: "Tỷ lệ SLA ≤72h", ty_le_sla_168h: "Tỷ lệ SLA ≤168h", co_tinh_gio: "Số ca có giờ xử lý hợp lệ",
                     ty_le_nghi_ngo_vp: "Tỷ lệ nghi ngờ VP",
                     ty_le_loi_vi_pham: "Tỷ lệ lỗi vi phạm",
                     total: "Số ca đã đóng",
@@ -541,10 +541,10 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
             ...([8, 24, 48, 72, 168] as const).map((h) => ({
               key: `sla_${h}`,
               // ≤168h = 7×24h (v1.767, chu he thong: "báo cáo tổng quát => thêm cột tỷ lệ <= 7*24h") - cung mau so co_tinh_gio.
-              header: h === 168 ? tr("Tỷ lệ ≤7×24h") : `SLA ≤${h}h`,
+              header: `SLA ≤${h}h`,
               kieu: "number" as const,
               lay: (r: PivotRow) => (r.co_tinh_gio ? pct(Number(r[`sla_${h}h`]) || 0, r.co_tinh_gio) : null),
-              render: (r: PivotRow) => <span className="font-mono" title={h === 168 ? tr("≤168 giờ · {0} ca có giờ xử lý", r.co_tinh_gio) : tr("{0} ca có giờ xử lý", r.co_tinh_gio)}>{r.co_tinh_gio ? `${pct(Number(r[`sla_${h}h`]) || 0, r.co_tinh_gio)}%` : "—"}</span>,
+              render: (r: PivotRow) => <span className="font-mono" title={h === 168 ? tr("7×24 giờ · {0} ca có giờ xử lý", r.co_tinh_gio) : tr("{0} ca có giờ xử lý", r.co_tinh_gio)}>{r.co_tinh_gio ? `${pct(Number(r[`sla_${h}h`]) || 0, r.co_tinh_gio)}%` : "—"}</span>,
             })),
             { key: "ty_le_nghi_ngo", header: tr("Tỷ lệ nghi ngờ VP"), kieu: "number", lay: (r) => pct(r.nghi_ngo, r.total), render: (r) => <span className="font-mono">{pct(r.nghi_ngo, r.total)}%</span> },
             { key: "total", header: tr("Số ca đã đóng"), kieu: "number", render: (r) => <span className="font-mono">{r.total}</span> },

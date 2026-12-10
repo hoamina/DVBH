@@ -404,7 +404,7 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 **Sáu yêu cầu đã triển khai trong mã nguồn**
 
 1. Tổng quát: chọn năm và tuần ISO, có ngày đầu/cuối tuần; áp dụng KPI, pivot và bảng top 10. Banner vấn đề trong ngày vẫn phản ánh ngày hiện tại.
-2. Pivot: thêm SLA ≤8h, ≤24h, ≤48h, ≤72h và "Tỷ lệ ≤7×24h" (≤168 giờ, v1.767) cạnh tỷ lệ ≤24h cũ, trên từng dòng/tổng cộng và Excel, theo công tắc SLA cũ / mới, có lọc / sắp xếp như cột khác; thêm mẫu số giờ hợp lệ vào Excel.
+2. Pivot: thêm SLA ≤8h, ≤24h, ≤48h, ≤72h và ≤168h (= 7×24h, v1.767; tiêu đề "SLA ≤168h" từ v1.768) cạnh tỷ lệ ≤24h cũ, trên từng dòng/tổng cộng và Excel, theo công tắc SLA cũ / mới, có lọc / sắp xếp như cột khác; thêm mẫu số giờ hợp lệ vào Excel.
 3. Settings khi xem PH: “Nhóm trạm PH (cục bộ)”, tạo/xóa nhóm và chọn nhiều trạm; lưu localStorage `reports:PH:station-groups:v1`. Pivot KTV có “Thu gọn theo nhóm PH”. Không thêm cột/bảng/migration D1; tên và thành viên nhóm không gửi server.
 4. Pivot: thêm chiều “Nhóm yêu cầu” (`nhom_yeu_cau`) vào lựa chọn “Nhóm theo”.
 5. Quản lý tồn: xem bảng theo tháng được chọn, tiêu đề `Lũy kế YYYY-MM: xx/yy (zz%)` từ tổng ca-ngày đã/cần giải trình sau loại trừ. Áp dụng bộ lọc khu vực chung cùng quyền xem; file tháng ghi “Loại trừ” đúng ô, tổng chỉ cộng số không loại trừ. Có trạng thái tải/lỗi và khóa tải file khi chưa xong.

@@ -1189,5 +1189,5 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `sla_168h_moi` (SLA mới, `GIO_XU_LY_MOI_EXPR <= 168`, mẫu số `co_tinh_gio_moi`). Chỉ thêm biểu thức SUM vào câu pivot sẵn có — không thêm truy vấn.
 - Số chốt 08:00 (`dailySnapshot.ts` gọi chung `computeDashboardPivot`) tự có cột từ lần chốt sau; `routes/dashboard.ts docPivotTho` chỉ dùng số chốt khi mọi dòng có
   `sla_168h_moi` (bản chốt cũ → tính lại). Khoá cache `dashboard/pivot-v5` → `dashboard/pivot-v6`.
-- Frontend `DashboardModule.tsx`: cột `sla_168` (tiêu đề `Tỷ lệ ≤7×24h`, rê chuột "≤168 giờ"), sau SLA ≤72h; `theoSla()` map `sla_168h_moi`; Excel cột
-  `ty_le_sla_168h` "Tỷ lệ ≤7×24h (≤168h)". Bảng So sánh SLA cũ / mới không có cột ≤Xh nên không đổi; dòng tổng (`congDong`) / gộp KTV (`gopDongTheoKtv`) cộng chung mọi cột số.
+- Frontend `DashboardModule.tsx`: cột `sla_168` (tiêu đề `SLA ≤168h` cùng kiểu SLA ≤Xh — v1.768 đổi từ "Tỷ lệ ≤7×24h" theo chủ hệ thống; rê chuột
+  "7×24 giờ"), sau SLA ≤72h; `theoSla()` map `sla_168h_moi`; Excel cột `ty_le_sla_168h` "Tỷ lệ SLA ≤168h". Bảng So sánh SLA cũ / mới không có cột ≤Xh nên không đổi; dòng tổng (`congDong`) / gộp KTV (`gopDongTheoKtv`) cộng chung mọi cột số.

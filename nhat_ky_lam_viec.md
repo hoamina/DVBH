@@ -7894,3 +7894,9 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Bảng pivot thêm cột "Tỷ lệ ≤7×24h" (sau SLA ≤72h, đổi theo công tắc SLA cũ / mới, lọc / sắp xếp / dòng tổng như cột khác); Xuất Excel thêm cột "Tỷ lệ ≤7×24h (≤168h)".
   Số chốt 08:00 cũ chưa có cột → tính lại; khoá cache pivot lên v6.
 - Kiểm thử: typecheck backend + frontend, `npm run build`, `i18n-kiem-tra` (không thiếu câu mới).
+
+## 2026-12-10 — v1.768: đổi tiêu đề cột 168h thành "SLA ≤168h"
+
+- Yêu cầu (nguyên văn): "đổi tên tiêu đề 168h" → "SLA <=168h".
+- Đã làm: tiêu đề cột pivot Tổng quát "Tỷ lệ ≤7×24h" → "SLA ≤168h" (cùng kiểu SLA ≤8/24/48/72h), rê chuột hiện "7×24 giờ"; Excel "Tỷ lệ SLA ≤168h". Số liệu không đổi.
+- Kiểm thử: typecheck frontend, `npm run build`, `i18n-kiem-tra`.
