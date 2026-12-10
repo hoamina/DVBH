@@ -5343,6 +5343,22 @@
   "Loading {0}…",
   "Memuat {0}…"
  ],
+ "bảng khảo sát": [
+  "survey table",
+  "tabel survei"
+ ],
+ "phễu xử lý vi phạm": [
+  "violation funnel",
+  "corong pelanggaran"
+ ],
+ "top KTV": [
+  "top technicians",
+  "teknisi teratas"
+ ],
+ "top Giám sát": [
+  "top supervisors",
+  "supervisor teratas"
+ ],
  "Đóng": [
   "Close",
   "Tutup"

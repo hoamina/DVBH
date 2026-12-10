@@ -568,30 +568,44 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
   // 2026-11-07: tab Bao cao KEO 1 LAN - 1 request GET /survey/man-bao-cao thay cho 4 (bao-cao-khu-vuc, vi-pham/funnel, leaderboard KTV +
   // giam sat); server gom doc cache 1 luot D1. Van "enabled: false" + chi chay qua refreshReport() nhu truoc. Key giu tien to
   // "survey-bao-cao-khu-vuc" (cho dang invalidate cu). Funnel bo qua dim/nguoi_khao_sat, leaderboard chi dung thang (server tu lo).
-  const { data: manBaoCao, refetch: refetchManBaoCao } = useQuery({
-    queryKey: ["survey-bao-cao-khu-vuc", "man-bao-cao", reportDim, khuVucFilter, dgParam, ktvFilter, nguoiKhaoSatFilter, thangReport, ngayGoiTuReport, ngayGoiDenReport, nguonCrmFilter],
-    queryFn: () =>
-      api.get<{
-        baoCaoKhuVuc: { rows: SurveyBaoCaoRow[]; thang: string; moc_loai_tru?: string };
-        funnel: FunnelData;
-        ktvBoard: { rows: LeaderboardRow[] };
-        giamSatBoard: { rows: LeaderboardRow[] };
-      }>(
-        `/survey/man-bao-cao${buildQuery({
-          dim: reportDim,
-          khu_vuc: khuVucFilter,
-          dg_loc: dgParam,
-          ky_thuat_vien: ktvFilter,
-          nguoi_khao_sat: nguoiKhaoSatFilter,
-          thang: thangReport,
-          ngay_goi_tu: ngayGoiTuReport || undefined,
-          ngay_goi_den: ngayGoiDenReport || undefined,
-          nguon_crm: nguonCrmFilter || undefined,
-        })}`,
-      ),
-    enabled: false,
+  // v1.772 (loi 10/12: Giam sat "khong thay bao cao khao sat" - phieu / top KTV / bang deu trong, khong bao loi): request gop
+  // /survey/man-bao-cao chay 4 phan SONG SONG (bang khu vuc, pheu, top KTV, top Giam sat) - 1 phan loi (D1 qua tai luc cache vua bi xoa
+  // boi cuoc goi khao sat) la ca man trong; refetch khong nem loi nen van ghi "Cap nhat lan cuoi". Nay 4 request NOI DUOI qua route le
+  // (bang khu vuc truoc), moi phan tu thu lai 3 lan (2/4/8 s), phan nao loi bao rieng "Chua tai duoc · Tai lai". Van enabled: false +
+  // chi chay qua refreshReport() nhu truoc (chot 2026-08-20). Key giu tien to "survey-bao-cao-khu-vuc" (cho dang invalidate cu).
+  const qsBaoCao = buildQuery({
+    dim: reportDim,
+    khu_vuc: khuVucFilter,
+    dg_loc: dgParam,
+    ky_thuat_vien: ktvFilter,
+    nguoi_khao_sat: nguoiKhaoSatFilter,
+    thang: thangReport,
+    ngay_goi_tu: ngayGoiTuReport || undefined,
+    ngay_goi_den: ngayGoiDenReport || undefined,
+    nguon_crm: nguonCrmFilter || undefined,
   });
-  const baoCaoKhuVuc = manBaoCao?.baoCaoKhuVuc;
+  const THU_LAI = { retry: 3, retryDelay: (n: number) => 2000 * 2 ** n, enabled: false } as const;
+  const baoCaoQ = useQuery({
+    queryKey: ["survey-bao-cao-khu-vuc", "bang", qsBaoCao],
+    queryFn: () => api.get<{ rows: SurveyBaoCaoRow[]; thang: string; moc_loai_tru?: string }>(`/survey/bao-cao-khu-vuc${qsBaoCao}`),
+    ...THU_LAI,
+  });
+  const funnelQ = useQuery({
+    queryKey: ["survey-bao-cao-khu-vuc", "pheu", qsBaoCao],
+    queryFn: () => api.get<FunnelData>(`/vi-pham/funnel${qsBaoCao}`),
+    ...THU_LAI,
+  });
+  const ktvBoardQ = useQuery({
+    queryKey: ["survey-bao-cao-khu-vuc", "top-ktv", thangReport],
+    queryFn: () => api.get<{ rows: LeaderboardRow[] }>(`/vi-pham/leaderboard${buildQuery({ by: "ktv", thang: thangReport })}`),
+    ...THU_LAI,
+  });
+  const giamSatBoardQ = useQuery({
+    queryKey: ["survey-bao-cao-khu-vuc", "top-giam-sat", thangReport],
+    queryFn: () => api.get<{ rows: LeaderboardRow[] }>(`/vi-pham/leaderboard${buildQuery({ by: "giam-sat", thang: thangReport })}`),
+    ...THU_LAI,
+  });
+  const baoCaoKhuVuc = baoCaoQ.data;
 
   // Dong "Tong cong" dau bang "Bao cao khao sat theo khu vuc" - cong don cac cot dem tren cac dong
   // dang hien, roi tinh lai TAT CA cot % tu tong (khong cong trung binh % tung dong) - dung CHINH
@@ -753,9 +767,9 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
     queryFn: () => api.get<{ rows: { email: string; ten: string | null }[] }>("/survey/cskh-list"),
     enabled: isLead,
   });
-  const funnel = manBaoCao?.funnel;
-  const ktvBoard = manBaoCao?.ktvBoard;
-  const giamSatBoard = manBaoCao?.giamSatBoard;
+  const funnel = funnelQ.data;
+  const ktvBoard = ktvBoardQ.data;
+  const giamSatBoard = giamSatBoardQ.data;
   // Luu vao localStorage (khac useState truoc day) de "lan cap nhat gan nhat" SONG QUA moi lan mo
   // lai module (truoc day dung useState nen cu vao lai the "Quan ly khao sat" - remount component -
   // la mat trang thai, useEffect ben duoi lai coi nhu "chua tung tai" va tu dong goi lai ca 4 bao
@@ -771,8 +785,12 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
   async function refreshReport() {
     setIsRefreshingReport(true);
     try {
-      await refetchManBaoCao();
-      setReportLastUpdatedIso(new Date().toISOString());
+      // Noi duoi: bang khu vuc (chinh) truoc, roi pheu, top KTV, top Giam sat. Chi ghi "Cap nhat lan cuoi" khi bang chinh tai duoc.
+      const kq = await baoCaoQ.refetch();
+      await funnelQ.refetch();
+      await ktvBoardQ.refetch();
+      await giamSatBoardQ.refetch();
+      if (!kq.isError) setReportLastUpdatedIso(new Date().toISOString());
     } finally {
       setIsRefreshingReport(false);
     }
@@ -1080,6 +1098,28 @@ export function SurveyModule({ openCase, headerExtra }: { openCase: (id: string,
                 : tr("Chưa tải báo cáo")}
             </span>
           </div>
+          {/* v1.772: phan nao chua tai duoc -> bao rieng + nut Tai lai (truoc day loi im lang, man trong) */}
+          {!isRefreshingReport && (
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs" role="status">
+              {(
+                [
+                  [tr("bảng khảo sát"), baoCaoQ],
+                  [tr("phễu xử lý vi phạm"), funnelQ],
+                  [tr("top KTV"), ktvBoardQ],
+                  [tr("top Giám sát"), giamSatBoardQ],
+                ] as const
+              )
+                .filter(([, q]) => q.isError && !q.isFetching)
+                .map(([ten, q]) => (
+                  <span key={ten} className="inline-flex items-center gap-2 rounded-full bg-[var(--coral-100)] px-3 py-1 text-[var(--coral-600)]">
+                    ⚠ {tr("Chưa tải được {0}", ten)}
+                    <button type="button" onClick={() => void q.refetch()} className="focus-ring font-semibold underline">
+                      {tr("↻ Tải lại")}
+                    </button>
+                  </span>
+                ))}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
             <Card className="p-4">

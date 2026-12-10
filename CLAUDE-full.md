@@ -1208,3 +1208,10 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 
 - Nguyên văn chủ hệ thống: "thêm lựa chọn trên 14 ngày". `MissingPartsModule.tsx AGE_BUCKETS` thêm `gt-14` (`tuoiTu: "14"`); backend `/missing-parts` đã nhận
   `tuoi_tu` bất kỳ nên không đổi. Bấm số cột "Trên 14 ngày" ở bảng khu vực giờ khớp lựa chọn có sẵn thay vì "Tùy chỉnh…".
+
+## Quản lý khảo sát › Báo cáo — 4 request nối đuôi (v1.772, 2026-12-10)
+
+- `SurveyModule.tsx`: `baoCaoQ` (`/survey/bao-cao-khu-vuc`) → `funnelQ` (`/vi-pham/funnel`) → `ktvBoardQ` / `giamSatBoardQ` (`/vi-pham/leaderboard?by=`), cùng chuỗi tham số
+  `qsBaoCao`; `enabled: false`, retry 3 (2/4/8 s); `refreshReport()` await lần lượt, chỉ ghi "Cập nhật lần cuối" khi bảng chính OK. Route gộp `/survey/man-bao-cao` giữ cho client cũ.
+- Mẫu chung (Quản lý tồn v1.761, Khảo sát v1.772): KHÔNG gộp nhiều phần báo cáo nặng vào 1 request `Promise.all` — 1 phần lỗi (D1 quá tải) làm cả màn trống.
+

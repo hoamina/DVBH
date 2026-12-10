@@ -7927,3 +7927,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Yêu cầu (nguyên văn): "thêm lựa chọn trên 14 ngày" (ảnh ô tuổi tồn ở Ca thiếu linh kiện › Danh sách chi tiết).
 - Đã làm: ô chọn tuổi tồn thêm "Tồn trên 14 ngày" sau "Tồn trên 7 ngày" (lọc ca tuổi tồn ≥ 14 ngày, dùng chung tham số `tuoi_tu` sẵn có).
 - Kiểm thử: typecheck frontend, `npm run build`.
+
+## 2026-12-10 — v1.772: Giám sát không thấy báo cáo khảo sát
+
+- Yêu cầu (nguyên văn): "vai trò dominhanh30042004@gmail.com không thấy báo cáo khảo sát" (ảnh: Quản lý khảo sát › Báo cáo tháng 11/2026 — phễu, Top 10 KTV, bảng đều trống,
+  "Cập nhật lần cuối 14:47").
+- Phân tích: tài khoản Giám sát, phụ trách 4 khu vực PH, được xem thêm các khu vực VN, module có "survey" — phạm vi hợp lệ (VN tháng 11: 7.846 vi phạm trong khu vực được xem).
+  Màn tải qua request gộp `/survey/man-bao-cao` (4 phần SONG SONG); D1 14:40–14:52: câu top Giám sát chạy 40 lần (25,7 s), top KTV 51 lần (13,6 s) — cache bị xoá mỗi cuộc
+  gọi khảo sát nên ai mở cũng tính lại → 1 phần lỗi là cả màn trống; `refetch` không ném lỗi nên không báo gì và vẫn ghi "Cập nhật lần cuối"; màn chỉ tự tải 1 lần.
+- Đã làm (`SurveyModule.tsx`): 4 request NỐI ĐUÔI qua route lẻ (bảng khảo sát theo khu vực → phễu → top KTV → top Giám sát), mỗi phần tự thử lại 3 lần (2/4/8 s);
+  phần nào lỗi hiện "⚠ Chưa tải được … · ↻ Tải lại"; "Cập nhật lần cuối" chỉ ghi khi bảng chính tải được. Vẫn chỉ chạy qua nút "Cập nhật báo cáo" / lần tự tải đầu.
+- Kiểm thử: typecheck, `i18n-kiem-tra`; local: thứ tự bảng → phễu → top KTV → top Giám sát; giả lập top KTV 500 → 4 lần gọi rồi báo "Chưa tải được top KTV", phần khác vẫn hiện;
+  bỏ giả lập bấm Tải lại → hết báo lỗi.

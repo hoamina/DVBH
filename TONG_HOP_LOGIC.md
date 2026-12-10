@@ -118,6 +118,9 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
 
 ## 5. Khảo sát & chốt vi phạm 2 cấp
 
+- **Tải tab Báo cáo (v1.772)**: bảng khảo sát theo khu vực tải trước, rồi phễu vi phạm, top KTV, top Giám sát (lần lượt, mỗi phần tự thử lại); phần lỗi báo riêng
+  "Chưa tải được · Tải lại". Vẫn chỉ tự tải 1 lần khi mở tab (hoặc báo cáo quá 1 ngày), còn lại bấm "Cập nhật báo cáo".
+
 CSKH gọi khảo sát (1 cuộc có thể nhiều loại lỗi) → chốt cấp 1 → QC chốt / bỏ cấp 2 (final). Không nhảy cấp.
 Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗi"). Có danh sách loại trừ khảo sát.
 **Điểm thẻ** (Báo cáo vi phạm, v1.728): mỗi vi phạm QC đã chốt cộng điểm theo loại lỗi (Cài đặt › loại vi phạm, đa số 0,5; thiếu loại = 0,25). Mọi tab (Tổng quan,
