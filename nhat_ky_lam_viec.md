@@ -7921,3 +7921,9 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   `numFmt` vào chính object đó → mọi ô số dùng chung kiểu phía sau thành "dd/mm/yyyy hh:mm:ss" (0 → 00/01/1900). Ảnh hưởng mọi file danh sách có cả cột ngày giờ lẫn cột số.
 - Đã làm: mỗi ô nhận bản sao kiểu (`o.s = { ...kieu }`). Báo cáo tháng (baoCaoThangExcel.ts) vốn tạo kiểu riêng từng ô — không dính.
 - Kiểm thử: file thử xlsx-js-style — dùng chung kiểu: ô số → "dd/mm/yyyy hh:mm:ss" (lỗi); bản sao: ô số "General", ô ngày giữ định dạng ngày. Typecheck frontend.
+
+## 2026-12-10 — v1.771: Ca thiếu linh kiện thêm lựa chọn "Tồn trên 14 ngày"
+
+- Yêu cầu (nguyên văn): "thêm lựa chọn trên 14 ngày" (ảnh ô tuổi tồn ở Ca thiếu linh kiện › Danh sách chi tiết).
+- Đã làm: ô chọn tuổi tồn thêm "Tồn trên 14 ngày" sau "Tồn trên 7 ngày" (lọc ca tuổi tồn ≥ 14 ngày, dùng chung tham số `tuoi_tu` sẵn có).
+- Kiểm thử: typecheck frontend, `npm run build`.

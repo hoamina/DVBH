@@ -1203,3 +1203,8 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - xlsx-js-style khi ghi ô có `.z` (ngày giờ) GHI `numFmt` vào object `cell.s` → nếu nhiều ô cùng trỏ 1 object kiểu thì ô số phía sau thành định dạng ngày.
   `lamDepSheet` (lib/excelChung.ts) gán `o.s = { ...kieu }`. Viết chỗ tô kiểu mới → luôn tạo object kiểu riêng cho từng ô.
 
+
+## Ca thiếu linh kiện — lựa chọn tuổi tồn "Tồn trên 14 ngày" (v1.771, 2026-12-10)
+
+- Nguyên văn chủ hệ thống: "thêm lựa chọn trên 14 ngày". `MissingPartsModule.tsx AGE_BUCKETS` thêm `gt-14` (`tuoiTu: "14"`); backend `/missing-parts` đã nhận
+  `tuoi_tu` bất kỳ nên không đổi. Bấm số cột "Trên 14 ngày" ở bảng khu vực giờ khớp lựa chọn có sẵn thay vì "Tùy chỉnh…".

@@ -523,6 +523,8 @@ const AGE_BUCKETS: { key: string; label: string; tuoiTu?: string; tuoiDen?: stri
   { key: "gt-3", label: tr("Tồn trên 3 ngày"), tuoiTu: "3" },
   { key: "gt-5", label: tr("Tồn trên 5 ngày"), tuoiTu: "5" },
   { key: "gt-7", label: tr("Tồn trên 7 ngày"), tuoiTu: "7" },
+  // v1.769 (chu he thong): "thêm lựa chọn trên 14 ngày" - backend tuoi_tu da nhan so bat ky.
+  { key: "gt-14", label: tr("Tồn trên 14 ngày"), tuoiTu: "14" },
   { key: "custom", label: tr("Tùy chỉnh…") },
 ];
 
