@@ -1181,3 +1181,13 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `daily_snapshot` của Giám sát khoá theo danh sách khu vực → `/cases/ton-trend` đọc kèm khoá cũ `danhSachKhuVucTruocKhiTach(db, ds)` (bỏ họ MM, cộng "MM"), ưu tiên khoá mới
   cùng ngày. Thêm bảng / route lịch sử mới lọc theo khu vực phụ trách → dùng 2 hàm này.
 
+
+## Tổng quát — cột "Tỷ lệ ≤7×24h" trong bảng pivot (v1.767, 2026-12-10)
+
+- Nguyên văn chủ hệ thống: "báo cáo tổng quát => thêm cột tỷ lệ <= 7*24h".
+- Backend `lib/dashboardCompute.ts computeDashboardPivot`: mảng giờ SLA thêm 168 → cột `sla_168h` (SLA cũ, `so_gio_xu_ly <= 168`, mẫu số `co_tinh_gio`) và
+  `sla_168h_moi` (SLA mới, `GIO_XU_LY_MOI_EXPR <= 168`, mẫu số `co_tinh_gio_moi`). Chỉ thêm biểu thức SUM vào câu pivot sẵn có — không thêm truy vấn.
+- Số chốt 08:00 (`dailySnapshot.ts` gọi chung `computeDashboardPivot`) tự có cột từ lần chốt sau; `routes/dashboard.ts docPivotTho` chỉ dùng số chốt khi mọi dòng có
+  `sla_168h_moi` (bản chốt cũ → tính lại). Khoá cache `dashboard/pivot-v5` → `dashboard/pivot-v6`.
+- Frontend `DashboardModule.tsx`: cột `sla_168` (tiêu đề `Tỷ lệ ≤7×24h`, rê chuột "≤168 giờ"), sau SLA ≤72h; `theoSla()` map `sla_168h_moi`; Excel cột
+  `ty_le_sla_168h` "Tỷ lệ ≤7×24h (≤168h)". Bảng So sánh SLA cũ / mới không có cột ≤Xh nên không đổi; dòng tổng (`congDong`) / gộp KTV (`gopDongTheoKtv`) cộng chung mọi cột số.

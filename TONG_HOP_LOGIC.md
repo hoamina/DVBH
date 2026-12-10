@@ -264,7 +264,7 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
 - Bố cục Tổng quát (v1.644): phần điều khiển ~3 dòng — dải "Hôm nay" (số chốt trong ngày: tồn >3 ngày cần GT, thiếu LK, ca lặp, cần
   khảo sát, doanh thu tháng; KHÔNG theo bộ lọc; bấm sang màn tương ứng, rê chuột xem đầu ngày / đã xử lý) · 1 dòng bộ lọc (Khu vực, Hãng,
   Model, Ngành, Tháng/Tuần + kỳ; từ màn tablet trở lên dính dưới thanh trên cùng khi cuộn) · công tắc SLA + 5 thẻ KPI thu gọn. Không có tiêu đề trang.
-KPI, pivot theo nhiều chiều (khu vực, KTV, nhóm yêu cầu…), chọn tháng / tuần ISO, SLA ≤8h / ≤24h / ≤48h / ≤72h cạnh tỷ lệ ≤24h CRM,
+KPI, pivot theo nhiều chiều (khu vực, KTV, nhóm yêu cầu…), chọn tháng / tuần ISO, SLA ≤8h / ≤24h / ≤48h / ≤72h / ≤7×24h (≤168h, v1.767; cùng mẫu số ca có giờ hợp lệ, SLA cũ `so_gio_xu_ly` / SLA mới giờ không loại trừ) cạnh tỷ lệ ≤24h CRM,
 top 10. **SLA cũ / SLA mới** (2026-11-20): SLA cũ = `dung_han` / `so_gio_xu_ly` từ pipeline (có loại trừ: QuickSight tra ma trận
 và tính từ giờ hẹn khi KH hẹn lại; Odoo theo cờ "Trễ SLA khi đóng ca"). SLA mới (không loại trừ) = giờ từ tiếp nhận → đóng ca (liền 24/7)
 so với mốc "SLA (giờ)" Odoo 18/30/42/90h, < mốc = Đúng hạn; ca không có mốc dùng SLA cũ → `COALESCE(dung_han_klt, dung_han)`, giờ

@@ -248,8 +248,8 @@ export async function computeDashboardPivot(
   const stationSelect = byStation ? ", ky_thuat_vien AS tram" : "";
   const stationGroup = byStation ? ", ky_thuat_vien" : "";
   const gioHopLe = "tinh_vao_kpi = 1 AND thoi_gian_hoan_thanh IS NOT NULL AND so_gio_xu_ly >= 0 AND so_gio_xu_ly < 8760";
-  const slaHours = [8, 24, 48, 72].map((h) => `SUM(CASE WHEN ${gioHopLe} AND so_gio_xu_ly <= ${h} THEN 1 ELSE 0 END) AS sla_${h}h`).join(", ");
-  const slaHoursMoi = [8, 24, 48, 72].map((h) => `SUM(CASE WHEN ${GIO_HOP_LE_MOI} AND ${GIO_XU_LY_MOI_EXPR} <= ${h} THEN 1 ELSE 0 END) AS sla_${h}h_moi`).join(", ");
+  const slaHours = [8, 24, 48, 72, 168].map((h) => `SUM(CASE WHEN ${gioHopLe} AND so_gio_xu_ly <= ${h} THEN 1 ELSE 0 END) AS sla_${h}h`).join(", ");
+  const slaHoursMoi = [8, 24, 48, 72, 168].map((h) => `SUM(CASE WHEN ${GIO_HOP_LE_MOI} AND ${GIO_XU_LY_MOI_EXPR} <= ${h} THEN 1 ELSE 0 END) AS sla_${h}h_moi`).join(", ");
 
   const { results } = await db.prepare(
     `SELECT ${dim} as nhom${stationSelect},

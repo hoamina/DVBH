@@ -7886,3 +7886,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
     `MM,Retail`), ngày có khoá mới thì ưu tiên khoá mới. Đối chiếu D1 thật: khoá `giam_sat|MM,Retail` 25/11–08/12, khoá mới từ 09/12.
 - Không cần sửa: Tuổi tồn TB (số toàn hệ thống), số trong ngày / danh sách ca (đọc khu vực mới trên ca).
 - Kiểm thử: typecheck backend.
+
+## 2026-12-10 — v1.767: Tổng quát › bảng pivot thêm cột "Tỷ lệ ≤7×24h"
+
+- Yêu cầu (nguyên văn): "báo cáo tổng quát => thêm cột tỷ lệ <= 7*24h".
+- Đã làm: câu pivot Tổng quát thêm đếm ca xử lý ≤168 giờ cho cả SLA cũ (`so_gio_xu_ly`) và SLA mới (giờ không loại trừ), cùng mẫu số ca có giờ hợp lệ như SLA ≤8/24/48/72h.
+  Bảng pivot thêm cột "Tỷ lệ ≤7×24h" (sau SLA ≤72h, đổi theo công tắc SLA cũ / mới, lọc / sắp xếp / dòng tổng như cột khác); Xuất Excel thêm cột "Tỷ lệ ≤7×24h (≤168h)".
+  Số chốt 08:00 cũ chưa có cột → tính lại; khoá cache pivot lên v6.
+- Kiểm thử: typecheck backend + frontend, `npm run build`, `i18n-kiem-tra` (không thiếu câu mới).

@@ -417,11 +417,12 @@ async function docPivotTho(c: Context<{ Bindings: Env }>, dimKey: string, dgLoc:
   if (isDefaultReportParams(params) && !params.dg_loc && !params.theo_tram) {
     const snap = await laySnap();
     const pivotByDim = snap?.payload.pivotByDim;
-    if (pivotByDim?.[dimKey]?.every((r) => "sla_ok_moi" in r) && dimKey !== "ky_thuat_vien") return { rows: pivotByDim[dimKey] ?? [] };
+    if (pivotByDim?.[dimKey]?.every((r) => "sla_168h_moi" in r) && dimKey !== "ky_thuat_vien") return { rows: pivotByDim[dimKey] ?? [] };
   }
   // "v2" (2026-10-22): dim KTV doi sang KTV trien khai - bo envelope cache cu nhom theo tram. "v4" (2026-11-20): them cot SLA moi.
   // "v5" (v1.736): dim KTV = "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts); so chot 08:00 cu khong dung cho dim KTV nua.
-  const key = buildReportKey("dashboard/pivot-v5", params, scope);
+  // "v6" (v1.767): them cot SLA <=168h (7x24h) ca SLA cu + moi; so chot thieu cot sla_168h_moi -> tinh lai.
+  const key = buildReportKey("dashboard/pivot-v6", params, scope);
   return cachedReport(c.env.DB, key, ["cases"], () => computeDashboardPivot(c.env.DB, params, scope));
 }
 

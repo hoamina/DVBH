@@ -70,6 +70,8 @@ interface PivotRow {
   sla_24h: number;
   sla_48h: number;
   sla_72h: number;
+  /** ≤168h = 7×24h (v1.767) - so chot cu co the thieu -> 0. */
+  sla_168h?: number;
   co_tinh_gio: number;
   total: number;
   ht_tinh_kpi: number;
@@ -87,6 +89,7 @@ interface PivotRow {
   sla_24h_moi?: number;
   sla_48h_moi?: number;
   sla_72h_moi?: number;
+  sla_168h_moi?: number;
   co_tinh_gio_moi?: number;
   duoi_24h_moi?: number;
   sla_ok_moi?: number;
@@ -111,6 +114,7 @@ function theoSla<T extends PivotRow>(rows: T[], cheDo: SlaCheDo): T[] {
     sla_24h: r.sla_24h_moi ?? 0,
     sla_48h: r.sla_48h_moi ?? 0,
     sla_72h: r.sla_72h_moi ?? 0,
+    sla_168h: r.sla_168h_moi ?? 0,
     co_tinh_gio: r.co_tinh_gio_moi ?? 0,
   }));
 }
@@ -246,6 +250,7 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
       sla_24h: sum("sla_24h"),
       sla_48h: sum("sla_48h"),
       sla_72h: sum("sla_72h"),
+      sla_168h: sum("sla_168h"),
       co_tinh_gio: sum("co_tinh_gio"),
       total: sum("total"),
       ht_tinh_kpi: sum("ht_tinh_kpi"),
@@ -468,7 +473,7 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
                     nhom: pivotDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom,
                     ty_le_sla: `${pct(r.sla_ok, r.dung_han_tinh)}%`,
                     ty_le_24h: `${pct(r.duoi_24h_count, r.co_tinh_24h)}%`,
-                    ...Object.fromEntries(([8, 24, 48, 72] as const).map((h) => [`ty_le_sla_${h}h`, r.co_tinh_gio ? `${pct(r[`sla_${h}h`], r.co_tinh_gio)}%` : "—"])),
+                    ...Object.fromEntries(([8, 24, 48, 72, 168] as const).map((h) => [`ty_le_sla_${h}h`, r.co_tinh_gio ? `${pct(Number(r[`sla_${h}h`]) || 0, r.co_tinh_gio)}%` : "—"])),
                     co_tinh_gio: r.co_tinh_gio,
                     ty_le_nghi_ngo_vp: `${pct(r.nghi_ngo, r.total)}%`,
                     // "Ty le loi vi pham" dung chung nguon voi "Ty le nghi ngo VP" (nghi_ngo/total) -
@@ -492,7 +497,7 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
                     nhom: "Nhóm",
                     ty_le_sla: laSlaMoi ? "Tỷ lệ SLA mới (không loại trừ)" : "Tỷ lệ SLA",
                     ty_le_24h: "Tỷ lệ ≤24h",
-                    ty_le_sla_8h: "Tỷ lệ SLA ≤8h", ty_le_sla_24h: "Tỷ lệ SLA ≤24h", ty_le_sla_48h: "Tỷ lệ SLA ≤48h", ty_le_sla_72h: "Tỷ lệ SLA ≤72h", co_tinh_gio: "Số ca có giờ xử lý hợp lệ",
+                    ty_le_sla_8h: "Tỷ lệ SLA ≤8h", ty_le_sla_24h: "Tỷ lệ SLA ≤24h", ty_le_sla_48h: "Tỷ lệ SLA ≤48h", ty_le_sla_72h: "Tỷ lệ SLA ≤72h", ty_le_sla_168h: "Tỷ lệ ≤7×24h (≤168h)", co_tinh_gio: "Số ca có giờ xử lý hợp lệ",
                     ty_le_nghi_ngo_vp: "Tỷ lệ nghi ngờ VP",
                     ty_le_loi_vi_pham: "Tỷ lệ lỗi vi phạm",
                     total: "Số ca đã đóng",
@@ -515,8 +520,8 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
         </div>
         <p className="text-xs text-[var(--ink-400)] mb-2">
           {laSlaMoi
-            ? tr("Đang xem SLA MỚI (không loại trừ): giờ từ lúc tiếp nhận đến đóng ca; Đúng hạn khi giờ < mốc SLA Odoo, ca không có mốc dùng SLA cũ. SLA ≤Xh và ≤24h tính trên giờ không loại trừ.")
-            : tr("SLA 8/24/48/72h: ca tính KPI đã hoàn thành, có số giờ xử lý hợp lệ (0–8760h); cùng mẫu số, không ước lượng khi thiếu giờ. Tỷ lệ ≤24h cũ dùng bucket CRM.")}
+            ? tr("Đang xem SLA MỚI (không loại trừ): giờ từ lúc tiếp nhận đến đóng ca; Đúng hạn khi giờ < mốc SLA Odoo, ca không có mốc dùng SLA cũ. SLA ≤Xh, ≤7×24h và ≤24h tính trên giờ không loại trừ.")
+            : tr("SLA 8/24/48/72h và 7×24h (168h): ca tính KPI đã hoàn thành, có số giờ xử lý hợp lệ (0–8760h); cùng mẫu số, không ước lượng khi thiếu giờ. Tỷ lệ ≤24h cũ dùng bucket CRM.")}
         </p>
         {/* Đợt C (v1.720): bảng dùng chung + dòng tổng (cộng tử / mẫu theo dòng sau lọc cột rồi mới tính %) */}
         <BangMay<PivotRow & { tong?: boolean }>
@@ -533,12 +538,13 @@ function DashboardTongQuat({ onNavigate }: { onNavigate?: (module: string) => vo
             { key: "nhom", header: tr("Nhóm"), kieu: "text", lay: (r) => (pivotDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom), render: (r) => <span className="font-semibold">{!r.tong && pivotDim === "khu_vuc" ? shortKhuVuc(r.nhom) : r.nhom}</span> },
             { key: "ty_le_sla", header: tr("Tỷ lệ SLA"), kieu: "number", lay: (r) => pct(r.sla_ok, r.dung_han_tinh), render: (r) => <span className="font-mono">{pct(r.sla_ok, r.dung_han_tinh)}%</span> },
             { key: "ty_le_24h", header: tr("Tỷ lệ ≤24h"), kieu: "number", lay: (r) => pct(r.duoi_24h_count, r.co_tinh_24h), render: (r) => <span className="font-mono">{pct(r.duoi_24h_count, r.co_tinh_24h)}%</span> },
-            ...([8, 24, 48, 72] as const).map((h) => ({
+            ...([8, 24, 48, 72, 168] as const).map((h) => ({
               key: `sla_${h}`,
-              header: `SLA ≤${h}h`,
+              // ≤168h = 7×24h (v1.767, chu he thong: "báo cáo tổng quát => thêm cột tỷ lệ <= 7*24h") - cung mau so co_tinh_gio.
+              header: h === 168 ? tr("Tỷ lệ ≤7×24h") : `SLA ≤${h}h`,
               kieu: "number" as const,
-              lay: (r: PivotRow) => (r.co_tinh_gio ? pct(r[`sla_${h}h`], r.co_tinh_gio) : null),
-              render: (r: PivotRow) => <span className="font-mono" title={tr("{0} ca có giờ xử lý", r.co_tinh_gio)}>{r.co_tinh_gio ? `${pct(r[`sla_${h}h`], r.co_tinh_gio)}%` : "—"}</span>,
+              lay: (r: PivotRow) => (r.co_tinh_gio ? pct(Number(r[`sla_${h}h`]) || 0, r.co_tinh_gio) : null),
+              render: (r: PivotRow) => <span className="font-mono" title={h === 168 ? tr("≤168 giờ · {0} ca có giờ xử lý", r.co_tinh_gio) : tr("{0} ca có giờ xử lý", r.co_tinh_gio)}>{r.co_tinh_gio ? `${pct(Number(r[`sla_${h}h`]) || 0, r.co_tinh_gio)}%` : "—"}</span>,
             })),
             { key: "ty_le_nghi_ngo", header: tr("Tỷ lệ nghi ngờ VP"), kieu: "number", lay: (r) => pct(r.nghi_ngo, r.total), render: (r) => <span className="font-mono">{pct(r.nghi_ngo, r.total)}%</span> },
             { key: "total", header: tr("Số ca đã đóng"), kieu: "number", render: (r) => <span className="font-mono">{r.total}</span> },
