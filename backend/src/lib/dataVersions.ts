@@ -39,7 +39,12 @@
 // 0151) - chi CaseDetail doc (CASE_DETAIL_DOMAINS), bump toi da vai lan/ngay khi co dong moi.
 // "lada" (2026-11-03): lien ket ca <-> ID Lada (case_lada, migration 0153) ghi luc dong bo ETX (lib/etxGiaiTrinhSync.ts
 // ghiLienKetLada) - chi CaseDetail doc (CASE_DETAIL_DOMAINS), chi bump khi co don moi/doi.
-const ALL_DOMAINS = ["blacklist", "canh_bao_ton_log", "cases", "dat_mua_lk", "don_bao_hanh_odoo", "giai_trinh", "giai_trinh_lap", "ket_qua_goi", "khao_sat_loai_tru", "lada", "nap_gas_danh_gia", "po_dat_hang", "settings", "ton_kho", "tranh_chap", "users", "vi_pham", "vi_pham_giai_trinh"] as const;
+// "khao_sat_hai_long_odoo" (2026-12-11, migration 0156): khao sat hai long rieng tu Odoo (externalImport.ts
+// POST /khao-sat-odoo), ghi thang 2 cot moi tren case_dvbh - TACH KHOI domain "cases" vi day la duong ghi
+// rieng cua pipeline survey (cua so 90 ngay, co the xay ra sau khi case da dong), khong phai dot import
+// case thuong (xem quy tac "chi bump domain thuc su co bao cao phu thuoc" o domain "dat_mua_lk" phia tren).
+// Chi CaseDetail doc (CASE_DETAIL_DOMAINS), khong bao cao nao.
+const ALL_DOMAINS = ["blacklist", "canh_bao_ton_log", "cases", "dat_mua_lk", "don_bao_hanh_odoo", "giai_trinh", "giai_trinh_lap", "ket_qua_goi", "khao_sat_hai_long_odoo", "khao_sat_loai_tru", "lada", "nap_gas_danh_gia", "po_dat_hang", "settings", "ton_kho", "tranh_chap", "users", "vi_pham", "vi_pham_giai_trinh"] as const;
 export type DataDomain = (typeof ALL_DOMAINS)[number];
 
 /** Tang version them 1 cho tung domain trong danh sach (1 cau UPSERT nhieu dong VALUES) - goi ngay

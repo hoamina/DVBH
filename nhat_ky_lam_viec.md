@@ -5395,3 +5395,24 @@ width → Excel coi cột rộng 0. Sửa: `!cols` là mảng thưa, chỉ đặ
   (40k ca can_khao_sat=1, chỉ ~1.1k còn trong diện): chặn index thì planner chuyển sang archived_at, tệ hơn (41k→75k) → giữ nguyên.
 - So local: chạy code cũ và mới (xóa cache rpt: trước mỗi lần, Worker đã reload) trên 10 endpoint doanh thu/ca lặp/báo cáo ngày: giống hệt từng byte.
   Cache cũ vẫn đúng (kết quả không đổi) nên không cần xóa precomputed_cache trên production.
+
+## 2026-12-11 — Nhận "Khảo sát hài lòng" riêng từ Odoo (`POST /api/external-import/khao-sat-odoo`)
+
+- Yêu cầu chủ hệ thống: pipeline `auto-qs` (repo `meomeo3101/Auto-QuickSight`, module mới `ocrm/survey.py`) đọc riêng khảo sát hài lòng
+  trên Odoo theo cửa sổ 90 ngày (độc lập với cửa sổ -3/+1 ngày của case) — khảo sát có thể xảy ra nhiều ngày sau khi case đã đóng, lúc đó
+  case không đổi gì khác, nên tách thành luồng gửi riêng, không gửi lại cả case.
+- **Who**: pipeline `auto-qs` (tự động, không người ngồi trước máy) gửi dữ liệu; Admin/TBP DVBH xem kết quả trong CaseDetail (khi FE nối vào, chưa làm ở đợt này).
+- **When**: pipeline tự chạy định kỳ, bất kỳ lúc nào Odoo có cập nhật cột "Khảo sát hài lòng" của case — không phụ thuộc tiến độ case, kể cả case đã đóng từ trước.
+- **Where**: API-only, không có UI mới ở đợt này — `POST /api/external-import/khao-sat-odoo` (cùng nhóm route với `/don-bao-hanh-odoo`, `/commit`, `backend/src/routes/externalImport.ts`).
+- **What**: nhận `{ rows: [{ odoo_id, ma_su_vu, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo }] }`; khớp `odoo_id` với `case_dvbh.id`
+  (cột "ID" gốc từ Odoo, xem `ratchet.ts` `COLUMN_MAP`) — case không tồn tại thì bỏ qua + ghi vào `errors` (giống quy ước dòng lỗi của
+  `/don-bao-hanh-odoo`). Ghi vào 2 cột MỚI trên `case_dvbh`: `khao_sat_hai_long_odoo` (JSON `{cuoc_goi, hai_long, ly_do, ghi_chu}`) +
+  `khao_sat_hai_long_odoo_ngay` (để so sánh, dòng mới có `ngay_cap_nhat_odoo` <= bản đang lưu thì bỏ qua). Mỗi case chỉ giữ 1 bản MỚI
+  NHẤT, không phải lịch sử. Trả `{ ghi_moi, cap_nhat, bo_qua, loi, errors }` — `loi` là SỐ LƯỢNG dòng lỗi (number), đúng kiểu thật của
+  `/don-bao-hanh-odoo` hiện có, không phải boolean (bản mô tả yêu cầu ghi boolean nhưng mẫu đã có sẵn dùng số — làm theo mẫu).
+- **Why**: tránh phải gửi lại toàn bộ case (tốn ghi D1, rủi ro ghi đè dữ liệu case đã ổn định) chỉ để cập nhật 1 trường khảo sát đến muộn.
+  KHÔNG đụng cột `khao_sat_odoo` hiện có (migration 0155, ghi bởi luồng import case thường, cửa sổ -3/+1 ngày) — giữ nguyên để tránh xung đột 2 nguồn ghi.
+- **How**: Bearer `CF_IMPORT_API_KEY`... thực ra middleware dùng `EXTERNAL_IMPORT_API_KEY` (cùng secret như `/don-bao-hanh-odoo`, `/commit`), đúng cơ chế hiện có của nhóm route `/api/external-import` — KHÔNG phải secret riêng mới. Dòng thiếu/sai `odoo_id` hoặc thiếu `ngay_cap_nhat_odoo` → bỏ qua + ghi lỗi. Domain version mới `khao_sat_hai_long_odoo` (thêm vào `ALL_DOMAINS`/`CASE_DETAIL_DOMAINS`) để CaseDetail biết làm mới cache khi có bản khảo sát mới.
+- Migration `0156_khao_sat_hai_long_odoo.sql` (2 cột `ALTER TABLE case_dvbh`). Chưa áp dụng remote, chưa deploy — chờ chủ hệ thống xác nhận.
+- Việc còn dở: FE CaseDetail chưa hiển thị 2 cột mới (không nằm trong yêu cầu đợt này); chưa có migration local/remote; cần báo bên pipeline
+  `auto-qs` route chính xác + số migration để họ bật `ODOO_SEND_SURVEY` và kiểm thử nối 2 đầu.

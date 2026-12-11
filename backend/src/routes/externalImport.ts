@@ -146,4 +146,90 @@ externalImport.post("/don-bao-hanh-odoo", async (c) => {
   return c.json({ ghi_moi: 0, cap_nhat: daGhi, bo_qua: byId.size - daGhi, loi: errors.length, errors });
 });
 
+// POST /api/external-import/khao-sat-odoo - "Khao sat hai long" rieng tu Odoo (pipeline auto qs
+// ocrm/survey.py), cua so 90 ngay DOC LAP voi cua so -3/+1 ngay cua case (khao sat co the xay ra
+// nhieu ngay sau khi case da dong, luc do case khong doi gi khac nua nen tach rieng khoi dong case
+// chinh, khong gui lai ca case). KHAC cot "khao_sat_odoo" hien co (migration 0155, ghi boi import
+// case thuong) - GIU NGUYEN cot do, ghi vao 2 cot moi (migration 0156): khao_sat_hai_long_odoo (JSON
+// {cuoc_goi, hai_long, ly_do, ghi_chu}) + khao_sat_hai_long_odoo_ngay (ngay_cap_nhat_odoo cua ban
+// dang luu, de so sanh chong ghi de bang ban cu hon).
+// Body: { rows: [{ odoo_id, ma_su_vu, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo }] }
+// (odoo_id = id/ID cua case trong DB dvbh, tuc case_dvbh.id - xem lib/ratchet.ts COLUMN_MAP "ID" ->
+// "id"; ma_su_vu CHI de log/debug, khong dung de khop). Case khong ton tai -> bo qua + ghi vao errors
+// (giong quy uoc "dong loi" cua /don-bao-hanh-odoo o tren). Moi case chi giu 1 ban MOI NHAT, khong
+// phai lich su - dong moi co ngay_cap_nhat_odoo <= ban dang luu thi bo qua (khong ghi).
+externalImport.post("/khao-sat-odoo", async (c) => {
+  const body = await c.req.json<{ rows: Record<string, unknown>[] }>();
+  if (!Array.isArray(body.rows)) return c.json({ error: "INVALID_BODY" }, 400);
+
+  const errors: string[] = [];
+  const byId = new Map<number, Record<string, unknown>>();
+  body.rows.forEach((r, i) => {
+    const id = Number(r?.odoo_id);
+    if (!Number.isInteger(id) || id <= 0) {
+      errors.push(`Dong ${i + 1}: thieu/sai odoo_id`);
+      return;
+    }
+    byId.set(id, r); // trung odoo_id trong cung 1 lan goi -> dong sau de len (giong /don-bao-hanh-odoo)
+  });
+
+  const ids = [...byId.keys()];
+  const existingNgay = new Map<string, string | null>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100).map(String);
+    if (chunk.length === 0) continue;
+    const placeholders = chunk.map(() => "?").join(", ");
+    const { results } = await c.env.DB
+      .prepare(`SELECT id, khao_sat_hai_long_odoo_ngay FROM case_dvbh WHERE id IN (${placeholders})`)
+      .bind(...chunk)
+      .all<{ id: string; khao_sat_hai_long_odoo_ngay: string | null }>();
+    for (const row of results) existingNgay.set(row.id, row.khao_sat_hai_long_odoo_ngay);
+  }
+
+  let ghiMoi = 0;
+  let capNhat = 0;
+  let boQua = 0;
+  const statements: D1PreparedStatement[] = [];
+  for (const [id, r] of byId) {
+    const caseId = String(id);
+    const maSuVu = r.ma_su_vu ? String(r.ma_su_vu) : caseId;
+    if (!existingNgay.has(caseId)) {
+      boQua++;
+      errors.push(`Case ${maSuVu} (odoo_id ${caseId}): khong tim thay case trong DB dvbh`);
+      continue;
+    }
+    const ngayMoi = String(r.ngay_cap_nhat_odoo ?? "").trim();
+    if (!ngayMoi) {
+      boQua++;
+      errors.push(`Case ${maSuVu} (odoo_id ${caseId}): thieu ngay_cap_nhat_odoo`);
+      continue;
+    }
+    const ngayCu = existingNgay.get(caseId);
+    if (ngayCu && ngayCu >= ngayMoi) {
+      boQua++;
+      continue;
+    }
+    const json = JSON.stringify({
+      cuoc_goi: r.cuoc_goi || null,
+      hai_long: r.hai_long || null,
+      ly_do: r.ly_do || null,
+      ghi_chu: r.ghi_chu || null,
+    });
+    statements.push(
+      c.env.DB
+        .prepare(`UPDATE case_dvbh SET khao_sat_hai_long_odoo = ?, khao_sat_hai_long_odoo_ngay = ? WHERE id = ?`)
+        .bind(json, ngayMoi, caseId),
+    );
+    if (ngayCu) capNhat++;
+    else ghiMoi++;
+  }
+
+  for (let i = 0; i < statements.length; i += 500) {
+    await withD1Retry(() => c.env.DB.batch(statements.slice(i, i + 500)));
+  }
+  if (statements.length > 0) await withD1Retry(() => bumpVersions(c.env.DB, ["khao_sat_hai_long_odoo"]));
+
+  return c.json({ ghi_moi: ghiMoi, cap_nhat: capNhat, bo_qua: boQua, loi: errors.length, errors });
+});
+
 export default externalImport;
