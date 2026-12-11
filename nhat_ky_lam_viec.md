@@ -8158,3 +8158,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   báo cáo": PH Tổng tồn 5 / Tổng cần giải trình 5, `gt_can_ngay` 5 dòng PH; ca có 3 ngày cần GT → 3 vòng X, hôm nay viền cam; ghi lý do → hiện tên + giờ, chấm cam;
   PUT ngày không cần GT → 400. Chip VN / PH đúng màu, điện thoại 1 dòng. Đã trả dữ liệu local giả về như cũ.
 - Còn dở: số chốt / cache hôm nay của PH giữ cách tính cũ tới chốt sáng 12/12 (hoặc Admin "Làm mới báo cáo"). Ngày bắt buộc chỉ có từ ~04/12/2026 (7 ngày snapshot còn giữ).
+- **Đã lên bản thật** 11/12/2026 · v1.785 · commit `307396e` (build + deploy từ worktree sạch của commit — thư mục chung đang có thay đổi dở của phiên khác);
+  migration 0198 đã áp `dvbh-db-smarttrade` (lấp 8 ngày từ 04/12: VN 1.705 dòng, PH 394 dòng); `npm run deploy:smarttrade` (Version ID e5f3f919).
