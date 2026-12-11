@@ -35,6 +35,19 @@ export function TonKhoSearch({ className = "w-44 lg:w-56" }: { className?: strin
   const [debounced, setDebounced] = useState("");
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  // 2026-12-11 (chu he thong: "ten qua dai thi cho xuong dong"): khung ket qua rong co dinh 480px tran qua mep phai man hinh -> ten LK bi cat.
+  // Gioi han be rong theo cho trong tu mep trai o tim toi mep phai cua so; ten LK tu xuong dong (break-words).
+  const [rongToiDa, setRongToiDa] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    if (!open) return;
+    const tinh = () => {
+      const left = boxRef.current?.getBoundingClientRect().left ?? 0;
+      setRongToiDa(Math.max(260, window.innerWidth - left - 8));
+    };
+    tinh();
+    window.addEventListener("resize", tinh);
+    return () => window.removeEventListener("resize", tinh);
+  }, [open]);
 
   useEffect(() => {
     const tm = setTimeout(() => setDebounced(q.trim()), 350);
@@ -83,7 +96,7 @@ export function TonKhoSearch({ className = "w-44 lg:w-56" }: { className?: strin
         />
       </form>
       {open && debounced.length >= 2 && (
-        <div className="absolute left-0 mt-1.5 w-[480px] max-w-[92vw] max-h-[60vh] overflow-auto bg-[var(--surface)] border border-[var(--line)] rounded-xl shadow-lg z-40 anim-in">
+        <div style={{ maxWidth: rongToiDa }} className="absolute left-0 mt-1.5 w-[480px] max-w-[92vw] max-h-[60vh] overflow-auto bg-[var(--surface)] border border-[var(--line)] rounded-xl shadow-lg z-40 anim-in">
           {res.isLoading ? (
             <div className="px-3 py-3 text-sm text-[var(--ink-400)]">{t("common.searching")}</div>
           ) : res.isError ? (
@@ -91,10 +104,10 @@ export function TonKhoSearch({ className = "w-44 lg:w-56" }: { className?: strin
           ) : rows.length === 0 ? (
             <div className="px-3 py-3 text-sm text-[var(--ink-400)]">{t("tonKho.noMatch", { q: debounced })}</div>
           ) : (
-            <table className="w-full text-xs">
+            <table className="w-full text-xs table-fixed">
               <thead className="sticky top-0 bg-[var(--surface)] text-[var(--ink-400)]">
                 <tr className="border-b border-[var(--line)]">
-                  <th className="text-left py-1.5 px-2.5">{t("tonKho.colMa")} · {tr("Tồn")}</th>
+                  <th className="text-left py-1.5 px-2.5 w-[132px]">{t("tonKho.colMa")} · {tr("Tồn")}</th>
                   <th className="text-left py-1.5 px-2.5">{t("tonKho.colTen")}</th>
                 </tr>
               </thead>
@@ -102,15 +115,15 @@ export function TonKhoSearch({ className = "w-44 lg:w-56" }: { className?: strin
                 {rows.map((r) => {
                   return (
                     <tr key={r.ma_hang} onClick={() => chon(r)} className="border-b border-[var(--line)] last:border-0 cursor-pointer hover:bg-[var(--surface-100)] align-top">
-                      <td className="py-1.5 px-2.5 whitespace-nowrap">
-                        <div className="font-mono font-semibold">{r.ma_hang}</div>
+                      <td className="py-1.5 px-2.5">
+                        <div className="font-mono font-semibold break-all">{r.ma_hang}</div>
                         <div className="mt-0.5 flex flex-wrap gap-1">
                           <ChipTon nhan="MB" v={r.ton_mb} title={t("tonKho.colMb")} />
                           <ChipTon nhan="MN" v={r.ton_mn} title={t("tonKho.colMn")} />
                           <ChipTon nhan="KTV" v={r.ton_ktv} title={tr("Tồn KTV")} />
                         </div>
                       </td>
-                      <td className="py-1.5 px-2.5 text-[var(--ink-600)]">{r.ten_hang || "—"}{r.dvt ? <span className="text-[var(--ink-400)]"> · {r.dvt}</span> : null}</td>
+                      <td className="py-1.5 px-2.5 text-[var(--ink-600)] whitespace-normal break-words [overflow-wrap:anywhere]">{r.ten_hang || "—"}{r.dvt ? <span className="text-[var(--ink-400)]"> · {r.dvt}</span> : null}</td>
                     </tr>
                   );
                 })}

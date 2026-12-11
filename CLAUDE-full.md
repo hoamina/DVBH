@@ -1221,3 +1221,8 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - `lib/exportCotPoCa.ts` (import động trong `exportExcel.ts`, chỉ khi `laDongCa`): khoá `po_ve_so_du_kien`, `toc_do_dat_hang_ngay`. PO = `getDataset("po-dat-hang")`
   (cache IndexedDB / version EO, không quét D1); lỗi tải PO → cột PO trống, không chặn tải file. Đọc khoá thô `id`, `thoi_gian_cskh_tiep_nhan`, `last_ma_linh_kien_thieu`,
   `don_lk_id`, `don_lk_ngay_dat` — danh sách nào lọc bỏ các khoá này trước khi gọi `exportRowsToExcel` thì cột tương ứng trống. Luật gộp: TONG_HOP_LOGIC mục File Excel.
+
+## Ô tra tồn LK (TopBar) — tên dài xuống dòng (v1.774, 2026-12-11)
+
+- `TonKhoSearch.tsx`: popup `w-[480px]` + `style.maxWidth = innerWidth - left(ô tìm) - 8` (≥ 260, tính lại khi resize); bảng `table-fixed`, cột mã 132px `break-all`,
+  cột tên `whitespace-normal break-words [overflow-wrap:anywhere]`. Lý do: chủ hệ thống "tên quá dài thì cho xuống dòng" — popup tràn mép phải bị cắt.

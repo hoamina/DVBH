@@ -7958,3 +7958,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   giữa "Ngày đặt hàng" đơn LK gần nhất và "Ngày tạo" PO ghi mã ca. Không đổi code.
 - v1.773 đã lên bản thật 11/12/2026 (commit `aee4663`, Version ID 5577ed5c) — phiên riêng bị chặn lệnh deploy, phiên chính deploy sau khi kiểm build.
 
+
+## 2026-12-11 — v1.774: Ô tra tồn linh kiện — tên dài tự xuống dòng
+
+- Yêu cầu (nguyên văn): "ở công cụ tìm kiếm linh kiện, nếu tên quá dài thì cho xuống dòng" (ảnh: ô 📦 tìm "Bình áp", tên LK bị cắt ở mép phải).
+- Nguyên nhân: khung kết quả rộng cố định 480px, bắt đầu từ mép trái ô tìm → màn hẹp tràn qua mép phải cửa sổ, phần cuối tên bị cắt.
+- Đã làm (`components/TonKhoSearch.tsx`): bề rộng khung tối đa = từ mép trái ô tìm tới mép phải cửa sổ (tính lại khi đổi cỡ cửa sổ); bảng `table-fixed`,
+  cột Mã LK · Tồn 132px (mã dài tự ngắt), cột tên `break-words` tự xuống dòng.
+- Kiểm thử: typecheck frontend, `npm run build`. Chưa xem trên trình duyệt (cần đăng nhập Google).
