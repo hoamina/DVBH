@@ -8114,3 +8114,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   `dang_mo` — ảnh chụp cuối ngày `den`). Tử số / mẫu số, không %. Cache key v6. `hai_long` + `plp` đã do phiên song song làm ở v1.776–1.780, giữ nguyên.
 - Kiểm thử: typecheck backend, `npm run build`; wrangler dev local (khoá thử) — dạng mặc định + `day_du` đều có `ton`, `dinh_nghia.ton`. DB local cũ nên số tồn
   không đại diện; chưa đối chiếu số thật trên D1 (lệnh đọc D1 remote bị chặn trong phiên).
+- **Đã lên bản thật** 11/12/2026 · v1.781 · commit `fccc62e`; `npm run deploy:smarttrade` (Version ID 413e7a2f).
