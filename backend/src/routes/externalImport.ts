@@ -161,7 +161,10 @@ externalImport.post("/don-bao-hanh-odoo", async (c) => {
 // khach hang" cua POST /api/partner/muc-tieu/bao-hanh GROUP BY truc tiep tren bang nay, KHONG can
 // JOIN case_dvbh/case_hieu_luc (tranh hoi them du lieu tu nguon khac). Case khong ton tai -> bo qua +
 // ghi vao errors (giong quy uoc "dong loi" cua /don-bao-hanh-odoo o tren). Moi case chi giu 1 ban
-// MOI NHAT, khong phai lich su - dong moi co ngay_cap_nhat_odoo <= ban dang luu thi bo qua (khong ghi).
+// MOI NHAT, khong phai lich su - "ngay_cap_nhat_odoo" CHI bao ve noi dung khao sat thuc (cuoc_goi/
+// hai_long/ly_do/ghi_chu) khong bi ban CU HON de len; vung/nhan/ngay_dong_ca la metadata cua case,
+// LUON duoc ghi/cap nhat moi lan nhan (sua 2026-12-11: truoc day dong khong "moi hon" bi bo qua
+// TOAN BO, khong bao gio ghi duoc metadata moi vao dong cu - phat hien qua test thuc te ~10.6k dong).
 externalImport.post("/khao-sat-odoo", async (c) => {
   const body = await c.req.json<{ rows: Record<string, unknown>[] }>();
   if (!Array.isArray(body.rows)) return c.json({ error: "INVALID_BODY" }, 400);
@@ -214,19 +217,27 @@ externalImport.post("/khao-sat-odoo", async (c) => {
       continue;
     }
     const ngayCu = found.ngay;
-    if (ngayCu && ngayCu >= ngayMoi) {
-      boQua++;
-      continue;
-    }
+    // 2026-12-11: TRUOC day, dong co ngay_cap_nhat_odoo khong moi hon thi BO QUA TOAN BO (khong ghi
+    // gi ca) - phat hien qua test thuc te: pipeline gui lai field moi (vung/nhan/ngay_dong_ca) cho
+    // ~10.6k dong CU (noi dung khao sat khong doi nen ngay_cap_nhat_odoo khong doi) nhung server bo
+    // qua het, khong bao gio ghi duoc field moi vao dong cu. Sua: LUON ghi (UPSERT), chi dung ngay_cap_nhat_odoo
+    // de BAO VE noi dung khao sat thuc (cuoc_goi/hai_long/ly_do/ghi_chu) khong bi de boi ban CU HON -
+    // vung/nhan/ngay_dong_ca la METADATA cua case (khong phai noi dung khao sat), LUON duoc cap nhat
+    // khi pipeline gui kem (COALESCE giu gia tri cu neu lan nay khong gui).
     statements.push(
       c.env.DB
         .prepare(
           `INSERT INTO case_khao_sat_hai_long_odoo (case_id, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo, vung, nhan, ngay_dong_ca)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(case_id) DO UPDATE SET
-             cuoc_goi = excluded.cuoc_goi, hai_long = excluded.hai_long, ly_do = excluded.ly_do,
-             ghi_chu = excluded.ghi_chu, ngay_cap_nhat_odoo = excluded.ngay_cap_nhat_odoo,
-             vung = excluded.vung, nhan = excluded.nhan, ngay_dong_ca = excluded.ngay_dong_ca`,
+             cuoc_goi = CASE WHEN excluded.ngay_cap_nhat_odoo >= case_khao_sat_hai_long_odoo.ngay_cap_nhat_odoo THEN excluded.cuoc_goi ELSE case_khao_sat_hai_long_odoo.cuoc_goi END,
+             hai_long = CASE WHEN excluded.ngay_cap_nhat_odoo >= case_khao_sat_hai_long_odoo.ngay_cap_nhat_odoo THEN excluded.hai_long ELSE case_khao_sat_hai_long_odoo.hai_long END,
+             ly_do = CASE WHEN excluded.ngay_cap_nhat_odoo >= case_khao_sat_hai_long_odoo.ngay_cap_nhat_odoo THEN excluded.ly_do ELSE case_khao_sat_hai_long_odoo.ly_do END,
+             ghi_chu = CASE WHEN excluded.ngay_cap_nhat_odoo >= case_khao_sat_hai_long_odoo.ngay_cap_nhat_odoo THEN excluded.ghi_chu ELSE case_khao_sat_hai_long_odoo.ghi_chu END,
+             ngay_cap_nhat_odoo = CASE WHEN excluded.ngay_cap_nhat_odoo >= case_khao_sat_hai_long_odoo.ngay_cap_nhat_odoo THEN excluded.ngay_cap_nhat_odoo ELSE case_khao_sat_hai_long_odoo.ngay_cap_nhat_odoo END,
+             vung = COALESCE(excluded.vung, case_khao_sat_hai_long_odoo.vung),
+             nhan = COALESCE(excluded.nhan, case_khao_sat_hai_long_odoo.nhan),
+             ngay_dong_ca = COALESCE(excluded.ngay_dong_ca, case_khao_sat_hai_long_odoo.ngay_dong_ca)`,
         )
         .bind(
           caseId,
@@ -240,8 +251,11 @@ externalImport.post("/khao-sat-odoo", async (c) => {
           r.ngay_dong_ca || null,
         ),
     );
-    if (ngayCu) capNhat++;
-    else ghiMoi++;
+    // Thong ke ghi_moi/cap_nhat/bo_qua van tinh theo noi dung khao sat co "moi" khong (khong doi y
+    // nghia bao cao voi pipeline) - DU ca "bo_qua" van da ghi metadata (vung/nhan/ngay_dong_ca) o tren.
+    if (!ngayCu) ghiMoi++;
+    else if (ngayCu < ngayMoi) capNhat++;
+    else boQua++;
   }
 
   for (let i = 0; i < statements.length; i += 500) {

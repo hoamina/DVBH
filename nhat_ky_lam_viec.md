@@ -8086,3 +8086,21 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   phân tích phiên trước: "cấp CEO" là hợp nhiều mốc khác nhau theo loại ca, không phải 1 ngưỡng phẳng; `canhBaoTon.ts` hiện không tách theo
   nhãn KRF/B2B). Còn thiếu ~10.448 dòng khảo sát VN đã gửi trước khi có field `ngay_dong_ca` (đang NULL, chưa tính vào `mt_hai_long_ngay`
   cho tới khi pipeline gửi lại/backfill).
+
+## 2026-12-11 (tiếp) — Sửa bug nghiêm trọng: dòng "không mới hơn" bị bỏ qua TOÀN BỘ, không bao giờ ghi được field mới (v1.780)
+
+- Phiên pipeline test lại sau khi thêm `ngay_dong_ca`: `{"rows": 10722, "ghi_moi": 73, "cap_nhat": 1, "bo_qua": 10648}` — chỉ 74 dòng ghi
+  được `ngay_dong_ca`, 10.648 dòng CŨ (gửi trước khi có field này) vẫn NULL dù pipeline ĐÃ gửi kèm field mới lần này.
+- **Nguyên nhân**: `externalImport.ts` `/khao-sat-odoo` có `if (ngayCu && ngayCu >= ngayMoi) { boQua++; continue; }` — khi nội dung khảo sát
+  không "mới hơn" (so sánh `ngay_cap_nhat_odoo`), server **bỏ qua TOÀN BỘ dòng, không ghi gì cả** — kể cả khi payload có field mới
+  (`vung`/`nhan`/`ngay_dong_ca`) cần cập nhật. Vì nội dung khảo sát (câu trả lời) không đổi giữa các lần gửi, dòng cũ sẽ MÃI MÃI không
+  nhận được field mới dù pipeline gửi lại bao nhiêu lần.
+- **Sửa**: LUÔN ghi (UPSERT mỗi dòng, không còn `continue` sớm). Tách 2 nhóm cột: (1) nội dung khảo sát thật (`cuoc_goi`, `hai_long`,
+  `ly_do`, `ghi_chu`, `ngay_cap_nhat_odoo`) — vẫn được bảo vệ, chỉ ghi đè khi `ngay_cap_nhat_odoo` mới >= cũ (tránh bản cũ hơn đè bản mới
+  hơn); (2) metadata của case (`vung`, `nhan`, `ngay_dong_ca`) — LUÔN cập nhật mỗi lần nhận được (dùng `COALESCE(excluded.x, cũ.x)`, không
+  phụ thuộc so sánh ngày). Thống kê `ghi_moi`/`cap_nhat`/`bo_qua` trả về giữ Ý NGHĨA CŨ (dựa theo nội dung khảo sát có mới không) — không
+  đổi hợp đồng response với pipeline, dù `bo_qua` giờ vẫn có ghi (chỉ ghi metadata).
+- Ghi chú phụ (không gấp): log pipeline báo lỗi Odoo PH thiếu field `is_partner_case`/`ts_zone_id` (chỉ có ở Odoo VN) — xác nhận PH
+  không gửi được khảo sát qua luồng này, không ảnh hưởng gì bên dvbh-suite (khối "plp" ở mục 3 đọc từ nguồn khác — JSON `khao_sat_odoo`
+  ghi bởi import case thường, không qua pipeline survey này).
+- Typecheck qua. Deploy thật — pipeline sẽ trigger lại `workflow_dispatch` để xác nhận 10.648 dòng cũ đã nhận được `ngay_dong_ca`.
