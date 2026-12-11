@@ -8003,3 +8003,26 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - **Tồn đọng nghiêm trọng hơn**: xác nhận lại có ít nhất 3 nhánh song song chưa merge nhau (`main`, `feat/odoo-thong-tin-bo-sung`,
   `docs/module-sua-chua-bao-hanh-plan` — nhánh này mới xác nhận là nhánh ĐANG CHẠY THẬT). Rủi ro lặp lại sự cố này ở phiên khác nếu không
   gộp nhánh hoặc không có quy ước rõ ràng chỉ ra nhánh production — nên hỏi/quyết định hướng gộp sớm.
+
+## 2026-12-11 (tiếp) — Mục 1 "Hài lòng khách hàng" trong POST /api/partner/muc-tieu/bao-hanh (v1.776)
+
+- Chủ hệ thống xác nhận định nghĩa "hài lòng" (2026-12-11): tử số `hai_long` = CHỈ 2 mức "Hài lòng" + "Rất hài lòng" (KHÔNG gồm
+  "Bình thường"); mẫu số `da_khao_sat` = 5 mức đánh giá thực (gồm "Bình thường" + 2 mức không hài lòng), LOẠI 2 mã "không khảo sát được"
+  (KTV không tiếp xúc trực tiếp / KH từ chối đánh giá).
+- `backend/src/lib/mucTieu.ts`: thêm khối `hai_long: [{vung, nhan, hai_long, da_khao_sat}]` vào `docMucTieuBaoHanh`/`dinhDangMucTieuBaoHanh`
+  — đọc TRỰC TIẾP `case_khao_sat_hai_long_odoo` (migration 0156/0194, GROUP BY `vung, nhan` WHERE `nhan='KRF'`, lọc theo
+  `ngay_cap_nhat_odoo` trong `[tu, den]`), không join `case_dvbh`/bảng khu vực nào khác — đúng yêu cầu "giảm tối đa truy vấn D1". `vung` đã
+  là mã ngắn "MB1".."MN3"/"KDDV" sẵn từ pipeline (khác các khối kpi/hen_120 phải tự suy từ `khu_vuc` qua `vungCua()`), chỉ cần qua
+  `docVung()` để map `MA_VUNG_MUC_TIEU` khi `dinh_dang=muc_tieu`. Thêm định nghĩa `hai_long` vào `DINH_NGHIA_MUC_TIEU` (ghi rõ mức tính,
+  nguồn khảo sát — theo đúng yêu cầu của "chị Hoà": phải có `dinh_nghia` mô tả rõ, không chỉ trả số).
+  Bump cache key `muc-tieu-bao-hanh` v3 → v4 (đổi response shape, tránh trả nhầm cache cũ thiếu trường `hai_long`).
+  Chỉ ca KRF — B2B đã có nguồn khác bên App Mục tiêu (không trả ở đây, theo đúng yêu cầu).
+- **5W1H**: Who — App "Mục tiêu" (trợ lý Giám đốc) kéo hằng ngày qua `GET /api/partner/muc-tieu/bao-hanh` (X-API-Key riêng, không qua
+  session). When — mỗi lần app gọi với khoảng `tu/den`, không có cron riêng (số tính sống trong request, cache 5 phút). Where — không có
+  UI mới bên dvbh-suite, chỉ là field mới trong response JSON. What — tử số/mẫu số thô số ca khảo sát hài lòng KRF theo vùng, không tính %
+  (app Mục tiêu tự cộng). Why — thiếu 1 nguồn hài lòng tại nhà cho báo cáo KPI Giám đốc, trước đó chỉ có B2B từ nguồn khác. How — pipeline
+  Odoo gửi `vung`/`nhan` kèm mỗi dòng khảo sát (`POST /khao-sat-odoo`), endpoint chỉ cộng dồn theo 2 cột đó, không cần tính toán phức tạp.
+- **Chưa làm** (mục 2 và 3 của yêu cầu "chị Hoà", không liên quan dữ liệu khảo sát): mục 2 (ca tồn ≥7 ngày/cấp CEO theo vùng×nhãn) và mục 3
+  (PLP) đọc từ `case_dvbh` (tuổi ca, trạng thái mở/đóng) — chưa đánh giá có đủ dữ liệu/khái niệm "cấp CEO"/PLP hay chưa, để làm ở phiên sau.
+- Kiểm thử: `tsc --noEmit` qua. Chưa gọi thật `GET /api/partner/muc-tieu/bao-hanh` để xem số thật (cần `X-API-Key` thật, không có trong
+  phiên này) — đã xác nhận route sống qua 401 không auth. Bump `APP_VERSION` 1.775 → 1.776, migrate (không có migration mới), deploy thật.
