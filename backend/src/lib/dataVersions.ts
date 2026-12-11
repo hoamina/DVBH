@@ -45,7 +45,11 @@
 // mỗi lần GS sửa 1 ca sẽ làm hết hạn cache toàn hệ thống). Chỉ báo cáo có đọc dt_* khai báo: revenue.ts, dailyReport.ts (banner DT).
 // "case_mo_rong" (2026-11-17, migration 0173): bang mo rong case_dvbh_mo_rong (trang thai con Odoo...) ghi luc import - chi CaseDetail
 // doc (CASE_DETAIL_DOMAINS); danh sach Quan ly ton doc song (khong cache). Bump khi summary.MO_RONG > 0.
-const ALL_DOMAINS = ["blacklist", "canh_bao_ton_log", "case_mo_rong", "cases", "dat_mua_lk", "doanh_thu", "don_bao_hanh_odoo", "giai_trinh", "giai_trinh_lap", "hd_bh", "ket_qua_goi", "khieu_nai", "khao_sat_loai_tru", "lada", "nap_gas_danh_gia", "po_dat_hang", "settings", "ton_kho", "tranh_chap", "users", "vi_pham", "vi_pham_giai_trinh"] as const;
+// "khao_sat_hai_long_odoo" (2026-12-11, migration 0156/0194): khao sat hai long rieng tu Odoo (externalImport.ts
+// POST /khao-sat-odoo), ghi bang phu case_khao_sat_hai_long_odoo - TACH KHOI domain "cases" vi day la duong ghi
+// rieng cua pipeline survey (cua so 90 ngay, co the xay ra sau khi case da dong), khong phai dot import case
+// thuong. Chi CaseDetail doc (CASE_DETAIL_DOMAINS) + POST /api/partner/muc-tieu/bao-hanh (doc song, khong cache).
+const ALL_DOMAINS = ["blacklist", "canh_bao_ton_log", "case_mo_rong", "cases", "dat_mua_lk", "doanh_thu", "don_bao_hanh_odoo", "giai_trinh", "giai_trinh_lap", "hd_bh", "ket_qua_goi", "khieu_nai", "khao_sat_hai_long_odoo", "khao_sat_loai_tru", "lada", "nap_gas_danh_gia", "po_dat_hang", "settings", "ton_kho", "tranh_chap", "users", "vi_pham", "vi_pham_giai_trinh"] as const;
 export type DataDomain = (typeof ALL_DOMAINS)[number];
 
 /** Tang version them 1 cho tung domain trong danh sach (1 cau UPSERT nhieu dong VALUES) - goi ngay

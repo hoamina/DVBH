@@ -7967,3 +7967,39 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   cột Mã LK · Tồn 132px (mã dài tự ngắt), cột tên `break-words` tự xuống dòng.
 - Kiểm thử: typecheck frontend, `npm run build`. Chưa xem trên trình duyệt (cần đăng nhập Google).
 - **Đã lên bản thật** 11/12/2026 · v1.774 · commit `eb0b77c`; `npm run deploy:smarttrade` (Version ID 9deedae9).
+
+## 2026-12-11 (tiếp) — Sự cố: 1 phiên khác deploy đè bằng nhánh cũ, đã khôi phục + thêm "Khảo sát hài lòng" riêng từ Odoo
+
+- **Sự cố**: 1 phiên khác (worktree riêng, làm việc cho `POST /api/external-import/khao-sat-odoo`) base nhầm trên nhánh
+  `feat/odoo-thong-tin-bo-sung` (dừng ở migration 0155, v1.546) — không biết nhánh ĐANG CHẠY THẬT là `docs/module-sua-chua-bao-hanh-plan`
+  (migration 0193, v1.774). Phiên đó deploy 2 lần (07:22, 07:38 giờ UTC) lên `dvbh.dichvu3t.workers.dev`, ĐÈ MẤT TẠM THỜI ~40 migration
+  tính năng (từ 0156 đến 0193: NSKX, PO mua hàng, ảnh/video Odoo, `muc-tieu/bao-hanh`, KTV cấp 2 hiển thị, `khieu_nai`, `doanh_thu`, `hd_bh`...).
+  Phát hiện qua: endpoint mới cần sửa (`/api/partner/muc-tieu/bao-hanh`) không tồn tại trên nhánh đó + `d1_migrations` remote đã có tới
+  `0185` (vượt xa 0155) + cả 2 file `0156_ghi_chu_loai_dv_odoo.sql` (thật) và `0156_khao_sat_hai_long_odoo.sql` (của phiên kia) cùng có trong
+  bảng `d1_migrations` — xác nhận phiên kia migrate/deploy nhầm lên ĐÚNG production D1/Worker này.
+  **Khắc phục**: checkout nhánh mới từ `origin/docs/module-sua-chua-bao-hanh-plan` (tip `1e3d50c`, v1.774), build + `deploy:smarttrade`
+  ngay (chưa đổi code) để khôi phục production — xác nhận `wrangler d1 migrations list --remote` báo "No migrations to apply!" (DB đã khớp
+  100% với nhánh này, không mất dữ liệu — migration của phiên kia chỉ TẠO BẢNG MỚI, không đụng dữ liệu cũ).
+- **Sau khi khôi phục**: port lại tính năng "Khảo sát hài lòng riêng từ Odoo" lên đúng nhánh này —
+  - Migration `0156_khao_sat_hai_long_odoo.sql` — GIỮ NGUYÊN TÊN FILE (đã áp dụng thật dưới tên này) dù trùng số với
+    `0156_ghi_chu_loai_dv_odoo.sql` có sẵn — đúng tiền lệ "0030 dùng 2 file" đã ghi trong `CLAUDE.md`. Tạo bảng phụ 1-1
+    `case_khao_sat_hai_long_odoo` (khóa chính `case_id`, KHÔNG FK — giống mẫu `case_dt_sua`/`case_hd_bh`, vì `case_dvbh` đã chạm trần cột).
+  - Migration `0194_khao_sat_hai_long_odoo_vung_nhan.sql` (mới) — thêm 2 cột `vung` (= `ts_zone_id` Odoo, "MB1".."MN3") + `nhan`
+    ("KRF"/"B2B", từ `is_partner_case`) vào bảng trên, theo yêu cầu mới (xem mục dưới) — pipeline đã gửi kèm 2 field này trong cùng 1 lần
+    RPC đọc khảo sát, không tốn thêm truy vấn.
+  - `backend/src/routes/externalImport.ts` `POST /khao-sat-odoo`: khớp theo `ma_su_vu` (= `case_dvbh.id`, dạng "SC...") — KHÔNG phải
+    `odoo_id` (giả thiết ban đầu sai, xác nhận qua test thật `workflow_dispatch`: 100% `bo_qua` "không tìm thấy case" vì `case_dvbh.id`
+    thực ra là mã sự vụ, không phải ID nội bộ Odoo; sau khi sửa: test lại `ghi_moi: 10448, bo_qua: 163` — còn 163 residual nhỏ ~1.5%
+    chưa cần xử lý ngay). `odoo_id` giờ chỉ dùng để log lỗi.
+  - Domain version mới `khao_sat_hai_long_odoo` (`dataVersions.ts` `ALL_DOMAINS`, `cases.ts` `CASE_DETAIL_DOMAINS`).
+  - Đã migrate `0194` lên remote (`0156` bị bỏ qua đúng như kỳ vọng — đã áp dụng từ trước), bump `APP_VERSION` → 1.775, build + deploy lại.
+- **Việc mới nhận, CHƯA LÀM** (từ "chị Hoà" qua phiên pipeline, link `muctieu.web.app/thiet-ke/yeu-cau-bo-sung-cong-bao-hanh.html`): bổ
+  sung endpoint có sẵn `POST /api/partner/muc-tieu/bao-hanh` — mục 1 "Hài lòng khách hàng bảo hành tại nhà" (chỉ ca KRF, theo vùng
+  MB1..MN3, trả tử số/mẫu số thô qua bảng `case_khao_sat_hai_long_odoo` mới, `GROUP BY vung, nhan WHERE nhan='KRF'`, không join
+  `case_dvbh`). **ĐANG CHỜ chủ hệ thống xác nhận định nghĩa "hài lòng"** (Odoo `satisfaction_code` có 5 mức + 2 mã "không khảo sát được" —
+  tử số gồm mức nào, mẫu số có loại 2 mã đó không) trước khi code phần tính số — không tự đoán. Mục 2 (ca tồn ≥7 ngày/cấp CEO theo
+  vùng×nhãn) và mục 3 (PLP) không liên quan bảng khảo sát, đọc từ `case_dvbh` — chưa đánh giá có đủ dữ liệu (khái niệm "cấp CEO"/PLP)
+  hay chưa, để làm sau.
+- **Tồn đọng nghiêm trọng hơn**: xác nhận lại có ít nhất 3 nhánh song song chưa merge nhau (`main`, `feat/odoo-thong-tin-bo-sung`,
+  `docs/module-sua-chua-bao-hanh-plan` — nhánh này mới xác nhận là nhánh ĐANG CHẠY THẬT). Rủi ro lặp lại sự cố này ở phiên khác nếu không
+  gộp nhánh hoặc không có quy ước rõ ràng chỉ ra nhánh production — nên hỏi/quyết định hướng gộp sớm.

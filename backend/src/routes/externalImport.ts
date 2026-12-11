@@ -146,4 +146,108 @@ externalImport.post("/don-bao-hanh-odoo", async (c) => {
   return c.json({ ghi_moi: 0, cap_nhat: daGhi, bo_qua: byId.size - daGhi, loi: errors.length, errors });
 });
 
+// POST /api/external-import/khao-sat-odoo - "Khao sat hai long" rieng tu Odoo (pipeline auto qs
+// ocrm/survey.py), cua so 90 ngay DOC LAP voi cua so -3/+1 ngay cua case (khao sat co the xay ra
+// nhieu ngay sau khi case da dong, luc do case khong doi gi khac nua nen tach rieng khoi dong case
+// chinh, khong gui lai ca case). KHAC cot "khao_sat_odoo" hien co tren case_dvbh (migration 0155,
+// ghi boi import case thuong) - GIU NGUYEN cot do, ghi vao bang phu rieng case_khao_sat_hai_long_odoo
+// (migration 0156 + 0194, khoa chinh case_id, KHONG FK) - case_dvbh da cham tran cot nen KHONG them
+// cot moi vao bang do nua (xem case_dt_sua/case_hd_bh).
+// Body: { rows: [{ odoo_id, ma_su_vu, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo, vung, nhan }] }
+// KHOP THEO ma_su_vu (= case_dvbh.id, vd "SC2612040627") - KHONG phai odoo_id (xac minh thuc te
+// 2026-12-11 qua test ODOO_SEND_SURVEY: odoo_id la ID noi bo Odoo, khac case_dvbh.id). odoo_id CHI
+// de log/debug. "vung" (ts_zone_id Odoo, "MB1".."MN3") + "nhan" ("KRF"/"B2B") di kem de phuc vu
+// POST /api/partner/muc-tieu/bao-hanh muc "Hai long khach hang" (GROUP BY vung,nhan tren chinh bang
+// nay, khong join case_dvbh). Case khong ton tai -> bo qua + ghi vao errors (giong quy uoc "dong
+// loi" cua /don-bao-hanh-odoo o tren). Moi case chi giu 1 ban MOI NHAT, khong phai lich su - dong
+// moi co ngay_cap_nhat_odoo <= ban dang luu thi bo qua (khong ghi).
+externalImport.post("/khao-sat-odoo", async (c) => {
+  const body = await c.req.json<{ rows: Record<string, unknown>[] }>();
+  if (!Array.isArray(body.rows)) return c.json({ error: "INVALID_BODY" }, 400);
+
+  const errors: string[] = [];
+  const byCaseId = new Map<string, Record<string, unknown>>();
+  body.rows.forEach((r, i) => {
+    const caseId = String(r?.ma_su_vu ?? "").trim();
+    if (!caseId) {
+      errors.push(`Dong ${i + 1}: thieu/sai ma_su_vu`);
+      return;
+    }
+    byCaseId.set(caseId, r); // trung ma_su_vu trong cung 1 lan goi -> dong sau de len (giong /don-bao-hanh-odoo)
+  });
+
+  // LEFT JOIN 1 luot: biet ca co ton tai (case_dvbh.id khong NULL) va ngay dang luu (neu da co khao sat).
+  const caseIds = [...byCaseId.keys()];
+  const existing = new Map<string, { ton_tai: boolean; ngay: string | null }>();
+  for (let i = 0; i < caseIds.length; i += 100) {
+    const chunk = caseIds.slice(i, i + 100);
+    if (chunk.length === 0) continue;
+    const placeholders = chunk.map(() => "?").join(", ");
+    const { results } = await c.env.DB
+      .prepare(
+        `SELECT c.id AS id, s.ngay_cap_nhat_odoo AS ngay
+         FROM case_dvbh c LEFT JOIN case_khao_sat_hai_long_odoo s ON s.case_id = c.id
+         WHERE c.id IN (${placeholders})`,
+      )
+      .bind(...chunk)
+      .all<{ id: string; ngay: string | null }>();
+    for (const row of results) existing.set(row.id, { ton_tai: true, ngay: row.ngay });
+  }
+
+  let ghiMoi = 0;
+  let capNhat = 0;
+  let boQua = 0;
+  const statements: D1PreparedStatement[] = [];
+  for (const [caseId, r] of byCaseId) {
+    const odooId = r.odoo_id ?? "?";
+    const found = existing.get(caseId);
+    if (!found?.ton_tai) {
+      boQua++;
+      errors.push(`Case ${caseId} (odoo_id ${odooId}): khong tim thay case trong DB dvbh`);
+      continue;
+    }
+    const ngayMoi = String(r.ngay_cap_nhat_odoo ?? "").trim();
+    if (!ngayMoi) {
+      boQua++;
+      errors.push(`Case ${caseId} (odoo_id ${odooId}): thieu ngay_cap_nhat_odoo`);
+      continue;
+    }
+    const ngayCu = found.ngay;
+    if (ngayCu && ngayCu >= ngayMoi) {
+      boQua++;
+      continue;
+    }
+    statements.push(
+      c.env.DB
+        .prepare(
+          `INSERT INTO case_khao_sat_hai_long_odoo (case_id, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo, vung, nhan)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(case_id) DO UPDATE SET
+             cuoc_goi = excluded.cuoc_goi, hai_long = excluded.hai_long, ly_do = excluded.ly_do,
+             ghi_chu = excluded.ghi_chu, ngay_cap_nhat_odoo = excluded.ngay_cap_nhat_odoo,
+             vung = excluded.vung, nhan = excluded.nhan`,
+        )
+        .bind(
+          caseId,
+          r.cuoc_goi || null,
+          r.hai_long || null,
+          r.ly_do || null,
+          r.ghi_chu || null,
+          ngayMoi,
+          r.vung || null,
+          r.nhan || null,
+        ),
+    );
+    if (ngayCu) capNhat++;
+    else ghiMoi++;
+  }
+
+  for (let i = 0; i < statements.length; i += 500) {
+    await withD1Retry(() => c.env.DB.batch(statements.slice(i, i + 500)));
+  }
+  if (statements.length > 0) await withD1Retry(() => bumpVersions(c.env.DB, ["khao_sat_hai_long_odoo"]));
+
+  return c.json({ ghi_moi: ghiMoi, cap_nhat: capNhat, bo_qua: boQua, loi: errors.length, errors });
+});
+
 export default externalImport;
