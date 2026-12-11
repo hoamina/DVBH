@@ -1,4 +1,7 @@
 {
+ "Lý do phải áp dụng cho ít nhất 1 quốc gia (muốn ẩn hẳn thì tắt lý do)": ["A reason must apply to at least 1 country (turn the reason off to hide it)", "Alasan harus berlaku untuk minimal 1 negara (matikan alasan untuk menyembunyikannya)"],
+ "Bấm để bỏ quốc gia này": ["Click to remove this country", "Klik untuk menghapus negara ini"],
+ "Bấm để thêm quốc gia này": ["Click to add this country", "Klik untuk menambahkan negara ini"],
  "Chủ quan / Khách quan": [
   "Subjective / Objective",
   "Subjektif / Objektif"

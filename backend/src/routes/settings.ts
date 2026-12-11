@@ -107,6 +107,15 @@ settings.put("/nhom-tram-ph", adminOnly, async (c) => {
   return c.json({ ok: true, ...kq });
 });
 
+/** Pham vi quoc gia cua 1 ly do ton (migration 0199): "VN,PH" -> chuan hoa (bo trung, viet hoa); rong/null = moi nuoc (null);
+ * sai dinh dang -> false. */
+function chuanHoaQuocGiaLyDo(raw: string | null | undefined): string | null | false {
+  if (raw == null) return null;
+  const ds = [...new Set(String(raw).split(",").map((s) => s.trim().toUpperCase()).filter(Boolean))];
+  if (!ds.length) return null;
+  return ds.every((m) => /^[A-Z]{2}$/.test(m)) ? ds.join(",") : false;
+}
+
 settings.get("/ly-do", async (c) => {
   const { results } = await c.env.DB.prepare("SELECT * FROM settings_ly_do ORDER BY id").all();
   return c.json({ rows: results });
@@ -119,14 +128,16 @@ settings.get("/ly-do/version", async (c) => {
 });
 
 settings.post("/ly-do", adminOnly, async (c) => {
-  const body = await c.req.json<{ ten_ly_do: string; thuoc_thieu_linh_kien?: boolean; thuoc_tranh_chap?: boolean; phan_loai?: string | null }>();
+  const body = await c.req.json<{ ten_ly_do: string; thuoc_thieu_linh_kien?: boolean; thuoc_tranh_chap?: boolean; phan_loai?: string | null; quoc_gia?: string | null }>();
   if (!body.ten_ly_do?.trim()) return c.json({ error: "MISSING_TEN_LY_DO" }, 400);
   if (body.phan_loai != null && !PHAN_LOAI_LY_DO.includes(body.phan_loai)) return c.json({ error: "INVALID_PHAN_LOAI" }, 400);
+  const qgLyDo = chuanHoaQuocGiaLyDo(body.quoc_gia);
+  if (qgLyDo === false) return c.json({ error: "INVALID_QUOC_GIA" }, 400);
 
   const row = await c.env.DB.prepare(
-    `INSERT INTO settings_ly_do (ten_ly_do, thuoc_thieu_linh_kien, thuoc_tranh_chap, phan_loai) VALUES (?, ?, ?, ?) RETURNING *`,
+    `INSERT INTO settings_ly_do (ten_ly_do, thuoc_thieu_linh_kien, thuoc_tranh_chap, phan_loai, quoc_gia) VALUES (?, ?, ?, ?, ?) RETURNING *`,
   )
-    .bind(body.ten_ly_do.trim(), body.thuoc_thieu_linh_kien ? 1 : 0, body.thuoc_tranh_chap ? 1 : 0, body.phan_loai ?? null)
+    .bind(body.ten_ly_do.trim(), body.thuoc_thieu_linh_kien ? 1 : 0, body.thuoc_tranh_chap ? 1 : 0, body.phan_loai ?? null, qgLyDo)
     .first();
 
   const user = c.get("user");
@@ -139,10 +150,12 @@ settings.post("/ly-do", adminOnly, async (c) => {
 
 settings.patch("/ly-do/:id", adminOnly, async (c) => {
   const id = Number(c.req.param("id"));
-  const body = await c.req.json<{ bat_tat?: boolean; thuoc_thieu_linh_kien?: boolean; thuoc_tranh_chap?: boolean; phan_loai?: string | null }>();
+  const body = await c.req.json<{ bat_tat?: boolean; thuoc_thieu_linh_kien?: boolean; thuoc_tranh_chap?: boolean; phan_loai?: string | null; quoc_gia?: string | null }>();
   const existing = await c.env.DB.prepare("SELECT * FROM settings_ly_do WHERE id = ?").bind(id).first();
   if (!existing) return c.json({ error: "NOT_FOUND" }, 404);
   if (body.phan_loai != null && !PHAN_LOAI_LY_DO.includes(body.phan_loai)) return c.json({ error: "INVALID_PHAN_LOAI" }, 400);
+  const qgLyDo = body.quoc_gia !== undefined ? chuanHoaQuocGiaLyDo(body.quoc_gia) : (existing.quoc_gia as string | null);
+  if (qgLyDo === false) return c.json({ error: "INVALID_QUOC_GIA" }, 400);
 
   const next = {
     bat_tat: body.bat_tat !== undefined ? (body.bat_tat ? 1 : 0) : existing.bat_tat,
@@ -151,11 +164,12 @@ settings.patch("/ly-do/:id", adminOnly, async (c) => {
     thuoc_tranh_chap:
       body.thuoc_tranh_chap !== undefined ? (body.thuoc_tranh_chap ? 1 : 0) : existing.thuoc_tranh_chap,
     phan_loai: body.phan_loai !== undefined ? body.phan_loai : existing.phan_loai,
+    quoc_gia: qgLyDo,
   };
   await c.env.DB.prepare(
-    "UPDATE settings_ly_do SET bat_tat = ?, thuoc_thieu_linh_kien = ?, thuoc_tranh_chap = ?, phan_loai = ?, updated_at = ? WHERE id = ?",
+    "UPDATE settings_ly_do SET bat_tat = ?, thuoc_thieu_linh_kien = ?, thuoc_tranh_chap = ?, phan_loai = ?, quoc_gia = ?, updated_at = ? WHERE id = ?",
   )
-    .bind(next.bat_tat, next.thuoc_thieu_linh_kien, next.thuoc_tranh_chap, next.phan_loai ?? null, nowVN(), id)
+    .bind(next.bat_tat, next.thuoc_thieu_linh_kien, next.thuoc_tranh_chap, next.phan_loai ?? null, next.quoc_gia ?? null, nowVN(), id)
     .run();
 
   const user = c.get("user");

@@ -81,6 +81,10 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
 - **Danh mục lý do giải trình** (`settings_ly_do`, Cài đặt › Lý do chậm): GS chỉ chọn được lý do đang Bật. Mỗi lý do có **Phân loại** Chủ quan / Khách quan
   (v1.689, migration 0183, theo file khai báo 02/12/2026: 12 chủ quan, 12 khách quan). Lý do hệ thống tự ghi để Tắt (ẩn khỏi danh sách GS, luồng tự động vẫn
   ghi được): "Đối tác B2B (ETX) tự động", "Case đã được kết thúc", "Giải trình qua tranh chấp" — 3 lý do này chưa phân loại.
+  **Theo quốc gia (v1.786, migration 0199):** mỗi lý do có phạm vi nước (`quoc_gia` = "VN,ID" / "PH" / "ID,VN,PH"; rỗng = mọi nước). Ô chọn lý do trong
+  chi tiết ca chỉ hiện lý do của nước của ca (ca chưa có nước = VN). PH dùng đúng 26 lý do quá hạn LDQH theo file Odoo 09/12/2026 (11 lý do trùng tên dùng
+  chung dòng với VN/ID, 15 lý do chỉ PH); VN/ID giữ nguyên bộ cũ. Bật/Tắt, Thiếu LK, Tranh chấp, Phân loại vẫn chung cho mọi nước của dòng đó.
+  Cài đặt › Lý do chậm: cột Quốc gia bấm từng nước để thêm / bỏ (không được bỏ hết); lý do thêm mới mặc định thuộc nước đang xem.
 - **Giải trình thiếu linh kiện bắt buộc mã đơn của LK thiếu (v1.677, mở rộng v1.680)**: lý do thuộc nhóm thiếu LK → ngoài mã LK thiếu + ngày yêu cầu
   có hàng, GS phải có mã đơn, 2 nguồn: **`DDH-…`** (đơn app Đặt linh kiện) hoặc **`DH-…`** (đơn gửi bảo hành, app Bảo hành đổi trả — LK thiếu vì chờ
   phòng BH trả LK cho KTV). Danh sách gộp đơn của ca ở cả 2 app + (v1.681) **đơn CHƯA XONG cùng mã LK thiếu của chính KTV xử lý ca** (mã KTV trong ngoặc

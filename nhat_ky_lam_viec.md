@@ -8160,3 +8160,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn dở: số chốt / cache hôm nay của PH giữ cách tính cũ tới chốt sáng 12/12 (hoặc Admin "Làm mới báo cáo"). Ngày bắt buộc chỉ có từ ~04/12/2026 (7 ngày snapshot còn giữ).
 - **Đã lên bản thật** 11/12/2026 · v1.785 · commit `307396e` (build + deploy từ worktree sạch của commit — thư mục chung đang có thay đổi dở của phiên khác);
   migration 0198 đã áp `dvbh-db-smarttrade` (lấp 8 ngày từ 04/12: VN 1.705 dòng, PH 394 dòng); `npm run deploy:smarttrade` (Version ID e5f3f919).
+
+## 2026-12-11 — v1.786: Danh sách lý do tồn riêng cho PH (theo quốc gia)
+
+- Yêu cầu (nguyên văn): "với PLP thay đổi danh sách lý do quá hạn khi giải trình theo file (có dịch tiếng anh, IDO)" → "thêm và sửa các lý do này trong danh sách
+  lý do tồn của PH" (file "Copy of 3. Reasons 09122026.xlsx", sheet Overdue reason).
+- Đã làm: migration 0199 thêm `settings_ly_do.quoc_gia`; lý do cũ áp cho mọi nước trừ PH; 26 lý do LDQH cho PH (bản dịch EN theo file, tiếng Indonesia tự dịch,
+  phân loại theo Reason Group; 11 lý do trùng tên dùng chung dòng, 15 lý do mới chỉ PH). Ô "Lý do chậm" trong chi tiết ca lọc theo nước của ca; Cài đặt › Lý do
+  chậm thêm cột Quốc gia (bấm từng nước), lý do thêm mới thuộc nước đang xem.
+- Kiểm thử: typecheck backend + frontend, `npm run build`, `i18n-kiem-tra` (3 câu mới đã dịch); migration local: 14 lý do VN/ID, 11 dùng chung, 15 chỉ PH.
+- Còn dở: POST giải trình chưa chặn lý do sai nước ở server (chỉ lọc giao diện). Lỗi số đếm "Ca lặp" của QC (chỉ đếm ca Giám sát đã đánh giá → PH luôn 0)
+  đã tìm ra nguyên nhân, chưa sửa — chờ chủ hệ thống.

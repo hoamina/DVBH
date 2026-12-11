@@ -1,4 +1,5 @@
 import { dl, gt, gtCachThuc } from "../lib/banDichDuLieu";
+import { lyDoApDungChoNuoc } from "../lib/lyDoQuocGia";
 import { kiemTraChucMungGiaiTrinh } from "../lib/hieuUngChucMung";
 import { ONhom } from "../components/ui/ONhom";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -1225,11 +1226,13 @@ export function CaseDetail({
   const [serialHistorySource, setSerialHistorySource] = useState<null | "root" | "compare">(null);
 
   const activeLyDo = (lyDoData?.rows ?? []).filter((l) => l.bat_tat);
+  // v1.786: danh muc ly do ton theo quoc gia cua ca (migration 0199 - PH co bo ly do rieng). activeLyDo (moi nuoc) van dung cho the canh bao.
+  const lyDoChonDuoc = activeLyDo.filter((l) => lyDoApDungChoNuoc(l, data?.case?.quoc_gia));
   const activeLinhKien = (linhKienData?.rows ?? []).filter((l) => l.bat_tat);
 
   const [form, setForm] = useState({ ly_do_cham: "", noi_dung: "", linh_kien_thieu: "", ngay_du_kien: "", ngay_yeu_cau_co_hang: "", ma_xuat_hang: "" });
   const [napGasForm, setNapGasForm] = useState({ danh_gia_nap_gas: "", phi_dich_vu: "" });
-  const lyDoChon = activeLyDo.find((l) => l.ten_ly_do === form.ly_do_cham) ?? activeLyDo[0];
+  const lyDoChon = lyDoChonDuoc.find((l) => l.ten_ly_do === form.ly_do_cham) ?? lyDoChonDuoc[0];
   const giaiTrinhList = data?.giaiTrinh ?? [];
   const chuyenCapLogList = data?.chuyenCapLog ?? [];
   // Email nguoi_giai_trinh duy nhat cua ca (da tai san cung data ca, khong fetch them) - nguon phu
@@ -1268,7 +1271,7 @@ export function CaseDetail({
   // vi ngay cu da qua han nen khong nen fill lai mac dinh.
   function openGiaiTrinhModal() {
     const last = giaiTrinhList[0];
-    const lyDoValid = last && activeLyDo.some((l) => l.ten_ly_do === last.ly_do_cham) ? last.ly_do_cham : "";
+    const lyDoValid = last && lyDoChonDuoc.some((l) => l.ten_ly_do === last.ly_do_cham) ? last.ly_do_cham : "";
     setForm({
       ly_do_cham: lyDoValid,
       noi_dung: last?.noi_dung ?? "",
@@ -3600,7 +3603,7 @@ export function CaseDetail({
                 value={form.ly_do_cham || lyDoChon?.ten_ly_do || ""}
                 onChange={(v) => setForm({ ...form, ly_do_cham: v })}
                 className="w-full mt-1"
-                options={activeLyDo.map((l) => ({ value: l.ten_ly_do, label: dl(l.ten_ly_do) }))}
+                options={lyDoChonDuoc.map((l) => ({ value: l.ten_ly_do, label: dl(l.ten_ly_do) }))}
               />
             </div>
             {thieuLinhKien && (

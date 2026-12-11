@@ -2,6 +2,8 @@ import { PhReportGroupSettings } from "../components/PhReportGroupSettings";
 import { chayThuChucMungGiaiTrinh, thongTinFileChucMung } from "../lib/hieuUngChucMung";
 import { MucConHoacTab } from "../components/MucCon";
 import { useQuocGiaDangXem } from "../lib/phamVi";
+import { useQuocGia } from "../lib/quocGia";
+import { dsNuocLyDo } from "../lib/lyDoQuocGia";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
 import { ThanhViec } from "../components/ThanhViec";
@@ -365,9 +367,37 @@ export function SettingsModule() {
     },
   });
 
+  // v1.786 (migration 0199): pham vi quoc gia cua ly do ton - bam chip nuoc de bat / tat; ly do moi mac dinh thuoc nuoc dang xem.
+  const { data: quocGiaLyDoData } = useQuocGia();
+  const nuocLyDo = (quocGiaLyDoData?.quoc_gia ?? []).filter((q) => q.kich_hoat).map((q) => q.ma);
+  const nuocDangXemLyDo = useQuocGiaDangXem();
+  const doiQuocGiaLyDo = useMutation({
+    mutationFn: ({ id, quoc_gia }: { id: number; quoc_gia: string }) => api.patch(`/settings/ly-do/${id}`, { quoc_gia }),
+    onSuccess: () => {
+      addToast(tr("Đã cập nhật cài đặt lý do chậm"));
+      qc.invalidateQueries({ queryKey: ["settings-ly-do"] });
+    },
+  });
+  const batTatNuocLyDo = (r: LyDoRow, ma: string) => {
+    const cu = dsNuocLyDo(r.quoc_gia);
+    const ds = cu.length ? cu : nuocLyDo;
+    const moi = ds.includes(ma) ? ds.filter((m) => m !== ma) : [...ds, ma];
+    if (!moi.length) {
+      addToast(tr("Lý do phải áp dụng cho ít nhất 1 quốc gia (muốn ẩn hẳn thì tắt lý do)"));
+      return;
+    }
+    doiQuocGiaLyDo.mutate({ id: r.id, quoc_gia: moi.join(",") });
+  };
+
   const addReasonMutation = useMutation({
     mutationFn: () =>
-      api.post("/settings/ly-do", { ten_ly_do: newReason.ten, thuoc_thieu_linh_kien: newReason.thieu, thuoc_tranh_chap: newReason.tranhChap, phan_loai: newReason.phanLoai || null }),
+      api.post("/settings/ly-do", {
+        ten_ly_do: newReason.ten,
+        thuoc_thieu_linh_kien: newReason.thieu,
+        thuoc_tranh_chap: newReason.tranhChap,
+        phan_loai: newReason.phanLoai || null,
+        quoc_gia: nuocDangXemLyDo ?? null,
+      }),
     onSuccess: () => {
       addToast(tr("Đã thêm lý do chậm mới"));
       setNewReason({ ten: "", thieu: false, tranhChap: false, phanLoai: "" });
@@ -834,6 +864,31 @@ export function SettingsModule() {
   const lyDoColumns: Column<LyDoRow>[] = [
     { key: "ten_ly_do", header: tr("Tên lý do"), render: (r) => <span className="font-medium">{r.ten_ly_do}</span> },
     cotBanDich<LyDoRow>("settings_ly_do", ["settings-ly-do"]),
+    {
+      key: "quoc_gia",
+      header: tr("Quốc gia"),
+      render: (r) => {
+        const ds = dsNuocLyDo(r.quoc_gia);
+        return (
+          <div className="flex flex-wrap gap-1">
+            {nuocLyDo.map((ma) => {
+              const co = ds.length === 0 || ds.includes(ma);
+              return (
+                <button
+                  key={ma}
+                  type="button"
+                  onClick={() => batTatNuocLyDo(r, ma)}
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${co ? "bg-[#0071e3] text-white" : "bg-[var(--line)] text-[var(--ink-400)]"}`}
+                  title={co ? tr("Bấm để bỏ quốc gia này") : tr("Bấm để thêm quốc gia này")}
+                >
+                  {ma}
+                </button>
+              );
+            })}
+          </div>
+        );
+      },
+    },
     { key: "bat_tat", header: tr("Bật / Tắt"), render: (r) => <ToggleSwitch checked={!!r.bat_tat} onChange={() => toggleReason.mutate({ id: r.id, field: "bat_tat", value: !r.bat_tat })} /> },
     {
       key: "thuoc_thieu_linh_kien",

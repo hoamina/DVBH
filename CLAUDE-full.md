@@ -829,6 +829,13 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **Phân loại lý do giải trình (v1.689, 2026-12-02, migration 0183)**: `settings_ly_do.phan_loai` ∈ {"Chủ quan","Khách quan", NULL}; hằng số `PHAN_LOAI_LY_DO`
   ở `routes/settings.ts` + `SettingsModule.tsx` (đồng bộ tay). Lý do tự động (ETX, Case đã được kết thúc, Giải trình qua tranh chấp) để `bat_tat = 0`: ẩn khỏi
   dropdown GS (`CaseDetail` lọc `bat_tat`, POST giải trình kiểm `bat_tat = 1`) nhưng luồng tự động ghi thẳng tên nên vẫn chạy.
+- **Lý do tồn theo quốc gia (v1.786, 2026-12-11, migration 0199)** — chủ hệ thống: *"thêm và sửa các lý do này trong danh sách lý do tồn của PH"* (file
+  "Copy of 3. Reasons 09122026.xlsx", sheet Overdue reason, 26 lý do LDQH + Reason Group). `settings_ly_do.quoc_gia` TEXT = mã nước nối dấu phẩy, NULL/'' = mọi nước.
+  Migration: lý do cũ = mọi nước trừ PH (`group_concat` bảng `quoc_gia`); 26 lý do PH upsert theo `ten_ly_do` (trùng tên → thêm ",PH", ghi đè ban_dich_en theo
+  file + ban_dich_id tự dịch + phan_loai theo Reason Group, bật lại `bat_tat`). "Thiếu linh kiện do Hãng" / "…do KTV/CTV/Trạm" = thuộc thiếu LK; "Thuộc diện
+  tranh chấp cần xử lý" giữ thuộc tranh chấp. Lọc ở `frontend/src/lib/lyDoQuocGia.ts` (`lyDoApDungChoNuoc`) → `CaseDetail` `lyDoChonDuoc` (ô chọn + điền lại lần
+  trước); `activeLyDo` (mọi nước) vẫn dùng cho thẻ cảnh báo. Backend POST/PATCH `/settings/ly-do` nhận `quoc_gia` (`chuanHoaQuocGiaLyDo`); POST giải trình
+  CHƯA kiểm nước (chỉ lọc ở giao diện). Báo cáo lý do vẫn gom theo tên — dòng dùng chung cho cả VN và PH.
 
 ## Báo cáo tháng — tải Excel (v1.691, 2026-12-02; tên menu "BC KPIs tháng" từ v1.696, module key vẫn `bao-cao-thang`)
 
