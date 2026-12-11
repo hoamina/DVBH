@@ -8135,3 +8135,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck backend + frontend, `npm run build`, `i18n-kiem-tra` (câu mới đã dịch); local: chèn dòng mẫu → API và thẻ web cùng số, gộp 2 mã B2B
   Miền Nam như API; ngày chưa chốt → `ton: null`; không lỗi console. Chưa chạy được trọn lượt cron chốt ở local (lượt cron gọi cả hệ ngoài, bị treo).
 - Còn dở: bảng bắt đầu có số từ chốt sáng 12/12/2026 → App Mục tiêu kéo `den` = 11/12 sẽ nhận `ton: null`; kiểm số thật sau chốt 12/12.
+- **Đã lên bản thật** 11/12/2026 · v1.783 · commit `cabadde`; migration 0197 đã áp `dvbh-db-smarttrade`; `npm run deploy:smarttrade` (Version ID e08b6f1d).
