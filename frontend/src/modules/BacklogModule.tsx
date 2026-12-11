@@ -3081,7 +3081,7 @@ export function BacklogModule({
                     })),
                     "so_ca_ton_theo_moc_thoi_gian.xlsx",
                     "Data",
-                    { ngay: "Ngày (chốt 08:00)", tong_ton: "Tổng tồn", tren_3_ngay: "Tồn >3 ngày", tu_5_ngay: "Tồn ≥5 ngày", tren_7_ngay: "Tồn >7 ngày", tren_14_ngay: "Tồn >14 ngày" },
+                    { ngay: "Ngày (chốt 08:00)", tong_ton: "Tổng tồn", tren_3_ngay: "Tồn >3 ngày", tu_5_ngay: "Tồn ≥5 ngày", tren_7_ngay: "Tồn ≥7 ngày", tren_14_ngay: "Tồn >14 ngày" },
                   )
                 }
               >
@@ -3154,7 +3154,7 @@ export function BacklogModule({
                 { key: "tong", header: tr("Tổng tồn"), kieu: "number", className: "text-right", render: (r) => <span className="font-mono">{r.tong}</span> },
                 { key: "tren_3", header: tr("Tồn >3 ngày"), kieu: "number", className: "text-right", render: (r) => <span className="font-mono">{r.tren_3}</span> },
                 { key: "tren_5", header: <span className="text-[var(--indigo-700)]">{tr("Tồn ≥5 ngày")}</span>, kieu: "number", className: "text-right", render: (r) => <span className="font-mono font-bold text-[var(--indigo-700)] bg-[var(--indigo-100)] px-1.5 rounded">{r.tren_5}</span> },
-                { key: "tren_7", header: tr("Tồn >7 ngày"), kieu: "number", className: "text-right", render: (r) => <span className="font-mono">{r.tren_7}</span> },
+                { key: "tren_7", header: tr("Tồn ≥7 ngày"), kieu: "number", className: "text-right", render: (r) => <span className="font-mono">{r.tren_7}</span> },
                 { key: "tren_14", header: tr("Tồn >14 ngày"), kieu: "number", className: "text-right", render: (r) => <span className="font-mono">{r.tren_14}</span> },
               ]}
             />

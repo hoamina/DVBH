@@ -998,7 +998,7 @@ export function MissingPartsModule({
             <div className="flex flex-wrap items-start gap-2 mb-2">
               <StatCard size="sm" label={tr("Chờ linh kiện")} value={data?.total ?? 0} tone="amber" />
               <HeroStat
-                label={tr("Tồn >7 ngày")}
+                label={tr("Tồn ≥7 ngày")}
                 value={khuVucTotal.tren_7}
                 tone="coral"
                 onClick={() => {

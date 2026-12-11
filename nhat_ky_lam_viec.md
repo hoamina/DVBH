@@ -8136,3 +8136,10 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Miền Nam như API; ngày chưa chốt → `ton: null`; không lỗi console. Chưa chạy được trọn lượt cron chốt ở local (lượt cron gọi cả hệ ngoài, bị treo).
 - Còn dở: bảng bắt đầu có số từ chốt sáng 12/12/2026 → App Mục tiêu kéo `den` = 11/12 sẽ nhận `ton: null`; kiểm số thật sau chốt 12/12.
 - **Đã lên bản thật** 11/12/2026 · v1.783 · commit `cabadde`; migration 0197 đã áp `dvbh-db-smarttrade`; `npm run deploy:smarttrade` (Version ID e08b6f1d).
+
+## 2026-12-11 — v1.784: Nhãn "Tồn >7 ngày" → "Tồn ≥7 ngày"
+
+- Yêu cầu (nguyên văn): "đổi nhãn "Tồn >7 ngày" thành "Tồn ≥7 ngày" cho thống nhất".
+- Đã làm: 3 chỗ đều đếm tuổi ≥ 7 nhưng ghi ">7" — Quản lý tồn › bảng "Số ca tồn theo mốc thời gian" (tiêu đề cột + tên cột Excel) và ô số ở tab Linh kiện
+  (`MissingPartsModule`). Chỉ đổi chữ, không đổi cách đếm; khớp thẻ "Tồn theo nhãn KRF / B2B" và khối `ton` của cổng App Mục tiêu.
+- Kiểm thử: `npm run build`, `i18n-kiem-tra` (câu đã có bản dịch).
