@@ -28,6 +28,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "bao-cao-vi-pham", label: tr("Báo cáo vi phạm"), icon: "🛡" },
       // 2026-12-02 (chu he thong): tai bao cao thang dang Excel (hen lich 120' theo KTV + chi so KPI theo khu vuc).
       { key: "bao-cao-thang", label: tr("BC KPIs tháng"), icon: "🗓" },
+      // v1.789: tach tu tab trong Tong quat - quyen di theo "dashboard" (App.tsx tu cong).
+      { key: "bao-cao-nganh", label: tr("Báo cáo theo ngành"), icon: "▤" },
       // v1.788 (chu he thong): khao sat hai long Odoo - quyen di theo "dashboard" (App.tsx tu cong vao allowedModules).
       { key: "bao-cao-hai-long", label: tr("Báo cáo hài lòng"), icon: "☺" },
     ],
@@ -105,6 +107,7 @@ export const MODULE_TITLES: Record<string, string> = {
   survey: tr("Quản lý khảo sát"),
   "bao-cao-vi-pham": tr("Báo cáo vi phạm"),
   "bao-cao-thang": tr("BC KPIs tháng"),
+  "bao-cao-nganh": tr("Báo cáo theo ngành"),
   "bao-cao-hai-long": tr("Báo cáo hài lòng"),
   "ca-lap": tr("Ca lặp"),
   "danh-sach-tong": tr("Danh sách tổng"),

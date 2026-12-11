@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BaoCaoNganhModule } from "./modules/BaoCaoNganhModule";
 import { BaoCaoHaiLongModule } from "./modules/BaoCaoHaiLongModule";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext";
@@ -104,7 +105,8 @@ function MainApp({
   allowedModules = allowedModules.filter((m) => m !== "dat-mua-lk" && m !== "tra-hang");
   // v1.788: "Báo cáo hài lòng" (menu Tổng quan) di theo quyen "dashboard" - khong co trong ROLE_MODULES / moduleAccess (API nam duoi
   // /api/dashboard, khong chan theo module), ai thay Tổng quát thi thay muc nay.
-  if (allowedModules.includes("dashboard")) allowedModules = [...allowedModules, "bao-cao-hai-long"];
+  // v1.789: "Báo cáo theo ngành" cung vay (truoc la tab trong Tong quat).
+  if (allowedModules.includes("dashboard")) allowedModules = [...allowedModules, "bao-cao-nganh", "bao-cao-hai-long"];
   // ROUTER (04/12/2026, chuyen giao dien Apple GD1 - chu he thong chot "them router"): module dang mo = duong dan "/<khoa>",
   // ca dang mo = "?ca=<id>" (nut Back trinh duyet dong ca / quay ve module truoc). Duong dan la / khoa khong duoc phep -> module
   // da luu tren may (ACTIVE_MODULE_KEY, nhu truoc) hoac module dau tien. Ap cho CA 2 khung (moi / cu).
@@ -295,6 +297,7 @@ function MainApp({
       {active === "survey" && <SurveyModule openCase={openCase} headerExtra={headerExtraEl} />}
       {active === "bao-cao-vi-pham" && <BaoCaoViPhamModule openCase={openCase} headerExtra={headerExtraEl} />}
       {active === "bao-cao-thang" && <BaoCaoThangModule />}
+      {active === "bao-cao-nganh" && <BaoCaoNganhModule />}
       {active === "bao-cao-hai-long" && <BaoCaoHaiLongModule openCase={openCase} />}
       {active === "ca-lap" && <CaLapModule openCase={openCase} role={role} />}
       {active === "danh-sach-tong" && <DanhSachTongModule openCase={openCase} />}

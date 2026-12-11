@@ -20,7 +20,7 @@ export interface NhomMoi {
 export const NHOM_MOI: NhomMoi[] = [
   {
     id: "tong-quan", label: tr("Tổng quan"), icon: "home",
-    muc: [{ key: "dashboard" }, { key: "revenue", nhom: tr("Báo cáo") }, { key: "luy-ke", nhom: tr("Báo cáo") }, { key: "bao-cao-vi-pham", nhom: tr("Báo cáo") }, { key: "bao-cao-thang", nhom: tr("Báo cáo") }, { key: "bao-cao-hai-long", nhom: tr("Báo cáo") }],
+    muc: [{ key: "dashboard" }, { key: "revenue", nhom: tr("Báo cáo") }, { key: "luy-ke", nhom: tr("Báo cáo") }, { key: "bao-cao-vi-pham", nhom: tr("Báo cáo") }, { key: "bao-cao-thang", nhom: tr("Báo cáo") }, { key: "bao-cao-nganh", nhom: tr("Báo cáo") }, { key: "bao-cao-hai-long", nhom: tr("Báo cáo") }],
   },
   { id: "ton", label: tr("Quản lý tồn"), icon: "clock", muc: [{ key: "backlog" }] },
   { id: "tranh-chap", label: tr("Tranh chấp"), icon: "shield", muc: [{ key: "tranh-chap" }] },

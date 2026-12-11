@@ -1278,4 +1278,7 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - **v1.788 (chủ hệ thống: "đẩy báo cáo hài lòng xuống dưới")**: bỏ tab trong Tổng quát, thành module menu `bao-cao-hai-long` (navMoi nhóm Báo cáo, sau
   `bao-cao-thang`; `navConfig` NAV_GROUPS + MODULE_TITLES; App route). Quyền: KHÔNG thêm vào ROLE_MODULES / moduleAccess — `App.tsx` tự cộng
   `bao-cao-hai-long` vào allowedModules khi có `dashboard` (API ở `/api/dashboard/hai-long`, router dashboard không chặn theo module).
+- **v1.789 (chủ hệ thống: "Báo cáo theo ngành cũng tách ra")**: module menu `bao-cao-nganh` (navMoi nhóm Báo cáo: … BC KPIs tháng → Báo cáo theo ngành →
+  Báo cáo hài lòng), quyền cùng cơ chế `bao-cao-hai-long` (App.tsx cộng khi có `dashboard`). `DashboardModule` chỉ còn render `DashboardTongQuat`
+  (bỏ Tabs + khoá localStorage `dashboard:tab` không dùng nữa).
 

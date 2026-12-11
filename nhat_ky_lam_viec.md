@@ -8193,3 +8193,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck frontend, `npm run build`; local: mục hiện dưới BC KPIs tháng, bấm mở đúng báo cáo, tiêu đề thanh trên "Báo cáo hài lòng", Tổng quát chỉ còn 2 tab.
 
 - **Đã lên bản thật** 11/12/2026 · v1.788 · commit `5eef3a8`; `npm run deploy:smarttrade` (Version ID 14c6af6a).
+
+## 2026-12-11 — v1.789: "Báo cáo theo ngành" thành mục menu riêng
+
+- Yêu cầu (nguyên văn): "Báo cáo theo ngành cũng tách ra".
+- Đã làm: bỏ thanh tab trong Tổng quát; thêm mục "Báo cáo theo ngành" ở menu Tổng quan › Báo cáo (sau BC KPIs tháng, trước Báo cáo hài lòng), đường dẫn
+  `/bao-cao-nganh`, quyền theo Tổng quát. Nội dung báo cáo không đổi.
+- Kiểm thử: typecheck frontend, `npm run build`; local: mục hiện đúng chỗ, mở đúng báo cáo, Tổng quát không còn tab.
+

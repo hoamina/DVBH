@@ -525,6 +525,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   Tồn bình quân / ngày = tổng số ca tồn lúc 08:00 các ngày trong kỳ / số ngày có số chốt (tuần = 7 ngày).
 - 24h / SLA / RTAT theo nút SLA cũ / SLA mới. Menu: "Báo cáo vi phạm" nằm ở nhóm Tổng quan (v1.639).
 - Số chốt tồn theo Ngành × Hãng ghi mỗi sáng từ 21/11/2026; tháng 11 ghi bù từ thời gian tiếp nhận / đóng ca.
+- **Vị trí (v1.789):** mục riêng "Báo cáo theo ngành" ở menu Tổng quan › Báo cáo (sau BC KPIs tháng, trước Báo cáo hài lòng); Tổng quát không còn thanh tab.
+
 ## 19c. Tổng quan › Báo cáo hài lòng (chốt 2026-12-11, v1.787)
 
 - **Vị trí (v1.788):** menu Tổng quan › nhóm Báo cáo, mục cuối "Báo cáo hài lòng" (dưới BC KPIs tháng) — không còn là tab của Tổng quát.
