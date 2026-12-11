@@ -687,6 +687,8 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Theo mẫu "LƯỢT 3" của trợ lý Giám đốc: `GET /api/partner/muc-tieu/bao-hanh` (DVBH) + `GET /api/partner/muc-tieu/phan-anh` (App Tiếp nhận), cùng khoá
   "App Mục tiêu", chỉ số đếm, chốt 0h. Nhãn B2B / KRF: B2B = mã ca chứa "T" hoặc đối tác chứa "B2B", còn lại KRF. Giao việc 30' = tạo → CSKH bấm Tiếp nhận.
   SVIP được khảo sát: chưa có dữ liệu → trả null.
+- Bổ sung 11/12/2026 (trang `yeu-cau-bo-sung-cong-bao-hanh`): cổng bao-hanh thêm `ton` (tồn ≥ 7 ngày, tồn cấp CEO, đang mở — vùng × KRF/B2B,
+  ảnh chụp cuối ngày `den`, v1.781), cùng `hai_long` (KRF) và `plp` (PLP = ca Philippines) làm ở v1.776–1.780.
 
 ### Tên KTV hiển thị khi trạm có KTV cấp 2 (v1.736, chốt 06/12/2026)
 - Yêu cầu (nguyên văn): "các trạm có ktv cấp 2 => trên hệ thống đổi tên trạm thành ktv + trạm ví dụ: Trạm: "(bhptdv.mn) Trạm Hồ Chí Minh - BH PTDV Miền Nam"

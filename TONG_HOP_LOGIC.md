@@ -361,6 +361,10 @@ theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
   `ktv_chu_dong` (từng KTV: mã, tên, loại KTV / CTV / Trạm theo danh bạ KTV, vùng, nhãn, tiếp nhận, chủ động).
 - Chốt đêm 0h VN (giờ 17 UTC trong trigger 03:00 sẵn có, vẫn 4 trigger): tính lại cả tháng của hôm qua vào `mt_kpi_ngay`, `mt_hen120_ngay`,
   `mt_ktv_ngay`, `mt_chot_thang`; tháng trước thêm trong 3 ngày đầu tháng / khi chưa chốt; mỗi tháng bọc lỗi riêng. Admin: `POST /api/partner/muc-tieu/chot-lai`.
+- Từ v1.781 thêm khối `ton` (vùng × nhãn), tính trực tiếp từ ca lúc gọi (không qua bảng chốt), đệm 5 phút: ảnh chụp cuối ngày `den` = ca VN đã tiếp nhận
+  trước 0h ngày `den`+1 mà tại mốc đó chưa đóng; cùng phạm vi khối `kpi`. Tuổi = số ngày nguyên từ tiếp nhận tới mốc. `ton_7_ngay` = tuổi ≥ 7;
+  `ton_cap_ceo` = mốc Cảnh báo tồn Cấp 2 (CEO) phần ca còn tồn: tuổi > 20, hoặc KH VIP/S.VIP ≥ 4, hoặc Lọc tổng ≥ 5 (đếm 1 lần / ca; tranh chấp ≥ 5 và
+  luồng đổi trả ≥ 10 không theo ca tồn nên không tính); `dang_mo` = mẫu số. (Khối `hai_long`, `plp`: v1.776–1.780.)
 - Nghiệm thu tháng 11 (D1 thật): 6 vùng tiếp nhận 19.380, KTV chủ động 15.405, đã gọi hẹn 16.853, RTAT mới 37,38 giờ (số của trợ lý: 19.378 / 15.403 /
   16.851 / 37,4 — chênh 2 ca về muộn).
 

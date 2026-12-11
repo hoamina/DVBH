@@ -19,6 +19,8 @@ import { b2bExpr } from "./phanLoaiCa";
 import { DUNG_HAN_MOI_EXPR, GIO_HOP_LE_MOI, GIO_XU_LY_MOI_EXPR } from "./dashboardCompute";
 import { extractMaKtv } from "./ktvCode";
 import { ktvHienThiSql, tachHauToTram } from "./ktvHienThi";
+import { ageExpr } from "./ageCalc";
+import { NEED_LOC_TONG_5_NGAY, NEED_TON_20_NGAY, NEED_VIP_SVIP_7_NGAY } from "./canhBaoTon";
 
 const nhanExpr = (p = "") => `(CASE WHEN ${b2bExpr(p)} THEN 'B2B' ELSE 'KRF' END)`;
 const nganhExpr = (p = "") => `(CASE
@@ -207,6 +209,10 @@ export const DINH_NGHIA_MUC_TIEU: Record<string, string> = {
     "co ket qua 'Hài lòng' hoac 'Rất hài lòng' (KHONG gom 'Bình thường'). Mau so 'da_khao_sat' = so ca co 1 trong 5 muc danh gia thuc " +
     "(gom ca 'Bình thường' + 2 muc khong hai long), LOAI 2 ma 'khong khao sat duoc' (KTV khong tiep xuc truc tiep / KH tu choi danh gia). " +
     "Tra tu so/mau so tho, khong tra %.",
+  ton: "Anh chup CUOI ngay den (moc 0h sang ngay den+1): ca da tiep nhan truoc moc, chua dong tai moc (thoi_gian_hoan_thanh NULL hoac sau moc); cung pham_vi khoi kpi (VN, bo luu tru / huy, bo 3 khu vuc an). " +
+    "Tuoi = so ngay nguyen tu luc tiep nhan toi moc (cach tinh tuoi ton cua app). ton_7_ngay: tuoi >= 7. ton_cap_ceo: dung moc Canh bao ton Cap 2 (CEO) phan ca con ton - " +
+    "tuoi > 20, hoac KH VIP/S.VIP tuoi >= 4, hoac Lọc tổng tuoi >= 5 (1 ca dat nhieu moc chi dem 1 lan; 2 chi tieu Cap 2 khong theo ca ton - tranh chap >= 5 ngay, " +
+    "luong doi tra >= 10 ngay - khong tinh). dang_mo = mau so. Tinh truc tiep tu ca luc goi (khong qua bang chot).",
   plp: "So lieu rieng cho PH (Philippines) - khac pham vi 'Ca VN' cua cac khoi kpi/hen_120/hai_long tren. 'h24_dc' (24h dieu chinh) = " +
     "cach tinh CU tu CRM (cot xu_ly_24h_bucket), co loai tru ca cham do KH hen lai - KHAC '24h moi' (khong loai tru gi) dung cho VN. " +
     "'hai_long'/'da_khao_sat' lay tu JSON khao_sat_odoo ghi luc import case thuong (cung bo ma danh gia, dinh nghia tu so/mau so nhu " +
@@ -223,7 +229,17 @@ export const NGAY_HOP_LE = (s: string) => {
 /** Cong so trong [tu, den] (ca 2 dau, "YYYY-MM-DD"). */
 export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string, mauMucTieu = false) {
   const denSau = new Date(Date.parse(`${den}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-  const [kpiQ, henQ, ktvQ, chotQ, danhBa, haiLongQ, plpQ] = await db.batch([
+  // Ton (v1.781): anh chup cuoi ngay den - 2 nhanh UNION ALL de dung index (idx_case_ton cho ca dang mo, idx_case_hoan_thanh_not_null cho ca dong sau moc).
+  // Dieu kien CEO lay lai NEED_* cua canhBaoTon.ts, thay tuoi theo gio hien tai bang tuoi theo moc -> doi nguong Canh bao ton thi cong theo.
+  const moc = `${denSau} 00:00:00`;
+  const loai = khuVucReportExclusionClause("c.khu_vuc");
+  const phamVi = `c.quoc_gia = 'VN' AND c.archived_at IS NULL AND c.huy_bo_at IS NULL AND c.khu_vuc IS NOT NULL${loai.sql}`;
+  const tuoiCu = ageExpr("c.thoi_gian_cskh_tiep_nhan");
+  const tuoi = `CAST((julianday('${moc}') - julianday(c.thoi_gian_cskh_tiep_nhan)) AS INTEGER)`;
+  const theoMoc = (dk: string) => dk.split(tuoiCu).join(tuoi);
+  const cotTon = `c.khu_vuc AS khu_vuc, ${nhanExpr("c.")} AS nhan, ${tuoi} >= 7 AS t7,
+    (${theoMoc(NEED_TON_20_NGAY)}) OR (${theoMoc(NEED_VIP_SVIP_7_NGAY)}) OR (${theoMoc(NEED_LOC_TONG_5_NGAY)}) AS ceo`;
+  const [kpiQ, henQ, ktvQ, chotQ, danhBa, haiLongQ, plpQ, tonQ] = await db.batch([
     db.prepare(
       `SELECT khu_vuc, nganh, nhan, SUM(ca_dong) ca_dong, SUM(sla_dat) sla_dat, SUM(sla_tinh) sla_tinh, SUM(d24_dat) d24_dat, SUM(d24_tinh) d24_tinh,
          SUM(rtat_tong_gio) rtat_tong_gio, SUM(rtat_so_ca) rtat_so_ca
@@ -261,6 +277,15 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
        FROM case_hieu_luc
        WHERE quoc_gia = 'PH' AND thoi_gian_hoan_thanh >= ? AND thoi_gian_hoan_thanh < ?`,
     ).bind(...MUC_HAI_LONG, ...MUC_DA_KHAO_SAT, tu, denSau),
+    db.prepare(
+      `SELECT khu_vuc, nhan, SUM(t7) ton_7_ngay, SUM(ceo) ton_cap_ceo, COUNT(*) dang_mo FROM (
+         SELECT ${cotTon} FROM case_hieu_luc c
+         WHERE c.thoi_gian_hoan_thanh IS NULL AND c.thoi_gian_cskh_tiep_nhan < ? AND ${phamVi}
+         UNION ALL
+         SELECT ${cotTon} FROM case_hieu_luc c
+         WHERE c.thoi_gian_hoan_thanh >= ? AND c.thoi_gian_cskh_tiep_nhan < ? AND ${phamVi}
+       ) GROUP BY 1, 2`,
+    ).bind(moc, ...loai.binds, moc, moc, ...loai.binds),
   ]);
   type R = Record<string, number | string | null>;
   const congTheo = <T extends R>(rows: T[], khoa: (r: T) => string, so: string[], dau: (r: T) => R) => {
@@ -301,6 +326,7 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
   const chot = (chotQ.results[0] ?? {}) as { chot_luc?: string | null; den_ngay?: string | null };
   const haiLongRows = haiLongQ.results as { khu_vuc: string; hai_long: number; da_khao_sat: number }[];
   const haiLong = congTheo(haiLongRows, (r) => docVung(r.khu_vuc), ["hai_long", "da_khao_sat"], (r) => ({ vung: docVung(r.khu_vuc), nhan: "KRF" }));
+  const ton = congTheo(tonQ.results as R[], (r) => `${docVung(r.khu_vuc)}\u001f${r.nhan}`, ["ton_7_ngay", "ton_cap_ceo", "dang_mo"], (r) => ({ vung: docVung(r.khu_vuc), nhan: r.nhan }));
   return {
     tu,
     den,
@@ -311,6 +337,7 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
     hen_120: hen,
     ktv_chu_dong: ktv,
     hai_long: haiLong,
+    ton,
     // Muc 3 "chi Hoa" yeu cau (PLP: 24h dieu chinh, hai long KH) - chu he thong chot 2026-12-11:
     // "PLP" = quoc_gia "PH" (Philippines, da kich hoat - migration 0148/0149, 943 ca thuc te).
     // "24h dieu chinh" = cach tinh CU (xu_ly_24h_bucket tu CRM, co loai tru KH hen lai) - xem query o tren.
@@ -352,6 +379,7 @@ export function dinhDangMucTieuBaoHanh(so: Awaited<ReturnType<typeof docMucTieuB
       ...dem, loai: loai === "Trạm" ? "Tram" : loai, chu_dong: ktv_chu_dong,
     })),
     hai_long: so.hai_long,
+    ton: so.ton,
     plp: so.plp,
     dinh_nghia: {
       ...so.dinh_nghia,

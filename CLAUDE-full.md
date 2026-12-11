@@ -995,6 +995,11 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `tinh_luc` = MAX(chot_luc) chỉ của các tháng trong [tu, den]. App Khiếu nại v1.101 thêm khoá đúng mẫu `tinh_luc`, `giao_viec_30p`, `svip_khao_sat`
   (giữ khoá v1.100). Kiểm local (khoá thử): 401 / 400 ngày sai / 400 dinh_dang sai; T07 2 mẫu tổng khớp (933 ca đóng, 1.617 chủ động = tổng KTV).
 
+- v1.781 (2026-12-11, trang muctieu.web.app/thiet-ke/yeu-cau-bo-sung-cong-bao-hanh.html mục 2): `docMucTieuBaoHanh` thêm câu `ton` vào cùng `db.batch`
+  — UNION ALL 2 nhánh (`thoi_gian_hoan_thanh IS NULL` dùng `idx_case_ton`, `>= mốc` dùng `idx_case_hoan_thanh_not_null`; mốc = `den`+1 00:00:00); điều kiện CEO
+  lấy lại `NEED_TON_20_NGAY` / `NEED_VIP_SVIP_7_NGAY` / `NEED_LOC_TONG_5_NGAY` của `canhBaoTon.ts`, thay biểu thức tuổi theo giờ hiện tại bằng tuổi theo mốc
+  (đổi ngưỡng Cảnh báo tồn là cổng theo). Không thêm bảng / migration / cron. Cache key `v6`. Phiên này làm song song với phiên hai_long / plp (v1.775–1.780)
+  — bản đầu (cả ton + plp) bỏ, giữ plp của phiên kia, chỉ áp `ton`. Kiểm local (khoá thử): 2 dạng đủ khoá `ton`, `dinh_nghia.ton`.
 - Yêu cầu "LƯỢT 3" của trợ lý Giám đốc; chủ hệ thống chốt nhãn: "các ca do b2b mở => Mã sự cố có chứa "T" + các ca đối tác mở có chứa b2b => ca b2b …
   Còn lại là ca KRF (cả hãng khác vì đều do KRF mở ca)"; giao việc 30' = đến lúc CSKH bấm Tiếp nhận; gỡ cổng v1.731.
 - Mã: migration `0190_muc_tieu_bao_hanh.sql` (DROP 2 bảng v1.731, tạo `mt_*`); `lib/mucTieu.ts` (chốt + đọc); `routes/mucTieu.ts` mount

@@ -8104,3 +8104,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   không gửi được khảo sát qua luồng này, không ảnh hưởng gì bên dvbh-suite (khối "plp" ở mục 3 đọc từ nguồn khác — JSON `khao_sat_odoo`
   ghi bởi import case thường, không qua pipeline survey này).
 - Typecheck qua. Deploy thật — pipeline sẽ trigger lại `workflow_dispatch` để xác nhận 10.648 dòng cũ đã nhận được `ngay_dong_ca`.
+
+
+## 2026-12-11 — v1.781: Cổng số App Mục tiêu thêm khối tồn (ca tồn ≥ 7 ngày / cấp CEO)
+
+- Yêu cầu (nguyên văn): "https://muctieu.web.app/thiet-ke/yeu-cau-bo-sung-cong-bao-hanh.html bỏ qua chỉ số hài lòng (đang xây dựng chưa xong) tạo API bắn các dữ liệu còn lại
+  (hiện tại đang có rồi, bổ sung thêm".
+- Đã làm (`lib/mucTieu.ts`, `routes/mucTieu.ts`): cùng cổng `GET /api/partner/muc-tieu/bao-hanh`, cùng khoá, thêm `ton[]` (vùng × KRF/B2B: `ton_7_ngay`, `ton_cap_ceo`,
+  `dang_mo` — ảnh chụp cuối ngày `den`). Tử số / mẫu số, không %. Cache key v6. `hai_long` + `plp` đã do phiên song song làm ở v1.776–1.780, giữ nguyên.
+- Kiểm thử: typecheck backend, `npm run build`; wrangler dev local (khoá thử) — dạng mặc định + `day_du` đều có `ton`, `dinh_nghia.ton`. DB local cũ nên số tồn
+  không đại diện; chưa đối chiếu số thật trên D1 (lệnh đọc D1 remote bị chặn trong phiên).
