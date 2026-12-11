@@ -154,30 +154,34 @@ externalImport.post("/don-bao-hanh-odoo", async (c) => {
 // (migration 0156, khoa chinh case_id, KHONG FK) - case_dvbh da 99 cot nen KHONG them cot moi vao
 // bang do nua (ALTER TABLE ADD COLUMN bi D1 tu choi "too many columns on sqlite_altertab_case_dvbh").
 // Body: { rows: [{ odoo_id, ma_su_vu, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo }] }
-// (odoo_id = id/ID cua case trong DB dvbh, tuc case_dvbh.id - xem lib/ratchet.ts COLUMN_MAP "ID" ->
-// "id"; ma_su_vu CHI de log/debug, khong dung de khop). Case khong ton tai -> bo qua + ghi vao errors
-// (giong quy uoc "dong loi" cua /don-bao-hanh-odoo o tren). Moi case chi giu 1 ban MOI NHAT, khong
-// phai lich su - dong moi co ngay_cap_nhat_odoo <= ban dang luu thi bo qua (khong ghi).
+// KHOP THEO ma_su_vu (= case_dvbh.id, vd "SC2612040627") - KHONG phai odoo_id. Xac minh thuc te
+// 2026-12-11 (chay thu ODOO_SEND_SURVEY tren pipeline): odoo_id la ID noi bo cua Odoo, KHAC voi
+// case_dvbh.id (cot "id" cua case_dvbh thuc ra la "ma su vu" dang "SC..." - xac nhan qua truy van
+// D1 remote cac case moi import). Gia thiet ban dau (odoo_id khop case_dvbh.id, theo COLUMN_MAP "ID"
+// -> "id" cua luong import case Excel CRM, KHAC Odoo) sai hoan toan -> 100% dong bi "khong tim thay
+// case". odoo_id gio CHI de log/debug (nguoc lai thiet ke ban dau). Case khong ton tai -> bo qua +
+// ghi vao errors (giong quy uoc "dong loi" cua /don-bao-hanh-odoo o tren). Moi case chi giu 1 ban MOI
+// NHAT, khong phai lich su - dong moi co ngay_cap_nhat_odoo <= ban dang luu thi bo qua (khong ghi).
 externalImport.post("/khao-sat-odoo", async (c) => {
   const body = await c.req.json<{ rows: Record<string, unknown>[] }>();
   if (!Array.isArray(body.rows)) return c.json({ error: "INVALID_BODY" }, 400);
 
   const errors: string[] = [];
-  const byId = new Map<number, Record<string, unknown>>();
+  const byCaseId = new Map<string, Record<string, unknown>>();
   body.rows.forEach((r, i) => {
-    const id = Number(r?.odoo_id);
-    if (!Number.isInteger(id) || id <= 0) {
-      errors.push(`Dong ${i + 1}: thieu/sai odoo_id`);
+    const caseId = String(r?.ma_su_vu ?? "").trim();
+    if (!caseId) {
+      errors.push(`Dong ${i + 1}: thieu/sai ma_su_vu`);
       return;
     }
-    byId.set(id, r); // trung odoo_id trong cung 1 lan goi -> dong sau de len (giong /don-bao-hanh-odoo)
+    byCaseId.set(caseId, r); // trung ma_su_vu trong cung 1 lan goi -> dong sau de len (giong /don-bao-hanh-odoo)
   });
 
   // LEFT JOIN 1 luot: biet ca co ton tai (case_dvbh.id khong NULL) va ngay dang luu (neu da co khao sat).
-  const ids = [...byId.keys()];
+  const caseIds = [...byCaseId.keys()];
   const existing = new Map<string, { ton_tai: boolean; ngay: string | null }>();
-  for (let i = 0; i < ids.length; i += 100) {
-    const chunk = ids.slice(i, i + 100).map(String);
+  for (let i = 0; i < caseIds.length; i += 100) {
+    const chunk = caseIds.slice(i, i + 100);
     if (chunk.length === 0) continue;
     const placeholders = chunk.map(() => "?").join(", ");
     const { results } = await c.env.DB
@@ -195,19 +199,18 @@ externalImport.post("/khao-sat-odoo", async (c) => {
   let capNhat = 0;
   let boQua = 0;
   const statements: D1PreparedStatement[] = [];
-  for (const [id, r] of byId) {
-    const caseId = String(id);
-    const maSuVu = r.ma_su_vu ? String(r.ma_su_vu) : caseId;
+  for (const [caseId, r] of byCaseId) {
+    const odooId = r.odoo_id ?? "?";
     const found = existing.get(caseId);
     if (!found?.ton_tai) {
       boQua++;
-      errors.push(`Case ${maSuVu} (odoo_id ${caseId}): khong tim thay case trong DB dvbh`);
+      errors.push(`Case ${caseId} (odoo_id ${odooId}): khong tim thay case trong DB dvbh`);
       continue;
     }
     const ngayMoi = String(r.ngay_cap_nhat_odoo ?? "").trim();
     if (!ngayMoi) {
       boQua++;
-      errors.push(`Case ${maSuVu} (odoo_id ${caseId}): thieu ngay_cap_nhat_odoo`);
+      errors.push(`Case ${caseId} (odoo_id ${odooId}): thieu ngay_cap_nhat_odoo`);
       continue;
     }
     const ngayCu = found.ngay;

@@ -5419,6 +5419,20 @@ width → Excel coi cột rộng 0. Sửa: `!cols` là mảng thưa, chỉ đặ
   thay vì chuyển hẳn nhánh base, theo xác nhận của chủ hệ thống ("data hài lòng này tách riêng, liên kết thông qua mã case là được").
 - **How**: Bearer `CF_IMPORT_API_KEY`... thực ra middleware dùng `EXTERNAL_IMPORT_API_KEY` (cùng secret như `/don-bao-hanh-odoo`, `/commit`), đúng cơ chế hiện có của nhóm route `/api/external-import` — KHÔNG phải secret riêng mới. Dòng thiếu/sai `odoo_id` hoặc thiếu `ngay_cap_nhat_odoo` → bỏ qua + ghi lỗi. Domain version mới `khao_sat_hai_long_odoo` (thêm vào `ALL_DOMAINS`/`CASE_DETAIL_DOMAINS`) để CaseDetail biết làm mới cache khi có bản khảo sát mới.
 - Migration `0156_khao_sat_hai_long_odoo.sql` (`CREATE TABLE case_khao_sat_hai_long_odoo`, không `ALTER TABLE case_dvbh`).
-- Việc còn dở: FE CaseDetail chưa hiển thị bảng mới (không nằm trong yêu cầu đợt này); cần báo bên pipeline
-  `auto-qs` route chính xác + số migration để họ bật `ODOO_SEND_SURVEY` và kiểm thử nối 2 đầu. Riêng vấn đề 3 nhánh song song (`main`,
+- Việc còn dở: FE CaseDetail chưa hiển thị bảng mới (không nằm trong yêu cầu đợt này). Riêng vấn đề 3 nhánh song song (`main`,
   `feat/odoo-thong-tin-bo-sung`, `docs/module-sua-chua-bao-hanh-plan`) chưa merge nhau vẫn còn tồn đọng, chủ hệ thống chưa quyết định hướng gộp.
+
+## 2026-12-11 (tiếp) — Sửa bug: khớp sai cột, 100% bị "không tìm thấy case" khi test thật
+
+- Phiên khác (làm phía pipeline `auto-qs`) bật `ODOO_SEND_SURVEY=true`, chạy `workflow_dispatch` test thật: gửi 10.590 dòng, **toàn bộ**
+  (`bo_qua: 10590`) đều trả lỗi "khong tim thay case trong DB dvbh" — kể cả case mới nhập ngày 4-8/12/2026 chắc chắn đã có trong `case_dvbh`.
+- Nguyên nhân: giả thiết ban đầu *"odoo_id khớp case_dvbh.id"* SAI. Kiểm tra thật trên D1 remote (`SELECT id FROM case_dvbh WHERE id IN
+  (...)`) xác nhận `case_dvbh.id` thực ra là **mã sự vụ dạng "SC2612040627"** (giống hệt trường `ma_su_vu` trong payload khảo sát), KHÔNG
+  phải số `odoo_id` nội bộ của Odoo (vd 47531). Nhầm lẫn bắt nguồn từ việc `ratchet.ts` `COLUMN_MAP` ánh xạ cột Excel "ID" (của luồng import
+  case CRM thường, cũng là "SC...") → cột DB `id`, khiến ban đầu tưởng `case_dvbh.id` tổng quát là "ID gốc Odoo" — nhưng cái "ID" đó vốn đã
+  là mã sự vụ, không phải ID nội bộ Odoo.
+- **Sửa**: đổi khóa khớp từ `odoo_id` sang `ma_su_vu` (so với `case_dvbh.id`) trong `externalImport.ts` — `odoo_id` giờ CHỈ còn dùng để log
+  trong `errors` (ngược lại hoàn toàn vai trò ban đầu). KHÔNG đổi format payload/response phía pipeline (giữ đúng thống nhất trước đó, theo
+  yêu cầu của phiên pipeline) — chỉ sửa cách khớp dữ liệu bên dvbh-suite.
+- Đã migrate lại/deploy lại sau khi sửa (xem bản mới nhất trên `wrangler.smarttrade.jsonc`). Chờ pipeline chạy lại `workflow_dispatch` để
+  xác nhận `ghi_moi`/`cap_nhat` > 0.
