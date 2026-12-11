@@ -8054,3 +8054,18 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Migrate remote (`0195`) + deploy thật. **Chưa chạy "chốt lại" tay cho tháng hiện tại** — dữ liệu `mt_hai_long_ngay` của tháng 12 sẽ được
   tính khi cron 0h VN kế tiếp chạy (`chotMucTieuDem`, trước giờ app Mục tiêu kéo 05:00); nếu cần số ngay, gọi tay
   `POST /api/partner/muc-tieu/chot-lai?thang=2026-12` (Admin).
+
+## 2026-12-11 (tiếp) — Bỏ JOIN case_hieu_luc: pipeline gửi kèm "ngay_dong_ca" (v1.778)
+
+- Chủ hệ thống yêu cầu trực tiếp: pipeline Odoo nên gửi kèm "ngày đóng ca" trong payload `/khao-sat-odoo`, để dvbh-suite KHÔNG phải tự
+  JOIN `case_hieu_luc` lấy `thoi_gian_hoan_thanh` (giảm phụ thuộc vào nguồn dữ liệu khác, nhất quán với lý do đã thêm `vung`/`nhan` trước đó).
+- Migration `0196_khao_sat_hai_long_odoo_ngay_dong_ca.sql` — thêm cột `ngay_dong_ca` (gio VN, do pipeline gửi) vào `case_khao_sat_hai_long_odoo`.
+- `externalImport.ts` `/khao-sat-odoo`: nhận thêm field `ngay_dong_ca`, lưu vào cột mới (UPSERT cùng các cột khác).
+- `chotMucTieuThang` (`lib/mucTieu.ts`): bỏ hẳn `JOIN case_hieu_luc` cho khối `hai_long` — đọc trực tiếp `case_khao_sat_hai_long_odoo`,
+  `GROUP BY substr(ngay_dong_ca,1,10), vung, nhan`, dùng luôn `vung`/`nhan` pipeline gửi (không còn `nhanExpr(c.)` tính lại).
+  **Đánh đổi đã chấp nhận**: không còn lọc được phạm vi (VN/lưu trữ/huỷ/3 khu vực ẩn) như khối `kpi` nữa vì không còn truy cập `case_dvbh`
+  ở bước này — chấp nhận được vì pipeline Odoo tự giới hạn đúng ca KRF trong nước cần khảo sát trước khi gửi.
+- **CẦN PHỐI HỢP PIPELINE**: ~10.448 dòng khảo sát đã gửi trước đó (lúc chưa có field `ngay_dong_ca`) sẽ có cột này NULL — KHÔNG được tính
+  vào `mt_hai_long_ngay` cho tới khi pipeline gửi lại/backfill field `ngay_dong_ca` cho các dòng đó (không cần gửi lại từ đầu — mỗi lần
+  pipeline gửi lại 1 dòng với `ngay_dong_ca` sẽ UPSERT cập nhật đúng cột này).
+- Migrate `0196` + deploy thật.

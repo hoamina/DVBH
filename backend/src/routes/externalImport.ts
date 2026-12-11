@@ -153,14 +153,15 @@ externalImport.post("/don-bao-hanh-odoo", async (c) => {
 // ghi boi import case thuong) - GIU NGUYEN cot do, ghi vao bang phu rieng case_khao_sat_hai_long_odoo
 // (migration 0156 + 0194, khoa chinh case_id, KHONG FK) - case_dvbh da cham tran cot nen KHONG them
 // cot moi vao bang do nua (xem case_dt_sua/case_hd_bh).
-// Body: { rows: [{ odoo_id, ma_su_vu, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo, vung, nhan }] }
+// Body: { rows: [{ odoo_id, ma_su_vu, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo, vung, nhan, ngay_dong_ca }] }
 // KHOP THEO ma_su_vu (= case_dvbh.id, vd "SC2612040627") - KHONG phai odoo_id (xac minh thuc te
 // 2026-12-11 qua test ODOO_SEND_SURVEY: odoo_id la ID noi bo Odoo, khac case_dvbh.id). odoo_id CHI
-// de log/debug. "vung" (ts_zone_id Odoo, "MB1".."MN3") + "nhan" ("KRF"/"B2B") di kem de phuc vu
-// POST /api/partner/muc-tieu/bao-hanh muc "Hai long khach hang" (GROUP BY vung,nhan tren chinh bang
-// nay, khong join case_dvbh). Case khong ton tai -> bo qua + ghi vao errors (giong quy uoc "dong
-// loi" cua /don-bao-hanh-odoo o tren). Moi case chi giu 1 ban MOI NHAT, khong phai lich su - dong
-// moi co ngay_cap_nhat_odoo <= ban dang luu thi bo qua (khong ghi).
+// de log/debug. "vung" (ts_zone_id Odoo, "MB1".."MN3") + "nhan" ("KRF"/"B2B") + "ngay_dong_ca"
+// (= thoi_gian_hoan_thanh cua case, gio VN) di kem (chu he thong chot 2026-12-11) de khoi "Hai long
+// khach hang" cua POST /api/partner/muc-tieu/bao-hanh GROUP BY truc tiep tren bang nay, KHONG can
+// JOIN case_dvbh/case_hieu_luc (tranh hoi them du lieu tu nguon khac). Case khong ton tai -> bo qua +
+// ghi vao errors (giong quy uoc "dong loi" cua /don-bao-hanh-odoo o tren). Moi case chi giu 1 ban
+// MOI NHAT, khong phai lich su - dong moi co ngay_cap_nhat_odoo <= ban dang luu thi bo qua (khong ghi).
 externalImport.post("/khao-sat-odoo", async (c) => {
   const body = await c.req.json<{ rows: Record<string, unknown>[] }>();
   if (!Array.isArray(body.rows)) return c.json({ error: "INVALID_BODY" }, 400);
@@ -220,12 +221,12 @@ externalImport.post("/khao-sat-odoo", async (c) => {
     statements.push(
       c.env.DB
         .prepare(
-          `INSERT INTO case_khao_sat_hai_long_odoo (case_id, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo, vung, nhan)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO case_khao_sat_hai_long_odoo (case_id, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo, vung, nhan, ngay_dong_ca)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(case_id) DO UPDATE SET
              cuoc_goi = excluded.cuoc_goi, hai_long = excluded.hai_long, ly_do = excluded.ly_do,
              ghi_chu = excluded.ghi_chu, ngay_cap_nhat_odoo = excluded.ngay_cap_nhat_odoo,
-             vung = excluded.vung, nhan = excluded.nhan`,
+             vung = excluded.vung, nhan = excluded.nhan, ngay_dong_ca = excluded.ngay_dong_ca`,
         )
         .bind(
           caseId,
@@ -236,6 +237,7 @@ externalImport.post("/khao-sat-odoo", async (c) => {
           ngayMoi,
           r.vung || null,
           r.nhan || null,
+          r.ngay_dong_ca || null,
         ),
     );
     if (ngayCu) capNhat++;

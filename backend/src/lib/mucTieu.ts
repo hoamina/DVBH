@@ -83,22 +83,25 @@ export async function chotMucTieuThang(db: D1Database, thang: string): Promise<{
   await ghiThayThang(db, "mt_kpi_ngay", ["ngay", "khu_vuc", "nganh", "nhan", "ca_dong", "sla_dat", "sla_tinh", "d24_dat", "d24_tinh", "rtat_tong_gio", "rtat_so_ca"], dau, sau, kpi);
 
   // "Hai long" KRF tai nha (muc 1 yeu cau "chi Hoa" 05/12 + bo sung 11/12) - theo NGAY DONG CA, GIONG
-  // KHOI KPI tren (cung pham_vi, cung dieu kien ngay thoi_gian_hoan_thanh) - KHONG phai ngay khao sat
-  // (da lam nham ban dau, sua lai 2026-12-11 theo dung trang yeu cau goc). JOIN case_khao_sat_hai_long_odoo
-  // (migration 0156/0194) theo case_id, nhan tinh lai bang nhanExpr (GIONG kpi) - KHONG dung cot "nhan" pipeline
-  // tu gui kem (co the lech voi cach phan loai B2B/KRF cua dvbh-suite) de dam bao nhat quan voi khoi kpi.
+  // KHOI KPI tren (cung dieu kien khoang ngay) - KHONG phai ngay khao sat (da lam nham ban dau, sua
+  // lai 2026-12-11 theo dung trang yeu cau goc). Chu he thong chot 2026-12-11 (lan 2): doc TRUC TIEP
+  // case_khao_sat_hai_long_odoo bang cot pipeline da gui kem - "ngay_dong_ca" (migration 0196),
+  // "vung", "nhan" (migration 0194) - KHONG JOIN case_hieu_luc/case_dvbh nua (tranh phai hoi them du
+  // lieu tu bang/nguon khac). Danh doi: khong loc duoc phamVi (VN/luu tru/huy/3 khu vuc an) nhu khoi
+  // kpi vi khong con truy cap case_dvbh o day - chap nhan duoc, pipeline Odoo da tu gioi han dung ca
+  // KRF trong nuoc can khao sat truoc khi gui.
   const { results: haiLong } = await db
     .prepare(
-      `SELECT substr(c.thoi_gian_hoan_thanh, 1, 10) AS ngay, c.khu_vuc AS khu_vuc, ${nhanExpr("c.")} AS nhan,
-         SUM(CASE WHEN k.hai_long IN (${MUC_HAI_LONG.map(() => "?").join(", ")}) THEN 1 ELSE 0 END) AS hai_long,
-         SUM(CASE WHEN k.hai_long IN (${MUC_DA_KHAO_SAT.map(() => "?").join(", ")}) THEN 1 ELSE 0 END) AS da_khao_sat
-       FROM case_hieu_luc c JOIN case_khao_sat_hai_long_odoo k ON k.case_id = c.id
-       WHERE ${phamVi} AND c.thoi_gian_hoan_thanh >= ? AND c.thoi_gian_hoan_thanh < ?
+      `SELECT substr(ngay_dong_ca, 1, 10) AS ngay, vung, nhan,
+         SUM(CASE WHEN hai_long IN (${MUC_HAI_LONG.map(() => "?").join(", ")}) THEN 1 ELSE 0 END) AS hai_long,
+         SUM(CASE WHEN hai_long IN (${MUC_DA_KHAO_SAT.map(() => "?").join(", ")}) THEN 1 ELSE 0 END) AS da_khao_sat
+       FROM case_khao_sat_hai_long_odoo
+       WHERE ngay_dong_ca >= ? AND ngay_dong_ca < ?
        GROUP BY 1, 2, 3`,
     )
-    .bind(...MUC_HAI_LONG, ...MUC_DA_KHAO_SAT, ...loai.binds, dau, den)
+    .bind(...MUC_HAI_LONG, ...MUC_DA_KHAO_SAT, dau, den)
     .all<Record<string, unknown>>();
-  await ghiThayThang(db, "mt_hai_long_ngay", ["ngay", "khu_vuc", "nhan", "hai_long", "da_khao_sat"], dau, sau, haiLong);
+  await ghiThayThang(db, "mt_hai_long_ngay", ["ngay", "khu_vuc", "nhan", "hai_long", "da_khao_sat"], dau, sau, haiLong.map((r) => ({ ...r, khu_vuc: r.vung })));
 
   // Hen 120' theo ca tiep nhan, gop theo (ngay, KTV, vung, nhan) 1 lan roi cong ra bang vung - 1 lan quet.
   const { results: tn } = await db
