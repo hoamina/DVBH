@@ -19,6 +19,7 @@ import { NHOM_MOI, nhomCuaModule, type NhomMoi } from "./navMoi";
 import { GlobalSearch, BangThongBao } from "./TopBar";
 import { InstallAppButton } from "./InstallAppButton";
 import { QuocGiaToggle } from "../components/QuocGiaToggle";
+import { ChipQuocGiaDangXem } from "../components/CoQuocGia";
 import { PhamViToggle } from "../components/PhamViToggle";
 import { DiaGioiToggle } from "../components/DiaGioiToggle";
 import { TonKhoSearch } from "../components/TonKhoSearch";
@@ -211,6 +212,8 @@ export function KhungMoi({
           <main className={`main${soDock > 0 ? "" : " nodock"}`}>
             <header className={`top gd-p${timMo ? " searching" : ""}`}>
               {c2An && !laDt && <button className="icb c2t" onClick={doiC2} title={tr("Mở cột menu")}>»</button>}
+              {/* v1.785: chip quoc gia dang xem - luon hien (nut chon quoc gia o "cong-cu-cu" an duoi 1600px / dien thoai). Bam -> bo loc chung. */}
+              <ChipQuocGiaDangXem className="chip-qg" onClick={() => setTam("boloc")} />
               <div className="ttl" title={tieuDe}>{tieuDe}</div>
               {/* GĐ3: tab chính của màn (Tabs lenTren) vẽ vào đây */}
               <div className="tabs-tren" id="tabs-tren" />

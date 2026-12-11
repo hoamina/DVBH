@@ -190,3 +190,7 @@
 .gd .fbtn.co-loc{background:rgba(0,113,227,.12);color:#0071e3}
 .gd .fbtn .fbtn-so{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#0071e3;color:#fff;font-size:11px;font-weight:700;line-height:1}
 .gd .boloc-man{margin-bottom:6px}
+/* v1.785: chip quốc gia đang xem cạnh tiêu đề — luôn hiện; ≥1600px nút chọn quốc gia (có cờ + tên) đã hiện thẳng trên thanh nên ẩn chip */
+.gd .top .chip-qg{margin-bottom:10px;flex:none}
+@media (max-width:979px){ .gd .top .chip-qg{margin-bottom:0;padding:4px 7px;gap:4px} .gd .top .chip-qg .qg-ten{display:none} .gd .top .chip-qg .qg-ma{display:inline} }
+@media (min-width:1600px){ .gd .top:has(.chi-may [role=radiogroup]) .chip-qg{display:none} }

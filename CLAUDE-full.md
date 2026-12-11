@@ -1239,3 +1239,19 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 
 - `TonKhoSearch.tsx`: popup `w-[480px]` + `style.maxWidth = innerWidth - left(ô tìm) - 8` (≥ 260, tính lại khi resize); bảng `table-fixed`, cột mã 132px `break-all`,
   cột tên `whitespace-normal break-words [overflow-wrap:anywhere]`. Lý do: chủ hệ thống "tên quá dài thì cho xuống dòng" — popup tràn mép phải bị cắt.
+
+## PH: 100% ca tồn cần giải trình · chip quốc gia · ngày cần GT bị bỏ (v1.785, 2026-12-11)
+
+- `lib/needGiaiTrinh.ts`: `QUOC_GIA_GT_MOI_CA_TON = ["PH"]`, `NEED_MOI_CA_TON_THEO_NUOC = (c.quoc_gia IN ('PH'))` là nhánh đầu của `NEED_TONG` → mọi nơi dùng
+  NEED_TONG (chotTon số chốt, cases.ts thẻ / danh sách / badge, dailyReport) tự theo. So cột trực tiếp, không subquery `quoc_gia` (không tốn dòng đọc D1).
+  Cache báo cáo / số chốt đã chốt hôm nay không tự đổi — áp từ lần chốt sáng kế tiếp (hoặc Admin "Làm mới báo cáo").
+- Migration `0198_gt_can_ngay`: (case_id, ngay) PK, quoc_gia, chot_luc, ly_do_khong_gt, nguoi_ghi, ghi_luc; index (ngay, quoc_gia); không FK. Lấp từ `daily_snapshot`
+  dòng `khac|all` còn giữ (7 ngày). Ghi: `chotTon.ts ghiGtCanNgay()` trong `chotNhom`, phạm vi `qg != null && pv = tat_ca`, 1 câu INSERT…SELECT json_each trên
+  `daily_snapshot` (bọc phạm vi → bảng của nước); không giữ thì xoá dòng chưa có lý do trước. ~1 dòng ghi / ca cần GT / ngày.
+- API `GET /api/cases/:id/gt-can-ngay` → { ngay[], tuNgay (MIN ngay toàn bảng), canGhi }; `PUT /api/cases/:id/gt-can-ngay/:ngay` { ly_do } (rỗng = xoá), quyền
+  Giam sat / TBP DVBH / Admin + `scopeByKhuVuc`; ngày không có dòng → 400 `KHONG_PHAI_NGAY_CAN_GT`. Không bump domain cache (không báo cáo nào đọc).
+- `GiaiTrinhLichSu.tsx` (`caseId` từ CaseDetail): luồng bắt đầu từ min(GT đầu, ngày cần GT đầu) — ca chưa GT lần nào vẫn có luồng; `VongBoGt` vòng trắng X đỏ
+  (+ chấm cam khi đã ghi lý do); chi tiết xổ xuống + ô nhập lý do. Ngày có giải trình theo NGÀY LỊCH (không so `chot_luc`).
+- Chip quốc gia: `components/CoQuocGia.tsx` (`CoQuocGia` cờ SVG tự vẽ VN / PH / ID — Windows không có emoji cờ; `mauQuocGia`; `ChipQuocGiaDangXem`).
+  `KhungMoi.tsx` đặt chip trước tiêu đề (class `chip-qg`, CSS `gd/xanh-dvbh.css`: ≥1600px có nút chọn thì ẩn chip; <980px chỉ cờ + mã). `QuocGiaToggle`
+  có cờ, nút chọn màu nước + tên; ≤1 lựa chọn → hiện chip thay vì ẩn.

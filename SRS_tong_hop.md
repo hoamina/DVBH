@@ -289,6 +289,10 @@ kho" cho kéo thủ công (ép kéo lại cùng phiên bản: Admin/TBP DVBH).
 
 ## 12. Đa quốc gia: VN, ID (INDO), sau này PLP… (kế hoạch duyệt 2026-10-29)
 
+> **Bổ sung 2026-12-11 (v1.785)**: (1) Data PH: 100% ca còn tồn lúc chốt sáng đều cần giải trình (VD chốt 30 ca tồn → cần giải trình cả 30).
+> (2) Thanh trên luôn hiện chip **cờ + tên nước đang xem** (màu riêng mỗi nước; điện thoại: cờ + mã), bấm mở Bộ lọc chung để đổi nước; nút chọn quốc gia có cờ,
+> nút đang chọn tô màu nước + tên đầy đủ; người chỉ được 1 nước vẫn thấy chip.
+
 Mục tiêu: mỗi người được phân quyền xem dữ liệu VN, ID hoặc toàn bộ; mọi báo cáo/danh sách/Excel/badge/số chốt/cache
 tính theo đúng phần được xem; thêm nước mới không cần sửa code. Khác "Phạm vi NSKX" (§11, chỉ là nút xem): quốc gia là
 **quyền**, server phải ép.
@@ -793,3 +797,11 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   xem thì cần gì load cùng lúc?".
 - Số chính tải trước; số phụ tải sau; khối nào lỗi báo riêng "Chưa tải được" + nút "Tải lại" (không hiện 0 giả); có nút "↻ Tải lại số" chung; tab không xem không tải.
 
+
+## Chi tiết ca › GT tồn — ngày cần giải trình nhưng không giải trình (v1.785, 2026-12-11)
+
+- Nguyên văn: "trong UI chi tiết case. đường tiến trình giải trình, thêm vòng tròn hiện thị ngày cần giải trình nhưng không giải trình (vòng tròn trắng có X đỏ):
+  nếu có giải trình ngày đó tại sao không giải trình cũng ghi log vào."
+- Ngày ca nằm trong danh sách "cần giải trình" của số chốt sáng mà không có giải trình → vòng trắng X đỏ (rê chuột: giờ chốt + lý do nếu có). Badge "N ngày cần GT bị bỏ".
+- Nút "▾ Xem chi tiết ngày cần GT bị bỏ" liệt kê từng ngày; Giám sát / TBP DVBH / Admin bấm "Ghi lý do" (hoặc bấm vòng X) để ghi vì sao không giải trình
+  (sửa / xoá được; lưu người + giờ). Lý do chỉ là log, không tính là đã giải trình. Dữ liệu ngày bắt buộc có từ các số chốt còn lưu (~7 ngày trước 11/12/2026) trở đi.

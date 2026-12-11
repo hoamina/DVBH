@@ -387,6 +387,24 @@ export async function ghiTonTheoNhan(db: D1Database, ngay: string, quocGia: stri
   return m.size;
 }
 
+/** v1.785 (migration 0198): ghi ca thuoc tonCanGiaiTrinh cua dong khac|all ngay `ngay` vao gt_can_ngay. db = DB pham vi nuoc (daily_snapshot
+ * duoc doi ten sang bang cua nuoc; gt_can_ngay khong theo pham vi). Khong giu (Admin "Làm mới báo cáo"): bo dong chua co ly do roi ghi lai. */
+export async function ghiGtCanNgay(db: D1Database, ngay: string, quocGia: string, giu: boolean): Promise<void> {
+  const lenh: D1PreparedStatement[] = [];
+  if (!giu) lenh.push(db.prepare("DELETE FROM gt_can_ngay WHERE ngay = ? AND quoc_gia = ? AND ly_do_khong_gt IS NULL").bind(ngay, quocGia));
+  lenh.push(
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO gt_can_ngay (case_id, ngay, quoc_gia, chot_luc)
+         SELECT CAST(j.value AS TEXT), s.ngay, ?, s.generated_at
+         FROM daily_snapshot s, json_each(s.payload, '$.tonCanGiaiTrinh.ids') j
+         WHERE s.ngay = ? AND s.scope_key = 'khac|all' AND json_valid(s.payload)`,
+      )
+      .bind(quocGia, ngay),
+  );
+  await db.batch(lenh);
+}
+
 async function buoc(ten: string, fn: () => Promise<unknown>): Promise<boolean> {
   try {
     await fn();
@@ -492,6 +510,11 @@ export async function chotNhom(
       for (let i = 0; i < stmts.length; i += 10) {
         const lo = stmts.slice(i, i + 10);
         await withD1Retry(() => e.DB.batch(lo), 6);
+      }
+      // v1.785: danh sach ca "can giai trinh" cua ngay -> gt_can_ngay (luong giai trinh theo ngay o chi tiet ca ve "ngay can GT nhung
+      // khong GT"). Doc lai tu CHINH dong khac|all vua ghi (che do giu: dong cu da co thi lay dung so chot cu) - bang goc, khong boc.
+      if (s.qg !== null && s.pv === "tat_ca") {
+        await buoc(`${s.qg} gt_can_ngay`, () => withD1Retry(() => ghiGtCanNgay(e.DB, ngay, s.qg as string, giu), 3));
       }
       // v1.783: ton theo khu vuc x KRF/B2B cho web + cong App Muc tieu - cung d.ton / cap2 vua dung o tren (bang goc, khong boc pham vi).
       if (s.qg === QUOC_GIA_CO_NSKX && s.pv === "tat_ca") {

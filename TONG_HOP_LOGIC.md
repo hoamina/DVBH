@@ -94,6 +94,13 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
   gần nhất) · khách ĐMX chưa GT ≥3 ngày · chưa GT ≥ mốc của nước (VN 5) · Điều hòa chưa GT ≥1 ngày · VIP/S.VIP chưa GT ≥24h thực ·
   **Lọc tổng chưa GT ≥1 ngày** (thêm 20/11/2026, v1.649). Tuổi = 0h hôm nay − giờ CSKH tiếp nhận, làm tròn xuống. B2B ≥1 ngày (ca B2B theo luật nhóm ca chung, mục 7) và NSKX ≥2 ngày
   là chỉ tiêu phụ, không cộng vào Tổng. Tỷ lệ giải trình theo ngày lấy Tổng này làm mẫu số.
+  **Riêng Philippines (PH, v1.785)**: MỌI ca còn tồn lúc chốt sáng đều thuộc Tổng cần giải trình (không xét tuổi / nhánh) — nhánh thứ 8
+  `NEED_MOI_CA_TON_THEO_NUOC` (`QUOC_GIA_GT_MOI_CA_TON = ["PH"]`); áp chung cho số chốt, thẻ, danh sách "cần giải trình", tỷ lệ theo ngày, badge. VN giữ 7 nhánh.
+- **Ngày cần giải trình của từng ca (v1.785, bảng `gt_can_ngay`, migration 0198)**: mỗi lần chốt sáng (từng nước, phạm vi "tất cả") ghi 1 dòng / ca thuộc
+  "Tổng cần giải trình" của số chốt (đọc lại từ dòng `khac|all` vừa ghi; chốt bù giữ dòng cũ; Admin "Làm mới báo cáo" ghi lại, giữ dòng đã có lý do).
+  Chi tiết ca › GT tồn › luồng ngày: ngày nằm trong danh sách mà không có giải trình = **vòng trắng X đỏ**; hôm nay còn cần GT = viền cam nét đứt;
+  từ ngày có dữ liệu, ngày không trong danh sách = viền xám (không bắt buộc); trước ngày có dữ liệu = "bỏ sót" như cũ; Chủ nhật / sau ngày đóng ca không tính.
+  Giám sát / TBP DVBH / Admin ghi được **lý do không giải trình** cho ngày X (`PUT /api/cases/:id/gt-can-ngay/:ngay`, đúng khu vực) — chỉ là log, không tính đã giải trình.
 - **VIP/S.VIP ≥24h — 2 việc định kỳ (v1.669, `lib/vipTon24h.ts`)**:
   - **13:30 bổ sung**: ca VIP/S.VIP (`nhom_kh LIKE '%VIP%'`) CSKH tiếp nhận HÔM QUA từ 00:00 đến trước 12:00, lúc chốt sáng chưa đủ 24h thực nên
     chưa vào danh sách, đến 13:30 hôm nay VẪN TỒN (chưa hoàn thành / huỷ / lưu trữ) và không có giải trình trước mốc chốt → thêm vào nhóm

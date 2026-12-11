@@ -5,6 +5,9 @@
 //     ngay YC co hang + so lan lui, ma xuat hang da neu, ly do) + tinh trang song tu don Mua hang / ticket Thieu hang / PO cua
 //     dung ma do (bam de mo tab tuong ung).
 import { useMemo, useState, type ReactNode } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, ApiError } from "../api/client";
+import { useToast } from "./ui/Toast";
 import { Badge } from "./ui/Badge";
 import { MaLinhKienLink } from "./HoSoLinhKienProvider";
 import { fmtDate, fmtDateTime, type GiaiTrinhRow } from "../types";
@@ -303,17 +306,59 @@ const congNgay = (d: string, n: number) => {
 const laChuNhat = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() === 0;
 const MAX_NGAY = 120; // luong qua dai -> chi ve 120 ngay gan nhat
 
+/** v1.785 (migration 0198): 1 ngay ca nam trong danh sach "can giai trinh" cua so chot sang + ly do khong giai trinh (neu co). */
+export interface GtCanNgay {
+  ngay: string;
+  chot_luc: string;
+  ly_do_khong_gt: string | null;
+  nguoi_ghi: string | null;
+  ghi_luc: string | null;
+}
+interface GtCanNgayPayload {
+  ngay: GtCanNgay[];
+  tuNgay: string | null;
+  canGhi: boolean;
+}
+
+/** Vong "ngay can giai trinh nhung khong giai trinh": vong trang, vien do, X do (v1.785, chu he thong 2026-12-11). */
+function VongBoGt({ coLyDo, nho = false }: { coLyDo: boolean; nho?: boolean }) {
+  return (
+    <span
+      className={`relative z-10 rounded-full border-2 border-[var(--coral-500)] bg-white text-[var(--coral-600)] font-bold flex items-center justify-center leading-none ${
+        nho ? "w-3 h-3 text-[7px]" : "w-[18px] h-[18px] text-[10px]"
+      }`}
+    >
+      ✕
+      {coLyDo && !nho && <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[var(--amber-500)] border border-white" />}
+    </span>
+  );
+}
+
 function LuongNgayGiaiTrinh({
   ds,
   daXong,
   ngayHoanThanh,
   tenNguoi,
+  canNgay,
+  tuNgay,
+  canGhi,
+  onGhiLyDo,
 }: {
   ds: GiaiTrinhRow[]; // moi -> cu
   daXong: boolean;
   ngayHoanThanh: string | null;
   tenNguoi: (e: string) => string;
+  canNgay: GtCanNgay[];
+  /** Ngay dau tien he thong co du lieu "can giai trinh" (truoc ngay nay khong biet ngay nao bat buoc). */
+  tuNgay: string | null;
+  canGhi: boolean;
+  onGhiLyDo: (ngay: string, lyDo: string) => Promise<unknown>;
 }) {
+  const [moChiTiet, setMoChiTiet] = useState(false);
+  const [dangSua, setDangSua] = useState<string | null>(null);
+  const [nhap, setNhap] = useState("");
+  const [dangLuu, setDangLuu] = useState(false);
+  const canMap = new Map(canNgay.map((r) => [r.ngay, r]));
   const cuToiMoi = [...ds].reverse();
   const theoNgay = new Map<string, GiaiTrinhRow[]>();
   for (const g of cuToiMoi) {
@@ -323,15 +368,18 @@ function LuongNgayGiaiTrinh({
     theoNgay.get(d)!.push(g);
   }
   const ngayCo = [...theoNgay.keys()].sort();
-  if (!ngayCo.length) return null;
+  const ngayCan = [...canMap.keys()].sort();
+  if (!ngayCo.length && !ngayCan.length) return null;
   const lyDoNgay = (d: string) => theoNgay.get(d)![theoNgay.get(d)!.length - 1].ly_do_cham;
   const mau = new Map<string, string>();
   for (const g of cuToiMoi) if (!mau.has(g.ly_do_cham)) mau.set(g.ly_do_cham, MAU_LY_DO[mau.size % MAU_LY_DO.length]);
 
   // Ca dong TRUOC lan giai trinh dau tien (giai trinh bo sung sau khi dong) -> luong bat dau tu ngay dong de van thay moc dong.
   const ngayDongSom = daXong ? ngay(ngayHoanThanh) : "";
-  const dau = ngayDongSom && ngayDongSom < ngayCo[0] ? ngayDongSom : ngayCo[0];
-  const cuoiGt = ngayCo[ngayCo.length - 1];
+  // v1.785: luong bat dau tu ngay som nhat trong (giai trinh dau tien, ngay can giai trinh dau tien) - ca chua tung GT van co luong.
+  const dauGt = [ngayCo[0], ngayCan[0]].filter(Boolean).sort()[0];
+  const dau = ngayDongSom && ngayDongSom < dauGt ? ngayDongSom : dauGt;
+  const cuoiGt = [ngayCo[ngayCo.length - 1], ngayCan[ngayCan.length - 1]].filter(Boolean).sort().reverse()[0];
   let cuoi = daXong ? ngay(ngayHoanThanh) || cuoiGt : homNay();
   if (cuoi < cuoiGt) cuoi = cuoiGt;
   const tong = soNgay(dau, cuoi) + 1;
@@ -348,7 +396,33 @@ function LuongNgayGiaiTrinh({
   // Giai trinh SAU ngay dong van ve binh thuong; ngay trong sau dong khong tinh la bo sot.
   const ngayDong = daXong ? ngay(ngayHoanThanh) || null : null;
   const khongTinh = (d: string) => laChuNhat(d) || d === homNayMo || (!!ngayDong && d > ngayDong);
-  const soSot = ngays.filter((d) => !theoNgay.has(d) && !khongTinh(d)).length;
+  // v1.785: ngay khong co giai trinh chia 3 loai:
+  //  - "bo GT" (vong trang X do): ca NAM TRONG danh sach can giai trinh cua so chot sang hom do (gt_can_ngay) ma khong giai trinh;
+  //  - "khong bat buoc" (vien xam net dut): tu ngay he thong co du lieu chot (tuNgay), ca khong nam trong danh sach hom do;
+  //  - "bo sot" (vien do net dut, nhu cu): ngay TRUOC khi co du lieu chot - khong biet ngay do co bat buoc hay khong.
+  const laBoGt = (d: string) => !theoNgay.has(d) && canMap.has(d) && !khongTinh(d);
+  const coDuLieuChot = (d: string) => !!tuNgay && d >= tuNgay;
+  const ngayBoGt = ngays.filter(laBoGt);
+  const soSot = ngays.filter((d) => !theoNgay.has(d) && !khongTinh(d) && !coDuLieuChot(d)).length;
+  const soKhongBatBuoc = ngays.filter((d) => !theoNgay.has(d) && !khongTinh(d) && coDuLieuChot(d) && !canMap.has(d)).length;
+  const homNayCan = !!homNayMo && canMap.has(homNayMo) && !theoNgay.has(homNayMo);
+  const moSua = (d: string) => {
+    setMoChiTiet(true);
+    if (!canGhi) return;
+    setDangSua(d);
+    setNhap(canMap.get(d)?.ly_do_khong_gt ?? "");
+  };
+  const luu = async (d: string, lyDo: string) => {
+    setDangLuu(true);
+    try {
+      await onGhiLyDo(d, lyDo);
+      setDangSua(null);
+    } catch {
+      // loi da bao bang toast (onError cua mutation) - giu o nhap de sua lai
+    } finally {
+      setDangLuu(false);
+    }
+  };
   let soDoi = 0;
   for (let i = 1; i < ngayCo.length; i++) if (lyDoNgay(ngayCo[i]) !== lyDoNgay(ngayCo[i - 1])) soDoi++;
 
@@ -374,7 +448,8 @@ function LuongNgayGiaiTrinh({
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge tone="ocean">{tr("{0} ngày có GT", ngayCo.length)}</Badge>
-          <Badge tone={soSot > 0 ? "coral" : "teal"}>{tr("{0} ngày bỏ sót", soSot)}</Badge>
+          {(ngayCan.length > 0 || !!tuNgay) && <Badge tone={ngayBoGt.length > 0 ? "coral" : "teal"}>{tr("{0} ngày cần GT bị bỏ", ngayBoGt.length)}</Badge>}
+          {soSot > 0 && <Badge tone="coral">{tr("{0} ngày bỏ sót", soSot)}</Badge>}
           {soDoi > 0 && <Badge tone="amber">{tr("đổi lý do {0} lần", soDoi)}</Badge>}
         </div>
       </div>
@@ -385,9 +460,28 @@ function LuongNgayGiaiTrinh({
             const dauThang = i === 0 || d.slice(8) === "01";
             const laNgayDong = d === ngayDong;
             const sauDong = !!ngayDong && d > ngayDong;
+            const can = canMap.get(d);
+            const boGt = laBoGt(d);
+            const lyDoBo = can?.ly_do_khong_gt
+              ? `\n${tr("Lý do không giải trình:")} ${can.ly_do_khong_gt}${can.nguoi_ghi ? ` (${tenNguoi(can.nguoi_ghi)}${can.ghi_luc ? `, ${fmtDateTime(can.ghi_luc)}` : ""})` : ""}`
+              : "";
             const title0 = gs
               ? [fmtDate(d), ...gs.map((g) => `${fmtDateTime(g.ngay_giai_trinh)} · ${dl(g.ly_do_cham)}${g.noi_dung ? ` — ${g.noi_dung}` : ""} (${tenNguoi(g.nguoi_giai_trinh)})`)].join("\n")
-              : `${fmtDate(d)} · ${d === homNayMo ? tr("Hôm nay — chưa giải trình") : sauDong ? tr("Sau ngày đóng ca") : laChuNhat(d) ? tr("Chủ nhật — không giải trình") : tr("Không có giải trình")}`;
+              : boGt
+                ? `${fmtDate(d)} · ${tr("Cần giải trình (chốt {0}) nhưng không giải trình", fmtDateTime(can!.chot_luc))}${lyDoBo || `\n${tr("Chưa ghi lý do")}${canGhi ? ` — ${tr("bấm để ghi")}` : ""}`}`
+                : `${fmtDate(d)} · ${
+                    d === homNayMo
+                      ? can
+                        ? tr("Hôm nay — cần giải trình, chưa giải trình")
+                        : tr("Hôm nay — chưa giải trình")
+                      : sauDong
+                        ? tr("Sau ngày đóng ca")
+                        : laChuNhat(d)
+                          ? tr("Chủ nhật — không giải trình")
+                          : coDuLieuChot(d)
+                            ? tr("Không nằm trong danh sách cần giải trình")
+                            : tr("Không có giải trình")
+                  }`;
             const title = laNgayDong ? `${tr("Ngày đóng ca: {0}", fmtDateTime(ngayHoanThanh))}\n${title0}` : title0;
             return (
               <li key={d} className="relative flex flex-col items-center w-[22px] shrink-0" title={title}>
@@ -401,10 +495,24 @@ function LuongNgayGiaiTrinh({
                   >
                     {gs.length > 1 ? gs.length : ""}
                   </span>
+                ) : boGt ? (
+                  <button type="button" onClick={() => moSua(d)} className="relative z-10 focus-ring rounded-full" aria-label={title}>
+                    <VongBoGt coLyDo={!!can?.ly_do_khong_gt} />
+                  </button>
                 ) : (
-                  <span className={`relative z-10 w-[18px] h-[18px] rounded-full border-2 border-dashed bg-white ${cn ? "border-slate-200" : "border-[var(--coral-500)]"}`} />
+                  <span
+                    className={`relative z-10 w-[18px] h-[18px] rounded-full border-2 border-dashed bg-white ${
+                      d === homNayMo && can ? "border-[var(--amber-500)]" : cn || coDuLieuChot(d) ? "border-slate-200" : "border-[var(--coral-500)]"
+                    }`}
+                  />
                 )}
-                <span className={`mt-0.5 text-[9px] leading-none ${cn && !gs ? "text-slate-300" : gs ? "text-[var(--ink-600)]" : "text-[var(--coral-600)]"}`}>{d.slice(8)}</span>
+                <span
+                  className={`mt-0.5 text-[9px] leading-none ${
+                    gs ? "text-[var(--ink-600)]" : boGt ? "text-[var(--coral-600)] font-bold" : cn || coDuLieuChot(d) ? "text-slate-300" : "text-[var(--coral-600)]"
+                  }`}
+                >
+                  {d.slice(8)}
+                </span>
                 <span className={`h-2.5 text-[8px] leading-tight ${laNgayDong ? "font-bold text-[var(--teal-600)]" : "text-[var(--ink-400)]"}`}>
                   {laNgayDong ? tr("Đóng") : dauThang ? `T${Number(d.slice(5, 7))}` : ""}
                 </span>
@@ -420,9 +528,26 @@ function LuongNgayGiaiTrinh({
             {dl(l)} <span className="text-[var(--ink-400)]">({ds.filter((g) => g.ly_do_cham === l).length})</span>
           </span>
         ))}
-        <span className="inline-flex items-center gap-1 text-[var(--ink-400)]">
-          <span className="w-2.5 h-2.5 rounded-full border-2 border-dashed border-[var(--coral-500)]" /> {tr("ngày bỏ sót")}
-        </span>
+        {(ngayBoGt.length > 0 || ngayCan.length > 0) && (
+          <span className="inline-flex items-center gap-1 text-[var(--ink-400)]">
+            <VongBoGt coLyDo={false} nho /> {tr("ngày cần GT nhưng không GT")}
+          </span>
+        )}
+        {homNayCan && (
+          <span className="inline-flex items-center gap-1 text-[var(--ink-400)]">
+            <span className="w-2.5 h-2.5 rounded-full border-2 border-dashed border-[var(--amber-500)]" /> {tr("hôm nay cần GT")}
+          </span>
+        )}
+        {soKhongBatBuoc > 0 && (
+          <span className="inline-flex items-center gap-1 text-[var(--ink-400)]">
+            <span className="w-2.5 h-2.5 rounded-full border-2 border-dashed border-slate-300" /> {tr("ngày không bắt buộc GT")}
+          </span>
+        )}
+        {soSot > 0 && (
+          <span className="inline-flex items-center gap-1 text-[var(--ink-400)]">
+            <span className="w-2.5 h-2.5 rounded-full border-2 border-dashed border-[var(--coral-500)]" /> {tr("ngày bỏ sót")}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1 text-[var(--ink-400)]">
           <span className="w-2.5 h-2.5 rounded-full bg-slate-400 ring-2 ring-offset-1 ring-[var(--ink-900)]" /> {tr("ngày đổi lý do")}
         </span>
@@ -432,6 +557,86 @@ function LuongNgayGiaiTrinh({
           </span>
         )}
       </div>
+      {ngayBoGt.length > 0 && (
+        <div className="mt-1.5 border-t border-[var(--line)] pt-1.5">
+          <button type="button" onClick={() => setMoChiTiet((v) => !v)} className="text-xs font-semibold text-[var(--ocean-600)] hover:underline">
+            {moChiTiet ? tr("▴ Thu gọn") : tr("▾ Xem chi tiết ngày cần GT bị bỏ ({0})", ngayBoGt.length)}
+          </button>
+          {moChiTiet && (
+            <ul className="mt-1.5 space-y-1.5">
+              {[...ngayBoGt].reverse().map((d) => {
+                const can = canMap.get(d)!;
+                const sua = dangSua === d;
+                return (
+                  <li key={d} className="flex items-start gap-2 text-xs">
+                    <VongBoGt coLyDo={!!can.ly_do_khong_gt} />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[var(--ink-600)]">
+                        <span className="font-semibold text-[var(--ink-800)]">{fmtDate(d)}</span>
+                        <span className="text-[var(--ink-400)]"> · {tr("chốt {0}", fmtDateTime(can.chot_luc))}</span>
+                      </div>
+                      {sua ? (
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <input
+                            autoFocus
+                            value={nhap}
+                            onChange={(e) => setNhap(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" && nhap.trim()) void luu(d, nhap);
+                              if (e.key === "Escape") setDangSua(null);
+                            }}
+                            maxLength={1000}
+                            placeholder={tr("Vì sao ngày này không giải trình?")}
+                            className="focus-ring min-w-[220px] flex-1 rounded-full border border-[var(--line)] px-3 py-1 text-xs"
+                          />
+                          <button
+                            type="button"
+                            disabled={dangLuu || !nhap.trim()}
+                            onClick={() => void luu(d, nhap)}
+                            className="rounded-full bg-[var(--ocean-500)] px-3 py-1 text-xs font-semibold text-white disabled:opacity-50"
+                          >
+                            {tr("Lưu")}
+                          </button>
+                          {can.ly_do_khong_gt && (
+                            <button type="button" disabled={dangLuu} onClick={() => void luu(d, "")} className="rounded-full px-2 py-1 text-xs text-[var(--coral-600)] hover:underline">
+                              {tr("Xoá lý do")}
+                            </button>
+                          )}
+                          <button type="button" onClick={() => setDangSua(null)} className="rounded-full px-2 py-1 text-xs text-[var(--ink-400)] hover:underline">
+                            {tr("Huỷ")}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap items-center gap-x-2">
+                          {can.ly_do_khong_gt ? (
+                            <span className="text-[var(--ink-800)]">
+                              {can.ly_do_khong_gt}
+                              {can.nguoi_ghi && (
+                                <span className="text-[var(--ink-400)]">
+                                  {" "}
+                                  — {tenNguoi(can.nguoi_ghi)}
+                                  {can.ghi_luc ? `, ${fmtDateTime(can.ghi_luc)}` : ""}
+                                </span>
+                              )}
+                            </span>
+                          ) : (
+                            <span className="italic text-[var(--ink-400)]">{tr("Chưa ghi lý do")}</span>
+                          )}
+                          {canGhi && (
+                            <button type="button" onClick={() => moSua(d)} className="font-semibold text-[var(--ocean-600)] hover:underline">
+                              {can.ly_do_khong_gt ? tr("Sửa") : tr("Ghi lý do")}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -445,7 +650,10 @@ export function GiaiTrinhLichSu({
   daXong,
   ngayHoanThanh = null,
   nutThem = null,
+  caseId,
 }: {
+  /** Ma ca - de tai "ngay can giai trinh" (gt_can_ngay) cho luong ngay. */
+  caseId?: string;
   /** Nut "+ Thêm giải trình" - ve tren hang tieu de "Lịch sử giải trình" (khong ton 1 hang rieng). */
   nutThem?: ReactNode;
   list: GiaiTrinhRow[];
@@ -459,6 +667,22 @@ export function GiaiTrinhLichSu({
   ngayHoanThanh?: string | null;
 }) {
   const [hienTungDong, setHienTungDong] = useState(false);
+  const qc = useQueryClient();
+  const addToast = useToast();
+  const { data: canData } = useQuery({
+    queryKey: ["gt-can-ngay", caseId],
+    queryFn: () => api.get<GtCanNgayPayload>(`/cases/${caseId}/gt-can-ngay`),
+    enabled: !!caseId,
+    staleTime: 60_000,
+  });
+  const ghiLyDo = useMutation({
+    mutationFn: ({ ngay: d, lyDo }: { ngay: string; lyDo: string }) => api.put(`/cases/${caseId}/gt-can-ngay/${d}`, { ly_do: lyDo }),
+    onSuccess: () => {
+      addToast(tr("Đã lưu lý do không giải trình"));
+      return qc.invalidateQueries({ queryKey: ["gt-can-ngay", caseId] });
+    },
+    onError: (e) => addToast(e instanceof ApiError && e.detail ? e.detail : tr("Không lưu được lý do, thử lại sau.")),
+  });
   const ds = useMemo(() => [...list].sort((a, b) => (b.ngay_giai_trinh ?? "").localeCompare(a.ngay_giai_trinh ?? "")), [list]);
   const nhom = useMemo(() => gopLienTiep(ds), [ds]);
   const theoLk = useMemo(() => {
@@ -472,11 +696,27 @@ export function GiaiTrinhLichSu({
     return [...m]; // thu tu = ma co giai trinh moi nhat truoc
   }, [ds]);
 
+  const luong = (
+    <LuongNgayGiaiTrinh
+      ds={ds}
+      daXong={daXong}
+      ngayHoanThanh={ngayHoanThanh}
+      tenNguoi={tenNguoi}
+      canNgay={canData?.ngay ?? []}
+      tuNgay={canData?.tuNgay ?? null}
+      canGhi={!!canData?.canGhi}
+      onGhiLyDo={(d, lyDo) => ghiLyDo.mutateAsync({ ngay: d, lyDo })}
+    />
+  );
+
   if (!ds.length)
     return (
-      <div className="flex items-center justify-between gap-2">
-        <div className="text-sm text-[var(--ink-400)] italic">{tr("Chưa có giải trình nào cho ca này.")}</div>
-        {nutThem}
+      <div className="space-y-4">
+        {luong}
+        <div className="flex items-center justify-between gap-2">
+          <div className="text-sm text-[var(--ink-400)] italic">{tr("Chưa có giải trình nào cho ca này.")}</div>
+          {nutThem}
+        </div>
       </div>
     );
 
@@ -484,7 +724,7 @@ export function GiaiTrinhLichSu({
 
   return (
     <div className="space-y-4">
-      <LuongNgayGiaiTrinh ds={ds} daXong={daXong} ngayHoanThanh={ngayHoanThanh} tenNguoi={tenNguoi} />
+      {luong}
       {theoLk.length > 0 && (
         <div>
           <div className="font-display font-bold text-sm mb-2">{tr("Linh kiện liên quan ({0})", theoLk.length)}</div>

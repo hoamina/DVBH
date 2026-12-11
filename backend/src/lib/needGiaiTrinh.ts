@@ -131,7 +131,12 @@ export const NEED_TAI_GIAI_TRINH_14_NGAY = `(${NEED_TAI_GIAI_TRINH} AND ${AGE_C}
 // nhu truoc.
 // CHOT 2026-11-20 (chu he thong, v1.649): them NEED_LOC_TONG_BCN_1_NGAY vao TONG - ca Loc tong CHUA giai trinh tu 1 ngay
 // phai giai trinh ngay (truoc do chi la chi tieu phu, ca Loc tong 1-4 ngay khong vao mau so ty le giai trinh). 7 nhanh, noi OR.
-export const NEED_TONG = `(${NEED_LO_KE_HOACH} OR ${NEED_TAI_GIAI_TRINH} OR ${NEED_DMX_CHUA_GT_3_NGAY} OR ${NEED_CHUA_GT_5_NGAY} OR ${NEED_DIEU_HOA_1_NGAY} OR ${NEED_VIP_CHUA_GT_24H} OR ${NEED_LOC_TONG_BCN_1_NGAY})`;
+// CHOT 2026-12-11 (chu he thong, v1.785): "logic yeu cau giai trinh cua rieng data PH: 100% ca chot thoi diem sang con ton deu can
+// giai trinh". Nuoc trong danh sach nay: MOI ca dang ton (tap ca cua noi goi - chot 08:00 / dang mo) deu vao TONG, khong xet tuoi / nhanh
+// NEED_* nhu VN. So sanh cot truc tiep (khong subquery bang quoc_gia - khong ton them dong doc D1). VN giu nguyen 7 nhanh.
+export const QUOC_GIA_GT_MOI_CA_TON = ["PH"];
+export const NEED_MOI_CA_TON_THEO_NUOC = `(c.quoc_gia IN (${QUOC_GIA_GT_MOI_CA_TON.map((q) => `'${q}'`).join(", ")}))`;
+export const NEED_TONG = `(${NEED_MOI_CA_TON_THEO_NUOC} OR ${NEED_LO_KE_HOACH} OR ${NEED_TAI_GIAI_TRINH} OR ${NEED_DMX_CHUA_GT_3_NGAY} OR ${NEED_CHUA_GT_5_NGAY} OR ${NEED_DIEU_HOA_1_NGAY} OR ${NEED_VIP_CHUA_GT_24H} OR ${NEED_LOC_TONG_BCN_1_NGAY})`;
 
 // Moc 08:00 sang VN cua NGAY HOM NAY (dung ky thuat +7h giong AGE_ANCHOR, nhung KHONG lam tron ve 0h
 // - day la moc "chot bao cao", khac moc "0h tinh tuoi ton" cua AGE_ANCHOR).

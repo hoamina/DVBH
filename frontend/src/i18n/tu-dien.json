@@ -15738,5 +15738,24 @@
  "Tỷ lệ cấp CEO": [
   "CEO-level rate",
   "Rasio level CEO"
- ]
+ ],
+ "Đang xem dữ liệu {0} — bấm để đổi quốc gia": ["Viewing {0} data — click to change country", "Melihat data {0} — klik untuk ganti negara"],
+ "Đang xem dữ liệu {0}": ["Viewing {0} data", "Melihat data {0}"],
+ "{0} ngày cần GT bị bỏ": ["{0} required days missed", "{0} hari wajib terlewat"],
+ "ngày cần GT nhưng không GT": ["required day, no explanation", "hari wajib, tanpa penjelasan"],
+ "hôm nay cần GT": ["explanation required today", "wajib dijelaskan hari ini"],
+ "ngày không bắt buộc GT": ["day not required", "hari tidak wajib"],
+ "▾ Xem chi tiết ngày cần GT bị bỏ ({0})": ["▾ View missed required days ({0})", "▾ Lihat hari wajib yang terlewat ({0})"],
+ "chốt {0}": ["cut-off {0}", "penutupan {0}"],
+ "Vì sao ngày này không giải trình?": ["Why was there no explanation on this day?", "Mengapa tidak ada penjelasan pada hari ini?"],
+ "Xoá lý do": ["Remove reason", "Hapus alasan"],
+ "Chưa ghi lý do": ["No reason recorded", "Belum ada alasan"],
+ "Ghi lý do": ["Record reason", "Catat alasan"],
+ "Đã lưu lý do không giải trình": ["Reason for no explanation saved", "Alasan tanpa penjelasan disimpan"],
+ "Không lưu được lý do, thử lại sau.": ["Could not save the reason, please try again.", "Gagal menyimpan alasan, coba lagi nanti."],
+ "Cần giải trình (chốt {0}) nhưng không giải trình": ["Explanation required (cut-off {0}) but none given", "Wajib dijelaskan (penutupan {0}) tetapi tidak dijelaskan"],
+ "Lý do không giải trình:": ["Reason for no explanation:", "Alasan tidak dijelaskan:"],
+ "Hôm nay — cần giải trình, chưa giải trình": ["Today — explanation required, not yet given", "Hari ini — wajib dijelaskan, belum dijelaskan"],
+ "Không nằm trong danh sách cần giải trình": ["Not on the explanation-required list", "Tidak termasuk daftar wajib dijelaskan"],
+ "bấm để ghi": ["click to record", "klik untuk mencatat"]
 }

@@ -1889,6 +1889,45 @@ cases.get("/:id", async (c) => {
   });
 });
 
+// v1.785 (migration 0198): "Ngay can giai trinh" cua 1 ca - ngay ca nam trong danh sach can giai trinh cua so chot sang (gt_can_ngay,
+// ghi o lib/chotTon.ts ghiGtCanNgay) + ly do vi sao ngay do khong giai trinh (neu nguoi dung da ghi). Luong giai trinh theo ngay (tab
+// "GT tồn") ve ngay co trong danh sach ma khong co giai trinh SAU chot_luc = vong trang X do.
+const VAI_TRO_GHI_GT = ["Giam sat", "TBP DVBH", "Admin"] as const;
+cases.get("/:id/gt-can-ngay", async (c) => {
+  const id = c.req.param("id");
+  const ca = await c.env.DB.prepare("SELECT id FROM case_dvbh WHERE id = ?").bind(id).first<{ id: string }>();
+  if (!ca) return c.json({ ngay: [], canGhi: false });
+  const { results } = await c.env.DB.prepare(
+    "SELECT ngay, chot_luc, ly_do_khong_gt, nguoi_ghi, ghi_luc FROM gt_can_ngay WHERE case_id = ? ORDER BY ngay",
+  )
+    .bind(id)
+    .all();
+  // Ngay dau tien he thong co du lieu (truoc ngay nay luong ngay khong biet ngay nao bat buoc) - MIN theo index, 1 dong doc.
+  const tu = await c.env.DB.prepare("SELECT MIN(ngay) AS tu FROM gt_can_ngay").first<{ tu: string | null }>();
+  const vt = c.get("user").vai_tro;
+  return c.json({ ngay: results, tuNgay: tu?.tu ?? null, canGhi: !!vt && (VAI_TRO_GHI_GT as readonly string[]).includes(vt) });
+});
+
+// PUT /api/cases/:id/gt-can-ngay/:ngay { ly_do } - ghi (hoac xoa khi rong) ly do khong giai trinh cua 1 ngay can giai trinh. Chi ghi duoc
+// ngay CO trong gt_can_ngay; cung quyen + pham vi khu vuc nhu them giai trinh. Khong tinh la da giai trinh (chi la log).
+cases.put("/:id/gt-can-ngay/:ngay", requireRole(...VAI_TRO_GHI_GT), async (c) => {
+  const id = c.req.param("id");
+  const ngay = c.req.param("ngay") ?? "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ngay)) return c.json({ error: "INVALID_NGAY" }, 400);
+  const ca = await c.env.DB.prepare("SELECT id, khu_vuc FROM case_dvbh WHERE id = ?").bind(id).first<{ id: string; khu_vuc: string | null }>();
+  if (!ca) return c.json({ error: "NOT_FOUND" }, 404);
+  const scope = scopeByKhuVuc(c);
+  if (scope !== null && !scope.includes(String(ca.khu_vuc))) return c.json({ error: "FORBIDDEN_KHU_VUC" }, 403);
+  const body = await c.req.json<{ ly_do?: string }>().catch(() => ({}) as { ly_do?: string });
+  const lyDo = (body.ly_do ?? "").trim().slice(0, 1000);
+  const user = c.get("user");
+  const r = await c.env.DB.prepare("UPDATE gt_can_ngay SET ly_do_khong_gt = ?, nguoi_ghi = ?, ghi_luc = ? WHERE case_id = ? AND ngay = ?")
+    .bind(lyDo || null, lyDo ? user.email : null, lyDo ? nowVN() : null, id, ngay)
+    .run();
+  if (!r.meta.changes) return c.json({ error: "KHONG_PHAI_NGAY_CAN_GT", message: "Ngày này ca không nằm trong danh sách cần giải trình." }, 400);
+  return c.json({ ok: true });
+});
+
 // POST /api/cases/:id/bien-ban-hop - append-only nhat ky ghi chu cuoc hop (migration 0080). Bat ky
 // nguoi dung da dang nhap + co quyen xem ca nay deu ghi duoc (khong gioi han requireRole nhu
 // giai-trinh - day la ghi chu noi bo, khong phai quy trinh nghiep vu can duyet). "nguoi_ghi" lay tu

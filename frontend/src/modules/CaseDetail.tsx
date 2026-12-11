@@ -2290,6 +2290,7 @@ export function CaseDetail({
         onMoTab={onTabChange}
         daXong={!!c.thoi_gian_hoan_thanh}
         ngayHoanThanh={c.thoi_gian_hoan_thanh}
+        caseId={caseId}
       />
 
       {chuyenCapLogList.length > 0 && (

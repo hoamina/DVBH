@@ -8144,3 +8144,17 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   (`MissingPartsModule`). Chỉ đổi chữ, không đổi cách đếm; khớp thẻ "Tồn theo nhãn KRF / B2B" và khối `ton` của cổng App Mục tiêu.
 - Kiểm thử: `npm run build`, `i18n-kiem-tra` (câu đã có bản dịch).
 - **Đã lên bản thật** 11/12/2026 · v1.784 · commit `93149e3`; `npm run deploy:smarttrade` (Version ID 7d1d7155).
+
+## 2026-12-11 — v1.785: PH 100% ca tồn cần giải trình · chip quốc gia đang xem · ngày cần GT bị bỏ (vòng X đỏ)
+
+- Yêu cầu (nguyên văn): "1. logic yêu cầu giải trình của riêng data PH: 100% ca chốt thời điểm sáng còn tồn đều cần giải trình (ví dụ lúc chốt ca cần giải trình
+  có 30 ca tồn => cần giải trình cả 30 ca) 2. Khi đang filter quốc gia nào, cần hiện rõ trên web là đang xem theo quốc gia nào. hiện tại rất khó phân biệt.
+  3. trong UI chi tiết case. đường tiến trình giải trình, thêm vòng tròn hiện thị ngày cần giải trình nhưng không giải trình (vòng tròn trắng có X đỏ):
+  nếu có giải trình ngày đó tại sao không giải trình cũng ghi log vào."
+- Đã làm: (1) `NEED_TONG` thêm nhánh PH = mọi ca tồn. (2) Chip cờ + tên nước luôn hiện ở thanh trên (cả điện thoại), nút chọn quốc gia có cờ + màu nước.
+  (3) Migration 0198 `gt_can_ngay` lưu ca cần GT mỗi ngày chốt + lý do không GT; luồng ngày có vòng trắng X đỏ, chi tiết xổ xuống, ghi / sửa / xoá lý do.
+  "Ngày bỏ sót" cũ chỉ còn cho các ngày trước khi có dữ liệu chốt (không biết ngày đó có bắt buộc không).
+- Kiểm thử: typecheck backend + frontend, `npm run build`, `i18n-kiem-tra` (câu mới đã dịch). Local: migration lấp 1.427 dòng; giả 5 ca PH (2 ca tuổi 0) → "Làm mới
+  báo cáo": PH Tổng tồn 5 / Tổng cần giải trình 5, `gt_can_ngay` 5 dòng PH; ca có 3 ngày cần GT → 3 vòng X, hôm nay viền cam; ghi lý do → hiện tên + giờ, chấm cam;
+  PUT ngày không cần GT → 400. Chip VN / PH đúng màu, điện thoại 1 dòng. Đã trả dữ liệu local giả về như cũ.
+- Còn dở: số chốt / cache hôm nay của PH giữ cách tính cũ tới chốt sáng 12/12 (hoặc Admin "Làm mới báo cáo"). Ngày bắt buộc chỉ có từ ~04/12/2026 (7 ngày snapshot còn giữ).
