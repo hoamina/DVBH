@@ -1275,4 +1275,7 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - Frontend `modules/BaoCaoHaiLongModule.tsx` (DashboardModule tab `hai-long`, nhận `openCase` từ App): kỳ + bộ lọc lưu `filters:hai-long-*`; mã mức / lý do dịch qua
   `lib/odooBoSung.ts` (`hienHaiLong`, `nhanLyDoDanhGia`); bảng `BangMay`, lọc `MultiSelectFilter` trong `LocTren`.
 - Kiểm thử local: 400 dòng khảo sát giả (đã xoá) tháng 07/2026 → thẻ / biểu đồ / 4 bảng đúng, lọc Nhãn B2B tính lại, bấm ca mở chi tiết ca, 390px không tràn ngang.
+- **v1.788 (chủ hệ thống: "đẩy báo cáo hài lòng xuống dưới")**: bỏ tab trong Tổng quát, thành module menu `bao-cao-hai-long` (navMoi nhóm Báo cáo, sau
+  `bao-cao-thang`; `navConfig` NAV_GROUPS + MODULE_TITLES; App route). Quyền: KHÔNG thêm vào ROLE_MODULES / moduleAccess — `App.tsx` tự cộng
+  `bao-cao-hai-long` vào allowedModules khi có `dashboard` (API ở `/api/dashboard/hai-long`, router dashboard không chặn theo module).
 

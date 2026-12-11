@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BaoCaoHaiLongModule } from "./modules/BaoCaoHaiLongModule";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext";
 import { ChucMungGiaiTrinhPopup } from "./components/ChucMungGiaiTrinhPopup";
@@ -101,6 +102,9 @@ function MainApp({
   // khop dung TAM_TAT_MODULES o backend/src/lib/moduleAccess.ts. Loc SAU CUNG (sau moi buoc cong
   // them o tren) de khong bi "song lai" qua nhanh role-flag. Bat lai: xoa dong filter nay.
   allowedModules = allowedModules.filter((m) => m !== "dat-mua-lk" && m !== "tra-hang");
+  // v1.788: "Báo cáo hài lòng" (menu Tổng quan) di theo quyen "dashboard" - khong co trong ROLE_MODULES / moduleAccess (API nam duoi
+  // /api/dashboard, khong chan theo module), ai thay Tổng quát thi thay muc nay.
+  if (allowedModules.includes("dashboard")) allowedModules = [...allowedModules, "bao-cao-hai-long"];
   // ROUTER (04/12/2026, chuyen giao dien Apple GD1 - chu he thong chot "them router"): module dang mo = duong dan "/<khoa>",
   // ca dang mo = "?ca=<id>" (nut Back trinh duyet dong ca / quay ve module truoc). Duong dan la / khoa khong duoc phep -> module
   // da luu tren may (ACTIVE_MODULE_KEY, nhu truoc) hoac module dau tien. Ap cho CA 2 khung (moi / cu).
@@ -281,7 +285,7 @@ function MainApp({
   // Noi dung 21 module - DUNG CHUNG cho khung moi (KhungMoi) va khung cu (Sidebar + TopBar).
   const noiDungModule = (
     <>
-      {active === "dashboard" && <DashboardModule onNavigate={setActive} openCase={openCase} />}
+      {active === "dashboard" && <DashboardModule onNavigate={setActive} />}
       {active === "revenue" && <RevenueModule />}
       {active === "luy-ke" && <LuyKeModule />}
       {active === "backlog" && <BacklogModule openCase={openCase} headerExtra={headerExtraEl} />}
@@ -291,6 +295,7 @@ function MainApp({
       {active === "survey" && <SurveyModule openCase={openCase} headerExtra={headerExtraEl} />}
       {active === "bao-cao-vi-pham" && <BaoCaoViPhamModule openCase={openCase} headerExtra={headerExtraEl} />}
       {active === "bao-cao-thang" && <BaoCaoThangModule />}
+      {active === "bao-cao-hai-long" && <BaoCaoHaiLongModule openCase={openCase} />}
       {active === "ca-lap" && <CaLapModule openCase={openCase} role={role} />}
       {active === "danh-sach-tong" && <DanhSachTongModule openCase={openCase} />}
       {active === "ql-nskx" && <QlNskxModule openCase={openCase} headerExtra={headerExtraEl} />}

@@ -8184,3 +8184,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Nhãn B2B tính lại, bấm ca mở chi tiết, điện thoại 390px không tràn. Chưa xem trên số thật.
 
 - **Đã lên bản thật** 11/12/2026 · v1.787 · commit `a7696de`; không có migration; `npm run deploy:smarttrade` (Version ID a93905fc).
+
+## 2026-12-11 — v1.788: "Báo cáo hài lòng" thành mục menu dưới "BC KPIs tháng"
+
+- Yêu cầu (nguyên văn, kèm ảnh menu Tổng quan): "đẩy báo cáo hài lòng xuống dưới".
+- Đã làm: bỏ tab "Báo cáo hài lòng" khỏi Tổng quát; thêm mục "Báo cáo hài lòng" cuối nhóm Báo cáo của menu Tổng quan (đường dẫn `/bao-cao-hai-long`),
+  quyền theo Tổng quát (ai thấy Tổng quát thì thấy). Nội dung báo cáo không đổi.
+- Kiểm thử: typecheck frontend, `npm run build`; local: mục hiện dưới BC KPIs tháng, bấm mở đúng báo cáo, tiêu đề thanh trên "Báo cáo hài lòng", Tổng quát chỉ còn 2 tab.
+

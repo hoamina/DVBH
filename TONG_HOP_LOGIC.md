@@ -298,7 +298,7 @@ Khu vực lúc import: CRM/Odoo đôi khi ghi TÀI KHOẢN người (CTV/TEST/KT
 (`lib/khuVucTheoKtv.ts` `MA_KHU_VUC_TAI_KHOAN`: CTV Bắc Ninh / Hải Dương → MB3, GS TEST → KRF bán lẻ, KTV PH Denver `denverym.svph` → MM); ca cũ chuyển bằng
 migration (0177, 0182), đánh dấu như sửa tay (`khu_vuc_crm` giữ giá trị CRM). Tài khoản mới bị ghi nhầm → thêm mã vào đây + `KHU_VUC_GOP` + 1 migration.
 Thứ tự khu vực cố định trên mọi báo cáo: MB1–3, MN1–3, B2B, KDDV, SCVP, còn lại A-Z (`soSanhNhom`). Mọi báo cáo nhóm theo khu vực gộp mã lạ về khu vực chuẩn trên trình duyệt (`lib/khuVucShortLabel.ts` `khuVucGop` / `gopTheoKhuVuc` / `gopMapTheoKhuVuc`: 2 mã B2B cũ/mới, tài khoản CTV/TEST/KTV, giá trị ghi bằng tên rút gọn), tính lại tỷ lệ từ tổng, bấm dòng đã gộp thì lọc theo mọi mã gốc (nối dấu phẩy). Mọi danh sách ca (từ v1.699, trước chỉ Quản lý tồn) có mẫu cố định
-"Báo cáo hài lòng" (v1.787, tab thứ 3 trong menu Tổng quan): khảo sát hài lòng Odoo (`case_khao_sat_hai_long_odoo`) của ca ĐÓNG trong kỳ, theo ngày đóng ca
+"Báo cáo hài lòng" (v1.787; từ v1.788 là mục riêng ở menu Tổng quan › Báo cáo, dưới "BC KPIs tháng", đường dẫn `/bao-cao-hai-long`, ai thấy Tổng quát thì thấy): khảo sát hài lòng Odoo (`case_khao_sat_hai_long_odoo`) của ca ĐÓNG trong kỳ, theo ngày đóng ca
 (giống khối hài lòng của cổng App Mục tiêu); kỳ tuần / tháng; dữ liệu theo nước đang xem + khu vực người xem (D1 bọc phạm vi). Tỷ lệ hài lòng = (Hài lòng + Rất hài
 lòng) / số ca có 1 trong 5 mức đánh giá; "KH không đánh giá" / "KH không làm việc trực tiếp" đếm riêng "Không khảo sát được", không vào tỷ lệ. Gồm: 5 thẻ số, xu hướng
 theo ngày trong kỳ + 6 tháng gần nhất, bảng theo vùng × nhãn (KRF/B2B từ pipeline), bảng theo KTV hoặc theo trạm, lý do không hài lòng (biểu đồ + bảng), danh sách ca

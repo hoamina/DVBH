@@ -527,6 +527,7 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Số chốt tồn theo Ngành × Hãng ghi mỗi sáng từ 21/11/2026; tháng 11 ghi bù từ thời gian tiếp nhận / đóng ca.
 ## 19c. Tổng quan › Báo cáo hài lòng (chốt 2026-12-11, v1.787)
 
+- **Vị trí (v1.788):** menu Tổng quan › nhóm Báo cáo, mục cuối "Báo cáo hài lòng" (dưới BC KPIs tháng) — không còn là tab của Tổng quát.
 - **Vai trò:** người có menu Tổng quan; số liệu theo nước đang xem + khu vực được xem.
 - **Nguồn:** khảo sát hài lòng Odoo của ca đóng trong kỳ (theo ngày đóng ca). Tỷ lệ hài lòng = (Hài lòng + Rất hài lòng) / ca có 1 trong 5 mức đánh giá.
 - **Màn hình:** kỳ tuần / tháng; lọc chọn nhiều Khu vực / Nhãn / Trạm; thẻ số (tỷ lệ, đã khảo sát, hài lòng, không hài lòng, không khảo sát được); xu hướng theo ngày
