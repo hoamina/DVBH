@@ -8026,3 +8026,31 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   (PLP) đọc từ `case_dvbh` (tuổi ca, trạng thái mở/đóng) — chưa đánh giá có đủ dữ liệu/khái niệm "cấp CEO"/PLP hay chưa, để làm ở phiên sau.
 - Kiểm thử: `tsc --noEmit` qua. Chưa gọi thật `GET /api/partner/muc-tieu/bao-hanh` để xem số thật (cần `X-API-Key` thật, không có trong
   phiên này) — đã xác nhận route sống qua 401 không auth. Bump `APP_VERSION` 1.775 → 1.776, migrate (không có migration mới), deploy thật.
+
+## 2026-12-11 (tiếp) — Sửa bug mục 1: khối "hai_long" phải gom theo NGÀY ĐÓNG CA (không phải ngày khảo sát) (v1.777)
+
+- Đọc trực tiếp trang yêu cầu gốc (`muctieu.web.app/thiet-ke/yeu-cau-bo-sung-cong-bao-hanh.html`, chưa đọc kỹ ở lượt trước — lượt trước chỉ
+  nhận lại qua tin nhắn tóm tắt của 1 phiên khác, bị lệch): mẫu JSON ghi rõ `"hai_long": [ // theo ngày ĐÓNG CA, như khối kpi ...]`. Tin
+  nhắn trước đó (từ phiên pipeline, nói "gom theo tháng khảo sát") SAI so với yêu cầu gốc của chị Hoà — đã làm theo tin nhắn đó ở v1.776,
+  phát hiện mâu thuẫn, hỏi lại chủ hệ thống, xác nhận sửa theo đúng trang yêu cầu gốc (ngày đóng ca).
+- **Sửa**: đổi hẳn sang kiến trúc "chốt theo ngày" giống khối `kpi`/`hen_120` (không còn live-query bảng `case_khao_sat_hai_long_odoo`
+  theo `ngay_cap_nhat_odoo` nữa):
+  - Migration `0195_mt_hai_long_ngay.sql` — bảng mới `mt_hai_long_ngay` (ngay, khu_vuc, nhan, hai_long, da_khao_sat), PK `(ngay, khu_vuc, nhan)`,
+    cùng khuôn với `mt_kpi_ngay`/`mt_hen120_ngay` (migration 0190).
+  - `chotMucTieuThang` (`lib/mucTieu.ts`): thêm 1 câu JOIN `case_hieu_luc` (ca đóng trong `[dau, den)` theo `thoi_gian_hoan_thanh`, CÙNG
+    `phamVi` với khối kpi) với `case_khao_sat_hai_long_odoo` theo `case_id` — nhãn KRF/B2B tính lại bằng `nhanExpr(c.)` (CÙNG công thức
+    khối kpi), KHÔNG dùng cột `nhan` pipeline tự gửi kèm (tránh lệch cách phân loại B2B/KRF giữa 2 bên) — ghi vào `mt_hai_long_ngay`.
+  - `docMucTieuBaoHanh`: đọc `SUM(...) FROM mt_hai_long_ngay WHERE ngay >= tu AND ngay < denSau AND nhan='KRF' GROUP BY khu_vuc`, map qua
+    `docVung()` + `congTheo()` giống các khối khác (không còn tự map `vung` thô từ pipeline).
+  - Cột `vung`/`nhan` trên `case_khao_sat_hai_long_odoo` (migration 0194) giờ KHÔNG dùng cho tính toán mục 1 nữa (giữ lại cột, không xoá —
+    có thể dùng cho mục đích khác/debug sau; pipeline vẫn cứ gửi, không cần đổi payload).
+- **Mục 3 "PLP"**: đã kiểm tra — dvbh-suite KHÔNG có khái niệm "PLP" nào (không phải quốc gia đã kích hoạt: chỉ VN/ID/PH — migration
+  0148/0149; không phải field/module nghiệp vụ nào khác trong hệ thống). Trả `plp: null` đúng hướng dẫn trên trang yêu cầu gốc ("khối nào
+  chưa có dữ liệu thì để null và báo lại"), KHÔNG tự bịa số.
+- **Mục 2 "ton" (ca tồn ≥7 ngày / cấp CEO theo vùng×nhãn) — VẪN CHƯA LÀM**: phức tạp hơn ước lượng ban đầu — "cấp CEO" không phải 1 mốc
+  phẳng ("≥N ngày") mà là hợp của NHIỀU mốc khác nhau theo loại ca (VIP/S.VIP, Lọc tổng, tranh chấp, NSKX... — xem `CAP1_KEYS`/`CAP2_KEYS`
+  trong `lib/canhBaoTon.ts`), và cơ chế "Cảnh báo tồn" hiện có KHÔNG tách theo nhãn KRF/B2B. Cần thiết kế lại cách tái dùng
+  `computeCanhBaoTonBuckets`/tương đương theo đúng 2 chiều (vùng × nhãn) — để phiên sau, cần hỏi/xác nhận thêm trước khi code.
+- Migrate remote (`0195`) + deploy thật. **Chưa chạy "chốt lại" tay cho tháng hiện tại** — dữ liệu `mt_hai_long_ngay` của tháng 12 sẽ được
+  tính khi cron 0h VN kế tiếp chạy (`chotMucTieuDem`, trước giờ app Mục tiêu kéo 05:00); nếu cần số ngay, gọi tay
+  `POST /api/partner/muc-tieu/chot-lai?thang=2026-12` (Admin).
