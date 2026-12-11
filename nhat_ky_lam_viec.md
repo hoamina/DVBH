@@ -8183,3 +8183,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck 2 phía, `npm run build`, `i18n-kiem-tra` (câu mới đã dịch EN/ID). Local với 400 dòng khảo sát giả (đã xoá): số / biểu đồ / bảng đúng, lọc
   Nhãn B2B tính lại, bấm ca mở chi tiết, điện thoại 390px không tràn. Chưa xem trên số thật.
 
+- **Đã lên bản thật** 11/12/2026 · v1.787 · commit `a7696de`; không có migration; `npm run deploy:smarttrade` (Version ID a93905fc).
