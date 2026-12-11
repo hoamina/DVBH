@@ -8172,3 +8172,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn dở: POST giải trình chưa chặn lý do sai nước ở server (chỉ lọc giao diện). Lỗi số đếm "Ca lặp" của QC (chỉ đếm ca Giám sát đã đánh giá → PH luôn 0)
   đã tìm ra nguyên nhân, chưa sửa — chờ chủ hệ thống.
 - **Đã lên bản thật** 11/12/2026 · v1.786 · commit `1b09a0d`; migration 0199 đã áp `dvbh-db-smarttrade`; `npm run deploy:smarttrade` (Version ID a990a88d).
+- Chốt 11/12/2026 (chủ hệ thống): số đếm "Ca lặp" của QC = ca chờ QC (Giám sát đã đánh giá, QC chưa chốt) là ĐÚNG theo vai trò — không sửa; bỏ mục còn dở ở trên.
