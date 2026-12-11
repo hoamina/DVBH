@@ -15,6 +15,7 @@ import { bocPhamVi, dbGoc, phamViTheoNuoc, type PhamViDb } from "../lib/phamVi";
 import { dsQuocGiaKichHoat } from "../lib/quocGia";
 import { cachedReport, buildReportKey, chayGomDoc } from "../lib/reportCache";
 import { KHU_VUC_AN_KHOI_BAO_CAO } from "../lib/filterParams";
+import { computeHaiLongReport, HAI_LONG_REPORT_KEY } from "../lib/haiLongReport";
 
 const dashboard = new Hono<{ Bindings: Env }>();
 dashboard.use("*", verifySessionMiddleware, loadUser);
@@ -380,6 +381,20 @@ dashboard.get("/bao-cao-nganh", async (c) => {
   });
   const soNgayTon = Number((b.results[0] as { n?: number } | undefined)?.n) || 0;
   return c.json({ ...dong, ton, so_ngay_ton: soNgayTon });
+});
+
+// GET /api/dashboard/hai-long?tu=YYYY-MM-DD&den=YYYY-MM-DD (den KHONG tinh, toi da 31 ngay) - tab "Báo cáo hài lòng" (v1.787,
+// lib/haiLongReport.ts). Kem xu huong 6 thang gan nhat (tinh tu thang cua "tu" lui 5 thang). Cache theo domain cases + khao sat Odoo.
+dashboard.get("/hai-long", async (c) => {
+  const tu = c.req.query("tu") ?? "";
+  const den = c.req.query("den") ?? "";
+  const re = /^\d{4}-\d{2}-\d{2}$/;
+  if (!re.test(tu) || !re.test(den) || tu >= den || Date.parse(den) - Date.parse(tu) > 31 * 86400000) return c.json({ error: "INVALID_RANGE" }, 400);
+  const [y, m] = tu.split("-").map(Number);
+  const thang6Tu = new Date(Date.UTC(y, m - 1 - 5, 1)).toISOString().slice(0, 10);
+  const scope = scopeByKhuVuc(c);
+  const key = buildReportKey(HAI_LONG_REPORT_KEY, { tu_ngay: tu, den_ngay: den }, scope);
+  return c.json(await cachedReport(c.env.DB, key, ["cases", "khao_sat_hai_long_odoo"], () => computeHaiLongReport(c.env.DB, tu, den, thang6Tu, scope)));
 });
 
 // GET /api/dashboard/pivot?dim=khu_vuc|tinh|doi_tac|hang|ky_thuat_vien - CHOT 2026-08-01: voi bo loc

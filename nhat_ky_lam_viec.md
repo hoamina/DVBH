@@ -8173,3 +8173,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   đã tìm ra nguyên nhân, chưa sửa — chờ chủ hệ thống.
 - **Đã lên bản thật** 11/12/2026 · v1.786 · commit `1b09a0d`; migration 0199 đã áp `dvbh-db-smarttrade`; `npm run deploy:smarttrade` (Version ID a990a88d).
 - Chốt 11/12/2026 (chủ hệ thống): số đếm "Ca lặp" của QC = ca chờ QC (Giám sát đã đánh giá, QC chưa chốt) là ĐÚNG theo vai trò — không sửa; bỏ mục còn dở ở trên.
+
+## 2026-12-11 — v1.787: Tổng quan › tab "Báo cáo hài lòng"
+
+- Yêu cầu (nguyên văn): "thêm bc hài lòng" → chốt: tab mới "Báo cáo hài lòng" trong Tổng quan; tỷ lệ hài lòng theo vùng, theo KTV / trạm, lý do không hài lòng,
+  xu hướng theo ngày / tháng; mọi nước theo nước đang xem.
+- Đã làm: API `GET /dashboard/hai-long` (khảo sát Odoo × ca đóng trong kỳ, cache domain cases + khao_sat_hai_long_odoo); tab mới: 5 thẻ số, 2 biểu đồ xu hướng,
+  bảng theo vùng (dòng tổng, Excel), bảng theo KTV / theo trạm, lý do không hài lòng, danh sách ca không hài lòng (bấm mở ca); lọc Khu vực / Nhãn / Trạm chọn nhiều.
+- Kiểm thử: typecheck 2 phía, `npm run build`, `i18n-kiem-tra` (câu mới đã dịch EN/ID). Local với 400 dòng khảo sát giả (đã xoá): số / biểu đồ / bảng đúng, lọc
+  Nhãn B2B tính lại, bấm ca mở chi tiết, điện thoại 390px không tràn. Chưa xem trên số thật.
+

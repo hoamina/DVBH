@@ -525,6 +525,13 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   Tồn bình quân / ngày = tổng số ca tồn lúc 08:00 các ngày trong kỳ / số ngày có số chốt (tuần = 7 ngày).
 - 24h / SLA / RTAT theo nút SLA cũ / SLA mới. Menu: "Báo cáo vi phạm" nằm ở nhóm Tổng quan (v1.639).
 - Số chốt tồn theo Ngành × Hãng ghi mỗi sáng từ 21/11/2026; tháng 11 ghi bù từ thời gian tiếp nhận / đóng ca.
+## 19c. Tổng quan › Báo cáo hài lòng (chốt 2026-12-11, v1.787)
+
+- **Vai trò:** người có menu Tổng quan; số liệu theo nước đang xem + khu vực được xem.
+- **Nguồn:** khảo sát hài lòng Odoo của ca đóng trong kỳ (theo ngày đóng ca). Tỷ lệ hài lòng = (Hài lòng + Rất hài lòng) / ca có 1 trong 5 mức đánh giá.
+- **Màn hình:** kỳ tuần / tháng; lọc chọn nhiều Khu vực / Nhãn / Trạm; thẻ số (tỷ lệ, đã khảo sát, hài lòng, không hài lòng, không khảo sát được); xu hướng theo ngày
+  + 6 tháng; bảng theo vùng (có dòng tổng, Excel); bảng theo KTV / theo trạm; lý do không hài lòng (biểu đồ + bảng); danh sách ca không hài lòng bấm mở chi tiết ca.
+
 ## 19b. Menu "BC KPIs tháng" (trước v1.696 tên "Báo cáo tháng") — tải Excel (chốt 2026-12-02, v1.691)
 
 - Vai trò: Admin, TBP DVBH, Giám sát (chỉ khu vực phụ trách), Viewer; người khác Admin cấp ở Quản lý User.

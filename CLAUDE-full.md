@@ -1262,3 +1262,17 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - Chip quốc gia: `components/CoQuocGia.tsx` (`CoQuocGia` cờ SVG tự vẽ VN / PH / ID — Windows không có emoji cờ; `mauQuocGia`; `ChipQuocGiaDangXem`).
   `KhungMoi.tsx` đặt chip trước tiêu đề (class `chip-qg`, CSS `gd/xanh-dvbh.css`: ≥1600px có nút chọn thì ẩn chip; <980px chỉ cờ + mã). `QuocGiaToggle`
   có cờ, nút chọn màu nước + tên; ≤1 lựa chọn → hiện chip thay vì ẩn.
+
+## Tổng quan › "Báo cáo hài lòng" (v1.787, 2026-12-11)
+
+- Chủ hệ thống: *"thêm bc hài lòng"* → chốt qua câu hỏi: tab mới "Báo cáo hài lòng" trong Tổng quan; nội dung tỷ lệ theo vùng, theo KTV / trạm, lý do không hài lòng,
+  xu hướng ngày / tháng; mọi nước theo nước đang xem.
+- Backend `GET /api/dashboard/hai-long?tu=&den=` (≤31 ngày, den không tính) → `lib/haiLongReport.ts computeHaiLongReport`: 3 câu tuần tự, `FROM case_dvbh c` (qua
+  `buildDashboardFilterClause(..., "c.")`: archived/huỷ/khu vực ẩn/scope/khoảng `thoi_gian_hoan_thanh`) `JOIN case_khao_sat_hai_long_odoo s ON s.case_id = c.id`.
+  (1) gom ngày × khu vực × nhãn × trạm (`c.ky_thuat_vien`) × KTV (`ktvHienThiSql`) × mức × lý do; (2) ca không hài lòng (LIMIT 2000); (3) 6 tháng gần nhất gom
+  tháng × khu vực × nhãn × mức. `cachedReport` key `dashboard/hai-long`, domain `cases` + `khao_sat_hai_long_odoo` (đã ghi `YEU_CAU_BAO_CAO_TINH_SAN.md`).
+  Nhãn KRF/B2B lấy `s.nhan` (pipeline, migration 0194) — dòng cũ chưa có nhãn hiện "(Trống)".
+- Frontend `modules/BaoCaoHaiLongModule.tsx` (DashboardModule tab `hai-long`, nhận `openCase` từ App): kỳ + bộ lọc lưu `filters:hai-long-*`; mã mức / lý do dịch qua
+  `lib/odooBoSung.ts` (`hienHaiLong`, `nhanLyDoDanhGia`); bảng `BangMay`, lọc `MultiSelectFilter` trong `LocTren`.
+- Kiểm thử local: 400 dòng khảo sát giả (đã xoá) tháng 07/2026 → thẻ / biểu đồ / 4 bảng đúng, lọc Nhãn B2B tính lại, bấm ca mở chi tiết ca, 390px không tràn ngang.
+

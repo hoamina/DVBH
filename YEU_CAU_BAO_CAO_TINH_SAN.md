@@ -82,6 +82,7 @@ Lưu ý: KHÔNG bọc các endpoint trả danh sách phân trang (GET /cases, /m
 | GET /bao-cao-thang/chat-luong-tg (thêm 2026-12-03, v1.698) | baoCaoThang.ts | không version-tag — chỉ bản chụp `soTrongNgay` (khoá `bct:`, chia phần nếu lớn); đọc case_dvbh, nskx_loi_loc, nskx_don_lk |
 | GET /bao-cao-thang/hen-lich-120 (thêm 2026-12-02) | baoCaoThang.ts | cases, vi_pham, ket_qua_goi, khao_sat_loai_tru (dùng chung khoá `survey/bao-cao-khu-vuc-v9`; thêm `bao-cao-thang/ktv-vi-tri` = cases, `bao-cao-thang/loi-120-v1`) |
 | GET /bao-cao-thang/kpi (thêm 2026-12-02) | baoCaoThang.ts | gọi lại `dashboard/bao-cao-nganh-v2` (cases), `survey/bao-cao-khu-vuc-v9`, computeCaLapTongQuan (tự cache); thêm `bao-cao-thang/doanh-thu` = cases, doanh_thu; sổ chốt giai_trinh_daily_log đọc sống |
+| GET /dashboard/hai-long (thêm 2026-12-11, v1.787) | dashboard.ts → lib/haiLongReport.ts | cases, khao_sat_hai_long_odoo — key `dashboard/hai-long` (tu/den + scope) |
 
 Lưu ý sla-trend/trend có param days/months — đưa vào key. KHÔNG bọc phần DANH SÁCH (rows) của /survey, /ca-lap/danh-sach* (đã rẻ nhờ index 816 dòng) — luôn đọc sống để đảm bảo dữ liệu mới nhất. CHỐT 2026-09-15: riêng field `totalCases` (COUNT(DISTINCT) đi kèm rows của GET /survey) ĐÃ bọc `cachedReport` — production đo được đây là nguồn rows_read lớn nhất toàn hệ thống (~340M rows/7 ngày qua `wrangler d1 insights`) vì chạy sống mỗi lần đổi tab/bộ lọc, trùng lặp hoàn toàn phép đếm đã có sẵn trong /survey/counts. Rows (danh sách 200/5000 dòng) vẫn đọc sống như cũ, không đổi.
 

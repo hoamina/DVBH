@@ -281,7 +281,7 @@ function MainApp({
   // Noi dung 21 module - DUNG CHUNG cho khung moi (KhungMoi) va khung cu (Sidebar + TopBar).
   const noiDungModule = (
     <>
-      {active === "dashboard" && <DashboardModule onNavigate={setActive} />}
+      {active === "dashboard" && <DashboardModule onNavigate={setActive} openCase={openCase} />}
       {active === "revenue" && <RevenueModule />}
       {active === "luy-ke" && <LuyKeModule />}
       {active === "backlog" && <BacklogModule openCase={openCase} headerExtra={headerExtraEl} />}

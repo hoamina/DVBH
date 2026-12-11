@@ -28,6 +28,7 @@ import { SlaCheDoToggle, useSlaCheDo, type SlaCheDo } from "../components/SlaChe
 import { SoSanhSlaCard } from "../components/SoSanhSlaCard";
 import { Tabs } from "../components/ui/Tabs";
 import { BaoCaoNganhModule } from "./BaoCaoNganhModule";
+import { BaoCaoHaiLongModule } from "./BaoCaoHaiLongModule";
 
 interface DailyReportBucket {
   baseline: number;
@@ -127,20 +128,21 @@ const ALL_MODEL = "Tất cả Model";
 
 // 2026-11-20 (chu he thong): "Báo cáo theo ngành" la 1 TAB trong menu Tong quat (truoc la menu rieng). Tab dang mo nho tren may.
 // Tach component de tab nganh khong chay cac truy van cua man Tong quat.
-export function DashboardModule({ onNavigate }: { onNavigate?: (module: string) => void } = {}) {
-  const [tab, setTab] = useLocalStorageState<"tong-quat" | "nganh">("dashboard:tab", "tong-quat");
+export function DashboardModule({ onNavigate, openCase }: { onNavigate?: (module: string) => void; openCase?: (id: string, tab?: string) => void } = {}) {
+  const [tab, setTab] = useLocalStorageState<"tong-quat" | "nganh" | "hai-long">("dashboard:tab", "tong-quat");
   return (
     <div>
       <Tabs
         tabs={[
           { key: "tong-quat", label: tr("Tổng quát") },
           { key: "nganh", label: tr("Báo cáo theo ngành") },
+          { key: "hai-long", label: tr("Báo cáo hài lòng") },
         ]}
         active={tab}
-        onChange={(k) => setTab(k as "tong-quat" | "nganh")}
+        onChange={(k) => setTab(k as "tong-quat" | "nganh" | "hai-long")}
         lenTren
       />
-      {tab === "nganh" ? <BaoCaoNganhModule /> : <DashboardTongQuat onNavigate={onNavigate} />}
+      {tab === "nganh" ? <BaoCaoNganhModule /> : tab === "hai-long" ? <BaoCaoHaiLongModule openCase={openCase} /> : <DashboardTongQuat onNavigate={onNavigate} />}
     </div>
   );
 }
