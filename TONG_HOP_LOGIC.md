@@ -361,10 +361,12 @@ theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
   `ktv_chu_dong` (từng KTV: mã, tên, loại KTV / CTV / Trạm theo danh bạ KTV, vùng, nhãn, tiếp nhận, chủ động).
 - Chốt đêm 0h VN (giờ 17 UTC trong trigger 03:00 sẵn có, vẫn 4 trigger): tính lại cả tháng của hôm qua vào `mt_kpi_ngay`, `mt_hen120_ngay`,
   `mt_ktv_ngay`, `mt_chot_thang`; tháng trước thêm trong 3 ngày đầu tháng / khi chưa chốt; mỗi tháng bọc lỗi riêng. Admin: `POST /api/partner/muc-tieu/chot-lai`.
-- Từ v1.781 thêm khối `ton` (vùng × nhãn), tính trực tiếp từ ca lúc gọi (không qua bảng chốt), đệm 5 phút: ảnh chụp cuối ngày `den` = ca VN đã tiếp nhận
-  trước 0h ngày `den`+1 mà tại mốc đó chưa đóng; cùng phạm vi khối `kpi`. Tuổi = số ngày nguyên từ tiếp nhận tới mốc. `ton_7_ngay` = tuổi ≥ 7;
-  `ton_cap_ceo` = mốc Cảnh báo tồn Cấp 2 (CEO) phần ca còn tồn: tuổi > 20, hoặc KH VIP/S.VIP ≥ 4, hoặc Lọc tổng ≥ 5 (đếm 1 lần / ca; tranh chấp ≥ 5 và
-  luồng đổi trả ≥ 10 không theo ca tồn nên không tính); `dang_mo` = mẫu số. (Khối `hai_long`, `plp`: v1.776–1.780.)
+- Khối `ton` (từ v1.783 — một nguồn chung với web): đọc bảng `mt_ton_ngay` ghi lúc chốt sáng VN (07:30, "chốt 08:00"), cùng dữ liệu đã cho ra các số
+  của Quản lý tồn. Cổng trả số chốt **sáng ngày `den`**; ngày chưa có chốt → `ton` = null (bảng bắt đầu ghi từ 12/12/2026). Theo khu vực (gộp mã cũ / mới)
+  × nhãn KRF / B2B: `dang_mo` = ca VN còn tồn lúc chốt (= "Tổng tồn"), bỏ lưu trữ / huỷ + khu vực ẩn; `ton_7_ngay` = tuổi ≥ 7 (= "Tồn trên 7 ngày");
+  `ton_cap_ceo` = ca Cảnh báo tồn Cấp 2 gộp đủ 5 chỉ tiêu (tồn > 20 ngày, VIP/S.VIP ≥ 4, Lọc tổng ≥ 5, tranh chấp ≥ 5, luồng đổi trả ≥ 10), 1 ca đếm 1 lần
+  (= thẻ "CEO cần giải trình (cảnh báo cấp 2)") — gồm ca đã đóng còn tranh chấp / đổi trả nên có thể > `dang_mo`.
+  Web: Quản lý tồn › Báo cáo › thẻ "Tồn theo nhãn KRF / B2B (chốt 08:00)" (chọn ngày chốt, lọc khu vực, Excel) đọc cùng bảng → số web = số API.
 - Từ v1.782 khối `plp` dùng đúng phạm vi trang Tổng quát (bỏ ca lưu trữ / huỷ + khu vực ẩn khỏi báo cáo, gồm "Retail" của PH) → 24h điều chỉnh
   khớp web: Tổng quát, phạm vi PH, chế độ SLA "Cũ", cột ≤24h.
 - Nghiệm thu tháng 11 (D1 thật): 6 vùng tiếp nhận 19.380, KTV chủ động 15.405, đã gọi hẹn 16.853, RTAT mới 37,38 giờ (số của trợ lý: 19.378 / 15.403 /

@@ -43,6 +43,7 @@ import { isVipKh, vipRowClassName, VipBadge } from "../lib/vipHighlight";
 import { shortKhuVuc, gopDongTheoKhuVuc, khuVucGop, soSanhNhom, gopTheoKhuVuc, gopMapTheoKhuVuc, maGocTheoKhuVuc } from "../lib/khuVucShortLabel";
 import { IdSerialSearchInput } from "../components/IdSerialSearchInput";
 import { TonTheoKtvCard } from "./TonTheoKtvCard";
+import { TonTheoNhanCard } from "./TonTheoNhanCard";
 import { TRANG_THAI_LABELS, TRANG_THAI_TONE, TRANG_THAI_DONG } from "../lib/tranhChapShared";
 import { useDiaGioiIndex, useDiaGioiLoc, gopBangTheoTinh, congDong, soSanhTen, tachNhomDiaGioi, nhanTinh, NHAN_CAP_1, NHAN_CAP_2 } from "../lib/diaGioi";
 import { tr } from "../i18n/tr";
@@ -3158,6 +3159,8 @@ export function BacklogModule({
               ]}
             />
           </Card>
+
+          <TonTheoNhanCard khuVucFilter={khuVucFilter} choTai={!soChinhXong} />
 
           <TonTheoKtvCard khuVucFilter={khuVucFilter} filterLabel={tonTrendFilterLabel} choTai={!soChinhXong} />
         </>

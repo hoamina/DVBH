@@ -8124,3 +8124,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Mục 2 (tồn ≥ 7 ngày / cấp CEO): web có "Tồn trên 7 ngày" (≥ 7, cùng tuổi) nhưng chốt 08:00, không tách KRF/B2B; chưa có số "ca tồn cấp CEO" gộp
   (web hiện từng chỉ tiêu Cấp 2 + "CEO cần giải trình" gồm cả tranh chấp / luồng đổi trả) → chờ chủ hệ thống chốt cách đồng nhất.
 - Kiểm thử: typecheck backend, `npm run build`, đếm lại trên D1 thật.
+- **Đã lên bản thật** 11/12/2026 · v1.782 · commit `4b72f0a`; `npm run deploy:smarttrade` (Version ID ecc6aca4).
+
+## 2026-12-11 — v1.783: Tồn ≥ 7 ngày / tồn cấp CEO — web và API đọc chung 1 bảng chốt 08:00
+
+- Yêu cầu: như mục v1.782 ở trên. Chủ hệ thống chọn: mốc "Chốt 08:00 như web" · tồn cấp CEO "Gộp đủ 5 chỉ tiêu Cấp 2" · "Web thêm cột tách KRF/B2B".
+- Đã làm: migration `0197_mt_ton_ngay`; chốt sáng VN ghi `mt_ton_ngay` (khu vực × KRF/B2B: đang mở, tồn ≥ 7 ngày, tồn cấp CEO) từ cùng dữ liệu chốt của
+  Quản lý tồn; cổng App Mục tiêu khối `ton` đọc bảng này (số chốt sáng ngày `den`, chưa chốt → null); web Quản lý tồn › Báo cáo thêm thẻ
+  "Tồn theo nhãn KRF / B2B (chốt 08:00)" (chọn ngày, Excel, lọc / sắp xếp trên tiêu đề cột) đọc cùng bảng.
+- Kiểm thử: typecheck backend + frontend, `npm run build`, `i18n-kiem-tra` (câu mới đã dịch); local: chèn dòng mẫu → API và thẻ web cùng số, gộp 2 mã B2B
+  Miền Nam như API; ngày chưa chốt → `ton: null`; không lỗi console. Chưa chạy được trọn lượt cron chốt ở local (lượt cron gọi cả hệ ngoài, bị treo).
+- Còn dở: bảng bắt đầu có số từ chốt sáng 12/12/2026 → App Mục tiêu kéo `den` = 11/12 sẽ nhận `ton: null`; kiểm số thật sau chốt 12/12.

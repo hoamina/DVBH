@@ -995,6 +995,12 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `tinh_luc` = MAX(chot_luc) chỉ của các tháng trong [tu, den]. App Khiếu nại v1.101 thêm khoá đúng mẫu `tinh_luc`, `giao_viec_30p`, `svip_khao_sat`
   (giữ khoá v1.100). Kiểm local (khoá thử): 401 / 400 ngày sai / 400 dinh_dang sai; T07 2 mẫu tổng khớp (933 ca đóng, 1.617 chủ động = tổng KTV).
 
+- v1.783 (2026-12-11, đồng nhất tồn web ↔ API, chủ hệ thống chọn: chốt 08:00 · CEO gộp 5 chỉ tiêu · web tách KRF/B2B): migration `0197_mt_ton_ngay.sql`;
+  `chotTon.ts ghiTonTheoNhan()` gọi trong `chotNhom` (phạm vi VN `tat_ca`, sau khi ghi snapshot) từ CÙNG `d.ton` (tuổi ≥ 7) + `cap2` (`layCap2` nay trả thêm
+  `doi_tac` để gán nhãn ca đã đóng); `giu` (chốt bù) không ghi đè. `mucTieu.ts` khối `ton` bỏ câu tính sống v1.781, đọc `mt_ton_ngay WHERE ngay = den`
+  (rỗng → null); cache `v8`. Route `GET /api/cases/ton-theo-nhan?ngay=&khu_vuc=` (scopeByKhuVuc, phạm vi nước khác VN → rỗng + `chiCoVn`);
+  web `modules/TonTheoNhanCard.tsx` (BangMay, gộp mã khu vực bằng `khuVucGop` như API) đặt dưới "Số ca tồn theo mốc thời gian". Chưa có backfill: số đầu tiên
+  là chốt sáng 12/12/2026. Kiểm local: dòng mẫu trong `mt_ton_ngay` → API và thẻ web ra cùng số (B2B MN 15/4, MB1 22/7, MN1 262/51); ngày chưa chốt → null.
 - v1.782 (2026-12-11, chủ hệ thống: "app và api kéo ra phải giống nhau"): câu `plp` thêm `archived_at IS NULL` + `khuVucReportExclusionClause`
   (giống `buildDashboardFilterClause`) — trước đó đếm cả khu vực "Retail" mà web đã ẩn từ v1.760. T11: 169/460 → 165/451; 01–10/12: 114/276 → 114/274. Cache key `v7`.
 - v1.781 (2026-12-11, trang muctieu.web.app/thiet-ke/yeu-cau-bo-sung-cong-bao-hanh.html mục 2): `docMucTieuBaoHanh` thêm câu `ton` vào cùng `db.batch`

@@ -42,7 +42,7 @@ interface BacklogLike {
 }
 
 /** Ca cap 2 cua snapshot Canh bao ton ngay "ngay" (bo bucket dang loi - luong doi tra chua chot duoc) kem khu_vuc hien tai. */
-export async function layCap2(db: D1Database, ngay: string): Promise<{ id: string; khu_vuc: string }[]> {
+export async function layCap2(db: D1Database, ngay: string): Promise<{ id: string; khu_vuc: string; doi_tac?: string | null }[]> {
   const row = await db
     .prepare("SELECT payload FROM daily_snapshot WHERE ngay = ? AND scope_key = ?")
     .bind(ngay, CANH_BAO_SCOPE_KEY)
@@ -58,11 +58,11 @@ export async function layCap2(db: D1Database, ngay: string): Promise<{ id: strin
   if (ids.size === 0) return [];
   const { results } = await db
     .prepare(
-      `SELECT CAST(c.id AS TEXT) AS id, c.khu_vuc AS khu_vuc FROM case_hieu_luc c
+      `SELECT CAST(c.id AS TEXT) AS id, c.khu_vuc AS khu_vuc, c.doi_tac AS doi_tac FROM case_hieu_luc c
        WHERE c.id IN (SELECT value FROM json_each(?)) AND c.archived_at IS NULL AND c.khu_vuc IS NOT NULL`,
     )
     .bind(JSON.stringify([...ids]))
-    .all<{ id: string; khu_vuc: string }>();
+    .all<{ id: string; khu_vuc: string; doi_tac: string | null }>();
   return results.filter((r) => !KHU_VUC_AN_KHOI_BAO_CAO.includes(r.khu_vuc));
 }
 

@@ -928,5 +928,6 @@ GET https://tiepnhan.dichvu3t.workers.dev/api/partner/muc-tieu/phan-anh?tu=2026-
   Mã ngành `loc_tong`, `loc_nuoc`, `dien_lanh`, `gia_dung_lon`, `gia_dung_nho`, `nang_luong`, `khac`. Vùng `MB1…MN3`, `B2B-MB`, `B2B-MN`, `KDDV`,
   còn lại gộp `KHAC`. Loại KTV `KTV` / `CTV` / `Tram`. Thêm `dinh_dang=day_du` để lấy mẫu chi tiết ở trên (tên tiếng Việt, `d24_*`, `ktv_chu_dong`).
   `dinh_dang` khác hoặc ngày không có thật → 400.
-- **Từ v1.781 bao-hanh thêm khối `ton[]`** (cả 2 dạng) `{ vung, nhan, ton_7_ngay, ton_cap_ceo, dang_mo }` — ảnh chụp cuối ngày `den`, định nghĩa ở `dinh_nghia.ton`.
+- **Khối `ton[]`** (v1.781, đổi nguồn v1.783) `{ vung, nhan, ton_7_ngay, ton_cap_ceo, dang_mo }` — số chốt 08:00 sáng ngày `den` của Quản lý tồn
+  (cùng bảng web hiển thị), `null` nếu ngày đó chưa có chốt (ghi từ 12/12/2026). Định nghĩa ở `dinh_nghia.ton`.
 - **phan-anh (App Khiếu nại v1.101)** trả thêm khoá đúng mẫu: `tinh_luc`, `giao_viec_30p`, `svip_khao_sat` (null) — khoá cũ vẫn giữ.

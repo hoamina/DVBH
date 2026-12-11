@@ -1483,6 +1483,36 @@ cases.get("/ton-ktv", async (c) => {
   return c.json(await getTonKtvMonth(c.env.DB, thang, matchesKhuVuc, parseTuoi(c.req.query("tuoi_tu")), parseTuoi(c.req.query("tuoi_den")), (k) => tenKtvChuan(bangTenKtv, k)));
 });
 
+// GET /api/cases/ton-theo-nhan?ngay=YYYY-MM-DD&khu_vuc= (v1.783) - "Tồn theo nhãn KRF / B2B (chốt 08:00)": doc mt_ton_ngay (ghi luc chot 08:00,
+// lib/chotTon.ts ghiTonTheoNhan) - CUNG bang voi khoi "ton" cua cong App Muc tieu -> web va API ra 1 so. Chi co so VN. Bo trong ngay = ngay chot
+// moi nhat. Giam sat / Viewer chi thay khu vuc trong pham vi (scopeByKhuVuc).
+cases.get("/ton-theo-nhan", async (c) => {
+  const qg = quocGiaCua(c.env.DB);
+  const db = dbGoc(c.env.DB);
+  const { results: dsNgay } = await db
+    .prepare("SELECT ngay, MAX(chot_luc) AS chot_luc FROM mt_ton_ngay WHERE quoc_gia = 'VN' GROUP BY ngay ORDER BY ngay DESC LIMIT 120")
+    .all<{ ngay: string; chot_luc: string }>();
+  const hoi = c.req.query("ngay") ?? "";
+  if (hoi && !/^\d{4}-\d{2}-\d{2}$/.test(hoi)) return c.json({ error: "INVALID_NGAY" }, 400);
+  const ngay = hoi || dsNgay[0]?.ngay || null;
+  const chiVn = qg !== null && qg !== "VN";
+  if (!ngay || chiVn) return c.json({ ngay, chot_luc: null, ngayCoDuLieu: dsNgay.map((r) => r.ngay), chiCoVn: chiVn, rows: [] });
+  const scope = scopeByKhuVuc(c);
+  const khop = khuVucNameMatcher(c.req.query("khu_vuc") || undefined);
+  const { results } = await db
+    .prepare("SELECT khu_vuc, nhan, dang_mo, ton_7_ngay, ton_cap_ceo, chot_luc FROM mt_ton_ngay WHERE ngay = ? AND quoc_gia = 'VN'")
+    .bind(ngay)
+    .all<{ khu_vuc: string; nhan: string; dang_mo: number; ton_7_ngay: number; ton_cap_ceo: number; chot_luc: string }>();
+  const rows = results.filter((r) => (scope === null || scope.includes(r.khu_vuc)) && khop(r.khu_vuc));
+  return c.json({
+    ngay,
+    chot_luc: results[0]?.chot_luc ?? null,
+    ngayCoDuLieu: dsNgay.map((r) => r.ngay),
+    chiCoVn: false,
+    rows: rows.map(({ chot_luc: _b, ...r }) => r),
+  });
+});
+
 // GET /api/cases/canh-bao-ton?khu_vuc= - 8 so dem "Canh bao ton danh cho QL" cua snapshot dong bang
 // 08:00 hom nay (xem lib/canhBaoTon.ts) - mac dinh toan he thong, khong loc theo khu_vuc_phu_trach cua
 // nguoi xem (day van la bao cao escalation cap quan ly). CHOT 2026-08-20: them "khu_vuc" (bo loc dang

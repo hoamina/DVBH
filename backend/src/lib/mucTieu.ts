@@ -19,8 +19,6 @@ import { b2bExpr } from "./phanLoaiCa";
 import { DUNG_HAN_MOI_EXPR, GIO_HOP_LE_MOI, GIO_XU_LY_MOI_EXPR } from "./dashboardCompute";
 import { extractMaKtv } from "./ktvCode";
 import { ktvHienThiSql, tachHauToTram } from "./ktvHienThi";
-import { ageExpr } from "./ageCalc";
-import { NEED_LOC_TONG_5_NGAY, NEED_TON_20_NGAY, NEED_VIP_SVIP_7_NGAY } from "./canhBaoTon";
 
 const nhanExpr = (p = "") => `(CASE WHEN ${b2bExpr(p)} THEN 'B2B' ELSE 'KRF' END)`;
 const nganhExpr = (p = "") => `(CASE
@@ -209,10 +207,10 @@ export const DINH_NGHIA_MUC_TIEU: Record<string, string> = {
     "co ket qua 'Hài lòng' hoac 'Rất hài lòng' (KHONG gom 'Bình thường'). Mau so 'da_khao_sat' = so ca co 1 trong 5 muc danh gia thuc " +
     "(gom ca 'Bình thường' + 2 muc khong hai long), LOAI 2 ma 'khong khao sat duoc' (KTV khong tiep xuc truc tiep / KH tu choi danh gia). " +
     "Tra tu so/mau so tho, khong tra %.",
-  ton: "Anh chup CUOI ngay den (moc 0h sang ngay den+1): ca da tiep nhan truoc moc, chua dong tai moc (thoi_gian_hoan_thanh NULL hoac sau moc); cung pham_vi khoi kpi (VN, bo luu tru / huy, bo 3 khu vuc an). " +
-    "Tuoi = so ngay nguyen tu luc tiep nhan toi moc (cach tinh tuoi ton cua app). ton_7_ngay: tuoi >= 7. ton_cap_ceo: dung moc Canh bao ton Cap 2 (CEO) phan ca con ton - " +
-    "tuoi > 20, hoac KH VIP/S.VIP tuoi >= 4, hoac Lọc tổng tuoi >= 5 (1 ca dat nhieu moc chi dem 1 lan; 2 chi tieu Cap 2 khong theo ca ton - tranh chap >= 5 ngay, " +
-    "luong doi tra >= 10 ngay - khong tinh). dang_mo = mau so. Tinh truc tiep tu ca luc goi (khong qua bang chot).",
+  ton: "So CHOT 08:00 sang ngay den cua Quan ly ton (web DVBH - Quan ly ton > Bao cao > 'Tồn theo nhãn KRF / B2B (chốt 08:00)'), cung 1 bang mt_ton_ngay nen API = web. " +
+    "dang_mo = ca VN con ton luc 08:00 (= 'Tổng tồn'), bo luu tru / huy + khu vuc an khoi bao cao. ton_7_ngay = tuoi >= 7 ngay (tuoi tinh tu ngay tiep nhan toi 0h ngay chot; = 'Tồn trên 7 ngày'). " +
+    "ton_cap_ceo = ca Canh bao ton Cap 2 (CEO) gop 5 chi tieu, 1 ca dem 1 lan (= 'CEO cần giải trình (cảnh báo cấp 2)'): ton > 20 ngay, KH VIP/S.VIP >= 4, Lọc tổng >= 5, " +
+    "tranh chap chua xong >= 5, luong doi tra >= 10 - 2 chi tieu sau gom ca ca da dong nen ton_cap_ceo co the > dang_mo. Ngay den chua co so chot -> ton = null.",
   plp: "So lieu rieng cho PH (Philippines) - khac pham vi 'Ca VN' cua cac khoi kpi/hen_120/hai_long tren. 'h24_dc' (24h dieu chinh) = " +
     "cach tinh CU tu CRM (cot xu_ly_24h_bucket), co loai tru ca cham do KH hen lai - KHAC '24h moi' (khong loai tru gi) dung cho VN. " +
     "'hai_long'/'da_khao_sat' lay tu JSON khao_sat_odoo ghi luc import case thuong (cung bo ma danh gia, dinh nghia tu so/mau so nhu " +
@@ -229,16 +227,6 @@ export const NGAY_HOP_LE = (s: string) => {
 /** Cong so trong [tu, den] (ca 2 dau, "YYYY-MM-DD"). */
 export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string, mauMucTieu = false) {
   const denSau = new Date(Date.parse(`${den}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-  // Ton (v1.781): anh chup cuoi ngay den - 2 nhanh UNION ALL de dung index (idx_case_ton cho ca dang mo, idx_case_hoan_thanh_not_null cho ca dong sau moc).
-  // Dieu kien CEO lay lai NEED_* cua canhBaoTon.ts, thay tuoi theo gio hien tai bang tuoi theo moc -> doi nguong Canh bao ton thi cong theo.
-  const moc = `${denSau} 00:00:00`;
-  const loai = khuVucReportExclusionClause("c.khu_vuc");
-  const phamVi = `c.quoc_gia = 'VN' AND c.archived_at IS NULL AND c.huy_bo_at IS NULL AND c.khu_vuc IS NOT NULL${loai.sql}`;
-  const tuoiCu = ageExpr("c.thoi_gian_cskh_tiep_nhan");
-  const tuoi = `CAST((julianday('${moc}') - julianday(c.thoi_gian_cskh_tiep_nhan)) AS INTEGER)`;
-  const theoMoc = (dk: string) => dk.split(tuoiCu).join(tuoi);
-  const cotTon = `c.khu_vuc AS khu_vuc, ${nhanExpr("c.")} AS nhan, ${tuoi} >= 7 AS t7,
-    (${theoMoc(NEED_TON_20_NGAY)}) OR (${theoMoc(NEED_VIP_SVIP_7_NGAY)}) OR (${theoMoc(NEED_LOC_TONG_5_NGAY)}) AS ceo`;
   // PLP (v1.782): cung pham vi trang Tong quat (buildDashboardFilterClause) - bo luu tru + 4 khu vuc an khoi bao cao (ke ca "Retail" cua PH,
   // chu he thong chot 08/12) -> so 24h dieu chinh khop web (Tong quat, phạm vi PH, che do SLA "Cũ").
   const loaiPh = khuVucReportExclusionClause("khu_vuc");
@@ -280,15 +268,8 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
        FROM case_hieu_luc
        WHERE quoc_gia = 'PH' AND archived_at IS NULL AND thoi_gian_hoan_thanh >= ? AND thoi_gian_hoan_thanh < ?${loaiPh.sql}`,
     ).bind(...MUC_HAI_LONG, ...MUC_DA_KHAO_SAT, tu, denSau, ...loaiPh.binds),
-    db.prepare(
-      `SELECT khu_vuc, nhan, SUM(t7) ton_7_ngay, SUM(ceo) ton_cap_ceo, COUNT(*) dang_mo FROM (
-         SELECT ${cotTon} FROM case_hieu_luc c
-         WHERE c.thoi_gian_hoan_thanh IS NULL AND c.thoi_gian_cskh_tiep_nhan < ? AND ${phamVi}
-         UNION ALL
-         SELECT ${cotTon} FROM case_hieu_luc c
-         WHERE c.thoi_gian_hoan_thanh >= ? AND c.thoi_gian_cskh_tiep_nhan < ? AND ${phamVi}
-       ) GROUP BY 1, 2`,
-    ).bind(moc, ...loai.binds, moc, moc, ...loai.binds),
+    // Ton (v1.783): doc so chot 08:00 ngay den (mt_ton_ngay, ghi o lib/chotTon.ts ghiTonTheoNhan) - CUNG nguon voi web Quan ly ton.
+    db.prepare("SELECT khu_vuc, nhan, dang_mo, ton_7_ngay, ton_cap_ceo FROM mt_ton_ngay WHERE ngay = ? AND quoc_gia = 'VN'").bind(den),
   ]);
   type R = Record<string, number | string | null>;
   const congTheo = <T extends R>(rows: T[], khoa: (r: T) => string, so: string[], dau: (r: T) => R) => {
@@ -329,7 +310,8 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
   const chot = (chotQ.results[0] ?? {}) as { chot_luc?: string | null; den_ngay?: string | null };
   const haiLongRows = haiLongQ.results as { khu_vuc: string; hai_long: number; da_khao_sat: number }[];
   const haiLong = congTheo(haiLongRows, (r) => docVung(r.khu_vuc), ["hai_long", "da_khao_sat"], (r) => ({ vung: docVung(r.khu_vuc), nhan: "KRF" }));
-  const ton = congTheo(tonQ.results as R[], (r) => `${docVung(r.khu_vuc)}\u001f${r.nhan}`, ["ton_7_ngay", "ton_cap_ceo", "dang_mo"], (r) => ({ vung: docVung(r.khu_vuc), nhan: r.nhan }));
+  const tonRows = tonQ.results as R[];
+  const ton = tonRows.length === 0 ? null : congTheo(tonRows, (r) => `${docVung(r.khu_vuc)}\u001f${r.nhan}`, ["ton_7_ngay", "ton_cap_ceo", "dang_mo"], (r) => ({ vung: docVung(r.khu_vuc), nhan: r.nhan }));
   return {
     tu,
     den,

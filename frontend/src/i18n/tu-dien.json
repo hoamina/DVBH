@@ -15690,5 +15690,53 @@
  "Chưa về": [
   "Not arrived",
   "Belum tiba"
+ ],
+ "Tồn theo nhãn KRF / B2B (chốt 08:00)": [
+  "Backlog by label KRF / B2B (08:00 cut-off)",
+  "Tunggakan per label KRF / B2B (penutupan 08:00)"
+ ],
+ "Cùng số với cổng App Mục tiêu (khối \"ton\"). Tồn cấp CEO = gộp 5 chỉ tiêu Cảnh báo tồn Cấp 2, 1 ca đếm 1 lần — gồm cả ca đã đóng còn tranh chấp / luồng đổi trả nên có thể lớn hơn số đang mở.": [
+  "Same figures as the Targets app API (\"ton\" block). CEO-level backlog = union of the 5 Level-2 backlog alerts, each case counted once — includes closed cases with open disputes / return flows, so it can exceed the open count.",
+  "Angka sama dengan API aplikasi Target (blok \"ton\"). Tunggakan level CEO = gabungan 5 indikator Peringatan Level 2, tiap kasus dihitung sekali — termasuk kasus tertutup dengan sengketa / alur retur terbuka, sehingga bisa melebihi jumlah terbuka."
+ ],
+ "chốt lúc": [
+  "cut-off at",
+  "ditutup pukul"
+ ],
+ "Chỉ có số cho Việt Nam — chọn phạm vi VN để xem.": [
+  "Vietnam only — choose the VN scope to view.",
+  "Hanya untuk Vietnam — pilih cakupan VN untuk melihat."
+ ],
+ "đang mở": [
+  "open",
+  "terbuka"
+ ],
+ "cấp CEO": [
+  "CEO level",
+  "level CEO"
+ ],
+ "Chưa có số chốt cho ngày này (bắt đầu ghi từ chốt 08:00 ngày 12/12/2026).": [
+  "No cut-off figures for this day yet (recorded from the 08:00 cut-off on 12/12/2026).",
+  "Belum ada angka penutupan untuk hari ini (dicatat mulai penutupan 08:00 tanggal 12/12/2026)."
+ ],
+ "Nhãn": [
+  "Label",
+  "Label"
+ ],
+ "Tồn ≥7 ngày": [
+  "Backlog ≥7 days",
+  "Tunggakan ≥7 hari"
+ ],
+ "Tỷ lệ ≥7 ngày": [
+  "Rate ≥7 days",
+  "Rasio ≥7 hari"
+ ],
+ "Tồn cấp CEO": [
+  "CEO-level backlog",
+  "Tunggakan level CEO"
+ ],
+ "Tỷ lệ cấp CEO": [
+  "CEO-level rate",
+  "Rasio level CEO"
  ]
 }

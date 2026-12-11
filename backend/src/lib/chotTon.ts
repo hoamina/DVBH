@@ -353,6 +353,40 @@ export function phamViCuaNhom(nhom: string | null): PhamViDb[] {
   return [{ qg: nhom, pv: "tat_ca" }];
 }
 
+/** Nhan KRF / B2B - giong b2bExpr (lib/phanLoaiCa.ts): ma ca co "T" hoac doi tac co "B2B" (LIKE cua SQLite khong phan biet hoa / thuong). */
+const laB2b = (id: string, doiTac: string | null | undefined) => /t/i.test(id) || /b2b/i.test(doiTac ?? "");
+
+/** v1.783: bang mt_ton_ngay (migration 0197) - ton theo khu vuc x nhan tu CUNG du lieu chot 08:00 (d.ton, cap2) -> web Quan ly ton va cong
+ * App Muc tieu doc chung 1 nguon. Chi pham vi VN (nhan KRF / B2B chi co nghia o VN). giu = chot bu: da co so ngay nay thi khong ghi de. */
+export async function ghiTonTheoNhan(db: D1Database, ngay: string, quocGia: string, d: DuLieuChot, cap2: { id: string; khu_vuc: string; doi_tac?: string | null }[], giu: boolean): Promise<number> {
+  if (giu && (await db.prepare("SELECT 1 AS c FROM mt_ton_ngay WHERE ngay = ? AND quoc_gia = ? LIMIT 1").bind(ngay, quocGia).first())) return 0;
+  const hop = locKhuVuc(null);
+  const m = new Map<string, { khu_vuc: string; nhan: string; dang_mo: number; ton_7_ngay: number; ton_cap_ceo: number }>();
+  const o = (kv: string, nhan: string) => {
+    const k = `${kv}\u001f${nhan}`;
+    let v = m.get(k);
+    if (!v) m.set(k, (v = { khu_vuc: kv, nhan, dang_mo: 0, ton_7_ngay: 0, ton_cap_ceo: 0 }));
+    return v;
+  };
+  for (const r of d.ton) {
+    if (!hop(r.khu_vuc)) continue;
+    const v = o(r.khu_vuc as string, laB2b(String(r.id), r.doi_tac) ? "B2B" : "KRF");
+    v.dang_mo++;
+    if (r.tuoi !== null && r.tuoi >= 7) v.ton_7_ngay++;
+  }
+  for (const c of cap2) if (hop(c.khu_vuc)) o(c.khu_vuc, laB2b(String(c.id), c.doi_tac) ? "B2B" : "KRF").ton_cap_ceo++;
+  const luc = nowVN();
+  const ins = db.prepare(
+    "INSERT INTO mt_ton_ngay (ngay, quoc_gia, khu_vuc, nhan, dang_mo, ton_7_ngay, ton_cap_ceo, chot_luc) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+  );
+  const lenh = [
+    db.prepare("DELETE FROM mt_ton_ngay WHERE ngay = ? AND quoc_gia = ?").bind(ngay, quocGia),
+    ...[...m.values()].map((v) => ins.bind(ngay, quocGia, v.khu_vuc, v.nhan, v.dang_mo, v.ton_7_ngay, v.ton_cap_ceo, luc)),
+  ];
+  await db.batch(lenh);
+  return m.size;
+}
+
 async function buoc(ten: string, fn: () => Promise<unknown>): Promise<boolean> {
   try {
     await fn();
@@ -458,6 +492,10 @@ export async function chotNhom(
       for (let i = 0; i < stmts.length; i += 10) {
         const lo = stmts.slice(i, i + 10);
         await withD1Retry(() => e.DB.batch(lo), 6);
+      }
+      // v1.783: ton theo khu vuc x KRF/B2B cho web + cong App Muc tieu - cung d.ton / cap2 vua dung o tren (bang goc, khong boc pham vi).
+      if (s.qg === QUOC_GIA_CO_NSKX && s.pv === "tat_ca") {
+        await buoc("VN ton theo nhan", () => withD1Retry(() => ghiTonTheoNhan(env.DB, ngay, s.qg as string, d, cap2, giu), 3));
       }
     });
     const daCo = async (sql: string) => giu && !!(await e.DB.prepare(sql).bind(ngay).first().catch(() => null));
