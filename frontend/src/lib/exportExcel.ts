@@ -47,6 +47,11 @@ export async function exportRowsToExcel<T extends object>(
     const dg = await themCotDiaGioi(cleanedRows);
     cleanedRows = dg.rows;
     labels = { ...(headerLabels ?? {}), ...dg.labels };
+    // v1.773: 2 cot PO (PO ve so du kien + Toc do dat hang) - lay theo lo tu cache PO tren trinh duyet, khong goi D1 (lib/exportCotPoCa.ts).
+    const { themCotPoCa } = await import("./exportCotPoCa");
+    const po = await themCotPoCa(cleanedRows);
+    cleanedRows = po.rows;
+    labels = { ...labels, ...po.labels };
   }
   // Ke ca khi moi dong deu NULL (file chi co ca khong phai Odoo) -> van doi nhan "Số linh kiện lỗi", khong lo ten cot tho.
   if (cleanedRows.some((r) => "linh_kien_loi" in r)) {

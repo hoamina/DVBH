@@ -265,6 +265,15 @@ kho" cho kéo thủ công (ép kéo lại cùng phiên bản: Admin/TBP DVBH).
 - Xuất Excel (2026-10-14): bảng báo cáo gộp theo tỉnh xuất đúng như màn hình; file danh sách ca có thêm 2 cột theo chế độ
   đang chọn (Cũ: "Tỉnh cũ" + "Quận/Huyện"; Mới: "Tỉnh mới" + "Xã/Phường mới", đã chuẩn hóa + quy đổi), cột địa chỉ thô giữ
   lại với tên "(gốc)" / "(Odoo)".
+- (v1.773, 2026-12-11) File danh sách ca thêm 2 cột: "Ngày linh kiện PO về so với ngày dự kiến" (Quá hạn / Chưa về / Đúng hạn) và "Tốc độ đặt hàng (ngày)".
+  Ngày linh kiện PO về so với ngày dự kiến: PO của ca (bỏ PO huỷ) = PO ghi đúng mã ca (ID CRM) hoặc "ID đặt hàng" trùng ID đơn LK gần nhất của ca, cộng PO cùng mã LK
+  thiếu gần nhất (kể cả mã gốc trước khi thay mã) TẠO từ ngày tiếp nhận ca trở đi. Mỗi PO: đã về (có "Ngày về") sau ngày dự kiến gần nhất = Quá hạn, còn lại Đúng hạn;
+  chưa về mà đã qua ngày dự kiến = Quá hạn; chưa về, chưa tới / chưa có dự kiến = Chưa về. Nhiều PO: có PO Quá hạn → Quá hạn; còn PO Chưa về → Chưa về; còn lại
+  Đúng hạn; ca không có PO để trống. Tốc độ đặt hàng (ngày, 1 số lẻ) = ngày đặt hàng gần nhất (muộn nhất giữa đơn LK gần nhất "Ngày đặt hàng" và "Ngày tạo" các PO
+  ghi đúng mã ca / ID đơn) − Thời gian tiếp nhận; chưa đặt để trống. Lấy theo lô: PO từ cache trình duyệt (cùng nguồn tab PO), đơn LK từ cột server đã trả kèm
+  (bảng don_lk_gan_nhat — chỉ Quản lý tồn có; danh sách khác chỉ tính theo PO) — không thêm truy vấn D1.
+- (v1.773, 2026-12-11) Chi tiết ca: tên Trạm triển khai và tên KTV triển khai có nút "⧉" copy nhanh tên (cạnh nút copy SĐT), toast "Đã copy: <tên>";
+  bản v2 có nút copy ở ô "Kỹ thuật viên" trên đầu + dòng "Trạm:" khi KTV triển khai khác Trạm.
 
 ## 11. Phạm vi báo cáo: Tất cả / NSKX / Không NSKX (chốt 2026-10-13)
 

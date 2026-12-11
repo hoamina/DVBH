@@ -7939,3 +7939,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   phần nào lỗi hiện "⚠ Chưa tải được … · ↻ Tải lại"; "Cập nhật lần cuối" chỉ ghi khi bảng chính tải được. Vẫn chỉ chạy qua nút "Cập nhật báo cáo" / lần tự tải đầu.
 - Kiểm thử: typecheck, `i18n-kiem-tra`; local: thứ tự bảng → phễu → top KTV → top Giám sát; giả lập top KTV 500 → 4 lần gọi rồi báo "Chưa tải được top KTV", phần khác vẫn hiện;
   bỏ giả lập bấm Tải lại → hết báo lỗi.
+
+
+## 2026-12-11 — v1.773: Copy nhanh tên Trạm / KTV + 2 cột PO trong Excel danh sách ca
+
+- Yêu cầu (nguyên văn): "Tên trạm và tên KTV triển khai thêm nút copy nhanh tên. bên trên" · "data excel tải về cho thêm 1 cột 'Ngày linh kiện PO về so với ngày dự kiến'
+  = Quá hạn, chưa về, đúng hạn" · "Thêm cho 1 cột: 'Tốc độ đặt hàng' số ngày từ lúc mở ca -> đặt hàng nhé = Ngày đặt hàng (gần nhất của case) - Thời gian tiếp nhận".
+- Đã làm: `KtvNameWithPhone` thêm `NutCopyTen` + prop `copyTen` (chi tiết ca v1: ô Trạm triển khai, KTV triển khai); v2 (`ChiTietCaV2`): ô Kỹ thuật viên + dòng Trạm.
+  `lib/exportCotPoCa.ts` gắn vào `exportRowsToExcel` (nhánh danh sách ca) → 2 cột mới cho mọi file danh sách ca.
+  Quy tắc gộp nhiều PO + nguồn ngày đặt hàng: xem TONG_HOP_LOGIC (mục File Excel). Tự chốt khi chưa có luật: PO cùng mã LK chỉ tính khi tạo từ ngày tiếp nhận ca;
+  PO đã về nhưng không có ngày dự kiến = Đúng hạn; ngày đặt = muộn nhất giữa đơn LK gần nhất và PO ghi mã ca.
+- Kiểm thử: typecheck backend + frontend, `npm run build`, `i18n-kiem-tra` (không câu mới chưa dịch). Chưa mở thử trên trình duyệt (cần đăng nhập Google).

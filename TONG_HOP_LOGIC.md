@@ -17,6 +17,12 @@
   chọn (kể cả 3 file BC KPIs tháng; nhãn đánh số "1. Dưới 4h" dịch phần sau số); (2) sheet chưa tự tô thì tô kiểu báo cáo: dòng tiêu đề nền xanh
   chữ trắng đậm xuống dòng, viền mọi ô, dòng xen kẽ xám nhạt, dòng "Tổng…" đậm nền xanh nhạt, độ rộng cột theo nội dung, lọc trên tiêu đề.
   File rất lớn (> 400 nghìn ô) chỉ tô dòng tiêu đề + độ rộng cột để trình duyệt không treo. 3 file BC KPIs tháng giữ kiểu riêng sẵn có.
+  Từ v1.773 MỌI file danh sách ca có thêm 2 cột cuối (`lib/exportCotPoCa.ts`). Ngày linh kiện PO về so với ngày dự kiến: PO của ca (bỏ PO huỷ) = PO ghi đúng mã ca (ID CRM) hoặc "ID đặt hàng" trùng ID đơn LK gần nhất của ca, cộng PO cùng mã LK
+  thiếu gần nhất (kể cả mã gốc trước khi thay mã) TẠO từ ngày tiếp nhận ca trở đi. Mỗi PO: đã về (có "Ngày về") sau ngày dự kiến gần nhất = Quá hạn, còn lại Đúng hạn;
+  chưa về mà đã qua ngày dự kiến = Quá hạn; chưa về, chưa tới / chưa có dự kiến = Chưa về. Nhiều PO: có PO Quá hạn → Quá hạn; còn PO Chưa về → Chưa về; còn lại
+  Đúng hạn; ca không có PO để trống. Tốc độ đặt hàng (ngày, 1 số lẻ) = ngày đặt hàng gần nhất (muộn nhất giữa đơn LK gần nhất "Ngày đặt hàng" và "Ngày tạo" các PO
+  ghi đúng mã ca / ID đơn) − Thời gian tiếp nhận; chưa đặt để trống. Lấy theo lô: PO từ cache trình duyệt (cùng nguồn tab PO), đơn LK từ cột server đã trả kèm
+  (bảng don_lk_gan_nhat — chỉ Quản lý tồn có; danh sách khác chỉ tính theo PO) — không thêm truy vấn D1.
 
 ## 2. Vai trò
 

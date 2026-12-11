@@ -1215,3 +1215,9 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `qsBaoCao`; `enabled: false`, retry 3 (2/4/8 s); `refreshReport()` await lần lượt, chỉ ghi "Cập nhật lần cuối" khi bảng chính OK. Route gộp `/survey/man-bao-cao` giữ cho client cũ.
 - Mẫu chung (Quản lý tồn v1.761, Khảo sát v1.772): KHÔNG gộp nhiều phần báo cáo nặng vào 1 request `Promise.all` — 1 phần lỗi (D1 quá tải) làm cả màn trống.
 
+
+## Copy nhanh tên Trạm / KTV + 2 cột PO trong Excel danh sách ca (v1.773, 2026-12-11)
+- `components/KtvNameWithPhone.tsx`: `NutCopyTen` (nút ⧉, toast "Đã copy: {0}") + prop `copyTen`; dùng ở CaseDetail (Trạm triển khai, KTV triển khai) và ChiTietCaV2 (ô Kỹ thuật viên, dòng Trạm, class `cdv2-copyrow`).
+- `lib/exportCotPoCa.ts` (import động trong `exportExcel.ts`, chỉ khi `laDongCa`): khoá `po_ve_so_du_kien`, `toc_do_dat_hang_ngay`. PO = `getDataset("po-dat-hang")`
+  (cache IndexedDB / version EO, không quét D1); lỗi tải PO → cột PO trống, không chặn tải file. Đọc khoá thô `id`, `thoi_gian_cskh_tiep_nhan`, `last_ma_linh_kien_thieu`,
+  `don_lk_id`, `don_lk_ngay_dat` — danh sách nào lọc bỏ các khoá này trước khi gọi `exportRowsToExcel` thì cột tương ứng trống. Luật gộp: TONG_HOP_LOGIC mục File Excel.

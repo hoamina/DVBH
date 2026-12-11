@@ -74,6 +74,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* v1.773: ten + nut copy nhanh tren cung 1 dong */
+.cdv2-meta .cdv2-copyrow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.cdv2-meta .cdv2-copyrow > b,
+.cdv2-meta .cdv2-copyrow > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* Dai 8 o */
 .cdv2-strip {

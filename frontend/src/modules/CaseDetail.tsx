@@ -696,14 +696,14 @@ function renderCaseFieldsGrid(
         </>
       )}
       {hien("Hãng / Nhóm SP") && <Field label={tr("Hãng / Nhóm SP")} value={`${c.hang ?? "—"} — ${gt(c.nhom_san_pham) ?? "—"}`} />}
-      {hien("Trạm triển khai") && <Field label={tr("Trạm triển khai")} value={<KtvNameWithPhone kyThuatVien={c.ky_thuat_vien} canEdit={!!canEditKtvPhone} phoneBelow />} />}
+      {hien("Trạm triển khai") && <Field label={tr("Trạm triển khai")} value={<KtvNameWithPhone kyThuatVien={c.ky_thuat_vien} canEdit={!!canEditKtvPhone} phoneBelow copyTen />} />}
       {hien("KTV triển khai") && <Field
         label={tr("KTV triển khai")}
         value={
           <>
             {ktvHienThi(c) !== c.ky_thuat_vien ? (
               // v1.736: ten ghep "<KTV cap 2> [ma tram]" (lib/ktvHienThi.ts)
-              <KtvNameWithPhone kyThuatVien={ktvHienThi(c)} canEdit={!!canEditKtvPhone} />
+              <KtvNameWithPhone kyThuatVien={ktvHienThi(c)} canEdit={!!canEditKtvPhone} copyTen />
             ) : (
               <span className="text-[var(--ink-500)]">{tr("= Trạm triển khai")}</span>
             )}

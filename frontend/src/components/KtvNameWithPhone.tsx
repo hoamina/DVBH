@@ -13,10 +13,39 @@ import { tr } from "../i18n/tr";
  * backend/src/routes/settings.ts, giu 2 noi nay dong bo neu doi quyen. */
 export const KTV_PHONE_EDIT_ROLES: VaiTro[] = ["Admin", "CSKH", "TN CSKH", "TBP CSKH"];
 
-export function KtvNameWithPhone({ kyThuatVien, canEdit, phoneBelow = false }: {
+/** Nut "⧉" sao chep nhanh 1 ten (Tram / KTV) - v1.773 (chu he thong: "Tên trạm và tên KTV triển khai thêm nút copy nhanh tên"),
+ * cung kieu nut copy SDT ben duoi; toast "Đã copy". */
+export function NutCopyTen({ ten }: { ten: string | null | undefined }) {
+  const addToast = useToast();
+  if (!ten) return null;
+  async function copy(e: React.MouseEvent) {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(ten!);
+      addToast(tr("Đã copy: {0}", ten!));
+    } catch {
+      addToast(tr("Không thể sao chép, thử lại sau."));
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      title={tr("Bấm để copy tên")}
+      aria-label={tr("Bấm để copy tên")}
+      className="focus-ring shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full text-xs leading-none text-[var(--ocean-600)] hover:text-[var(--ocean-700)] hover:bg-slate-100"
+    >
+      ⧉
+    </button>
+  );
+}
+
+export function KtvNameWithPhone({ kyThuatVien, canEdit, phoneBelow = false, copyTen = false }: {
   kyThuatVien: string | null | undefined;
   canEdit: boolean;
   phoneBelow?: boolean;
+  /** Hien them nut "⧉" copy nhanh ten (chi tiet ca). */
+  copyTen?: boolean;
 }) {
   const maKtv = extractMaKtv(kyThuatVien);
   const map = useKtvPhoneMap();
@@ -24,7 +53,15 @@ export function KtvNameWithPhone({ kyThuatVien, canEdit, phoneBelow = false }: {
   const addToast = useToast();
 
   if (!kyThuatVien) return <span>—</span>;
-  if (!maKtv) return <span className={phoneBelow ? "block truncate" : undefined} title={phoneBelow ? kyThuatVien : undefined}>{kyThuatVien}</span>;
+  if (!maKtv)
+    return copyTen ? (
+      <span className="inline-flex items-center gap-1 max-w-full">
+        <span className="min-w-0 truncate" title={kyThuatVien}>{kyThuatVien}</span>
+        <NutCopyTen ten={kyThuatVien} />
+      </span>
+    ) : (
+      <span className={phoneBelow ? "block truncate" : undefined} title={phoneBelow ? kyThuatVien : undefined}>{kyThuatVien}</span>
+    );
 
   const entry = map.get(maKtv);
   const stackPhone = phoneBelow && !!entry?.sdt;
@@ -54,10 +91,12 @@ export function KtvNameWithPhone({ kyThuatVien, canEdit, phoneBelow = false }: {
             setOpen(true);
           }}
           title={kyThuatVien}
-          className={`focus-ring min-w-0 truncate text-left hover:underline decoration-dotted underline-offset-2 ${stackPhone ? "w-full" : ""}`}
+          className={`focus-ring min-w-0 truncate text-left hover:underline decoration-dotted underline-offset-2 ${stackPhone ? (copyTen ? "max-w-[calc(100%-1.75rem)]" : "w-full") : ""}`}
         >
           {kyThuatVien}
         </button>
+        {copyTen && <NutCopyTen ten={kyThuatVien} />}
+        {copyTen && stackPhone && <span aria-hidden className="basis-full h-0" />}
         {entry?.sdt && (
           <button
             type="button"

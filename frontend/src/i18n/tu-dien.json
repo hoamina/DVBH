@@ -15670,5 +15670,25 @@
  "ẩn khỏi báo cáo": ["hidden from reports", "disembunyikan dari laporan"],
  "KTV có ca thuộc khu vực {0} (theo cấu hình đang lưu)": ["Technicians with cases in area {0} (per saved settings)", "Teknisi dengan kasus di area {0} (sesuai pengaturan tersimpan)"],
  "Chưa có ca PH nào thuộc khu vực này.": ["No PH cases in this area yet.", "Belum ada kasus PH di area ini."],
- "Trạm / KTV": ["Station / technician", "Stasiun / teknisi"]
+ "Trạm / KTV": ["Station / technician", "Stasiun / teknisi"],
+ "Đã copy: {0}": [
+  "Copied: {0}",
+  "Disalin: {0}"
+ ],
+ "Bấm để copy tên": [
+  "Click to copy the name",
+  "Klik untuk menyalin nama"
+ ],
+ "Ngày linh kiện PO về so với ngày dự kiến": [
+  "PO part arrival vs. expected date",
+  "Kedatangan suku cadang PO vs. tanggal perkiraan"
+ ],
+ "Tốc độ đặt hàng (ngày)": [
+  "Ordering speed (days)",
+  "Kecepatan pemesanan (hari)"
+ ],
+ "Chưa về": [
+  "Not arrived",
+  "Belum tiba"
+ ]
 }

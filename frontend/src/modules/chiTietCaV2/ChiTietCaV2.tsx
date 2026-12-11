@@ -10,6 +10,7 @@ import { tr } from "../../i18n/tr";
 import { fmtKhoang, type BuocQuyTrinh, type KetQuaBuocQuyTrinh, type TrangThaiBuoc } from "../../lib/buocQuyTrinh";
 import "./chiTietCaV2.css";
 import { ktvHienThi } from "../../lib/ktvHienThi";
+import { NutCopyTen } from "../../components/KtvNameWithPhone";
 
 export interface KhoiNoiDung {
   key: string;
@@ -142,7 +143,17 @@ export function ChiTietCaV2({ c, kq, khoiTheoBuoc, tabPhu, noiDungTabPhu, tabPhu
           </div>
           <div>
             <span>{tr("Kỹ thuật viên")}</span>
-            <b>{ktvHienThi(c) || "—"}</b>
+            {/* v1.773: nut copy nhanh ten KTV trien khai + ten Tram (chu he thong). */}
+            <div className="cdv2-copyrow">
+              <b title={ktvHienThi(c) || undefined}>{ktvHienThi(c) || "—"}</b>
+              <NutCopyTen ten={ktvHienThi(c)} />
+            </div>
+            {c.ky_thuat_vien && ktvHienThi(c) !== c.ky_thuat_vien && (
+              <div className="cdv2-copyrow">
+                <span title={c.ky_thuat_vien}>{tr("Trạm:")} {c.ky_thuat_vien}</span>
+                <NutCopyTen ten={c.ky_thuat_vien} />
+              </div>
+            )}
           </div>
           <div>
             <span>{tr("Khu vực")}</span>
