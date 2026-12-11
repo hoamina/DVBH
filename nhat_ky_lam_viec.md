@@ -7950,3 +7950,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Quy tắc gộp nhiều PO + nguồn ngày đặt hàng: xem TONG_HOP_LOGIC (mục File Excel). Tự chốt khi chưa có luật: PO cùng mã LK chỉ tính khi tạo từ ngày tiếp nhận ca;
   PO đã về nhưng không có ngày dự kiến = Đúng hạn; ngày đặt = muộn nhất giữa đơn LK gần nhất và PO ghi mã ca.
 - Kiểm thử: typecheck backend + frontend, `npm run build`, `i18n-kiem-tra` (không câu mới chưa dịch). Chưa mở thử trên trình duyệt (cần đăng nhập Google).
+
+## 2026-12-11 — Chốt quy tắc 2 cột Excel PO / Tốc độ đặt hàng (v1.773)
+
+- Chủ hệ thống (nguyên văn): "Đúng, giữ nguyên" — xác nhận 3 quy tắc v1.773 tự đặt: (1) PO của ca = PO ghi mã ca + PO trùng ID đặt hàng đơn LK gần nhất + PO cùng mã LK thiếu
+  tạo từ ngày tiếp nhận ca; (2) nhiều PO: có Quá hạn → Quá hạn, còn chưa về → Chưa về, còn lại Đúng hạn; PO đã về không có ngày dự kiến = Đúng hạn; (3) ngày đặt hàng = muộn nhất
+  giữa "Ngày đặt hàng" đơn LK gần nhất và "Ngày tạo" PO ghi mã ca. Không đổi code.
+- v1.773 đã lên bản thật 11/12/2026 (commit `aee4663`, Version ID 5577ed5c) — phiên riêng bị chặn lệnh deploy, phiên chính deploy sau khi kiểm build.
+
