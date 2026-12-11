@@ -7966,3 +7966,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm (`components/TonKhoSearch.tsx`): bề rộng khung tối đa = từ mép trái ô tìm tới mép phải cửa sổ (tính lại khi đổi cỡ cửa sổ); bảng `table-fixed`,
   cột Mã LK · Tồn 132px (mã dài tự ngắt), cột tên `break-words` tự xuống dòng.
 - Kiểm thử: typecheck frontend, `npm run build`. Chưa xem trên trình duyệt (cần đăng nhập Google).
+- **Đã lên bản thật** 11/12/2026 · v1.774 · commit `eb0b77c`; `npm run deploy:smarttrade` (Version ID 9deedae9).
