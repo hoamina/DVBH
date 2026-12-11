@@ -5406,13 +5406,19 @@ width → Excel coi cột rộng 0. Sửa: `!cols` là mảng thưa, chỉ đặ
 - **Where**: API-only, không có UI mới ở đợt này — `POST /api/external-import/khao-sat-odoo` (cùng nhóm route với `/don-bao-hanh-odoo`, `/commit`, `backend/src/routes/externalImport.ts`).
 - **What**: nhận `{ rows: [{ odoo_id, ma_su_vu, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo }] }`; khớp `odoo_id` với `case_dvbh.id`
   (cột "ID" gốc từ Odoo, xem `ratchet.ts` `COLUMN_MAP`) — case không tồn tại thì bỏ qua + ghi vào `errors` (giống quy ước dòng lỗi của
-  `/don-bao-hanh-odoo`). Ghi vào 2 cột MỚI trên `case_dvbh`: `khao_sat_hai_long_odoo` (JSON `{cuoc_goi, hai_long, ly_do, ghi_chu}`) +
-  `khao_sat_hai_long_odoo_ngay` (để so sánh, dòng mới có `ngay_cap_nhat_odoo` <= bản đang lưu thì bỏ qua). Mỗi case chỉ giữ 1 bản MỚI
-  NHẤT, không phải lịch sử. Trả `{ ghi_moi, cap_nhat, bo_qua, loi, errors }` — `loi` là SỐ LƯỢNG dòng lỗi (number), đúng kiểu thật của
-  `/don-bao-hanh-odoo` hiện có, không phải boolean (bản mô tả yêu cầu ghi boolean nhưng mẫu đã có sẵn dùng số — làm theo mẫu).
+  `/don-bao-hanh-odoo`). Ghi vào **bảng phụ riêng** `case_khao_sat_hai_long_odoo` (khóa chính `case_id`, KHÔNG FK tới `case_dvbh`) — dòng mới
+  có `ngay_cap_nhat_odoo` <= bản đang lưu thì bỏ qua. Mỗi case chỉ giữ 1 bản MỚI NHẤT, không phải lịch sử. Trả `{ ghi_moi, cap_nhat, bo_qua,
+  loi, errors }` — `loi` là SỐ LƯỢNG dòng lỗi (number), đúng kiểu thật của `/don-bao-hanh-odoo` hiện có, không phải boolean (bản mô tả yêu
+  cầu ghi boolean nhưng mẫu đã có sẵn dùng số — làm theo mẫu).
 - **Why**: tránh phải gửi lại toàn bộ case (tốn ghi D1, rủi ro ghi đè dữ liệu case đã ổn định) chỉ để cập nhật 1 trường khảo sát đến muộn.
   KHÔNG đụng cột `khao_sat_odoo` hiện có (migration 0155, ghi bởi luồng import case thường, cửa sổ -3/+1 ngày) — giữ nguyên để tránh xung đột 2 nguồn ghi.
+  **Đổi hướng giữa phiên** (2026-12-11): thiết kế đầu tiên thêm 2 cột mới trực tiếp lên `case_dvbh`, nhưng `wrangler d1 migrations apply --remote`
+  báo lỗi `too many columns on sqlite_altertab_case_dvbh` — `case_dvbh` đã chạm trần 99 cột (xem `case-dvbh-dong-bang-99-cot` trong bộ nhớ phiên).
+  Phát hiện thêm: nhánh `docs/module-sua-chua-bao-hanh-plan` (chưa merge, 81 commit riêng) đã có đúng cơ chế "bảng phụ 1-1 keyed by case_id,
+  KHÔNG FK" cho đúng tình huống này (mẫu `case_dt_sua`, migration 0172) — áp dụng lại đúng mẫu đó ở đây (bảng `case_khao_sat_hai_long_odoo`)
+  thay vì chuyển hẳn nhánh base, theo xác nhận của chủ hệ thống ("data hài lòng này tách riêng, liên kết thông qua mã case là được").
 - **How**: Bearer `CF_IMPORT_API_KEY`... thực ra middleware dùng `EXTERNAL_IMPORT_API_KEY` (cùng secret như `/don-bao-hanh-odoo`, `/commit`), đúng cơ chế hiện có của nhóm route `/api/external-import` — KHÔNG phải secret riêng mới. Dòng thiếu/sai `odoo_id` hoặc thiếu `ngay_cap_nhat_odoo` → bỏ qua + ghi lỗi. Domain version mới `khao_sat_hai_long_odoo` (thêm vào `ALL_DOMAINS`/`CASE_DETAIL_DOMAINS`) để CaseDetail biết làm mới cache khi có bản khảo sát mới.
-- Migration `0156_khao_sat_hai_long_odoo.sql` (2 cột `ALTER TABLE case_dvbh`). Chưa áp dụng remote, chưa deploy — chờ chủ hệ thống xác nhận.
-- Việc còn dở: FE CaseDetail chưa hiển thị 2 cột mới (không nằm trong yêu cầu đợt này); chưa có migration local/remote; cần báo bên pipeline
-  `auto-qs` route chính xác + số migration để họ bật `ODOO_SEND_SURVEY` và kiểm thử nối 2 đầu.
+- Migration `0156_khao_sat_hai_long_odoo.sql` (`CREATE TABLE case_khao_sat_hai_long_odoo`, không `ALTER TABLE case_dvbh`).
+- Việc còn dở: FE CaseDetail chưa hiển thị bảng mới (không nằm trong yêu cầu đợt này); cần báo bên pipeline
+  `auto-qs` route chính xác + số migration để họ bật `ODOO_SEND_SURVEY` và kiểm thử nối 2 đầu. Riêng vấn đề 3 nhánh song song (`main`,
+  `feat/odoo-thong-tin-bo-sung`, `docs/module-sua-chua-bao-hanh-plan`) chưa merge nhau vẫn còn tồn đọng, chủ hệ thống chưa quyết định hướng gộp.

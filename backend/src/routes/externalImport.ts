@@ -149,10 +149,10 @@ externalImport.post("/don-bao-hanh-odoo", async (c) => {
 // POST /api/external-import/khao-sat-odoo - "Khao sat hai long" rieng tu Odoo (pipeline auto qs
 // ocrm/survey.py), cua so 90 ngay DOC LAP voi cua so -3/+1 ngay cua case (khao sat co the xay ra
 // nhieu ngay sau khi case da dong, luc do case khong doi gi khac nua nen tach rieng khoi dong case
-// chinh, khong gui lai ca case). KHAC cot "khao_sat_odoo" hien co (migration 0155, ghi boi import
-// case thuong) - GIU NGUYEN cot do, ghi vao 2 cot moi (migration 0156): khao_sat_hai_long_odoo (JSON
-// {cuoc_goi, hai_long, ly_do, ghi_chu}) + khao_sat_hai_long_odoo_ngay (ngay_cap_nhat_odoo cua ban
-// dang luu, de so sanh chong ghi de bang ban cu hon).
+// chinh, khong gui lai ca case). KHAC cot "khao_sat_odoo" hien co tren case_dvbh (migration 0155,
+// ghi boi import case thuong) - GIU NGUYEN cot do, ghi vao bang phu rieng case_khao_sat_hai_long_odoo
+// (migration 0156, khoa chinh case_id, KHONG FK) - case_dvbh da 99 cot nen KHONG them cot moi vao
+// bang do nua (ALTER TABLE ADD COLUMN bi D1 tu choi "too many columns on sqlite_altertab_case_dvbh").
 // Body: { rows: [{ odoo_id, ma_su_vu, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo }] }
 // (odoo_id = id/ID cua case trong DB dvbh, tuc case_dvbh.id - xem lib/ratchet.ts COLUMN_MAP "ID" ->
 // "id"; ma_su_vu CHI de log/debug, khong dung de khop). Case khong ton tai -> bo qua + ghi vao errors
@@ -173,17 +173,22 @@ externalImport.post("/khao-sat-odoo", async (c) => {
     byId.set(id, r); // trung odoo_id trong cung 1 lan goi -> dong sau de len (giong /don-bao-hanh-odoo)
   });
 
+  // LEFT JOIN 1 luot: biet ca co ton tai (case_dvbh.id khong NULL) va ngay dang luu (neu da co khao sat).
   const ids = [...byId.keys()];
-  const existingNgay = new Map<string, string | null>();
+  const existing = new Map<string, { ton_tai: boolean; ngay: string | null }>();
   for (let i = 0; i < ids.length; i += 100) {
     const chunk = ids.slice(i, i + 100).map(String);
     if (chunk.length === 0) continue;
     const placeholders = chunk.map(() => "?").join(", ");
     const { results } = await c.env.DB
-      .prepare(`SELECT id, khao_sat_hai_long_odoo_ngay FROM case_dvbh WHERE id IN (${placeholders})`)
+      .prepare(
+        `SELECT c.id AS id, s.ngay_cap_nhat_odoo AS ngay
+         FROM case_dvbh c LEFT JOIN case_khao_sat_hai_long_odoo s ON s.case_id = c.id
+         WHERE c.id IN (${placeholders})`,
+      )
       .bind(...chunk)
-      .all<{ id: string; khao_sat_hai_long_odoo_ngay: string | null }>();
-    for (const row of results) existingNgay.set(row.id, row.khao_sat_hai_long_odoo_ngay);
+      .all<{ id: string; ngay: string | null }>();
+    for (const row of results) existing.set(row.id, { ton_tai: true, ngay: row.ngay });
   }
 
   let ghiMoi = 0;
@@ -193,7 +198,8 @@ externalImport.post("/khao-sat-odoo", async (c) => {
   for (const [id, r] of byId) {
     const caseId = String(id);
     const maSuVu = r.ma_su_vu ? String(r.ma_su_vu) : caseId;
-    if (!existingNgay.has(caseId)) {
+    const found = existing.get(caseId);
+    if (!found?.ton_tai) {
       boQua++;
       errors.push(`Case ${maSuVu} (odoo_id ${caseId}): khong tim thay case trong DB dvbh`);
       continue;
@@ -204,21 +210,28 @@ externalImport.post("/khao-sat-odoo", async (c) => {
       errors.push(`Case ${maSuVu} (odoo_id ${caseId}): thieu ngay_cap_nhat_odoo`);
       continue;
     }
-    const ngayCu = existingNgay.get(caseId);
+    const ngayCu = found.ngay;
     if (ngayCu && ngayCu >= ngayMoi) {
       boQua++;
       continue;
     }
-    const json = JSON.stringify({
-      cuoc_goi: r.cuoc_goi || null,
-      hai_long: r.hai_long || null,
-      ly_do: r.ly_do || null,
-      ghi_chu: r.ghi_chu || null,
-    });
     statements.push(
       c.env.DB
-        .prepare(`UPDATE case_dvbh SET khao_sat_hai_long_odoo = ?, khao_sat_hai_long_odoo_ngay = ? WHERE id = ?`)
-        .bind(json, ngayMoi, caseId),
+        .prepare(
+          `INSERT INTO case_khao_sat_hai_long_odoo (case_id, cuoc_goi, hai_long, ly_do, ghi_chu, ngay_cap_nhat_odoo)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(case_id) DO UPDATE SET
+             cuoc_goi = excluded.cuoc_goi, hai_long = excluded.hai_long, ly_do = excluded.ly_do,
+             ghi_chu = excluded.ghi_chu, ngay_cap_nhat_odoo = excluded.ngay_cap_nhat_odoo`,
+        )
+        .bind(
+          caseId,
+          r.cuoc_goi || null,
+          r.hai_long || null,
+          r.ly_do || null,
+          r.ghi_chu || null,
+          ngayMoi,
+        ),
     );
     if (ngayCu) capNhat++;
     else ghiMoi++;
