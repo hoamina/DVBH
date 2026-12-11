@@ -8143,3 +8143,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: 3 chỗ đều đếm tuổi ≥ 7 nhưng ghi ">7" — Quản lý tồn › bảng "Số ca tồn theo mốc thời gian" (tiêu đề cột + tên cột Excel) và ô số ở tab Linh kiện
   (`MissingPartsModule`). Chỉ đổi chữ, không đổi cách đếm; khớp thẻ "Tồn theo nhãn KRF / B2B" và khối `ton` của cổng App Mục tiêu.
 - Kiểm thử: `npm run build`, `i18n-kiem-tra` (câu đã có bản dịch).
+- **Đã lên bản thật** 11/12/2026 · v1.784 · commit `93149e3`; `npm run deploy:smarttrade` (Version ID 7d1d7155).
