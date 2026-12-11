@@ -8201,3 +8201,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   `/bao-cao-nganh`, quyền theo Tổng quát. Nội dung báo cáo không đổi.
 - Kiểm thử: typecheck frontend, `npm run build`; local: mục hiện đúng chỗ, mở đúng báo cáo, Tổng quát không còn tab.
 
+- **Đã lên bản thật** 11/12/2026 · v1.789 · commit `7830a98`; `npm run deploy:smarttrade` (Version ID d06b36f7).
