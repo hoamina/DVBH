@@ -216,7 +216,7 @@ export const DINH_NGHIA_MUC_TIEU: Record<string, string> = {
   plp: "So lieu rieng cho PH (Philippines) - khac pham vi 'Ca VN' cua cac khoi kpi/hen_120/hai_long tren. 'h24_dc' (24h dieu chinh) = " +
     "cach tinh CU tu CRM (cot xu_ly_24h_bucket), co loai tru ca cham do KH hen lai - KHAC '24h moi' (khong loai tru gi) dung cho VN. " +
     "'hai_long'/'da_khao_sat' lay tu JSON khao_sat_odoo ghi luc import case thuong (cung bo ma danh gia, dinh nghia tu so/mau so nhu " +
-    "khoi hai_long tren). Gom theo ngay dong ca (thoi_gian_hoan_thanh) trong [tu, den], 1 so chung toan PH (khong chia theo vung).",
+    "khoi hai_long tren). Cung pham vi trang Tong quat: bo ca luu tru / huy + khu vuc an khoi bao cao (Retail). Gom theo ngay dong ca (thoi_gian_hoan_thanh) trong [tu, den], 1 so chung toan PH (khong chia theo vung).",
 };
 
 const THANG_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -239,6 +239,9 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
   const theoMoc = (dk: string) => dk.split(tuoiCu).join(tuoi);
   const cotTon = `c.khu_vuc AS khu_vuc, ${nhanExpr("c.")} AS nhan, ${tuoi} >= 7 AS t7,
     (${theoMoc(NEED_TON_20_NGAY)}) OR (${theoMoc(NEED_VIP_SVIP_7_NGAY)}) OR (${theoMoc(NEED_LOC_TONG_5_NGAY)}) AS ceo`;
+  // PLP (v1.782): cung pham vi trang Tong quat (buildDashboardFilterClause) - bo luu tru + 4 khu vuc an khoi bao cao (ke ca "Retail" cua PH,
+  // chu he thong chot 08/12) -> so 24h dieu chinh khop web (Tong quat, phạm vi PH, che do SLA "Cũ").
+  const loaiPh = khuVucReportExclusionClause("khu_vuc");
   const [kpiQ, henQ, ktvQ, chotQ, danhBa, haiLongQ, plpQ, tonQ] = await db.batch([
     db.prepare(
       `SELECT khu_vuc, nganh, nhan, SUM(ca_dong) ca_dong, SUM(sla_dat) sla_dat, SUM(sla_tinh) sla_tinh, SUM(d24_dat) d24_dat, SUM(d24_tinh) d24_tinh,
@@ -275,8 +278,8 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
          SUM(CASE WHEN json_extract(khao_sat_odoo, '$.hai_long') IN (${MUC_HAI_LONG.map(() => "?").join(", ")}) THEN 1 ELSE 0 END) AS hai_long,
          SUM(CASE WHEN json_extract(khao_sat_odoo, '$.hai_long') IN (${MUC_DA_KHAO_SAT.map(() => "?").join(", ")}) THEN 1 ELSE 0 END) AS da_khao_sat
        FROM case_hieu_luc
-       WHERE quoc_gia = 'PH' AND thoi_gian_hoan_thanh >= ? AND thoi_gian_hoan_thanh < ?`,
-    ).bind(...MUC_HAI_LONG, ...MUC_DA_KHAO_SAT, tu, denSau),
+       WHERE quoc_gia = 'PH' AND archived_at IS NULL AND thoi_gian_hoan_thanh >= ? AND thoi_gian_hoan_thanh < ?${loaiPh.sql}`,
+    ).bind(...MUC_HAI_LONG, ...MUC_DA_KHAO_SAT, tu, denSau, ...loaiPh.binds),
     db.prepare(
       `SELECT khu_vuc, nhan, SUM(t7) ton_7_ngay, SUM(ceo) ton_cap_ceo, COUNT(*) dang_mo FROM (
          SELECT ${cotTon} FROM case_hieu_luc c

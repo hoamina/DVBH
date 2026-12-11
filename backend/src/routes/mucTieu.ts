@@ -48,7 +48,7 @@ mucTieu.get("/bao-hanh", async (c) => {
   const mauMucTieu = dinhDang === "muc_tieu";
   // Dem 5 phut theo (tu, den) - so chi doi 1 lan / dem; giam doc D1 khi ben ngoai goi lap.
   // v6 (v1.781): them khoi "ton". v5 (2026-12-11): "plp" tu null -> so thuc (PH) + sua lai cach gom "hai_long" - doi version de khong tra nham cache cu.
-  const cacheKey = new Request(`https://internal-cache.dvbh/muc-tieu-bao-hanh/v6/${dinhDang}/${tu}/${den}`);
+  const cacheKey = new Request(`https://internal-cache.dvbh/muc-tieu-bao-hanh/v7/${dinhDang}/${tu}/${den}`);
   const daCo = await caches.default.match(cacheKey);
   if (daCo) return new Response(daCo.body, daCo);
   await chotThangThieu(c.env.DB, tu, den);

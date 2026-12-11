@@ -365,6 +365,8 @@ theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
   trước 0h ngày `den`+1 mà tại mốc đó chưa đóng; cùng phạm vi khối `kpi`. Tuổi = số ngày nguyên từ tiếp nhận tới mốc. `ton_7_ngay` = tuổi ≥ 7;
   `ton_cap_ceo` = mốc Cảnh báo tồn Cấp 2 (CEO) phần ca còn tồn: tuổi > 20, hoặc KH VIP/S.VIP ≥ 4, hoặc Lọc tổng ≥ 5 (đếm 1 lần / ca; tranh chấp ≥ 5 và
   luồng đổi trả ≥ 10 không theo ca tồn nên không tính); `dang_mo` = mẫu số. (Khối `hai_long`, `plp`: v1.776–1.780.)
+- Từ v1.782 khối `plp` dùng đúng phạm vi trang Tổng quát (bỏ ca lưu trữ / huỷ + khu vực ẩn khỏi báo cáo, gồm "Retail" của PH) → 24h điều chỉnh
+  khớp web: Tổng quát, phạm vi PH, chế độ SLA "Cũ", cột ≤24h.
 - Nghiệm thu tháng 11 (D1 thật): 6 vùng tiếp nhận 19.380, KTV chủ động 15.405, đã gọi hẹn 16.853, RTAT mới 37,38 giờ (số của trợ lý: 19.378 / 15.403 /
   16.851 / 37,4 — chênh 2 ca về muộn).
 

@@ -8115,3 +8115,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck backend, `npm run build`; wrangler dev local (khoá thử) — dạng mặc định + `day_du` đều có `ton`, `dinh_nghia.ton`. DB local cũ nên số tồn
   không đại diện; chưa đối chiếu số thật trên D1 (lệnh đọc D1 remote bị chặn trong phiên).
 - **Đã lên bản thật** 11/12/2026 · v1.781 · commit `fccc62e`; `npm run deploy:smarttrade` (Version ID 413e7a2f).
+
+## 2026-12-11 — v1.782: Khối PLP của cổng Mục tiêu khớp số trên web
+
+- Yêu cầu (nguyên văn): "Các chỉ số mục 2 và 3 cách tính đã có hiện trên web dvbh chưa? tôi muốn nó phải đồng nhất hiện thị trên app và api kéo ra phải giống nhau".
+- Đối chiếu: PLP 24h điều chỉnh trên web = Tổng quát, phạm vi PH, chế độ SLA "Cũ" (cột ≤24h) — web bỏ ca lưu trữ + khu vực ẩn (Retail), API thì không → lệch.
+  Sửa `lib/mucTieu.ts` câu `plp` dùng cùng phạm vi. Số D1 thật: T11 165/451 (trước 169/460), 01–10/12 114/274 (trước 114/276).
+- Mục 2 (tồn ≥ 7 ngày / cấp CEO): web có "Tồn trên 7 ngày" (≥ 7, cùng tuổi) nhưng chốt 08:00, không tách KRF/B2B; chưa có số "ca tồn cấp CEO" gộp
+  (web hiện từng chỉ tiêu Cấp 2 + "CEO cần giải trình" gồm cả tranh chấp / luồng đổi trả) → chờ chủ hệ thống chốt cách đồng nhất.
+- Kiểm thử: typecheck backend, `npm run build`, đếm lại trên D1 thật.

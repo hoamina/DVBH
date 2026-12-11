@@ -995,6 +995,8 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `tinh_luc` = MAX(chot_luc) chỉ của các tháng trong [tu, den]. App Khiếu nại v1.101 thêm khoá đúng mẫu `tinh_luc`, `giao_viec_30p`, `svip_khao_sat`
   (giữ khoá v1.100). Kiểm local (khoá thử): 401 / 400 ngày sai / 400 dinh_dang sai; T07 2 mẫu tổng khớp (933 ca đóng, 1.617 chủ động = tổng KTV).
 
+- v1.782 (2026-12-11, chủ hệ thống: "app và api kéo ra phải giống nhau"): câu `plp` thêm `archived_at IS NULL` + `khuVucReportExclusionClause`
+  (giống `buildDashboardFilterClause`) — trước đó đếm cả khu vực "Retail" mà web đã ẩn từ v1.760. T11: 169/460 → 165/451; 01–10/12: 114/276 → 114/274. Cache key `v7`.
 - v1.781 (2026-12-11, trang muctieu.web.app/thiet-ke/yeu-cau-bo-sung-cong-bao-hanh.html mục 2): `docMucTieuBaoHanh` thêm câu `ton` vào cùng `db.batch`
   — UNION ALL 2 nhánh (`thoi_gian_hoan_thanh IS NULL` dùng `idx_case_ton`, `>= mốc` dùng `idx_case_hoan_thanh_not_null`; mốc = `den`+1 00:00:00); điều kiện CEO
   lấy lại `NEED_TON_20_NGAY` / `NEED_VIP_SVIP_7_NGAY` / `NEED_LOC_TONG_5_NGAY` của `canhBaoTon.ts`, thay biểu thức tuổi theo giờ hiện tại bằng tuổi theo mốc
