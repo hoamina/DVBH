@@ -202,10 +202,15 @@ export const DINH_NGHIA_MUC_TIEU: Record<string, string> = {
   kpi: "Ca dong (theo ngay hoan thanh) tinh KPI. SLA moi: dung han so voi moc SLA Odoo, gio lien 24/7 (ca khong co moc dung SLA cu). 24h moi: gio tiep nhan -> dong ca < 24 (gio lich). RTAT = rtat_tong_gio / rtat_so_ca (ca co gio hop le 0-8760).",
   hen_120: "Theo ngay CSKH tiep nhan. ktv_chu_dong = tiep nhan - ca nghi ngo loi 120' (dong 6 \"KTV chu dong 120'\"); da_goi_hen = ktv_chu_dong + ca nghi ngo goi duoc & KH xac nhan da hen (dong 6a).",
   ktv_chu_dong: "Nhu hen_120 theo tung KTV (truong ky_thuat_vien cua ca; ca co KTV cap 2 (ktv_trien_khai) khac tram -> ten \"<KTV cap 2> [ma tram]\", ma_ktv / loai theo KTV cap 2). loai tu danh ba KTV: KTV / CTV / Trạm (khong co trong danh ba -> null).",
-  hai_long: "Khao sat hai long KRF tai nha (B2B co nguon khac, khong tra o day). Nguon: pipeline Odoo OCRM (ocrm/survey.py), " +
-    "ghi theo ngay_cap_nhat_odoo (gio VN) trong [tu, den]. Tu so 'hai_long' = so ca co ket qua 'Hài lòng' hoac 'Rất hài lòng' " +
-    "(KHONG gom 'Bình thường'). Mau so 'da_khao_sat' = so ca co 1 trong 5 muc danh gia thuc (gom ca 'Bình thường' + 2 muc khong " +
-    "hai long), LOAI 2 ma 'khong khao sat duoc' (KTV khong tiep xuc truc tiep / KH tu choi danh gia). Tra tu so/mau so tho, khong tra %.",
+  hai_long: "Khao sat hai long KRF tai nha, VN (B2B co nguon khac, khong tra o day). Nguon: pipeline Odoo OCRM (ocrm/survey.py), " +
+    "gom theo NGAY DONG CA (thoi_gian_hoan_thanh, giong khoi kpi) trong [tu, den] - KHONG phai ngay khao sat. Tu so 'hai_long' = so ca " +
+    "co ket qua 'Hài lòng' hoac 'Rất hài lòng' (KHONG gom 'Bình thường'). Mau so 'da_khao_sat' = so ca co 1 trong 5 muc danh gia thuc " +
+    "(gom ca 'Bình thường' + 2 muc khong hai long), LOAI 2 ma 'khong khao sat duoc' (KTV khong tiep xuc truc tiep / KH tu choi danh gia). " +
+    "Tra tu so/mau so tho, khong tra %.",
+  plp: "So lieu rieng cho PH (Philippines) - khac pham vi 'Ca VN' cua cac khoi kpi/hen_120/hai_long tren. 'h24_dc' (24h dieu chinh) = " +
+    "cach tinh CU tu CRM (cot xu_ly_24h_bucket), co loai tru ca cham do KH hen lai - KHAC '24h moi' (khong loai tru gi) dung cho VN. " +
+    "'hai_long'/'da_khao_sat' lay tu JSON khao_sat_odoo ghi luc import case thuong (cung bo ma danh gia, dinh nghia tu so/mau so nhu " +
+    "khoi hai_long tren). Gom theo ngay dong ca (thoi_gian_hoan_thanh) trong [tu, den], 1 so chung toan PH (khong chia theo vung).",
 };
 
 const THANG_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -218,7 +223,7 @@ export const NGAY_HOP_LE = (s: string) => {
 /** Cong so trong [tu, den] (ca 2 dau, "YYYY-MM-DD"). */
 export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string, mauMucTieu = false) {
   const denSau = new Date(Date.parse(`${den}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-  const [kpiQ, henQ, ktvQ, chotQ, danhBa, haiLongQ] = await db.batch([
+  const [kpiQ, henQ, ktvQ, chotQ, danhBa, haiLongQ, plpQ] = await db.batch([
     db.prepare(
       `SELECT khu_vuc, nganh, nhan, SUM(ca_dong) ca_dong, SUM(sla_dat) sla_dat, SUM(sla_tinh) sla_tinh, SUM(d24_dat) d24_dat, SUM(d24_tinh) d24_tinh,
          SUM(rtat_tong_gio) rtat_tong_gio, SUM(rtat_so_ca) rtat_so_ca
@@ -241,6 +246,21 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
       `SELECT khu_vuc, SUM(hai_long) hai_long, SUM(da_khao_sat) da_khao_sat
        FROM mt_hai_long_ngay WHERE ngay >= ? AND ngay < ? AND nhan = 'KRF' GROUP BY khu_vuc`,
     ).bind(tu, denSau),
+    // "PLP" = PH (Philippines, chu he thong chot 2026-12-11) - KHONG qua pipeline/bang rieng nhu KRF
+    // VN, doc truc tiep case_hieu_luc (943 ca PH thuc te, 746 co khao_sat_odoo). "24h dieu chinh" =
+    // cach tinh CU (bucket "xu_ly_24h_bucket" tu CRM, co loai tru ca KH hen lai - KHAC "24h moi" cua
+    // khoi kpi VN khong loai tru gi, xem dashboardCompute.ts). "hai_long" lay tu JSON khao_sat_odoo
+    // (migration 0155, cung 1 bo ma danh muc voi case_khao_sat_hai_long_odoo). 1 object, khong chia
+    // theo vung (dung theo mau JSON tren trang yeu cau goc).
+    db.prepare(
+      `SELECT
+         SUM(CASE WHEN tinh_vao_kpi = 1 AND xu_ly_24h_bucket = '0. Dưới 24h' THEN 1 ELSE 0 END) AS h24_dc_dat,
+         SUM(CASE WHEN tinh_vao_kpi = 1 AND xu_ly_24h_bucket IS NOT NULL THEN 1 ELSE 0 END) AS h24_dc_tinh,
+         SUM(CASE WHEN json_extract(khao_sat_odoo, '$.hai_long') IN (${MUC_HAI_LONG.map(() => "?").join(", ")}) THEN 1 ELSE 0 END) AS hai_long,
+         SUM(CASE WHEN json_extract(khao_sat_odoo, '$.hai_long') IN (${MUC_DA_KHAO_SAT.map(() => "?").join(", ")}) THEN 1 ELSE 0 END) AS da_khao_sat
+       FROM case_hieu_luc
+       WHERE quoc_gia = 'PH' AND thoi_gian_hoan_thanh >= ? AND thoi_gian_hoan_thanh < ?`,
+    ).bind(...MUC_HAI_LONG, ...MUC_DA_KHAO_SAT, tu, denSau),
   ]);
   type R = Record<string, number | string | null>;
   const congTheo = <T extends R>(rows: T[], khoa: (r: T) => string, so: string[], dau: (r: T) => R) => {
@@ -291,11 +311,12 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
     hen_120: hen,
     ktv_chu_dong: ktv,
     hai_long: haiLong,
-    // Muc 3 yeu cau "chi Hoa" 11/12 (PLP: 24h dieu chinh, hai long KH) - dvbh-suite KHONG co khai niem
-    // "PLP" (khong phai quoc gia da kich hoat: chi VN/ID/PH - migration 0148/0149; khong phai module/
-    // field nghiep vu nao khac trong he thong) -> tra null dung huong dan tren trang yeu cau goc
-    // ("khoi nao app chua co du lieu thi de null va bao lai"), KHONG tu bia so.
-    plp: null,
+    // Muc 3 "chi Hoa" yeu cau (PLP: 24h dieu chinh, hai long KH) - chu he thong chot 2026-12-11:
+    // "PLP" = quoc_gia "PH" (Philippines, da kich hoat - migration 0148/0149, 943 ca thuc te).
+    // "24h dieu chinh" = cach tinh CU (xu_ly_24h_bucket tu CRM, co loai tru KH hen lai) - xem query o tren.
+    plp: (plpQ.results[0] ?? { h24_dc_dat: 0, h24_dc_tinh: 0, hai_long: 0, da_khao_sat: 0 }) as {
+      h24_dc_dat: number; h24_dc_tinh: number; hai_long: number; da_khao_sat: number;
+    },
   };
 }
 

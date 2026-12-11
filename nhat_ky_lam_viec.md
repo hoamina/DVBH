@@ -8069,3 +8069,20 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   vào `mt_hai_long_ngay` cho tới khi pipeline gửi lại/backfill field `ngay_dong_ca` cho các dòng đó (không cần gửi lại từ đầu — mỗi lần
   pipeline gửi lại 1 dòng với `ngay_dong_ca` sẽ UPSERT cập nhật đúng cột này).
 - Migrate `0196` + deploy thật.
+
+## 2026-12-11 (tiếp) — Mục 3 "PLP" = PH, thêm khối "plp" thật (v1.779)
+
+- Chủ hệ thống xác nhận: "PLP" trong yêu cầu của chị Hoà = quốc gia **PH** (Philippines, đã kích hoạt — migration 0148/0149, 943 ca thật
+  trên production). "24h điều chỉnh" = **cách tính CŨ** (cột `xu_ly_24h_bucket` từ CRM, có loại trừ ca chậm do KH hẹn lại) — KHÁC "24h mới"
+  (không loại trừ gì, dùng cho khối `kpi` VN hiện tại, xem `dashboardCompute.ts`).
+- `docMucTieuBaoHanh`: thêm 1 query sống (không qua kiến trúc chốt-theo-ngày, chỉ 1 object tổng, không chia vùng — đúng mẫu JSON trang yêu
+  cầu gốc) — `h24_dc_dat`/`h24_dc_tinh` từ `xu_ly_24h_bucket`, `hai_long`/`da_khao_sat` từ `json_extract(khao_sat_odoo, '$.hai_long')` (cột
+  JSON đã có từ import case thường, migration 0155 — 746/943 ca PH có dữ liệu khảo sát), lọc `quoc_gia='PH'` + `thoi_gian_hoan_thanh` trong
+  `[tu, den]`. Thêm `dinh_nghia.plp` giải thích rõ 2 khái niệm trên.
+- Sửa lại `dinh_nghia.hai_long` (còn ghi sai "ngay_cap_nhat_odoo" từ bản trước khi đổi sang ngày đóng ca).
+- Bump cache key `muc-tieu-bao-hanh` v4 → v5 (response `plp` đổi từ `null` sang số thật).
+- **Tổng kết trạng thái "đã sẵn sàng/đầy đủ chưa" cho câu hỏi của chủ hệ thống**: mục 1 (hài lòng KRF) ĐÃ XONG + đã sửa đúng theo trang yêu
+  cầu gốc; mục 3 (PLP/PH) ĐÃ XONG lần này. **Mục 2 (ca tồn ≥7 ngày / cấp CEO theo vùng×nhãn) VẪN CHƯA LÀM** — phức tạp hơn 2 mục kia (xem
+  phân tích phiên trước: "cấp CEO" là hợp nhiều mốc khác nhau theo loại ca, không phải 1 ngưỡng phẳng; `canhBaoTon.ts` hiện không tách theo
+  nhãn KRF/B2B). Còn thiếu ~10.448 dòng khảo sát VN đã gửi trước khi có field `ngay_dong_ca` (đang NULL, chưa tính vào `mt_hai_long_ngay`
+  cho tới khi pipeline gửi lại/backfill).
