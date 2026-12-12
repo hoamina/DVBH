@@ -82,7 +82,7 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
   (v1.689, migration 0183, theo file khai báo 02/12/2026: 12 chủ quan, 12 khách quan). Lý do hệ thống tự ghi để Tắt (ẩn khỏi danh sách GS, luồng tự động vẫn
   ghi được): "Đối tác B2B (ETX) tự động", "Case đã được kết thúc", "Giải trình qua tranh chấp" — 3 lý do này chưa phân loại.
   **Theo quốc gia (v1.786, migration 0199):** mỗi lý do có phạm vi nước (`quoc_gia` = "VN,ID" / "PH" / "ID,VN,PH"; rỗng = mọi nước). Ô chọn lý do trong
-  chi tiết ca chỉ hiện lý do của nước của ca (ca chưa có nước = VN). PH dùng đúng 26 lý do quá hạn LDQH theo file Odoo 09/12/2026 (11 lý do trùng tên dùng
+  chi tiết ca chỉ hiện lý do của nước của ca (ca chưa có nước = VN). PH dùng đúng 26 lý do quá hạn LDQH theo file Odoo 09/12/2026, Reason Group cập nhật theo file "Phân loại lý do (updated)" 12/12/2026 (migration 0200: "Lý do khác" của PH = **Chủ quan**) (11 lý do trùng tên dùng
   chung dòng với VN/ID, 15 lý do chỉ PH); VN/ID giữ nguyên bộ cũ. Bật/Tắt, Thiếu LK, Tranh chấp, Phân loại vẫn chung cho mọi nước của dòng đó.
   Cài đặt › Lý do chậm: cột Quốc gia bấm từng nước để thêm / bỏ (không được bỏ hết); lý do thêm mới mặc định thuộc nước đang xem.
 - **Giải trình thiếu linh kiện bắt buộc mã đơn của LK thiếu (v1.677, mở rộng v1.680)**: lý do thuộc nhóm thiếu LK → ngoài mã LK thiếu + ngày yêu cầu

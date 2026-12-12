@@ -8213,3 +8213,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   › sang ca 4, phím ← về ca 3, lịch sử trình duyệt không tăng, ✕ đóng về danh sách.
 
 - **Đã lên bản thật** 12/12/2026 · v1.790 · commit `9edf583`; không có migration; `npm run deploy:smarttrade` (Version ID 96dd4004).
+
+## 2026-12-12 — migration 0200: phân loại lý do quá hạn PH theo bảng mới
+
+- Yêu cầu (nguyên văn, kèm file "Phân loại lý do (updated).xlsx"): "fix lại lý do quá hạn theo bảng mới".
+- Đối chiếu 26 dòng của file với danh mục đang chạy (migration 0199, đọc lại D1 thật): khớp đủ 26 tên, chỉ khác 3 chỗ — "Lý do khác" Reason Group
+  Khách quan → **Chủ quan**; bản dịch EN của "Do không liên lạc được với Khách hàng" và "Quá hạn do lỗi App KTV Karofi" thêm chữ "to". Cả 3 dòng chỉ áp PH.
+- Đã làm: migration 0200 cập nhật 3 dòng + xoá hash danh mục + bump domain `settings` (cache báo cáo tính lại). Không đổi code, không deploy Worker.
+- Kiểm thử: áp local, đọc lại 3 dòng đúng giá trị mới; áp lên D1 thật (`db:migrate:smarttrade`) và đọc lại.
+

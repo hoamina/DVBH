@@ -836,6 +836,9 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   tranh chấp cần xử lý" giữ thuộc tranh chấp. Lọc ở `frontend/src/lib/lyDoQuocGia.ts` (`lyDoApDungChoNuoc`) → `CaseDetail` `lyDoChonDuoc` (ô chọn + điền lại lần
   trước); `activeLyDo` (mọi nước) vẫn dùng cho thẻ cảnh báo. Backend POST/PATCH `/settings/ly-do` nhận `quoc_gia` (`chuanHoaQuocGiaLyDo`); POST giải trình
   CHƯA kiểm nước (chỉ lọc ở giao diện). Báo cáo lý do vẫn gom theo tên — dòng dùng chung cho cả VN và PH.
+- **Cập nhật phân loại lý do PH (2026-12-12, migration 0200)** — chủ hệ thống: *"fix lại lý do quá hạn theo bảng mới"* (file "Phân loại lý do (updated).xlsx",
+  26 dòng Name / Name (vi_VN) / Reason Group). So với 0199 chỉ khác 3 dòng, đều chỉ PH: "Lý do khác" Khách quan → Chủ quan; EN "Due to continuously unable to reach
+  the customer", "Due to Karofi Technical Service app faulty". Migration xoá hash `content_versions` settings_ly_do + bump domain `settings`. Chỉ đổi dữ liệu, không đổi code.
 
 ## Báo cáo tháng — tải Excel (v1.691, 2026-12-02; tên menu "BC KPIs tháng" từ v1.696, module key vẫn `bao-cao-thang`)
 

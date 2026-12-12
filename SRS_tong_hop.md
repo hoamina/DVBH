@@ -33,7 +33,7 @@ BOOLEAN→INTEGER 0/1) và `migrations/0002_gaps.sql` (bổ sung `case_dvbh.assi
 `case_dvbh.archived_at`, bảng `settings_audit_log`, bảng `import_history`).
 
 - `users` — tài khoản, vai trò, khu vực phụ trách, trạng thái duyệt
-- `settings_ly_do` — danh mục lý do chậm; cột `quoc_gia` (v1.786) = các nước được dùng lý do (VN/ID dùng bộ cũ, PH dùng 26 lý do LDQH riêng)
+- `settings_ly_do` — danh mục lý do chậm; cột `quoc_gia` (v1.786) = các nước được dùng lý do (VN/ID dùng bộ cũ, PH dùng 26 lý do LDQH riêng; phân loại Chủ quan / Khách quan theo bảng "Phân loại lý do (updated)" 12/12/2026)
 - `linh_kien` — danh mục linh kiện dùng khi giải trình (thêm/sửa/tắt-bật hiển thị; cột `anh_demo` còn giữ trong schema nhưng không dùng vì đã bỏ R2)
 - `case_dvbh` — bảng trung tâm, ~41 cột từ CRM + cột hệ thống + `assigned_to` (phân công khảo sát) + `archived_at` (chính sách lưu trữ). **`id` kiểu TEXT** (không phải số) — xác nhận 2026-07-16: ID thật từ CRM có thể chứa ký tự chữ/gạch nối (vd "CASE-2026-001"), khác với `schema.sql` gốc dùng `BIGINT`. `giai_trinh.case_id`/`ket_qua_goi.case_id`/`vi_pham.case_id` cũng đổi theo thành TEXT.
 - `giai_trinh` — log giải trình ca tồn, 1-nhiều với case_dvbh
