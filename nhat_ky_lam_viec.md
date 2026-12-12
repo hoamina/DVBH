@@ -8211,3 +8211,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   ca đang mở tại chỗ (không thêm lịch sử), giữ tab + chế độ Ngắn gọn / Mở rộng. Chỉ hiện khi mở từ bảng và chưa đi sang ca liên quan.
 - Kiểm thử: typecheck frontend, `npm run build`, `i18n-kiem-tra` (3 câu mới đủ EN/ID); local Quản lý tồn › Danh sách chi tiết: bấm dòng 3 → "3/10",
   › sang ca 4, phím ← về ca 3, lịch sử trình duyệt không tăng, ✕ đóng về danh sách.
+
+- **Đã lên bản thật** 12/12/2026 · v1.790 · commit `9edf583`; không có migration; `npm run deploy:smarttrade` (Version ID 96dd4004).
