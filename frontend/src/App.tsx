@@ -16,6 +16,7 @@ import { docKieuKhung } from "./lib/giaoDienKhung";
 import { tr } from "./i18n/tr";
 import { ROLE_MODULES, MODULE_TITLES } from "./layout/navConfig";
 import { CaseDetail } from "./modules/CaseDetail";
+import { layDanhSachCa } from "./lib/danhSachCaMo";
 import { DashboardModule } from "./modules/DashboardModule";
 import { RevenueModule } from "./modules/RevenueModule";
 import { LuyKeModule } from "./modules/LuyKeModule";
@@ -139,6 +140,7 @@ function MainApp({
   // qua ca lien quan roi bam Quay lai, man hinh phuc hoi DUNG NHU LUC ROI DI (khong bi reset ve
   // mac dinh), va khi dang o "ngan gon" ma mo 1 ca lien quan thi ca do luon mo o "mo rong" (De hon
   // cho nguoi kiem soat doi chieu chi tiet) roi Quay lai se tu quay ve "ngan gon" cua ca truoc do.
+  const [danhSachCa, setDanhSachCa] = useState<string[] | null>(null);
   const [caseStack, setCaseStack] = useState<{ id: string; viewMode: "compact" | "expanded"; tab: string }[]>([]);
   const addToast = useToast();
   const dailyReportShown = useRef(false);
@@ -226,7 +228,7 @@ function MainApp({
   // ROUTER (04/12/2026): URL "?ca=<id>" la nguon cua ca dang mo. openCase()/pushCase() chi DAY 1 muc lich su (state.caMo, kem
   // tab / moi); effect ben duoi dung lai caseStack tu URL - nen nut Back trinh duyet = Quay lai ca truoc / dong popup, tai lai
   // trang (F5) hoac dan link van mo dung ca. Dong / quay lai trong popup di LUI lich su dung so muc da day (khong de lai muc thua).
-  type TrangThaiCa = { caMo?: boolean; moi?: boolean; tab?: string } | null;
+  type TrangThaiCa = { caMo?: boolean; moi?: boolean; tab?: string; vm?: "compact" | "expanded" } | null;
   const caUrl = new URLSearchParams(location.search).get("ca");
   useEffect(() => {
     const st = location.state as TrangThaiCa;
@@ -234,7 +236,11 @@ function MainApp({
       if (!caUrl) return s.length ? [] : s;
       const vm = isMobile ? "compact" : "expanded";
       const tabHopLe = (t?: string) => (t && VALID_TABS[vm].includes(t) ? t : undefined);
-      if (st?.moi) return [{ id: caUrl, viewMode: vm, tab: tabHopLe(st.tab) ?? FIRST_TAB[vm] }];
+      if (st?.moi) {
+        const vmMoi = isMobile ? "compact" : (st.vm ?? vm);
+        const tabMoi = st.tab && VALID_TABS[vmMoi].includes(st.tab) ? st.tab : FIRST_TAB[vmMoi];
+        return [{ id: caUrl, viewMode: vmMoi, tab: tabMoi }];
+      }
       const i = s.findIndex((x) => x.id === caUrl);
       if (i >= 0) return i === s.length - 1 ? s : s.slice(0, i + 1);
       const top = s.at(-1);
@@ -244,7 +250,17 @@ function MainApp({
   }, [location.key, caUrl]); // eslint-disable-line react-hooks/exhaustive-deps
   const timCa = (id: string) => `?${new URLSearchParams({ ca: id }).toString()}`;
   function openCase(id: string, tab?: string) {
+    // v1.790: mo tu 1 dong cua bang dung chung -> nho danh sach ca dang hien (dung thu tu tren man) cho nut ‹ › trong popup.
+    setDanhSachCa(layDanhSachCa(id));
     navigate({ search: timCa(id) }, { state: { caMo: true, moi: true, tab } });
+  }
+  // Ca truoc / ca sau trong danh sach: THAY ca dang mo (replace lich su, giu tab + che do xem) - chi khi chua di vao ca lien quan.
+  const viTriDs = danhSachCa && caseStack.length === 1 ? danhSachCa.indexOf(caseStack[0].id) : -1;
+  function sangCa(buoc: -1 | 1) {
+    const top = caseStack.at(-1);
+    const id = danhSachCa?.[viTriDs + buoc];
+    if (!top || viTriDs < 0 || !id) return;
+    navigate({ search: timCa(id) }, { replace: true, state: { caMo: (location.state as TrangThaiCa)?.caMo, moi: true, tab: top.tab, vm: top.viewMode } });
   }
   function pushCase(id: string) {
     navigate({ search: timCa(id) }, { state: { caMo: true } });
@@ -340,6 +356,7 @@ function MainApp({
       onBackToRoot={backToRoot}
       onClose={closeCase}
       onOpenCase={pushCase}
+      dieuHuongDs={viTriDs >= 0 && danhSachCa ? { viTri: viTriDs, tong: danhSachCa.length, onTruoc: () => sangCa(-1), onSau: () => sangCa(1) } : null}
       canGiaiTrinh={canGiaiTrinh}
       canGsLap={canGsLap}
       canQcLap={canQcLap}

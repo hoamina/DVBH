@@ -227,6 +227,9 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   Phân loại chọn nhiều (lọc bảng + 2 biểu đồ lý do; ô tổng + biểu đồ phân loại luôn tính đủ cả 2 phía). Tính trên trình duyệt, không đọc thêm D1.
   Dòng hệ thống tự ghi "Case đã được kết thúc" (lib/autoLogCaKetThuc.ts) KHÔNG phải lý do giải trình → bỏ qua, mỗi ca lấy giải trình cuối cùng còn lại
   trong tháng; ca chỉ có dòng tự động thì không tính (v1.664).
+- **Chi tiết ca — ca trước / ca sau (v1.790)**: mở ca bằng cách bấm 1 dòng của bảng dùng chung → popup có cụm "‹ vị trí/tổng ›" (và phím ← / →) đi qua các
+  ca theo đúng thứ tự đang hiển thị (đã lọc / sắp, trang hiện tại; bảng phân trang thì chỉ trong trang). Chuyển = thay ca đang mở (không thêm lịch sử
+  trình duyệt), giữ tab + chế độ xem. Mở từ tìm nhanh / link / nút lẻ, hoặc đã đi sang ca liên quan (có "← Quay lại") thì không hiện.
 - **Chi tiết ca — 2 giao diện (v1.673)**: **v2 "8 bước quy trình" là mặc định**, nút **v1 | v2** trên thanh tiêu đề popup, lựa chọn lưu riêng từng máy
   (localStorage `case-detail-ui`). Luồng 8 bước hiện 1 lần: v2 ở dải 8 ô đầu popup (tab Tiến trình chung của v2 không lặp lại), v1 ở đầu tab Tiến trình
   chung. Điện thoại / popup hẹp ≤ 700px: dải 8 ô cuộn ngang tự tới bước đang xử lý, nút thao tác ghim đáy, popup mở dạng bottom-sheet (v1.678). Tab Tiến trình chung có nút Rút gọn | Đầy đủ (v2 mặc định Rút gọn: mỗi mốc 1 dòng ngày giờ + tiêu đề; v1.679). 8 bước: 1 Khởi tạo (giờ CSKH tiếp nhận) · 2 Xác nhận lịch hẹn (lần hẹn Odoo đầu tiên; không có thì "thời gian hẹn

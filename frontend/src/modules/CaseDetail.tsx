@@ -965,6 +965,7 @@ export function CaseDetail({
   canGoBack,
   onBack,
   onBackToRoot,
+  dieuHuongDs = null,
 }: {
   caseId: string | null;
   viewMode: ViewMode;
@@ -984,10 +985,27 @@ export function CaseDetail({
   canGoBack: boolean;
   onBack: () => void;
   onBackToRoot: () => void;
+  /** v1.790: mo tu 1 danh sach -> nut ‹ › xem ca truoc / ca sau (vi tri 0-based trong danh sach dang hien). */
+  dieuHuongDs?: { viTri: number; tong: number; onTruoc: () => void; onSau: () => void } | null;
 }) {
   // Popup dang mo -> khoa cuon trang goc phia sau (xem hooks/useLockBodyScroll.ts). CaseDetail LUON
   // duoc mount o App.tsx (tra null khi chua chon ca) nen phai gan theo caseId, khong khoa co dinh.
   useLockBodyScroll(!!caseId);
+  // Phim tat ← / → (khi khong go trong o nhap, khong giu phim phu) = ca truoc / ca sau trong danh sach.
+  useEffect(() => {
+    if (!caseId || !dieuHuongDs) return;
+    const ds = dieuHuongDs;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      if (e.key === "ArrowLeft" && ds.viTri > 0) { e.preventDefault(); ds.onTruoc(); }
+      if (e.key === "ArrowRight" && ds.viTri < ds.tong - 1) { e.preventDefault(); ds.onSau(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [caseId, dieuHuongDs]);
   const addToast = useToast();
   const qc = useQueryClient();
   const personDir = usePersonDirectory();
@@ -3384,6 +3402,31 @@ export function CaseDetail({
       )}
 
       <div className="flex items-center gap-2 shrink-0 max-md:absolute max-md:top-2.5 max-md:right-3">
+        {dieuHuongDs && (
+          <div className="flex items-center rounded-full bg-[var(--surface-100,#f5f5f7)] text-xs font-semibold shrink-0" role="group" aria-label={tr("Chuyển ca trong danh sách")}>
+            <button
+              type="button"
+              onClick={dieuHuongDs.onTruoc}
+              disabled={dieuHuongDs.viTri <= 0}
+              title={tr("Ca trước trong danh sách (phím ←)")}
+              className="focus-ring w-8 h-8 rounded-full text-base text-[var(--ink-700)] hover:bg-slate-200 disabled:opacity-30 disabled:hover:bg-transparent"
+            >
+              ‹
+            </button>
+            <span className="px-1 tabular-nums text-[var(--ink-500)] whitespace-nowrap">
+              {dieuHuongDs.viTri + 1}/{dieuHuongDs.tong}
+            </span>
+            <button
+              type="button"
+              onClick={dieuHuongDs.onSau}
+              disabled={dieuHuongDs.viTri >= dieuHuongDs.tong - 1}
+              title={tr("Ca sau trong danh sách (phím →)")}
+              className="focus-ring w-8 h-8 rounded-full text-base text-[var(--ink-700)] hover:bg-slate-200 disabled:opacity-30 disabled:hover:bg-transparent"
+            >
+              ›
+            </button>
+          </div>
+        )}
         {giaoDienToggle}
         {viewModeToggle}
         <button onClick={onClose} className="focus-ring w-8 h-8 rounded-lg hover:bg-slate-100 text-[var(--ink-400)] shrink-0">

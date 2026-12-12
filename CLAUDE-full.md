@@ -1282,3 +1282,11 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   Báo cáo hài lòng), quyền cùng cơ chế `bao-cao-hai-long` (App.tsx cộng khi có `dashboard`). `DashboardModule` chỉ còn render `DashboardTongQuat`
   (bỏ Tabs + khoá localStorage `dashboard:tab` không dùng nữa).
 
+## Chi tiết ca: ‹ › ca trước / ca sau trong danh sách (v1.790, 2026-12-12)
+
+- `frontend/src/lib/danhSachCaMo.ts`: `ghiDongBam(rows, row)` gọi trong `PaginatedTable` ngay trước `onRowClick` (3 chỗ: bảng khung mới, thẻ điện thoại,
+  bảng cũ); `layDanhSachCa(id)` (App.openCase) tìm trường của dòng bấm có giá trị = id (ưu tiên id / case_id / caseId / ma_ca) → map toàn bộ dòng
+  đang hiển thị, bỏ trùng; ghi quá 2 giây hoặc < 2 ca → null. Không phải sửa từng module (mọi `onRowClick={(r) => openCase(r.xxx)}` tự có).
+- `App.tsx`: state `danhSachCa`; `sangCa(±1)` = `navigate(?ca=, { replace: true, state: { moi, tab, vm } })` — state `vm` mới để giữ Ngắn gọn / Mở rộng.
+  Chỉ khi `caseStack.length === 1` (đi sang ca liên quan rồi thì ẩn, tránh lệch số mục lịch sử của luiCa).
+- `CaseDetail.tsx` prop `dieuHuongDs { viTri, tong, onTruoc, onSau }`: cụm nút trước v1|v2; phím ← / → (bỏ qua khi đang gõ ô nhập / giữ phím phụ).

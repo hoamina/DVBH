@@ -1,4 +1,7 @@
 {
+ "Chuyển ca trong danh sách": ["Switch case within list", "Pindah kasus dalam daftar"],
+ "Ca trước trong danh sách (phím ←)": ["Previous case in list (← key)", "Kasus sebelumnya dalam daftar (tombol ←)"],
+ "Ca sau trong danh sách (phím →)": ["Next case in list (→ key)", "Kasus berikutnya dalam daftar (tombol →)"],
  "Báo cáo hài lòng": ["Satisfaction report", "Laporan kepuasan"],
  "Báo cáo theo ngành": ["Report by product line", "Laporan per lini produk"],
  "Tỷ lệ hài lòng": ["Satisfaction rate", "Tingkat kepuasan"],

@@ -11,6 +11,7 @@ import { TamTruot, useChiemTb, useMayTinh } from "../../gd/ThanhTren";
 /** GĐ2 chuyển giao diện (v1.707): khung Apple mới -> bảng vẽ kiểu kit khung-giao-dien-3t; bản cũ giữ nguyên JSX cũ. Hằng theo lần tải trang. */
 
 import { tr } from "../../i18n/tr";
+import { ghiDongBam } from "../../lib/danhSachCaMo";
 
 export interface Column<T> {
   key: string;
@@ -469,7 +470,7 @@ export function PaginatedTable<T>({
                 </tr>
               )}
               {!isLoading && !isError && rows.map((row) => (
-                <tr key={rowKey(row)} className={`${onRowClick ? "ck" : ""} ${rowClassName?.(row) ?? ""}`} onClick={() => onRowClick?.(row)}>
+                <tr key={rowKey(row)} className={`${onRowClick ? "ck" : ""} ${rowClassName?.(row) ?? ""}`} onClick={() => { if (onRowClick) { ghiDongBam(rows, row); onRowClick(row); } }}>
                   {effectiveColumns.map((col) => {
                     const width = colWidths[col.key];
                     return (
@@ -496,7 +497,7 @@ export function PaginatedTable<T>({
             </div>
           )}
           {!isLoading && !isError && c0 && rows.map((row) => (
-            <div key={rowKey(row)} className={`mcard ${rowClassName?.(row) ?? ""}`} onClick={() => onRowClick?.(row)} style={onRowClick ? { cursor: "pointer" } : undefined}>
+            <div key={rowKey(row)} className={`mcard ${rowClassName?.(row) ?? ""}`} onClick={() => { if (onRowClick) { ghiDongBam(rows, row); onRowClick(row); } }} style={onRowClick ? { cursor: "pointer" } : undefined}>
               <div className="r1"><div className="t">{c0.render(row)}</div></div>
               {phu.length > 0 && <div className="r2">{phu.map((c, i) => <span key={c.key}>{i > 0 && " · "}{c.render(row)}</span>)}</div>}
               {meta.length > 0 && <div className="r4">{meta.map((c) => <div key={c.key}><i>{c.header}</i>{c.render(row)}</div>)}</div>}
@@ -712,7 +713,7 @@ export function PaginatedTable<T>({
                 <tr
                   key={rowKey(row)}
                   className={`border-b border-[var(--line)] last:border-0 hover:bg-slate-50 ${onRowClick ? "cursor-pointer" : ""} ${rowClassName?.(row) ?? ""}`}
-                  onClick={() => onRowClick?.(row)}
+                  onClick={() => { if (onRowClick) { ghiDongBam(rows, row); onRowClick(row); } }}
                 >
                   {effectiveColumns.map((col) => {
                     const width = colWidths[col.key];

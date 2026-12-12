@@ -274,6 +274,8 @@ kho" cho kéo thủ công (ép kéo lại cùng phiên bản: Admin/TBP DVBH).
   (bảng don_lk_gan_nhat — chỉ Quản lý tồn có; danh sách khác chỉ tính theo PO) — không thêm truy vấn D1.
 - (v1.773, 2026-12-11) Chi tiết ca: tên Trạm triển khai và tên KTV triển khai có nút "⧉" copy nhanh tên (cạnh nút copy SĐT), toast "Đã copy: <tên>";
   bản v2 có nút copy ở ô "Kỹ thuật viên" trên đầu + dòng "Trạm:" khi KTV triển khai khác Trạm.
+- (v1.790, 2026-12-12) Chi tiết ca mở từ 1 danh sách: nút ‹ › + "vị trí/tổng" trên thanh tiêu đề (cạnh v1|v2), phím ← / → — xem ca trước / sau theo
+  thứ tự đang hiển thị của danh sách, giữ tab và chế độ xem; nút mờ ở đầu / cuối danh sách.
 
 ## 11. Phạm vi báo cáo: Tất cả / NSKX / Không NSKX (chốt 2026-10-13)
 

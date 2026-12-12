@@ -8202,3 +8202,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck frontend, `npm run build`; local: mục hiện đúng chỗ, mở đúng báo cáo, Tổng quát không còn tab.
 
 - **Đã lên bản thật** 11/12/2026 · v1.789 · commit `7830a98`; `npm run deploy:smarttrade` (Version ID d06b36f7).
+
+## 2026-12-12 — v1.790: nút ‹ › xem ca trước / ca sau trong popup Chi tiết ca
+
+- Yêu cầu (nguyên văn, kèm ảnh thanh tiêu đề popup): "thêm nút tiếp lùi để xem ca tiếp theo (nếu mở từ 1 danh sách list)".
+- Đã làm: bảng dùng chung `PaginatedTable` ghi lại các dòng đang hiển thị (đã lọc / sắp, trang hiện tại) khi bấm 1 dòng (`lib/danhSachCaMo.ts`);
+  `App.openCase()` lấy danh sách mã ca theo đúng thứ tự trên màn. Popup có cụm "‹ 3/10 ›" cạnh nút v1|v2, phím ← / → cũng chuyển ca. Chuyển ca = thay
+  ca đang mở tại chỗ (không thêm lịch sử), giữ tab + chế độ Ngắn gọn / Mở rộng. Chỉ hiện khi mở từ bảng và chưa đi sang ca liên quan.
+- Kiểm thử: typecheck frontend, `npm run build`, `i18n-kiem-tra` (3 câu mới đủ EN/ID); local Quản lý tồn › Danh sách chi tiết: bấm dòng 3 → "3/10",
+  › sang ca 4, phím ← về ca 3, lịch sử trình duyệt không tăng, ✕ đóng về danh sách.
