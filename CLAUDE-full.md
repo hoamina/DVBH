@@ -1293,3 +1293,13 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - `App.tsx`: state `danhSachCa`; `sangCa(±1)` = `navigate(?ca=, { replace: true, state: { moi, tab, vm } })` — state `vm` mới để giữ Ngắn gọn / Mở rộng.
   Chỉ khi `caseStack.length === 1` (đi sang ca liên quan rồi thì ẩn, tránh lệch số mục lịch sử của luiCa).
 - `CaseDetail.tsx` prop `dieuHuongDs { viTri, tong, onTruoc, onSau }`: cụm nút trước v1|v2; phím ← / → (bỏ qua khi đang gõ ô nhập / giữ phím phụ).
+
+## Tách số chốt giải trình lịch sử PH "MM" (v1.791, 2026-12-12)
+
+- `lib/nhomTramPh.ts` `tachSoChotLichSuPh(db, { tuNgay, denNgay, chay, phamVi[] })` + `POST /api/settings/nhom-tram-ph/tach-so-chot` (Admin, mặc định chỉ xem trước).
+- Nguồn ID: `giai_trinh_ds_id_ngay` khu vực gốc (lấy 1 bản bất kỳ phạm vi - ca họ MM là ca PH không NSKX). Thiếu danh sách + ngày đạt 100% → dựng lại
+  = ca PH họ MM có giải trình trong (ngày 07:40, ngày 17:41], chỉ nhận khi đếm = can đã chốt.
+- Đã GT = giải trình trong (moc_luc, chot_luc] (giống `layCaDaGiaiTrinhSau` lúc chốt). Lệch tổng (sửa tay `giai_trinh_daily_log_sua`, giải trình bị xoá) → bỏ ngày đó.
+- Ghi 1 `db.batch` (1 giao dịch): bản lưu `cai_dat_he_thong` khoá `tach_so_chot_ph:<nowVN>` → DELETE dòng gốc → upsert dòng con (cộng dồn nếu đã có)
+  + `giai_trinh_ds_id_ngay` nguồn `tach_ph`. Bảng theo phạm vi gọi thẳng tên (`giai_trinh_daily_log_<hậu tố>`), phạm vi chưa có bảng thì bỏ qua.
+- Không đụng `canh_bao_ton_daily_log*` (không có danh sách ID), không ghi R2.

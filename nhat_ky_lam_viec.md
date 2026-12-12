@@ -8222,3 +8222,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: migration 0200 cập nhật 3 dòng + xoá hash danh mục + bump domain `settings` (cache báo cáo tính lại). Không đổi code, không deploy Worker.
 - Kiểm thử: áp local, đọc lại 3 dòng đúng giá trị mới; áp lên D1 thật (`db:migrate:smarttrade`) và đọc lại.
 
+## 2026-12-12 — v1.791: tách số chốt giải trình lịch sử PH "MM" sang khu vực mới
+
+- Yêu cầu (nguyên văn, kèm ảnh bảng "Tỷ lệ giải trình theo ngày" PH tháng 12): "Chạy lại báo cáo tồn theo khu vực mới setup".
+- Hiện trạng: 01–08/12 chỉ có dòng "MM" (số chốt trước khi tách khu vực v1.760 giữ nguyên tên cũ), từ 09/12 mới có MM-Brills / MM-KRF / Sales team.
+- Đã làm: `tachSoChotLichSuPh` (lib/nhomTramPh.ts) + route Admin `POST /api/settings/nhom-tram-ph/tach-so-chot` { tu_ngay, den_ngay, chay }.
+  Danh sách ca cần GT mỗi ngày lấy ở `giai_trinh_ds_id_ngay` (03–08/12); 01–02/12 đã mất danh sách nhưng đạt 100% → dựng lại từ giải trình
+  07:40–17:41 trong ngày (đếm khớp 68 và 15). Chia theo khu vực hiện tại của ca, đếm đã GT như lúc chốt; chỉ ghi ngày có tổng khớp số cũ; ghi cho mọi
+  phạm vi có dòng "MM" (Tất cả, PH, Không NSKX); lưu bản trước khi ghi; bump `giai_trinh`.
+- Kiểm thử: typecheck 2 phía, `npm run build`. Kết quả chạy thật ghi ở mục deploy bên dưới.

@@ -25,7 +25,7 @@ import { getVnDateStr } from "../lib/reportCache";
 import { refreshCaLapPrecompute } from "../lib/caLapRefresh";
 import { syncGiaiTrinhTonB2B } from "../lib/etxGiaiTrinhSync";
 import { allInChunks } from "../lib/d1InChunks";
-import { apDungNhomPh, docCauHinhNhomPh, hoKhuVuc, khuVucConPh, kiemTraCauHinh, luuCauHinhNhomPh } from "../lib/nhomTramPh";
+import { apDungNhomPh, docCauHinhNhomPh, hoKhuVuc, khuVucConPh, kiemTraCauHinh, luuCauHinhNhomPh, tachSoChotLichSuPh } from "../lib/nhomTramPh";
 
 const VALID_LOAI_DONG_BO = new Set(["case", "linh_kien", "giai_trinh_cu", "giai_trinh_lap_cu", "khao_sat_cu", "nap_gas_danh_gia_cu"]);
 
@@ -105,6 +105,30 @@ settings.put("/nhom-tram-ph", adminOnly, async (c) => {
   const kq = await apDungNhomPh(db, cfg, hoKhuVuc(cu));
   await bumpVersions(db, ["cases"]);
   return c.json({ ok: true, ...kq });
+});
+
+// POST (Admin, v1.791): tách số chốt giải trình 17h30 LỊCH SỬ của khu vực gốc "MM" sang khu vực con (lib/nhomTramPh.ts tachSoChotLichSuPh).
+// Thân { tu_ngay, den_ngay, chay }: chay=false (mặc định) = chỉ xem trước; true = ghi (chỉ ngày có tổng khớp số cũ) + bump "giai_trinh".
+settings.post("/nhom-tram-ph/tach-so-chot", adminOnly, async (c) => {
+  const db = dbGoc(c.env.DB);
+  const body = await c.req.json<{ tu_ngay?: string; den_ngay?: string; chay?: boolean }>().catch(() => ({}) as { tu_ngay?: string; den_ngay?: string; chay?: boolean });
+  const re = /^\d{4}-\d{2}-\d{2}$/;
+  const tuNgay = body.tu_ngay ?? "";
+  const denNgay = body.den_ngay ?? getVnDateStr();
+  if (!re.test(tuNgay) || !re.test(denNgay) || tuNgay > denNgay) return c.json({ error: "INVALID_NGAY", message: "Khoảng ngày không hợp lệ" }, 400);
+  const kq = await tachSoChotLichSuPh(db, {
+    tuNgay,
+    denNgay,
+    chay: body.chay === true,
+    phamVi: [
+      { ten: "Tất cả", hauTo: "" },
+      { ten: "PH", hauTo: "ph" },
+      { ten: "Không NSKX", hauTo: "khong_nskx" },
+      { ten: "NSKX", hauTo: "nskx" },
+    ],
+  });
+  if (kq.sao_luu) await bumpVersions(db, ["giai_trinh"]);
+  return c.json({ ok: true, chay: body.chay === true, ...kq });
 });
 
 /** Pham vi quoc gia cua 1 ly do ton (migration 0199): "VN,PH" -> chuan hoa (bo trung, viet hoa); rong/null = moi nuoc (null);

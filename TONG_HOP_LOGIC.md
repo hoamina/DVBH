@@ -556,6 +556,10 @@ Bảng chung nhận `locTren` / `congCuTren` (bộ lọc, ⬇ Excel) để đưa
   sửa tay khu vực); lần đầu sau deploy cron mỗi giờ lưu cấu hình mặc định + áp. Người phụ trách / được xem khu vực họ MM được cộng đủ khu vực con mới.
 - "Retail" (PH) ẩn khỏi báo cáo (thêm vào `KHU_VUC_AN_KHOI_BAO_CAO`). Tổng quát "Thu gọn theo nhóm PH" và báo cáo Lý do giải trình dùng cùng cấu hình
   (nhóm mặc định = khu vực còn lại).
-- Giới hạn: số chốt các ngày đã qua và file R2 "Ca đã đóng" đã ghi giữ khu vực cũ tới lần import kế tiếp ghi lại ngày đó.
+- Số chốt giải trình 17h30 các ngày trước khi tách (dòng "MM") được TÁCH LẠI sang khu vực con (v1.791, Admin chạy `POST /api/settings/nhom-tram-ph/tach-so-chot`,
+  xem trước rồi mới ghi): danh sách ca cần GT của ngày (đã lưu lúc chốt) chia theo khu vực hiện tại của từng ca; đã GT = có giải trình từ mốc 08:00 tới
+  lúc chốt. Ngày không còn danh sách chỉ tách được khi ngày đó đạt 100% (dựng lại từ giải trình trong ngày, phải đếm đúng số cần GT). Tổng cần / đã
+  mỗi ngày phải khớp số cũ, lệch thì giữ nguyên. Ca vẫn mang khu vực "MM" ở lại dòng "MM". Có bản lưu trước khi ghi (`cai_dat_he_thong` khoá `tach_so_chot_ph:<lúc>`).
+- Giới hạn: file R2 "Ca đã đóng" đã ghi giữ khu vực cũ tới lần import kế tiếp ghi lại ngày đó; số "Cảnh báo tồn cho QL" lịch sử không có danh sách ca nên giữ "MM".
 - Bộ lọc khu vực lưu trên trình duyệt (dùng chung mọi màn, `KhuVucFilterControl`): khi danh sách khu vực (theo phạm vi người xem) đã tải mà giá trị
   đang lưu có khu vực không còn trong danh sách (vd "MM" cũ) → tự bỏ khu vực đó, hết thì về "Tất cả khu vực" (v1.764) — tránh 403 "Không tải được".
