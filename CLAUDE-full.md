@@ -1303,3 +1303,7 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - Ghi 1 `db.batch` (1 giao dịch): bản lưu `cai_dat_he_thong` khoá `tach_so_chot_ph:<nowVN>` → DELETE dòng gốc → upsert dòng con (cộng dồn nếu đã có)
   + `giai_trinh_ds_id_ngay` nguồn `tach_ph`. Bảng theo phạm vi gọi thẳng tên (`giai_trinh_daily_log_<hậu tố>`), phạm vi chưa có bảng thì bỏ qua.
 - Không đụng `canh_bao_ton_daily_log*` (không có danh sách ID), không ghi R2.
+
+- v1.792: hàm chia lại CẢ HỌ MM (dòng MM + khu vực con + "còn lại") mỗi ngày: gộp ID mọi khu vực họ MM của 1 phạm vi `giai_trinh_ds_id_ngay`
+  (ưu tiên "ph"), so tổng cả họ với số chốt, chỉ ghi khi chia ra khác hiện tại. Kết quả trả `cu` / `moi` / `khop` / `doi`.
+- 13/12: 7 ca PH bị ghi lại "MM" do bản deploy nhầm nhánh 11/12 14:22–14:38 → áp lại cấu hình (PUT /api/settings/nhom-tram-ph cùng cấu hình) là đủ.

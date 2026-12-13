@@ -8231,3 +8231,18 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   07:40–17:41 trong ngày (đếm khớp 68 và 15). Chia theo khu vực hiện tại của ca, đếm đã GT như lúc chốt; chỉ ghi ngày có tổng khớp số cũ; ghi cho mọi
   phạm vi có dòng "MM" (Tất cả, PH, Không NSKX); lưu bản trước khi ghi; bump `giai_trinh`.
 - Kiểm thử: typecheck 2 phía, `npm run build`. Kết quả chạy thật ghi ở mục deploy bên dưới.
+
+- **Đã lên bản thật** 12/12/2026 · v1.791 · commit `db837ae`; không có migration; `npm run deploy:smarttrade` (Version ID 755c0907).
+- **Chạy thật 13/12 20:24** (Admin, xem trước rồi ghi): 01–08/12 × phạm vi Tất cả + PH = 16/16 ngày khớp tổng và đã ghi
+  (vd 07/12: MM-KRF 4/42, MM-Brills 4/8, MM 0/2 = 8/52 như cũ). Bản lưu `tach_so_chot_ph:2026-12-13 20:24:41`. Tổng tháng PH 01–12/12 = 411/476, khớp số cũ.
+
+## 2026-12-13 — v1.792: chia lại số chốt cả họ MM + sửa 7 ca PH bị ghi lại "MM"
+
+- Yêu cầu: tiếp "Chạy lại báo cáo tồn theo khu vực mới setup".
+- Phát hiện 1 (lỗi máy, sửa luôn): 7 ca PH (KTV Melvin / Louie / Carlito — đều thuộc MM-KRF) vẫn mang khu vực "MM". Nguyên nhân: chiều 11/12 khoảng 14:22–14:38
+  production bị 1 phiên khác deploy nhầm nhánh cũ (chưa có Nhóm trạm PH, xem mục sự cố 11/12), 2 lần import tự động 14:32 / 14:46 ghi lại "MM".
+  Đã sửa: áp lại cấu hình Nhóm trạm PH đang lưu (không đổi cấu hình) → 7 ca về MM-KRF.
+- Phát hiện 2: theo cấu hình hiện tại (Admin thêm KTV vào MM-KRF / MM-Brills ngày 10/12) "Sales team" không còn ca nào, nhưng số chốt 09–10/12
+  vẫn có dòng "Sales team" (chốt theo cấu hình cũ). `tachSoChotLichSuPh` nay chia lại CẢ HỌ MM mỗi ngày (gộp danh sách ca mọi khu vực của họ),
+  không chỉ dòng "MM"; ngày đã đúng thì bỏ qua.
+- Kiểm thử: typecheck backend, `npm run build`. Kết quả chạy thật ghi ở dòng deploy bên dưới.

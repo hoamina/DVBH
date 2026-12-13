@@ -283,24 +283,26 @@ export async function apDungNhomPhLanDau(db: D1Database): Promise<Awaited<Return
 
 
 /**
- * v1.791 (chủ hệ thống 12/12: "Chạy lại báo cáo tồn theo khu vực mới setup"): tách SỐ CHỐT 17h30 LỊCH SỬ của khu vực gốc "MM"
- * (giai_trinh_daily_log + bản sao theo phạm vi) sang khu vực con theo khu vực HIỆN TẠI của từng ca (case_dvbh.khu_vuc).
- * - Danh sách ca cần GT của ngày: giai_trinh_ds_id_ngay (khu vực gốc, phạm vi bất kỳ - ca họ MM là ca PH không NSKX nên mọi phạm vi
- *   cùng 1 danh sách). Ngày chưa lưu danh sách (trước migration 0186, snapshot 08:00 đã xoá): chỉ dựng lại được khi ngày đó đạt 100%
+ * v1.791–1.792 (chủ hệ thống 12/12: "Chạy lại báo cáo tồn theo khu vực mới setup"): chia lại SỐ CHỐT 17h30 LỊCH SỬ của cả HỌ MM
+ * (MM + các khu vực con + "còn lại") trong giai_trinh_daily_log (+ bản sao theo phạm vi) theo khu vực HIỆN TẠI của từng ca (case_dvbh.khu_vuc)
+ * - dùng cho cả ngày trước khi tách (chỉ có "MM") lẫn ngày chốt theo cấu hình cũ (vd "Sales team" trước khi Admin thêm KTV vào nhóm).
+ * - Danh sách ca cần GT của ngày: gộp giai_trinh_ds_id_ngay mọi khu vực họ MM (1 phạm vi, ưu tiên "ph" - ca họ MM là ca PH không NSKX nên
+ *   mọi phạm vi cùng 1 danh sách). Ngày chưa lưu danh sách (trước migration 0186, snapshot 08:00 đã xoá): chỉ dựng lại được khi ngày đạt 100%
  *   -> danh sách = ca PH họ MM có giải trình trong khung 07:40–17:41 ngày đó, NHẬN khi đếm đúng bằng số cần GT đã chốt.
  * - Đã GT = ca có giải trình sau mốc 08:00 (moc_luc) tới lúc chốt (chot_luc) - đúng cách chotGiaiTrinhDailyLog đếm.
- * - Tổng (cần / đã) mỗi ngày phải khớp dòng gốc cũ; lệch (vd Admin đã sửa tay, giải trình bị xoá) -> KHÔNG ghi ngày đó, báo lại.
- * - Ca không còn trong case_dvbh / vẫn mang khu vực gốc -> giữ ở dòng khu vực gốc.
- * - Ghi: xoá dòng gốc + thêm dòng con (giai_trinh_daily_log của từng phạm vi có dòng gốc) + giai_trinh_ds_id_ngay tương ứng; lưu bản
- *   trước khi ghi vào cai_dat_he_thong (khoá tach_so_chot_ph:<lúc chạy>) để khôi phục được. Người gọi bump "giai_trinh".
+ * - Tổng (cần / đã) cả họ mỗi ngày phải khớp số đã chốt; lệch (vd Admin đã sửa tay, giải trình bị xoá) -> KHÔNG ghi ngày đó, báo lại.
+ *   Chia ra giống hệt hiện tại -> bỏ qua. Ca không còn trong case_dvbh / khu vực ngoài họ MM -> tính vào khu vực gốc.
+ * - Ghi: xoá các dòng họ MM của ngày + thêm dòng theo khu vực mới (giai_trinh_daily_log của từng phạm vi) + giai_trinh_ds_id_ngay tương ứng;
+ *   lưu bản trước khi ghi vào cai_dat_he_thong (khoá tach_so_chot_ph:<lúc chạy>) để khôi phục được. Người gọi bump "giai_trinh".
  */
 export interface KetQuaTachNgay {
   pham_vi: string;
   ngay: string;
   nguon: "ds_id" | "dung_lai" | "khong_co_ds";
-  goc: { can: number; da: number };
+  cu: Record<string, { can: number; da: number }>;
   moi: Record<string, { can: number; da: number }>;
   khop: boolean;
+  doi: boolean;
   da_ghi: boolean;
   ghi_chu?: string;
 }
@@ -312,23 +314,37 @@ export async function tachSoChotLichSuPh(
   const cfg = await docCauHinhNhomPh(db);
   const goc = cfg.khuVucGoc;
   const ho = hoKhuVuc(cfg);
+  const hoJson = JSON.stringify(ho);
   const kq: KetQuaTachNgay[] = [];
   const saoLuu: Record<string, unknown>[] = [];
   const stmts: D1PreparedStatement[] = [];
 
-  // Danh sach ID da luu cua khu vuc goc, moi ngay lay 1 ban (uu tien ban co moc/chot that).
+  // Danh sach ID da luu cua ho MM: moi ngay lay 1 pham vi (uu tien "ph"), gop moi khu vuc cua ho trong pham vi do.
   const { results: dsRows } = await db
-    .prepare("SELECT pham_vi, ngay, ids, moc_luc, chot_luc FROM giai_trinh_ds_id_ngay WHERE khu_vuc = ? AND ngay >= ? AND ngay <= ? ORDER BY pham_vi DESC")
-    .bind(goc, opts.tuNgay, opts.denNgay)
+    .prepare(
+      `SELECT pham_vi, ngay, ids, moc_luc, chot_luc FROM giai_trinh_ds_id_ngay
+       WHERE khu_vuc IN (SELECT value FROM json_each(?)) AND ngay >= ? AND ngay <= ? ORDER BY ngay, (pham_vi = 'ph') DESC, pham_vi`,
+    )
+    .bind(hoJson, opts.tuNgay, opts.denNgay)
     .all<{ pham_vi: string; ngay: string; ids: string; moc_luc: string; chot_luc: string }>();
-  const dsTheoNgay = new Map<string, { ids: string[]; moc: string; chot: string }>();
-  for (const r of dsRows) if (!dsTheoNgay.has(r.ngay)) dsTheoNgay.set(r.ngay, { ids: [...new Set((JSON.parse(r.ids) as unknown[]).map(String))], moc: r.moc_luc, chot: r.chot_luc });
+  const dsTheoNgay = new Map<string, { pv: string; ids: Set<string>; moc: string; chot: string }>();
+  for (const r of dsRows) {
+    const cur = dsTheoNgay.get(r.ngay);
+    if (cur && cur.pv !== r.pham_vi) continue;
+    const o = cur ?? { pv: r.pham_vi, ids: new Set<string>(), moc: r.moc_luc, chot: r.chot_luc };
+    for (const id of JSON.parse(r.ids) as unknown[]) o.ids.add(String(id));
+    if (r.moc_luc < o.moc) o.moc = r.moc_luc;
+    if (r.chot_luc > o.chot) o.chot = r.chot_luc;
+    dsTheoNgay.set(r.ngay, o);
+  }
 
-  const tinhCache = new Map<string, { moi: Record<string, { can: number; da: number; ids: string[] }>; nguon: KetQuaTachNgay["nguon"]; moc: string; chot: string } | null>();
-  async function tinhNgay(ngay: string, canGoc: number, daGoc: number) {
+  type Tinh = { moi: Record<string, { can: number; da: number; ids: string[] }>; nguon: KetQuaTachNgay["nguon"]; moc: string; chot: string };
+  const tinhCache = new Map<string, Tinh | null>();
+  async function tinhNgay(ngay: string, canGoc: number, daGoc: number): Promise<Tinh | null> {
     const khoa = `${ngay}|${canGoc}|${daGoc}`;
     if (tinhCache.has(khoa)) return tinhCache.get(khoa)!;
-    let ds = dsTheoNgay.get(ngay);
+    const luu = dsTheoNgay.get(ngay);
+    let ds = luu ? { ids: [...luu.ids], moc: luu.moc, chot: luu.chot } : undefined;
     let nguon: KetQuaTachNgay["nguon"] = "ds_id";
     let daTatCa = false;
     if (!ds && canGoc > 0 && canGoc === daGoc) {
@@ -339,7 +355,7 @@ export async function tachSoChotLichSuPh(
           `SELECT DISTINCT CAST(g.case_id AS TEXT) AS id FROM giai_trinh g JOIN case_dvbh c ON c.id = g.case_id
            WHERE c.quoc_gia = 'PH' AND c.khu_vuc IN (SELECT value FROM json_each(?)) AND g.ngay_giai_trinh > ? AND g.ngay_giai_trinh <= ?`,
         )
-        .bind(JSON.stringify(ho), moc, chot)
+        .bind(hoJson, moc, chot)
         .all<{ id: string }>();
       if (results.length === canGoc) {
         ds = { ids: results.map((r) => r.id), moc, chot };
@@ -360,7 +376,7 @@ export async function tachSoChotLichSuPh(
     ]);
     const kvCuaCa = new Map((caRes.results as { id: string; khu_vuc: string | null }[]).map((r) => [r.id, r.khu_vuc ?? goc]));
     const daGt = new Set((gtRes.results as { id: string }[]).map((r) => r.id));
-    const moi: Record<string, { can: number; da: number; ids: string[] }> = {};
+    const moi: Tinh["moi"] = {};
     for (const id of ds.ids) {
       const kvCa = kvCuaCa.get(id);
       const kv = kvCa && ho.includes(kvCa) ? kvCa : goc;
@@ -369,37 +385,42 @@ export async function tachSoChotLichSuPh(
       o.ids.push(id);
       if (daTatCa || daGt.has(id)) o.da++;
     }
-    const v = { moi, nguon, moc: ds.moc, chot: ds.chot };
+    const v: Tinh = { moi, nguon, moc: ds.moc, chot: ds.chot };
     tinhCache.set(khoa, v);
     return v;
   }
 
   for (const pv of opts.phamVi) {
     const bang = pv.hauTo ? `giai_trinh_daily_log_${pv.hauTo}` : "giai_trinh_daily_log";
-    let dong: { ngay: string; can_giai_trinh: number; da_giai_trinh: number }[];
+    let dong: { ngay: string; khu_vuc: string; can_giai_trinh: number; da_giai_trinh: number }[];
     try {
       dong = (
         await db
-          .prepare(`SELECT ngay, can_giai_trinh, da_giai_trinh FROM ${bang} WHERE khu_vuc = ? AND ngay >= ? AND ngay <= ? ORDER BY ngay`)
-          .bind(goc, opts.tuNgay, opts.denNgay)
-          .all<{ ngay: string; can_giai_trinh: number; da_giai_trinh: number }>()
+          .prepare(
+            `SELECT ngay, khu_vuc, can_giai_trinh, da_giai_trinh FROM ${bang}
+             WHERE khu_vuc IN (SELECT value FROM json_each(?)) AND ngay >= ? AND ngay <= ? ORDER BY ngay`,
+          )
+          .bind(hoJson, opts.tuNgay, opts.denNgay)
+          .all<{ ngay: string; khu_vuc: string; can_giai_trinh: number; da_giai_trinh: number }>()
       ).results;
     } catch {
       continue; // pham vi chua co bang
     }
-    for (const d of dong) {
-      const t = await tinhNgay(d.ngay, d.can_giai_trinh, d.da_giai_trinh);
-      const dongKq: KetQuaTachNgay = {
-        pham_vi: pv.ten,
-        ngay: d.ngay,
-        nguon: t?.nguon ?? "khong_co_ds",
-        goc: { can: d.can_giai_trinh, da: d.da_giai_trinh },
-        moi: {},
-        khop: false,
-        da_ghi: false,
-      };
+    const theoNgay = new Map<string, typeof dong>();
+    for (const d of dong) theoNgay.set(d.ngay, [...(theoNgay.get(d.ngay) ?? []), d]);
+    for (const [ngay, ds] of theoNgay) {
+      const cu: KetQuaTachNgay["cu"] = {};
+      let canCu = 0;
+      let daCu = 0;
+      for (const d of ds) {
+        cu[d.khu_vuc] = { can: d.can_giai_trinh, da: d.da_giai_trinh };
+        canCu += d.can_giai_trinh;
+        daCu += d.da_giai_trinh;
+      }
+      const t = await tinhNgay(ngay, canCu, daCu);
+      const dongKq: KetQuaTachNgay = { pham_vi: pv.ten, ngay, nguon: t?.nguon ?? "khong_co_ds", cu, moi: {}, khop: false, doi: false, da_ghi: false };
       if (!t) {
-        dongKq.ghi_chu = "Không còn danh sách ca của ngày này và ngày không đạt 100% -> không tách được, giữ nguyên.";
+        dongKq.ghi_chu = "Không còn danh sách ca của ngày này và ngày không đạt 100% -> không chia lại được, giữ nguyên.";
         kq.push(dongKq);
         continue;
       }
@@ -410,30 +431,21 @@ export async function tachSoChotLichSuPh(
         can += o.can;
         da += o.da;
       }
-      dongKq.khop = can === d.can_giai_trinh && da === d.da_giai_trinh;
-      const chiConGoc = Object.keys(t.moi).every((kv) => kv === goc);
-      if (!dongKq.khop) dongKq.ghi_chu = `Tính lại ${da}/${can} khác số đã chốt ${d.da_giai_trinh}/${d.can_giai_trinh} -> giữ nguyên.`;
-      else if (chiConGoc) dongKq.ghi_chu = "Mọi ca vẫn ở khu vực gốc -> không đổi.";
-      if (opts.chay && dongKq.khop && !chiConGoc) {
-        saoLuu.push({ bang, ngay: d.ngay, khu_vuc: goc, can_giai_trinh: d.can_giai_trinh, da_giai_trinh: d.da_giai_trinh });
-        stmts.push(db.prepare(`DELETE FROM ${bang} WHERE ngay = ? AND khu_vuc = ?`).bind(d.ngay, goc));
-        stmts.push(db.prepare("DELETE FROM giai_trinh_ds_id_ngay WHERE pham_vi = ? AND ngay = ? AND khu_vuc = ?").bind(pv.hauTo, d.ngay, goc));
+      dongKq.khop = can === canCu && da === daCu;
+      const khoaSo = (x: KetQuaTachNgay["cu"]) => JSON.stringify(Object.entries(x).filter(([, v]) => v.can > 0).sort());
+      dongKq.doi = khoaSo(dongKq.moi) !== khoaSo(cu);
+      if (!dongKq.khop) dongKq.ghi_chu = `Tính lại ${da}/${can} khác số đã chốt ${daCu}/${canCu} -> giữ nguyên.`;
+      else if (!dongKq.doi) dongKq.ghi_chu = "Đã đúng khu vực hiện tại -> không đổi.";
+      if (opts.chay && dongKq.khop && dongKq.doi) {
+        for (const d of ds) saoLuu.push({ bang, ...d });
+        stmts.push(db.prepare(`DELETE FROM ${bang} WHERE ngay = ? AND khu_vuc IN (SELECT value FROM json_each(?))`).bind(ngay, hoJson));
+        stmts.push(db.prepare("DELETE FROM giai_trinh_ds_id_ngay WHERE pham_vi = ? AND ngay = ? AND khu_vuc IN (SELECT value FROM json_each(?))").bind(pv.hauTo, ngay, hoJson));
         for (const [kv, o] of Object.entries(t.moi)) {
+          stmts.push(db.prepare(`INSERT INTO ${bang} (ngay, khu_vuc, can_giai_trinh, da_giai_trinh) VALUES (?, ?, ?, ?)`).bind(ngay, kv, o.can, o.da));
           stmts.push(
             db
-              .prepare(
-                `INSERT INTO ${bang} (ngay, khu_vuc, can_giai_trinh, da_giai_trinh) VALUES (?, ?, ?, ?)
-                 ON CONFLICT(ngay, khu_vuc) DO UPDATE SET can_giai_trinh = can_giai_trinh + excluded.can_giai_trinh, da_giai_trinh = da_giai_trinh + excluded.da_giai_trinh`,
-              )
-              .bind(d.ngay, kv, o.can, o.da),
-          );
-          stmts.push(
-            db
-              .prepare(
-                `INSERT INTO giai_trinh_ds_id_ngay (pham_vi, ngay, khu_vuc, ids, moc_luc, chot_luc, nguon) VALUES (?, ?, ?, ?, ?, ?, 'tach_ph')
-                 ON CONFLICT(pham_vi, ngay, khu_vuc) DO NOTHING`,
-              )
-              .bind(pv.hauTo, d.ngay, kv, JSON.stringify(o.ids), t.moc, t.chot),
+              .prepare(`INSERT INTO giai_trinh_ds_id_ngay (pham_vi, ngay, khu_vuc, ids, moc_luc, chot_luc, nguon) VALUES (?, ?, ?, ?, ?, ?, 'tach_ph')`)
+              .bind(pv.hauTo, ngay, kv, JSON.stringify(o.ids), t.moc, t.chot),
           );
         }
         dongKq.da_ghi = true;
