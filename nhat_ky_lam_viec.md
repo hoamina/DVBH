@@ -8246,3 +8246,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   vẫn có dòng "Sales team" (chốt theo cấu hình cũ). `tachSoChotLichSuPh` nay chia lại CẢ HỌ MM mỗi ngày (gộp danh sách ca mọi khu vực của họ),
   không chỉ dòng "MM"; ngày đã đúng thì bỏ qua.
 - Kiểm thử: typecheck backend, `npm run build`. Kết quả chạy thật ghi ở dòng deploy bên dưới.
+
+- **Đã lên bản thật** 13/12/2026 · v1.792 · commit `09c0343`; không có migration; Version ID a8bfd72a. **Chạy thật 20:29**: 12 dòng (6 ngày × Tất cả + PH: 01, 03, 07, 08, 09, 10/12) chia lại, còn lại đã đúng; bản lưu `tach_so_chot_ph:2026-12-13 20:29:06`. Bảng PH 12/2026 nay chỉ còn MM-KRF / MM-Brills (Sales team và MM không còn ca), tổng 01–12/12 = 411/476 không đổi.
