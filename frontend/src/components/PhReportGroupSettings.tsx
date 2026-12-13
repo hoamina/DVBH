@@ -9,6 +9,8 @@ import { BangMay } from "./ui/BangMay";
 import { Btn } from "./ui/Btn";
 import { Card } from "./ui/Card";
 import { fmtDateTime } from "../types";
+import { Modal } from "./ui/Modal";
+import { Badge, type BadgeTone } from "./ui/Badge";
 
 /**
  * Settings › "Nhóm trạm PH" (v1.760, chủ hệ thống 2026-12-08): tách khu vực PH "MM" theo KTV, cấu hình CHUNG cho mọi người (trước v1.760 chỉ lưu
@@ -134,6 +136,8 @@ export function PhReportGroupSettings() {
         </div>
       )}
 
+      <ChayLaiSoChot laAdmin={laAdmin} />
+
       <div>
         <div className="text-sm font-semibold mb-1">{tr("Số ca PH theo khu vực")}</div>
         <div className="flex flex-wrap gap-1.5 text-xs">
@@ -161,5 +165,140 @@ export function PhReportGroupSettings() {
         ]}
       />
     </Card>
+  );
+}
+
+// ===== v1.793: nút "Chạy lại số chốt giải trình" (backend POST /settings/nhom-tram-ph/tach-so-chot, lib/nhomTramPh.ts tachSoChotLichSuPh) =====
+// Chia lại số chốt 17h30 LỊCH SỬ của cả họ khu vực (MM + khu vực con) theo khu vực hiện tại của từng ca - dùng sau khi đổi cấu hình ở trên.
+// Luôn XEM TRƯỚC (không ghi) rồi mới cho bấm Ghi; chỉ ngày có tổng khớp số đã chốt mới được ghi.
+type SoKv = Record<string, { can: number; da: number }>;
+type DongTach = {
+  pham_vi: string;
+  ngay: string;
+  nguon: "ds_id" | "dung_lai" | "khong_co_ds";
+  cu: SoKv;
+  moi: SoKv;
+  khop: boolean;
+  doi: boolean;
+  da_ghi: boolean;
+  ghi_chu?: string;
+};
+type KqTach = { chay: boolean; cau_hinh: string; ngay: DongTach[]; sao_luu: string | null };
+
+const homNayVn = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+const chuoiSo = (o: SoKv) =>
+  Object.entries(o)
+    .filter(([, v]) => v.can > 0)
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([k, v]) => `${k} ${v.da}/${v.can}`)
+    .join(" · ") || "—";
+
+function trangThai(d: DongTach): { nhan: string; tone: BadgeTone } {
+  if (d.da_ghi) return { nhan: tr("Đã ghi"), tone: "teal" };
+  if (d.nguon === "khong_co_ds") return { nhan: tr("Không còn danh sách ca"), tone: "gray" };
+  if (!d.khop) return { nhan: tr("Lệch số — giữ nguyên"), tone: "coral" };
+  if (d.doi) return { nhan: tr("Sẽ đổi"), tone: "orange" };
+  return { nhan: tr("Đã đúng"), tone: "gray" };
+}
+
+function ChayLaiSoChot({ laAdmin }: { laAdmin: boolean }) {
+  const toast = useToast();
+  const qc = useQueryClient();
+  const homNay = homNayVn();
+  const [tuNgay, setTuNgay] = useState(`${homNay.slice(0, 7)}-01`);
+  const [denNgay, setDenNgay] = useState(homNay);
+  const [kq, setKq] = useState<KqTach | null>(null);
+  const [xacNhan, setXacNhan] = useState(false);
+
+  const goi = useMutation({
+    mutationFn: (chay: boolean) => api.post<KqTach>("/settings/nhom-tram-ph/tach-so-chot", { tu_ngay: tuNgay, den_ngay: denNgay, chay }),
+    onSuccess: (r) => {
+      setKq(r);
+      if (r.chay) {
+        const n = r.ngay.filter((d) => d.da_ghi).length;
+        toast(n ? tr("Đã chạy lại {0} dòng số chốt theo khu vực mới.", n) : tr("Không có ngày nào cần đổi."));
+        qc.invalidateQueries();
+      }
+    },
+    onError: (e) => toast(e instanceof ApiError ? (e.detail ?? e.message) : String(e)),
+  });
+
+  if (!laAdmin) return null;
+  const seDoi = kq && !kq.chay ? kq.ngay.filter((d) => d.khop && d.doi).length : 0;
+  const lech = kq ? kq.ngay.filter((d) => !d.khop).length : 0;
+  const ngayHopLe = !!tuNgay && !!denNgay && tuNgay <= denNgay;
+
+  return (
+    <div className="rounded-2xl bg-[var(--bg)] p-3 space-y-3">
+      <div>
+        <div className="text-sm font-semibold">{tr("Chạy lại số chốt giải trình theo khu vực mới")}</div>
+        <p className="text-xs text-[var(--ink-500)] mt-0.5">
+          {tr("Dùng sau khi đổi nhóm KTV ở trên: chia lại số chốt 17h30 các ngày đã qua (bảng \"Tỷ lệ giải trình theo ngày\") theo khu vực hiện tại của từng ca. Bấm Xem trước để đối chiếu; chỉ ngày có tổng cần / đã giải trình khớp số cũ mới được ghi. Có bản lưu trước khi ghi.")}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="text-xs text-[var(--ink-500)]">
+          {tr("Từ ngày")}
+          <input type="date" value={tuNgay} max={denNgay || undefined} onChange={(e) => { setTuNgay(e.target.value); setKq(null); }} className="focus-ring block rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-sm" />
+        </label>
+        <label className="text-xs text-[var(--ink-500)]">
+          {tr("Đến ngày")}
+          <input type="date" value={denNgay} min={tuNgay || undefined} max={homNay} onChange={(e) => { setDenNgay(e.target.value); setKq(null); }} className="focus-ring block rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-sm" />
+        </label>
+        <Btn variant="subtle" onClick={() => goi.mutate(false)} disabled={!ngayHopLe || goi.isPending}>
+          {goi.isPending && !xacNhan ? tr("Đang xem trước…") : tr("Xem trước")}
+        </Btn>
+        <Btn onClick={() => setXacNhan(true)} disabled={!seDoi || goi.isPending}>
+          {tr("Chạy lại ({0} dòng)", seDoi)}
+        </Btn>
+      </div>
+      {kq && (
+        <>
+          <p className="text-xs text-[var(--ink-500)]">
+            {kq.chay
+              ? tr("Đã ghi {0} dòng. Bản lưu: {1}", kq.ngay.filter((d) => d.da_ghi).length, kq.sao_luu ?? "—")
+              : tr("Xem trước {0} dòng (ngày × phạm vi): {1} sẽ đổi, {2} lệch số giữ nguyên.", kq.ngay.length, seDoi, lech)}
+          </p>
+          <BangMay
+            rows={kq.ngay}
+            rowKey={(r) => `${r.pham_vi}|${r.ngay}`}
+            tieuDe={tr("Kết quả chạy lại số chốt")}
+            storageKey="settings-nhom-tram-ph-tach-so-chot"
+            sapMacDinh={{ by: "ngay", dir: "asc" }}
+            emptyText={tr("Không có số chốt nào của các khu vực này trong khoảng ngày đã chọn.")}
+            cot={[
+              { key: "ngay", header: tr("Ngày"), kieu: "date", render: (r) => r.ngay.split("-").reverse().join("/") },
+              { key: "pham_vi", header: tr("Phạm vi"), kieu: "list", render: (r) => r.pham_vi },
+              { key: "trang_thai", header: tr("Trạng thái"), kieu: "list", lay: (r) => trangThai(r).nhan, render: (r) => <Badge tone={trangThai(r).tone}>{trangThai(r).nhan}</Badge> },
+              { key: "cu", header: tr("Trước (đã / cần)"), kieu: "text", lay: (r) => chuoiSo(r.cu), render: (r) => chuoiSo(r.cu) },
+              { key: "moi", header: tr("Sau (đã / cần)"), kieu: "text", lay: (r) => chuoiSo(r.moi), render: (r) => <b>{chuoiSo(r.moi)}</b> },
+              { key: "ghi_chu", header: tr("Ghi chú"), kieu: "text", lay: (r) => r.ghi_chu ?? "", render: (r) => r.ghi_chu ?? "" },
+            ]}
+          />
+        </>
+      )}
+      <Modal
+        open={xacNhan}
+        onClose={() => setXacNhan(false)}
+        title={tr("Chạy lại số chốt?")}
+        footer={
+          <div className="flex justify-end gap-2 p-3">
+            <Btn variant="ghost" onClick={() => setXacNhan(false)}>{tr("Hủy")}</Btn>
+            <Btn
+              onClick={() => {
+                setXacNhan(false);
+                goi.mutate(true);
+              }}
+            >
+              {tr("Ghi {0} dòng", seDoi)}
+            </Btn>
+          </div>
+        }
+      >
+        <p className="text-sm p-4">
+          {tr("Số chốt {0} dòng (ngày × phạm vi) từ {1} đến {2} sẽ được chia lại theo khu vực hiện tại. Tổng mỗi ngày không đổi; bản trước khi ghi được lưu lại để khôi phục.", seDoi, tuNgay.split("-").reverse().join("/"), denNgay.split("-").reverse().join("/"))}
+        </p>
+      </Modal>
+    </div>
   );
 }

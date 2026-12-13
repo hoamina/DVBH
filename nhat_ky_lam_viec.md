@@ -8248,3 +8248,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck backend, `npm run build`. Kết quả chạy thật ghi ở dòng deploy bên dưới.
 
 - **Đã lên bản thật** 13/12/2026 · v1.792 · commit `09c0343`; không có migration; Version ID a8bfd72a. **Chạy thật 20:29**: 12 dòng (6 ngày × Tất cả + PH: 01, 03, 07, 08, 09, 10/12) chia lại, còn lại đã đúng; bản lưu `tach_so_chot_ph:2026-12-13 20:29:06`. Bảng PH 12/2026 nay chỉ còn MM-KRF / MM-Brills (Sales team và MM không còn ca), tổng 01–12/12 = 411/476 không đổi.
+
+## 2026-12-13 — v1.793: nút "Chạy lại số chốt" ở Settings › Nhóm trạm PH
+
+- Yêu cầu (nguyên văn): "thêm nút chạy lại trên giao diện Settings".
+- Đã làm: `PhReportGroupSettings.tsx` thêm khối "Chạy lại số chốt giải trình theo khu vực mới" (chỉ Admin): Từ ngày – Đến ngày, "Xem trước" gọi route v1.791
+  với chay=false, bảng kết quả (BangMay: lọc / sắp xếp kiểu Excel) có Trạng thái / Trước / Sau / Ghi chú, nút "Chạy lại (n dòng)" chỉ bật khi xem trước có dòng
+  "Sẽ đổi", hộp xác nhận rồi ghi; xong toast + tải lại mọi số. Không đổi backend.
+- Kiểm thử: typecheck frontend, `npm run build`, `i18n-kiem-tra` (câu mới đủ EN/ID). Local không bật PH nên kiểm trên bản thật (chỉ Xem trước).

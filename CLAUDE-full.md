@@ -1307,3 +1307,6 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - v1.792: hàm chia lại CẢ HỌ MM (dòng MM + khu vực con + "còn lại") mỗi ngày: gộp ID mọi khu vực họ MM của 1 phạm vi `giai_trinh_ds_id_ngay`
   (ưu tiên "ph"), so tổng cả họ với số chốt, chỉ ghi khi chia ra khác hiện tại. Kết quả trả `cu` / `moi` / `khop` / `doi`.
 - 13/12: 7 ca PH bị ghi lại "MM" do bản deploy nhầm nhánh 11/12 14:22–14:38 → áp lại cấu hình (PUT /api/settings/nhom-tram-ph cùng cấu hình) là đủ.
+
+- v1.793: giao diện ở `frontend/src/components/PhReportGroupSettings.tsx` (`ChayLaiSoChot`, chỉ Admin): Xem trước (chay=false) → bảng BangMay → nút Chạy lại
+  (chỉ bật khi có dòng khop && doi) + Modal xác nhận → chay=true → `qc.invalidateQueries()`. Đổi khoảng ngày xoá kết quả xem trước.

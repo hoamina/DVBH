@@ -802,6 +802,10 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   còn lại"; "＋ Thêm khu vực"; "Lưu và áp dụng" (Admin). Kèm số ca PH theo khu vực và bảng KTV có ca thuộc MM với khu vực tính ra (lọc / sắp xếp kiểu Excel)
   để thấy tên chưa khớp (tên gõ sai → rơi vào "Sales team").
 - **Quy tắc**: xem TONG_HOP_LOGIC "Khu vực PH — Nhóm trạm PH". Ca Admin sửa tay khu vực giữ nguyên.
+- **Chạy lại số chốt giải trình theo khu vực mới** (v1.793, 2026-12-13, nguyên văn: "thêm nút chạy lại trên giao diện Settings"): khối ngay dưới "Lưu và áp dụng",
+  chỉ Admin thấy. Chọn Từ ngày – Đến ngày (mặc định đầu tháng → hôm nay) → "Xem trước" (không ghi) ra bảng từng ngày × phạm vi: Trạng thái (Sẽ đổi / Đã đúng /
+  Lệch số — giữ nguyên / Không còn danh sách ca / Đã ghi), Trước, Sau (đã / cần theo khu vực) → "Chạy lại (n dòng)" + hộp xác nhận → ghi các dòng "Sẽ đổi".
+  Đổi ngày thì phải xem trước lại.
 
 ## Quản lý tồn — ưu tiên số cần giải trình, số phụ tải lần lượt (chốt 2026-12-08, v1.761)
 
