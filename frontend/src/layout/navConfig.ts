@@ -40,6 +40,10 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: "backlog", label: tr("Quản lý tồn"), icon: "◫", countKey: "backlog" },
       { key: "missing-parts", label: tr("Ca thiếu linh kiện"), icon: "⬒", countKey: "missingParts" },
+      // v1.797: 3 bang tach tu tab cua "Ca thiếu linh kiện" - quyen di theo "missing-parts" (App.tsx tu cong).
+      { key: "linh-kien-thieu", label: tr("Linh kiện thiếu"), icon: "⬓" },
+      { key: "ton-ktv", label: tr("Tồn trên tay KTV"), icon: "🧰" },
+      { key: "cau-hinh-kho", label: tr("Cấu hình kho"), icon: "🏬" },
       { key: "tranh-chap", label: tr("Tranh chấp, KN"), icon: "⚖", countKey: "tranhChap" },
       { key: "nap-gas", label: tr("Đánh giá nạp gas"), icon: "🛢", countKey: "napGas" },
       { key: "survey", label: tr("Quản lý khảo sát"), icon: "◐", countKey: "survey" },
@@ -102,6 +106,9 @@ export const MODULE_TITLES: Record<string, string> = {
   "luy-ke": tr("Báo cáo lũy kế"),
   backlog: tr("Quản lý tồn"),
   "missing-parts": tr("Ca thiếu linh kiện"),
+  "linh-kien-thieu": tr("Linh kiện thiếu"),
+  "ton-ktv": tr("Tồn trên tay KTV"),
+  "cau-hinh-kho": tr("Cấu hình kho"),
   "tranh-chap": tr("Tranh chấp, KN"),
   "nap-gas": tr("Đánh giá nạp gas"),
   survey: tr("Quản lý khảo sát"),

@@ -1,4 +1,5 @@
 import { KHUNG_MOI } from "../lib/giaoDienKhung";
+import { useNavigate } from "react-router-dom";
 import { LocTren } from "../components/LocTren";
 import { BangMay } from "../components/ui/BangMay";
 import { MultiSelectFilter } from "../components/MultiSelectFilter";
@@ -194,10 +195,11 @@ const REPORT_DIM_OPTIONS = [
 const VIEWS = [
   { key: "bao-cao", label: tr("Báo cáo") },
   { key: "danh-sach", label: tr("Danh sách chi tiết") },
-  { key: "linh-kien-thieu", label: tr("Linh kiện thiếu") },
-  { key: "ton-ktv", label: tr("Tồn trên tay KTV") },
-  { key: "cau-hinh-kho", label: tr("Cấu hình kho") },
 ];
+// v1.797 (chu he thong: "day rieng cac table trong linh kien thanh cac menu phu"): "Linh kiện thiếu" / "Tồn trên tay KTV" / "Cấu hình kho"
+// thanh 3 muc menu rieng (khoa module "linh-kien-thieu" / "ton-ktv" / "cau-hinh-kho", App.tsx render lai module nay voi forceView,
+// quyen di theo "missing-parts"). Module goc chi con 2 tab ca: Báo cáo + Danh sách chi tiết.
+export type MissingPartsView = "linh-kien-thieu" | "ton-ktv" | "cau-hinh-kho";
 
 interface LinhKienThieuRow {
   ma_lk: string;
@@ -540,8 +542,11 @@ const KHU_VUC_BUCKET_COLS: { key: keyof KhuVucRow; label: string; tuoiTu?: strin
 export function MissingPartsModule({
   openCase,
   headerExtra,
+  forceView,
 }: {
   openCase: (id: string, tab?: string) => void;
+  /** Mo thang 1 bang lam muc menu rieng (an thanh tab). */
+  forceView?: MissingPartsView;
   /** Node DOM cua slot canh tieu de trang (App.tsx) - co thi "portal" bo loc khu vuc/model/doi tac
    * len do thay vi render 1 hang rieng ben duoi (CHOT 2026-08-16, theo yeu cau gop chung len dong
    * tieu de). */
@@ -549,7 +554,10 @@ export function MissingPartsModule({
 }) {
   const auth = useAuth();
   const myAreas = auth.status === "authenticated" ? auth.user.khu_vuc_phu_trach : [];
-  const [view, setView] = useLocalStorageState("filters:missing-parts-view", "bao-cao");
+  const [viewLuu, setView] = useLocalStorageState("filters:missing-parts-view", "bao-cao");
+  // View cu da luu tren may (linh-kien-thieu / cau-hinh-kho...) khong con la tab -> ve "Báo cáo".
+  const view: string = forceView ?? (VIEWS.some((v) => v.key === viewLuu) ? viewLuu : "bao-cao");
+  const navigate = useNavigate();
   const [trangThai, setTrangThai] = useLocalStorageState("filters:missing-parts-trang-thai", "dang-ton");
   const [page, setPage] = useState(1);
   const [khuVucFilterLuu, setKhuVucFilter] = useLocalStorageState("filters:missing-parts-khu-vuc", "");
@@ -839,8 +847,8 @@ export function MissingPartsModule({
 
   return (
     <div className="anim-in">
-      <div className="text-xs text-[var(--ink-400)] mb-2">
-        {tr("Ca có lý do")} <b>{tr("“thuộc nhóm thiếu linh kiện”")}</b>  {tr("— theo dõi tách riêng để kiểm soát tồn kho / cấp hàng.")}</div>
+      {forceView !== "ton-ktv" && forceView !== "cau-hinh-kho" && <div className="text-xs text-[var(--ink-400)] mb-2">
+        {tr("Ca có lý do")} <b>{tr("“thuộc nhóm thiếu linh kiện”")}</b>  {tr("— theo dõi tách riêng để kiểm soát tồn kho / cấp hàng.")}</div>}
 
       {(() => {
         const allFilters = (
@@ -928,7 +936,7 @@ export function MissingPartsModule({
         );
       })()}
 
-      <Tabs active={view} onChange={setView} tabs={VIEWS} lenTren />
+      {!forceView && <Tabs active={view} onChange={setView} tabs={VIEWS} lenTren />}
 
       {view === "cau-hinh-kho" ? (
         <TonKhoCauHinhTab />
@@ -1012,7 +1020,7 @@ export function MissingPartsModule({
                   setPage(1);
                 }}
               />
-              <StatCard size="sm" label={tr("Mã LK thiếu")} value={linhKienThieuQuery.data?.rows.length ?? 0} tone="coral" onClick={() => setView("linh-kien-thieu")} />
+              <StatCard size="sm" label={tr("Mã LK thiếu")} value={linhKienThieuQuery.data?.rows.length ?? 0} tone="coral" onClick={() => navigate("/linh-kien-thieu")} />
               <StatCard
                 size="sm"
                 label="SL KH VIP"

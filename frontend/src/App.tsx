@@ -108,6 +108,8 @@ function MainApp({
   // /api/dashboard, khong chan theo module), ai thay Tổng quát thi thay muc nay.
   // v1.789: "Báo cáo theo ngành" cung vay (truoc la tab trong Tong quat).
   if (allowedModules.includes("dashboard")) allowedModules = [...allowedModules, "bao-cao-nganh", "bao-cao-hai-long"];
+  // v1.797: 3 bang Linh kien (tach tu tab "Ca thiếu linh kiện") di theo quyen "missing-parts" - API /api/ton-kho-lk, /api/missing-parts gate theo module do.
+  if (allowedModules.includes("missing-parts")) allowedModules = [...allowedModules, "linh-kien-thieu", "ton-ktv", "cau-hinh-kho"];
   // ROUTER (04/12/2026, chuyen giao dien Apple GD1 - chu he thong chot "them router"): module dang mo = duong dan "/<khoa>",
   // ca dang mo = "?ca=<id>" (nut Back trinh duyet dong ca / quay ve module truoc). Duong dan la / khoa khong duoc phep -> module
   // da luu tren may (ACTIVE_MODULE_KEY, nhu truoc) hoac module dau tien. Ap cho CA 2 khung (moi / cu).
@@ -308,6 +310,9 @@ function MainApp({
       {active === "luy-ke" && <LuyKeModule />}
       {active === "backlog" && <BacklogModule openCase={openCase} headerExtra={headerExtraEl} />}
       {active === "missing-parts" && <MissingPartsModule openCase={openCase} headerExtra={headerExtraEl} />}
+      {(active === "linh-kien-thieu" || active === "ton-ktv" || active === "cau-hinh-kho") && (
+        <MissingPartsModule key={active} forceView={active} openCase={openCase} headerExtra={headerExtraEl} />
+      )}
       {active === "tranh-chap" && <TranhChapModule openCase={openCase} headerExtra={headerExtraEl} />}
       {active === "nap-gas" && <NapGasModule openCase={openCase} />}
       {active === "survey" && <SurveyModule openCase={openCase} headerExtra={headerExtraEl} />}

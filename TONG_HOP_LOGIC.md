@@ -170,7 +170,8 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   **SVIP (QL NSKX, v1.705)**: ngày mua ≥ cùng ngày 2 tháng LỊCH trước ngày CSKH tiếp nhận, HOẶC nhóm KH CRM/Odoo có "SVIP"; không có ngày mua (và không
   thuộc nhóm SVIP) → không SVIP. Lọc ở tab Danh sách (cột / lọc nhanh) và tab Báo cáo (ô chọn + cột "Ca SVIP").
 - **Thiếu linh kiện**: tồn kho MB / MN / KTV kéo từ app Đặt linh kiện (mỗi giờ 8h–18h T2–T7, 1 phiên bản), tình trạng từng mã
-  (kho có hàng → KTV giữ → hết hàng chưa / trễ / chờ PO), hồ sơ linh kiện. Tab **Tồn trên tay KTV** (v1.796): mỗi dòng = 1 KTV × 1 mã đang giữ
+  (kho có hàng → KTV giữ → hết hàng chưa / trễ / chờ PO), hồ sơ linh kiện. Menu Linh kiện (v1.797) tách thành mục riêng: **Ca thiếu linh kiện** (tab Báo cáo + Danh sách chi tiết),
+  **Linh kiện thiếu**, **Tồn trên tay KTV**, **Cấu hình kho**, Danh mục linh kiện — 3 mục giữa đi theo quyền "Ca thiếu linh kiện". Tồn trên tay KTV (v1.796): mỗi dòng = 1 KTV × 1 mã đang giữ
   (tồn cuối kỳ > 0, cùng bảng `ton_kho_lk`), cột "Ca đang thiếu mã" = số ca thiếu LK đang mở cần đúng mã đó theo bộ lọc khu vực / Model / Đối tác.
 - **PO đặt hàng**: nhận từ app EO mua hàng (mỗi dòng EO = 1 PO).
 - **QL NSKX**: báo cáo ca đối tác NSKX theo tháng tiếp nhận, đánh giá lõi lọc (Có / Không thay), đặt lõi sang app Đặt linh kiện bằng tài

@@ -316,7 +316,11 @@ reproduce this bug since it doesn't send that header. Don't remove this setting.
     `ton-kho-lk/ktv`, domain `ton_kho`; tên hàng lấy từ file tồn, không join `linh_kien` để khỏi phụ thuộc domain khác). UI
     `components/TonKhoKtvTab.tsx` (BangMay), cột "Ca đang thiếu mã" ghép phía trình duyệt từ query `/missing-parts/linh-kien-thieu` của module
     (bật thêm khi view = `ton-ktv`). API tồn kho 3T `du-lieu-kho-ktv.web.app/api/doi-tac/v1` (Mây cấp 13/12/2026) đọc CÙNG file Excel Kế toán →
-    chủ hệ thống chốt KHÔNG kéo thêm nguồn. Khoá đã đặt 14/12/2026 bằng `dat-khoa dvbh ODOO_CA_API_KEY` / `TONKHO_3T_API_KEY`
+    chủ hệ thống chốt KHÔNG kéo thêm nguồn.
+    v1.797 (chủ hệ thống: "đẩy riêng các table trong linh kiện thành các menu phụ"): tab Linh kiện thiếu / Tồn trên tay KTV / Cấu hình kho
+    thành khoá module frontend riêng `linh-kien-thieu` / `ton-ktv` / `cau-hinh-kho` (navConfig + navMoi + MODULE_TITLES); App.tsx cộng 3 khoá
+    khi có `missing-parts` (KHÔNG có trong ROLE_MODULES / moduleAccess — API vẫn gate `missing-parts`) và render `MissingPartsModule forceView`.
+    Module gốc chỉ còn VIEWS bao-cao / danh-sach; view cũ lưu trên máy không hợp lệ → "bao-cao". Khoá đã đặt 14/12/2026 bằng `dat-khoa dvbh ODOO_CA_API_KEY` / `TONKHO_3T_API_KEY`
     (bản gốc `dvbh__…` ở kho etx87-khoa, rồi Cloudflare); khai báo optional ở `types.ts`, chưa có code gọi.
     GĐ2 "Hồ sơ linh kiện" (`components/HoSoLinhKien.tsx`): per-part stock `GET /ma/:ma`, order history + shortage
     tickets proxied on demand from linh-kien-app `GET /ma/:ma/lich-su` (not stored), cases via `/api/missing-parts?ma_lk=`.

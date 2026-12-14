@@ -27,7 +27,7 @@ export const NHOM_MOI: NhomMoi[] = [
   { id: "khao-sat", label: tr("Khảo sát"), icon: "users", muc: [{ key: "survey" }] },
   {
     id: "linh-kien", label: tr("Linh kiện"), icon: "tag",
-    muc: [{ key: "missing-parts" }, { key: "dat-mua-lk" }, { key: "tra-hang" }, { key: "danh-muc-lk" }],
+    muc: [{ key: "missing-parts" }, { key: "linh-kien-thieu" }, { key: "ton-ktv" }, { key: "cau-hinh-kho" }, { key: "dat-mua-lk" }, { key: "tra-hang" }, { key: "danh-muc-lk" }],
   },
   {
     id: "van-hanh", label: tr("Vận hành"), icon: "grid",

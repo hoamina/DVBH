@@ -8304,3 +8304,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 
 - Đặt khoá 2 API Mây (14/12/2026, yêu cầu nguyên văn: "tự đẩy lên kho key etx87"): `dat-khoa dvbh ODOO_CA_API_KEY` và `dat-khoa dvbh TONKHO_3T_API_KEY`
   → bản gốc `dvbh__ODOO_CA_API_KEY`, `dvbh__TONKHO_3T_API_KEY` ở kho etx87-khoa + secret Cloudflare worker `dvbh`. Khai báo optional ở `types.ts`; chưa có code gọi.
+
+## 2026-12-14 — v1.797: tách bảng Linh kiện thành menu phụ
+
+- Yêu cầu (nguyên văn chủ hệ thống): "đẩy riêng các table trong linh kiện thành các menu phụ".
+- Đã làm: menu Linh kiện giờ có Ca thiếu linh kiện (Báo cáo + Danh sách chi tiết) · Linh kiện thiếu · Tồn trên tay KTV · Cấu hình kho ·
+  Danh mục linh kiện. 3 mục mới = khoá module frontend (`linh-kien-thieu`, `ton-ktv`, `cau-hinh-kho`), quyền theo "missing-parts",
+  render lại `MissingPartsModule` với `forceView` (ẩn thanh tab). Thẻ "Mã LK thiếu" chuyển sang mục Linh kiện thiếu. Ẩn dòng giới thiệu
+  "Ca có lý do…" ở Tồn KTV / Cấu hình kho.
+- Kiểm thử: typecheck frontend, `npm run build`; wrangler dev local: menu hiện đủ 5 mục, mỗi mục mở đúng bảng, tiêu đề thanh trên đúng tên,
+  Ca thiếu linh kiện chỉ còn 2 tab, không lỗi console mới.
+- Còn dở: không có migration, không đổi backend.
