@@ -98,6 +98,21 @@ tonKhoLk.put("/kho/:ma", async (c) => {
   return c.json({ ok: true });
 });
 
+// GET /ktv - tab "Tồn trên tay KTV" (2026-12-14): moi dong kho KTV (nguon 'ktv') con hang (cuoi_ky > 0) - KTV x ma hang,
+// ten hang lay theo file ton (khong join danh muc linh_kien -> chi phu thuoc domain "ton_kho"). Quet ~8.700 dong 1 lan / phien ban (cachedReport domain "ton_kho"); loc / sap xep o client.
+// Dung lai du lieu ton_kho_lk keo tu linh-kien-app (cung file Excel Ke toan voi API ton kho 3T - chu he thong chot KHONG keo them nguon).
+tonKhoLk.get("/ktv", async (c) => {
+  const data = await cachedReport(c.env.DB, "ton-kho-lk/ktv", ["ton_kho"], async () => {
+    const { results } = await c.env.DB.prepare(
+      `SELECT t.ma_kho, t.ten_kho, t.ma_ktv, t.ten_ktv, t.khu_vuc_ma, t.ma_hang, t.ten_hang, t.dvt, t.cuoi_ky
+       FROM ton_kho_lk t
+       WHERE t.nguon = 'ktv' AND t.cuoi_ky > 0`,
+    ).all();
+    return { rows: results };
+  });
+  return c.json(data);
+});
+
 // GET /tim?q= - o "Tra tồn LK" canh o tim ID tong (TopBar): tim KHONG DAU theo ma hoac ten (moi tu phai khop),
 // tra ton MB/MN/KTV theo ma (cung cach tinh /tong-hop) + ma chi co trong danh muc linh_kien (ton 0). Chi muc
 // bo dau giu trong bo nho isolate, dung lai khi version ton_kho/settings doi - xem lib/tonKhoTim.ts.

@@ -8288,3 +8288,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 
 - **Đã lên bản thật** 14/12/2026 · v1.795 · commit `90045ad`; không có migration; Version ID 8fbccdea. Kiểm bản thật kỳ 26/11–25/12: 13.431 ca (KRF 9.883, ĐMX 3.271, B2B 277), 0 ca `.svph`.
   App mua doanh thu đồng bộ lại 14:04: nhận / ghi 13.431; tổng cần mua 631.396.254 → 631.356.567, ca cần mua 8.095 → 7.636, 385 → 373 KTV; nhắc nhở "Cần xử lý" 33 → 11 (hết dòng PH).
+
+## 2026-12-14 — v1.796: tab "Tồn trên tay KTV" (Ca thiếu linh kiện)
+
+- Yêu cầu (nguyên văn chủ hệ thống): "Làm tồn kho KTV" — sau khi phân tích 2 API chỉ đọc Mây cấp 13/12 (ca Odoo, tồn kho + nhập hàng 3T).
+- Phát hiện: DVBH đã có tồn KTV trong `ton_kho_lk` (kéo từ linh-kien-app). Gọi thử `/tinh-trang` API tồn kho 3T: cùng "file Excel Kế toán"
+  (7.194 dòng KTV, 266 KTV, kỳ đến 13/12) → chủ hệ thống chọn làm màn mới trên dữ liệu sẵn có, KHÔNG kéo thêm nguồn.
+- Đã làm: `GET /api/ton-kho-lk/ktv` (cache domain `ton_kho`); tab mới "Tồn trên tay KTV" ở module Ca thiếu linh kiện (`TonKhoKtvTab.tsx`):
+  bảng Excel KTV × mã, cột "Ca đang thiếu mã", ô "Chỉ mã có ca đang thiếu", bấm dòng mở Hồ sơ linh kiện; 11 câu dịch mới.
+- Kiểm thử: typecheck backend + frontend, `npm run build`, i18n-kiem-tra (không còn câu chưa dịch của tab mới); wrangler dev local: API trả 2 dòng,
+  tab hiện 2 KTV / 1 mã / "1 mã đang thiếu có KTV giữ", bấm dòng mở đúng Hồ sơ 040-079.
+- Còn dở: không có migration. Khoá 2 API Mây chưa đặt vào Worker (chưa dùng tới).

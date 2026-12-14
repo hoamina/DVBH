@@ -36,6 +36,7 @@ import { isVipKh, vipRowClassName, VipBadge } from "../lib/vipHighlight";
 import { useToast } from "../components/ui/Toast";
 import { TonKhoSyncBar, TonKhoCauHinhTab, useTonKhoTongHop, useLayTonKhoTongHop, fmtSl } from "../components/TonKhoLk";
 import { useMoHoSoLinhKien, MaLinhKienLink } from "../components/HoSoLinhKienProvider";
+import { TonKhoKtvTab } from "../components/TonKhoKtvTab";
 import { useDiaGioiIndex, useDiaGioiLoc, gomTheoDiaGioi, congDong, soSanhTen, DG_TRONG } from "../lib/diaGioi";
 import { tr } from "../i18n/tr";
 import { ktvHienThi } from "../lib/ktvHienThi";
@@ -194,6 +195,7 @@ const VIEWS = [
   { key: "bao-cao", label: tr("Báo cáo") },
   { key: "danh-sach", label: tr("Danh sách chi tiết") },
   { key: "linh-kien-thieu", label: tr("Linh kiện thiếu") },
+  { key: "ton-ktv", label: tr("Tồn trên tay KTV") },
   { key: "cau-hinh-kho", label: tr("Cấu hình kho") },
 ];
 
@@ -646,15 +648,17 @@ export function MissingPartsModule({
           doi_tac: doiTacFilter,
         })}`,
       ),
-    enabled: view === "danh-sach" || view === "linh-kien-thieu",
+    enabled: view === "danh-sach" || view === "linh-kien-thieu" || view === "ton-ktv",
   });
+  // Tab "Tồn trên tay KTV" (2026-12-14): ma LK -> so ca dang thieu (cung bo loc thanh tren voi tab "Linh kiện thiếu").
+  const soCaThieuTheoMa = useMemo(() => new Map((linhKienThieuQuery.data?.rows ?? []).map((r) => [r.ma_lk, r.so_ca])), [linhKienThieuQuery.data]);
   // Dung cho bang pivot tab "Bao cao" LAN the "Ton >7 ngay" o tab "Danh sach chi tiet" (khuVucTotal.tren_7
   // ben duoi) - chi tat khi dang o tab "Linh kien thieu" (khong dung toi ca 2 cho do).
   const { data: khuVucStats } = useQuery({
     queryKey: ["missing-parts-by-khu-vuc", khuVucFilter, modelFilter, doiTacFilter, reportDim],
     queryFn: () =>
       api.get<{ rows: KhuVucRow[] }>(`/missing-parts/by-khu-vuc${buildQuery({ khu_vuc: khuVucFilter, nhom_san_pham: modelFilter, doi_tac: doiTacFilter, dim: reportDim })}`),
-    enabled: view !== "linh-kien-thieu" && view !== "cau-hinh-kho",
+    enabled: view !== "linh-kien-thieu" && view !== "cau-hinh-kho" && view !== "ton-ktv",
   });
 
   // Dong "Tong cong" dau bang - cong don cac cot so tren cac dong dang hien. "so_ma_linh_kien" KHONG
@@ -928,6 +932,8 @@ export function MissingPartsModule({
 
       {view === "cau-hinh-kho" ? (
         <TonKhoCauHinhTab />
+      ) : view === "ton-ktv" ? (
+        <TonKhoKtvTab soCaThieu={soCaThieuTheoMa} dangTaiCaThieu={linhKienThieuQuery.isLoading} />
       ) : view === "linh-kien-thieu" ? (
         <LinhKienThieuTab rows={linhKienThieuQuery.data?.rows ?? []} isLoading={linhKienThieuQuery.isLoading} />
       ) : view === "bao-cao" ? (

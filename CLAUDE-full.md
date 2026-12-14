@@ -312,6 +312,11 @@ reproduce this bug since it doesn't send that header. Don't remove this setting.
     `POST /api/ton-kho-lk/lk-thay-the/sync` ép kéo). `GET /ma/:ma/tuong-duong` = các nhóm chứa mã + tồn MB/MN/kho khác/KTV theo khu vực của
     từng mã (đọc `ton_kho_lk`). UI: tab "Linh kiện tương đương" + dải tóm tắt trong Hồ sơ (`components/LkTuongDuong.tsx`); bấm mã mở hồ sơ mã
     đó, `HoSoLinhKienProvider` giữ ngăn xếp (← Quay lại / ⤒ Hồ sơ gốc).
+    Tab "Tồn trên tay KTV" (2026-12-14, v1.796): `GET /api/ton-kho-lk/ktv` = mọi dòng `nguon='ktv' AND cuoi_ky > 0` (cachedReport
+    `ton-kho-lk/ktv`, domain `ton_kho`; tên hàng lấy từ file tồn, không join `linh_kien` để khỏi phụ thuộc domain khác). UI
+    `components/TonKhoKtvTab.tsx` (BangMay), cột "Ca đang thiếu mã" ghép phía trình duyệt từ query `/missing-parts/linh-kien-thieu` của module
+    (bật thêm khi view = `ton-ktv`). API tồn kho 3T `du-lieu-kho-ktv.web.app/api/doi-tac/v1` (Mây cấp 13/12/2026) đọc CÙNG file Excel Kế toán →
+    chủ hệ thống chốt KHÔNG kéo thêm nguồn; khoá chưa đặt vào Worker.
     GĐ2 "Hồ sơ linh kiện" (`components/HoSoLinhKien.tsx`): per-part stock `GET /ma/:ma`, order history + shortage
     tickets proxied on demand from linh-kien-app `GET /ma/:ma/lich-su` (not stored), cases via `/api/missing-parts?ma_lk=`.
     TopBar box "Tra tồn LK" (`components/TonKhoSearch.tsx`, 2026-10-20): `GET /tim?q=` accent-insensitive search on code+name
