@@ -8299,3 +8299,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck backend + frontend, `npm run build`, i18n-kiem-tra (không còn câu chưa dịch của tab mới); wrangler dev local: API trả 2 dòng,
   tab hiện 2 KTV / 1 mã / "1 mã đang thiếu có KTV giữ", bấm dòng mở đúng Hồ sơ 040-079.
 - Còn dở: không có migration. Khoá 2 API Mây chưa đặt vào Worker (chưa dùng tới).
+
+- **Đã lên bản thật** 14/12/2026 · v1.796 · commit `f33b77a`; không có migration; `npm run deploy:smarttrade` (Version ID 2ada76f9). Bản thật: `GET /api/ton-kho-lk/ktv` chưa đăng nhập → 401 (route có, đúng gate phiên).
