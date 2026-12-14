@@ -946,6 +946,7 @@ GET https://dvbh.dichvu3t.workers.dev/api/partner/mua-lk/ca?tu=2026-11-26&den=20
   quá 31 ngày → 400 `KHOANG_QUA_DAI`. `pageSize` mặc định và tối đa 5000. Sắp theo `id`. Đọc sống, không đệm.
 - Lấy ca có `thoi_gian_hoan_thanh` (giờ VN) trong [`tu` 00:00:00, `den` 23:59:59]; **bỏ ca huỷ và ca lưu trữ** (ca hoàn thành quá 3 tháng được
   lưu trữ ngày 1 hằng tháng — kỳ cũ hơn ~3 tháng không kéo lại được).
+- **Chỉ ca Việt Nam** (`quoc_gia = VN`, từ v1.795 — chủ hệ thống: "bỏ qua nguồn PHI"): ca Philippines / nước khác không trả về, nên `nhom_ca` chỉ còn `B2B` / `ĐMX` / `KRF`.
 - Trả `{ total, page, pageSize, tu, den, rows: [...] }`, mỗi dòng:
 
 | Trường | Ý nghĩa |

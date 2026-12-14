@@ -8278,3 +8278,10 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   `dat-khoa dvbh MUA_LK_API_KEY --dung-chung=dvbh_muadoanhthudvbh` (bản gốc `dvbh__MUA_LK_API_KEY` ở kho etx87-khoa, rồi Cloudflare).
   Kiểm bản thật: thiếu / sai khoá → 401; 26/11–13/12 → total 13.500, trang 1 = 5.000 dòng sắp theo id, đủ 16 trường, 1,3 giây.
   App mua doanh thu phải đặt cùng giá trị cho secret `DVBH_MUA_LK_API_KEY` (lấy từ kho, không chép tay).
+
+## 2026-12-14 — v1.795: cổng mua-lk chỉ trả ca Việt Nam
+
+- Yêu cầu (nguyên văn chủ hệ thống): "bỏ qua nguồn PHI".
+- Phát hiện: đồng bộ thật kỳ 12/2026 ở app mua doanh thu nhận 459 ca PH (11 KTV `.svph` / NCR Brills…) — DT linh kiện tính bằng peso (71.508) bị cộng vào số cần mua VND, và hiện thành 22 dòng nhắc nhở "KTV mới / chưa có mã MISA".
+- Đã làm: `routes/muaLk.ts` thêm `quoc_gia = 'VN'`; PARTNER_API_GUIDE mục 17, TONG_HOP_LOGIC, CLAUDE-full.
+- Kiểm thử: typecheck backend, `npm run build`; kiểm bản thật ghi ở dòng deploy bên dưới.

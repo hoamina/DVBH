@@ -6,6 +6,8 @@
 // - mo_ta_loi / nhom_yeu_cau / loai_yeu_cau (them 2026-12-14 theo chu he thong): cot goc case_dvbh nhu /api/partner/cases, chuoi rong -> null.
 // - Ca co thoi_gian_hoan_thanh (gio VN, nhu luu trong case_dvbh) trong [tu 00:00, den 23:59:59]; bo ca huy (huy_bo_at) va ca luu tru
 //   (archived_at - ca hoan thanh qua 3 thang, cron ngay 1) giong Bao cao doanh thu (revenueCompute.ts). Khoang toi da 31 ngay, sap theo id.
+// - CHI ca Viet Nam (quoc_gia = 'VN', chu he thong 2026-12-14: "bo qua nguon PHI") - ca PH doanh thu tinh bang peso, KTV PH khong mua LK theo
+//   luat nay. Vi vay nhom_ca khong bao gio ra "Nước khác".
 // - dt_* = case_dvbh.dt_* (da gom so sua cua module "Sua DT · HĐ · BH" - routes/suaDoanhThu.ts ghi thang vao dt_*).
 // - nhom_ca = nhomCaExpr (lib/phanLoaiCa.ts, noi dinh nghia duy nhat): B2B | ĐMX | KRF | Nước khác.
 // - xuat_hoa_don = danh gia tay cua GS (case_hd_bh.xuat_hoa_don) neu co, khong thi 1 khi ca co don_hoa_don_lk chua huy (HĐ xuat cho
@@ -52,7 +54,7 @@ muaLk.get("/ca", async (c) => {
   const denCuoi = `${den} 23:59:59`;
 
   const dieuKien = `c.thoi_gian_hoan_thanh IS NOT NULL AND c.thoi_gian_hoan_thanh >= ? AND c.thoi_gian_hoan_thanh <= ?
-     AND c.huy_bo_at IS NULL AND c.archived_at IS NULL`;
+     AND c.huy_bo_at IS NULL AND c.archived_at IS NULL AND c.quoc_gia = 'VN'`;
   const [dem, ds] = await c.env.DB.batch([
     c.env.DB.prepare(`SELECT COUNT(*) AS n FROM case_dvbh c WHERE ${dieuKien}`).bind(tu, denCuoi),
     c.env.DB.prepare(

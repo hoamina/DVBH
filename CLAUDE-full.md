@@ -1321,3 +1321,4 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - Không cache (số phải mới sau khi GS sửa DT / HĐ); không ghi partner_api_log. Client phía app kia: `backend/src/lib/dvbh.ts` repo `muadoanhthudvbh` (secret `DVBH_MUA_LK_API_KEY`
   bên đó = cùng giá trị khoá).
 - Bổ sung cùng ngày (chưa deploy, vẫn v1.794): thêm `NULLIF(TRIM(c.mo_ta_loi|nhom_yeu_cau|loai_yeu_cau), '')` vào SELECT — app mua LK đọc 3 khoá này.
+- v1.795: thêm `AND c.quoc_gia = 'VN'` vào điều kiện (đếm + danh sách). Kỳ 12/2026 trước đó có 459 ca PH (DT linh kiện tính bằng peso) lọt vào số cần mua VND của app mua LK; D1 thật kỳ đó chỉ có PH + VN, không có quoc_gia NULL.
