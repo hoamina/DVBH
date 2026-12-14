@@ -8285,3 +8285,6 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Phát hiện: đồng bộ thật kỳ 12/2026 ở app mua doanh thu nhận 459 ca PH (11 KTV `.svph` / NCR Brills…) — DT linh kiện tính bằng peso (71.508) bị cộng vào số cần mua VND, và hiện thành 22 dòng nhắc nhở "KTV mới / chưa có mã MISA".
 - Đã làm: `routes/muaLk.ts` thêm `quoc_gia = 'VN'`; PARTNER_API_GUIDE mục 17, TONG_HOP_LOGIC, CLAUDE-full.
 - Kiểm thử: typecheck backend, `npm run build`; kiểm bản thật ghi ở dòng deploy bên dưới.
+
+- **Đã lên bản thật** 14/12/2026 · v1.795 · commit `90045ad`; không có migration; Version ID 8fbccdea. Kiểm bản thật kỳ 26/11–25/12: 13.431 ca (KRF 9.883, ĐMX 3.271, B2B 277), 0 ca `.svph`.
+  App mua doanh thu đồng bộ lại 14:04: nhận / ghi 13.431; tổng cần mua 631.396.254 → 631.356.567, ca cần mua 8.095 → 7.636, 385 → 373 KTV; nhắc nhở "Cần xử lý" 33 → 11 (hết dòng PH).
