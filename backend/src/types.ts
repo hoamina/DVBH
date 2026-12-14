@@ -137,6 +137,10 @@ export interface Env {
   // xem lib/etxGiaiTrinhSync.ts + "API_B2B_giaitrinh v2.md") - optional vi local dev khong can goi
   // API that; thieu bien nay thi cron tu bo qua (xem syncGiaiTrinhTonB2B "MISSING_API_KEY").
   ETX_GIAI_TRINH_API_KEY?: string;
+  // 2 API chi doc Tro ly May cap 13/12/2026 (dat bang dat-khoa, ban goc etx87-khoa). CHUA co code dung - xem CLAUDE-full.md muc tonKhoLk.
+  //   ODOO_CA_API_KEY: krf-baohanh.web.app/api/v1 (ca BH Odoo KRF + 3T) · TONKHO_3T_API_KEY: du-lieu-kho-ktv.web.app/api/doi-tac/v1
+  ODOO_CA_API_KEY?: string;
+  TONKHO_3T_API_KEY?: string;
 }
 
 // QC them vao 2026-07-29: HANDOFF.md ghi "QC (nhu Viewer + chot/bo vi pham cap 2)" - truoc do QC

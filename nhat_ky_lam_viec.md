@@ -8301,3 +8301,6 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn dở: không có migration. Khoá 2 API Mây chưa đặt vào Worker (chưa dùng tới).
 
 - **Đã lên bản thật** 14/12/2026 · v1.796 · commit `f33b77a`; không có migration; `npm run deploy:smarttrade` (Version ID 2ada76f9). Bản thật: `GET /api/ton-kho-lk/ktv` chưa đăng nhập → 401 (route có, đúng gate phiên).
+
+- Đặt khoá 2 API Mây (14/12/2026, yêu cầu nguyên văn: "tự đẩy lên kho key etx87"): `dat-khoa dvbh ODOO_CA_API_KEY` và `dat-khoa dvbh TONKHO_3T_API_KEY`
+  → bản gốc `dvbh__ODOO_CA_API_KEY`, `dvbh__TONKHO_3T_API_KEY` ở kho etx87-khoa + secret Cloudflare worker `dvbh`. Khai báo optional ở `types.ts`; chưa có code gọi.
