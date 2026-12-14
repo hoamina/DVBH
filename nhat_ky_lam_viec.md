@@ -8273,3 +8273,8 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: `GET /api/partner/mua-lk/ca` mỗi dòng thêm `mo_ta_loi`, `nhom_yeu_cau`, `loai_yeu_cau` (cột gốc case_dvbh, rỗng → null); PARTNER_API_GUIDE mục 17.
 - Kiểm thử: typecheck backend; wrangler dev local kỳ 06/09–05/10: 42 ca đủ 3 khoá mới, có giá trị, không còn chuỗi rỗng.
 - Còn dở: như mục trên — chưa đặt khoá, chưa deploy.
+
+- **Đã lên bản thật** 14/12/2026 · v1.794 · commit `0dcf9d8`; không có migration; `npm run deploy:smarttrade` (Version ID 14664b10). Khoá đặt bằng
+  `dat-khoa dvbh MUA_LK_API_KEY --dung-chung=dvbh_muadoanhthudvbh` (bản gốc `dvbh__MUA_LK_API_KEY` ở kho etx87-khoa, rồi Cloudflare).
+  Kiểm bản thật: thiếu / sai khoá → 401; 26/11–13/12 → total 13.500, trang 1 = 5.000 dòng sắp theo id, đủ 16 trường, 1,3 giây.
+  App mua doanh thu phải đặt cùng giá trị cho secret `DVBH_MUA_LK_API_KEY` (lấy từ kho, không chép tay).
