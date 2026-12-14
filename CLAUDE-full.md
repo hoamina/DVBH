@@ -1320,3 +1320,4 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - Mount `app.route("/api/partner/mua-lk", …)` ngay sau muc-tieu, TRƯỚC `phamViMiddleware` và router `/api/partner` (middleware khoá đối tác của router đó không chạy).
 - Không cache (số phải mới sau khi GS sửa DT / HĐ); không ghi partner_api_log. Client phía app kia: `backend/src/lib/dvbh.ts` repo `muadoanhthudvbh` (secret `DVBH_MUA_LK_API_KEY`
   bên đó = cùng giá trị khoá).
+- Bổ sung cùng ngày (chưa deploy, vẫn v1.794): thêm `NULLIF(TRIM(c.mo_ta_loi|nhom_yeu_cau|loai_yeu_cau), '')` vào SELECT — app mua LK đọc 3 khoá này.

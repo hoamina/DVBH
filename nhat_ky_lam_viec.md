@@ -8266,3 +8266,10 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck backend; wrangler dev local (khoá thử qua `--var`): thiếu / sai khoá → 401, ngày sai / tu > den / > 31 ngày → 400; kỳ 06/09–05/10 trả
   42 ca, đúng sắp theo id, phân trang khớp, pageSize bị chặn 5000, nhóm KRF / ĐMX đúng.
 - Còn dở: chưa đặt khoá (`dat-khoa dvbh MUA_LK_API_KEY` — kho etx87-khoa trước, Cloudflare sau) và chưa deploy — chờ chủ hệ thống duyệt.
+
+## 2026-12-14 — v1.794 (bổ sung, chưa deploy): thêm 3 trường cho cổng mua-lk
+
+- Yêu cầu (nguyên văn chủ hệ thống, chuyển qua phiên app mua doanh thu): "data xin từ dvbh thêm cột "mô tả lỗi" + nhóm cầu + loại yêu cầu".
+- Đã làm: `GET /api/partner/mua-lk/ca` mỗi dòng thêm `mo_ta_loi`, `nhom_yeu_cau`, `loai_yeu_cau` (cột gốc case_dvbh, rỗng → null); PARTNER_API_GUIDE mục 17.
+- Kiểm thử: typecheck backend; wrangler dev local kỳ 06/09–05/10: 42 ca đủ 3 khoá mới, có giá trị, không còn chuỗi rỗng.
+- Còn dở: như mục trên — chưa đặt khoá, chưa deploy.

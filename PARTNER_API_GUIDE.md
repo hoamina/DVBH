@@ -957,5 +957,8 @@ GET https://dvbh.dichvu3t.workers.dev/api/partner/mua-lk/ca?tu=2026-11-26&den=20
 | `thoi_gian_tiep_nhan` | Thời gian CSKH tiếp nhận |
 | `thoi_gian_hoan_thanh` | `YYYY-MM-DD HH:MM:SS` giờ VN |
 | `dt_san_pham`, `dt_linh_kien`, `dt_dich_vu` | Doanh thu đã gồm số sửa ở "Sửa DT · HĐ · BH" |
+| `mo_ta_loi` | Mô tả lỗi (cột "Mô tả lỗi" như `/api/partner/cases`), chuỗi; `null` khi trống |
+| `nhom_yeu_cau` | Nhóm yêu cầu, chuỗi; `null` khi trống |
+| `loai_yeu_cau` | Loại yêu cầu, chuỗi; `null` khi trống |
 | `nhom_ca` | `B2B` / `ĐMX` / `KRF` / `Nước khác` (luật nhóm ca chung) |
 | `xuat_hoa_don` | 1/0: GS đánh dấu tay nếu có; không thì 1 khi ca có đơn hoá đơn từ app linh kiện chưa huỷ (không tính HĐ xuất cho Trạm) |

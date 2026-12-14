@@ -2,7 +2,8 @@
 // KTV / CTV / Tram phai mua theo doanh thu DVBH (55,5% x DT linh kien ca hoan thanh 26->25, tru B2B / vung khong can mua / co hoa don).
 //   GET /api/partner/mua-lk/ca?tu=YYYY-MM-DD&den=YYYY-MM-DD&page=1&pageSize=5000   header X-API-Key = secret MUA_LK_API_KEY
 //   -> { total, page, pageSize, tu, den, rows: [{ id, ktv, ktv_hien_thi, khu_vuc, tinh, quan_huyen, thoi_gian_tiep_nhan, thoi_gian_hoan_thanh,
-//        dt_san_pham, dt_linh_kien, dt_dich_vu, nhom_ca, xuat_hoa_don }] }
+//        dt_san_pham, dt_linh_kien, dt_dich_vu, mo_ta_loi, nhom_yeu_cau, loai_yeu_cau, nhom_ca, xuat_hoa_don }] }
+// - mo_ta_loi / nhom_yeu_cau / loai_yeu_cau (them 2026-12-14 theo chu he thong): cot goc case_dvbh nhu /api/partner/cases, chuoi rong -> null.
 // - Ca co thoi_gian_hoan_thanh (gio VN, nhu luu trong case_dvbh) trong [tu 00:00, den 23:59:59]; bo ca huy (huy_bo_at) va ca luu tru
 //   (archived_at - ca hoan thanh qua 3 thang, cron ngay 1) giong Bao cao doanh thu (revenueCompute.ts). Khoang toi da 31 ngay, sap theo id.
 // - dt_* = case_dvbh.dt_* (da gom so sua cua module "Sua DT · HĐ · BH" - routes/suaDoanhThu.ts ghi thang vao dt_*).
@@ -57,6 +58,8 @@ muaLk.get("/ca", async (c) => {
     c.env.DB.prepare(
       `SELECT c.id, c.ky_thuat_vien AS ktv, ${ktvHienThiSql("c.")} AS ktv_hien_thi, c.khu_vuc, c.tinh, c.quan_huyen,
               c.thoi_gian_cskh_tiep_nhan AS thoi_gian_tiep_nhan, c.thoi_gian_hoan_thanh, c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu,
+              NULLIF(TRIM(c.mo_ta_loi), '') AS mo_ta_loi, NULLIF(TRIM(c.nhom_yeu_cau), '') AS nhom_yeu_cau,
+              NULLIF(TRIM(c.loai_yeu_cau), '') AS loai_yeu_cau,
               ${nhomCaExpr("c.")} AS nhom_ca,
               COALESCE(h.xuat_hoa_don,
                        CASE WHEN EXISTS (SELECT 1 FROM don_hoa_don_lk d WHERE d.case_id = c.id AND d.da_huy = 0) THEN 1 END,
