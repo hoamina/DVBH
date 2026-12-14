@@ -1310,3 +1310,13 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 
 - v1.793: giao diện ở `frontend/src/components/PhReportGroupSettings.tsx` (`ChayLaiSoChot`, chỉ Admin): Xem trước (chay=false) → bảng BangMay → nút Chạy lại
   (chỉ bật khi có dòng khop && doi) + Modal xác nhận → chay=true → `qc.invalidateQueries()`. Đổi khoảng ngày xoá kết quả xem trước.
+
+## Cổng ca cho app "Mua doanh thu DVBH" (v1.794, 2026-12-14)
+
+- `backend/src/routes/muaLk.ts`: `GET /ca` — khoá `MUA_LK_API_KEY` (trim 2 đầu, SHA-256 + `timingSafeEqual`, giống mucTieu.ts); `tu`/`den` bắt buộc, kiểm ngày có thật,
+  < 31 ngày; 1 `db.batch` gồm COUNT + SELECT (LIMIT/OFFSET, ORDER BY id) trên `case_dvbh` theo `idx_case_hoan_thanh_not_null`, `huy_bo_at IS NULL AND archived_at IS NULL`.
+- Cột: `thoi_gian_cskh_tiep_nhan AS thoi_gian_tiep_nhan`; `ktv` = `ky_thuat_vien` (ktvHienThi.ts ghi rõ không áp cho dữ liệu đẩy sang hệ ngoài) + `ktv_hien_thi`;
+  `nhom_ca` = `nhomCaExpr("c.")`; `xuat_hoa_don` = LEFT JOIN `case_hd_bh` + EXISTS `don_hoa_don_lk` (`da_huy = 0`).
+- Mount `app.route("/api/partner/mua-lk", …)` ngay sau muc-tieu, TRƯỚC `phamViMiddleware` và router `/api/partner` (middleware khoá đối tác của router đó không chạy).
+- Không cache (số phải mới sau khi GS sửa DT / HĐ); không ghi partner_api_log. Client phía app kia: `backend/src/lib/dvbh.ts` repo `muadoanhthudvbh` (secret `DVBH_MUA_LK_API_KEY`
+  bên đó = cùng giá trị khoá).

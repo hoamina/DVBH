@@ -19,6 +19,7 @@ import baoCaoViPhamRoutes from "./routes/baoCaoViPham";
 import baoCaoThangRoutes from "./routes/baoCaoThang";
 import khieuNaiRoutes from "./routes/khieuNai";
 import mucTieuRoutes from "./routes/mucTieu";
+import muaLkRoutes from "./routes/muaLk";
 import { chotMucTieuDem } from "./lib/mucTieu";
 import importRoutes from "./routes/importRoute";
 import importGiaiTrinhRoutes from "./routes/importGiaiTrinh";
@@ -95,6 +96,8 @@ app.get("/api/cua-so", async (c) => c.json(await layCuaSoThongTin(c.env.CUA_SO_K
 // 2026-12-06: cong tra so cho App Muc tieu (khoa rieng MUC_TIEU_API_KEY, khong can dang nhap) - routes/mucTieu.ts. PHAI mount TRUOC
 // app.route("/api/partner", ...) ben duoi: handler nay tra response truoc khi middleware khoa doi tac cua router partner kip chay.
 app.route("/api/partner/muc-tieu", mucTieuRoutes);
+// 2026-12-14: cong chi doc cho app "Mua doanh thu DVBH" (khoa rieng MUA_LK_API_KEY) - routes/muaLk.ts, cung ly do mount truoc /api/partner.
+app.route("/api/partner/mua-lk", muaLkRoutes);
 
 app.use("/api/*", phamViMiddleware);
 

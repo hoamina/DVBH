@@ -931,3 +931,31 @@ GET https://tiepnhan.dichvu3t.workers.dev/api/partner/muc-tieu/phan-anh?tu=2026-
 - **Khối `ton[]`** (v1.781, đổi nguồn v1.783) `{ vung, nhan, ton_7_ngay, ton_cap_ceo, dang_mo }` — số chốt 08:00 sáng ngày `den` của Quản lý tồn
   (cùng bảng web hiển thị), `null` nếu ngày đó chưa có chốt (ghi từ 12/12/2026). Định nghĩa ở `dinh_nghia.ton`.
 - **phan-anh (App Khiếu nại v1.101)** trả thêm khoá đúng mẫu: `tinh_luc`, `giao_viec_30p`, `svip_khao_sat` (null) — khoá cũ vẫn giữ.
+
+## 17. Ca DVBH cho app "Mua doanh thu DVBH" (`GET /api/partner/mua-lk/ca`) — thêm 2026-12-14
+
+App "Mua doanh thu DVBH" (`muadoanhthudvbh`) chỉ đọc, gọi qua Service Binding. Khoá riêng: header `X-API-Key` (bản gốc trong kho `etx87-khoa`,
+tên `dvbh__MUA_LK_API_KEY`; secret Worker `MUA_LK_API_KEY`). Thiếu khoá → 401 `MISSING_API_KEY`, sai → 401 `INVALID_API_KEY`,
+Worker chưa đặt secret → 503 `CHUA_CAU_HINH`.
+
+```
+GET https://dvbh.dichvu3t.workers.dev/api/partner/mua-lk/ca?tu=2026-11-26&den=2026-12-25&page=1&pageSize=5000
+```
+
+- `tu` / `den` (YYYY-MM-DD, tính cả 2 đầu) **bắt buộc**, tối đa 31 ngày; ngày không có thật → 400 `INVALID_NGAY`, `tu` > `den` → 400 `TU_SAU_DEN`,
+  quá 31 ngày → 400 `KHOANG_QUA_DAI`. `pageSize` mặc định và tối đa 5000. Sắp theo `id`. Đọc sống, không đệm.
+- Lấy ca có `thoi_gian_hoan_thanh` (giờ VN) trong [`tu` 00:00:00, `den` 23:59:59]; **bỏ ca huỷ và ca lưu trữ** (ca hoàn thành quá 3 tháng được
+  lưu trữ ngày 1 hằng tháng — kỳ cũ hơn ~3 tháng không kéo lại được).
+- Trả `{ total, page, pageSize, tu, den, rows: [...] }`, mỗi dòng:
+
+| Trường | Ý nghĩa |
+|---|---|
+| `id` | Mã ca |
+| `ktv` | Cột "Kỹ thuật viên" gốc CRM, dạng "(mã) Tên" (Trạm / tài khoản nhận ca) |
+| `ktv_hien_thi` | "KTV hiển thị" (KTV cấp 2 [mã trạm]) — chỉ tham khảo |
+| `khu_vuc`, `tinh`, `quan_huyen` | Như trên ca |
+| `thoi_gian_tiep_nhan` | Thời gian CSKH tiếp nhận |
+| `thoi_gian_hoan_thanh` | `YYYY-MM-DD HH:MM:SS` giờ VN |
+| `dt_san_pham`, `dt_linh_kien`, `dt_dich_vu` | Doanh thu đã gồm số sửa ở "Sửa DT · HĐ · BH" |
+| `nhom_ca` | `B2B` / `ĐMX` / `KRF` / `Nước khác` (luật nhóm ca chung) |
+| `xuat_hoa_don` | 1/0: GS đánh dấu tay nếu có; không thì 1 khi ca có đơn hoá đơn từ app linh kiện chưa huỷ (không tính HĐ xuất cho Trạm) |

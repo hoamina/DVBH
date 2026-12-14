@@ -391,6 +391,14 @@ theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
 - Nghiệm thu tháng 11 (D1 thật): 6 vùng tiếp nhận 19.380, KTV chủ động 15.405, đã gọi hẹn 16.853, RTAT mới 37,38 giờ (số của trợ lý: 19.378 / 15.403 /
   16.851 / 37,4 — chênh 2 ca về muộn).
 
+### Cổng ca cho app "Mua doanh thu DVBH" (v1.794, 14/12/2026)
+
+- `GET /api/partner/mua-lk/ca?tu&den&page&pageSize` (routes/muaLk.ts), khoá riêng secret `MUA_LK_API_KEY` (so khớp thời gian hằng số), mount trước router
+  `/api/partner`. Chỉ đọc, đọc sống. Hướng dẫn: PARTNER_API_GUIDE mục 17.
+- Ca hoàn thành (giờ VN) trong [tu, den], tối đa 31 ngày, bỏ ca huỷ (`huy_bo_at`) + lưu trữ (`archived_at`) như Báo cáo doanh thu; sắp theo id, tối đa 5000 / trang.
+- `dt_*` = `case_dvbh.dt_*` (đã gồm số sửa), `nhom_ca` = `nhomCaExpr` (lib/phanLoaiCa.ts), `xuat_hoa_don` = COALESCE(`case_hd_bh.xuat_hoa_don`,
+  1 nếu có `don_hoa_don_lk` chưa huỷ, 0), `ktv` = `ky_thuat_vien` gốc "(mã) Tên" (KTV hiển thị trả riêng ở `ktv_hien_thi`).
+
 ## 8. Lịch chạy tự động (UTC, `wrangler.smarttrade.jsonc`)
 
 | Lịch | Việc |

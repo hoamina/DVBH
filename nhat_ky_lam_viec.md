@@ -8256,3 +8256,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   với chay=false, bảng kết quả (BangMay: lọc / sắp xếp kiểu Excel) có Trạng thái / Trước / Sau / Ghi chú, nút "Chạy lại (n dòng)" chỉ bật khi xem trước có dòng
   "Sẽ đổi", hộp xác nhận rồi ghi; xong toast + tải lại mọi số. Không đổi backend.
 - Kiểm thử: typecheck frontend, `npm run build`, `i18n-kiem-tra` (câu mới đủ EN/ID). Local không bật PH nên kiểm trên bản thật (chỉ Xem trước).
+
+## 2026-12-14 — v1.794: cổng ca cho app "Mua doanh thu DVBH"
+
+- Yêu cầu (từ phiên app Mua doanh thu DVBH, chủ hệ thống đã đồng ý): thêm endpoint đối tác chỉ đọc `GET /api/partner/mua-lk/ca?tu&den&page&pageSize`,
+  khoá riêng cấp qua `dat-khoa`, trả ca hoàn thành kèm DT đã sửa, nhóm ca, có xuất hoá đơn.
+- Đã làm: `routes/muaLk.ts` + mount `/api/partner/mua-lk` trước `/api/partner` (index.ts) + `MUA_LK_API_KEY` ở `types.ts`; PARTNER_API_GUIDE mục 17.
+  `ktv` trả cột gốc `ky_thuat_vien` (khớp cột "Kỹ thuật viên" của file Excel BC mua LK), "KTV hiển thị" trả riêng `ktv_hien_thi`.
+- Kiểm thử: typecheck backend; wrangler dev local (khoá thử qua `--var`): thiếu / sai khoá → 401, ngày sai / tu > den / > 31 ngày → 400; kỳ 06/09–05/10 trả
+  42 ca, đúng sắp theo id, phân trang khớp, pageSize bị chặn 5000, nhóm KRF / ĐMX đúng.
+- Còn dở: chưa đặt khoá (`dat-khoa dvbh MUA_LK_API_KEY` — kho etx87-khoa trước, Cloudflare sau) và chưa deploy — chờ chủ hệ thống duyệt.
