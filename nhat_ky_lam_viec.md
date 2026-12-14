@@ -8315,3 +8315,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck frontend, `npm run build`; wrangler dev local: menu hiện đủ 5 mục, mỗi mục mở đúng bảng, tiêu đề thanh trên đúng tên,
   Ca thiếu linh kiện chỉ còn 2 tab, không lỗi console mới.
 - Còn dở: không có migration, không đổi backend.
+
+- **Đã lên bản thật** 14/12/2026 · v1.797 · commit `8bc00d1`; không có migration; `npm run deploy:smarttrade` (Version ID 240cd4ed).
