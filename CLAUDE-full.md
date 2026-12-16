@@ -1341,3 +1341,9 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - `lib/buocQuyTrinh.ts`: `DauVaoBuocQuyTrinh.soPoMo` (PO không hủy, chưa đủ) + `poDuLuc` (ngày về muộn nhất của PO đủ; "" = đủ mà không rõ ngày; null = không PO nào đủ).
   Không có ticket / sự kiện thiếu LK và `soPo > 0`, `soPoMo = 0` → bước 4 xong (có PO đủ) hoặc bỏ qua "PO đã hủy / SL 0". Không truyền `soPoMo` → giữ hành vi cũ.
   `CaseDetail.tsx` tính `poTomTat` từ `poTabPo`.
+
+## Hồ sơ linh kiện: nút xem PO hủy / SL 0 (v1.799, 2026-12-16)
+
+- `components/HoSoLinhKien.tsx` `HoSoChinh`: state `xemHuy` (mặc định false); `poHien = xemHuy ? [...po, ...poHuy] : po` (`poHuy = poTatCa.filter(poBiHuy)`).
+  Nút ở phần `right` của Section (hiện cả khi mục đang rỗng). `PoTable` nhận `huy = poBiHuy(r)` → nền / viền đỏ, badge = `tatCa` nếu có hủy|từ chối, không thì "Đã hủy / SL 0".
+  `count` của Section + "N chờ hàng / N đã xong" vẫn chỉ tính PO không hủy.

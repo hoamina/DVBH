@@ -13878,6 +13878,22 @@
   "PO cancelled / qty 0",
   "PO dibatalkan / jumlah 0"
  ],
+ "▾ Xem {0} PO hủy / SL 0": [
+  "▾ Show {0} cancelled / qty-0 POs",
+  "▾ Lihat {0} PO batal / jumlah 0"
+ ],
+ "▴ Ẩn {0} PO hủy / SL 0": [
+  "▴ Hide {0} cancelled / qty-0 POs",
+  "▴ Sembunyikan {0} PO batal / jumlah 0"
+ ],
+ "Ẩn lại các PO đã hủy / SL đặt = 0": [
+  "Hide cancelled / zero-qty POs again",
+  "Sembunyikan lagi PO batal / jumlah 0"
+ ],
+ "Hiện các PO đã hủy / SL đặt = 0 ở cuối bảng": [
+  "Show cancelled / zero-qty POs at the bottom of the table",
+  "Tampilkan PO batal / jumlah 0 di bawah tabel"
+ ],
  "Chỉ có {0} PO đã hủy / SL đặt = 0 (đã ẩn).": [
   "Only {0} cancelled / zero-qty POs (hidden).",
   "Hanya {0} PO batal / jumlah 0 (disembunyikan)."

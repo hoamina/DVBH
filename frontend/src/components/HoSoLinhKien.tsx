@@ -214,18 +214,27 @@ function PoTable({ rows, khoMau, openCase }: { rows: SheetRow[]; khoMau: Map<str
         </thead>
         <tbody>
           {rows.map((r, i) => {
-            const cho = poDangCho(r);
+            const huy = poBiHuy(r);
+            const cho = !huy && poDangCho(r);
             const ve = poNgayVe(r);
             return (
               <tr
                 key={r.id || i}
                 className="border-b border-[var(--line)] last:border-0"
-                style={cho ? { background: "color-mix(in srgb, var(--amber-100) 60%, transparent)" } : { color: "var(--ink-500)" }}
+                style={
+                  huy
+                    ? { background: "color-mix(in srgb, var(--coral-100) 45%, transparent)", color: "var(--ink-500)" }
+                    : cho ? { background: "color-mix(in srgb, var(--amber-100) 60%, transparent)" } : { color: "var(--ink-500)" }
+                }
               >
-                <td className={`${TH} whitespace-nowrap`} style={{ borderLeft: `3px solid ${cho ? "var(--amber-500)" : "var(--teal-500)"}` }}>
+                <td className={`${TH} whitespace-nowrap`} style={{ borderLeft: `3px solid ${huy ? "var(--coral-500)" : cho ? "var(--amber-500)" : "var(--teal-500)"}` }}>
                   <MaAppLink id={r.id} title={tr("Mở PO trên app PO mua hàng")} />
                 </td>
-                <td className={TH}>{cho ? <Badge tone="amber">{tr("Chờ hàng")}</Badge> : <Badge tone="teal">{tr("Đã xong")}</Badge>}</td>
+                <td className={TH}>
+                  {huy ? (
+                    <Badge tone="coral">{(r.tatCa && /hủy|huỷ|từ chối/i.test(r.tatCa) ? r.tatCa : "") || tr("Đã hủy / SL 0")}</Badge>
+                  ) : cho ? <Badge tone="amber">{tr("Chờ hàng")}</Badge> : <Badge tone="teal">{tr("Đã xong")}</Badge>}
+                </td>
                 <td className={TH}>
                   <KhoChip kho={r.khoCanDat ?? ""} mau={khoMau.get(r.khoCanDat ?? "")} />
                 </td>
@@ -312,6 +321,10 @@ function HoSoChinh({ maLk, openCase, tabs, onXemTuongDuong }: { maLk: string; op
       .sort((a, b) => Number(poDangCho(b)) - Number(poDangCho(a)) || (k(a) < k(b) ? 1 : k(a) > k(b) ? -1 : 0));
   }, [poTatCa]);
   const poAn = poTatCa.length - po.length;
+  // 2026-12-16 (chu he thong): "Hồ sơ linh kiện cũng cho xem PO đã hủy khi bấm" - mac dinh van an, bam nut thi noi PO huy xuong cuoi bang.
+  const [xemHuy, setXemHuy] = useState(false);
+  const poHuy = useMemo(() => poTatCa.filter(poBiHuy), [poTatCa]);
+  const poHien = xemHuy ? [...po, ...poHuy] : po;
   const poCho = po.filter(poDangCho);
   const khoMau = useMemo(() => {
     const m = new Map<string, { bg: string; fg: string }>();
@@ -771,16 +784,26 @@ function HoSoChinh({ maLk, openCase, tabs, onXemTuongDuong }: { maLk: string; op
           icon="📑"
           tone="orange"
           count={po.length}
-          emptyText={po.length === 0 ? (poAn > 0 ? tr("Chỉ có {0} PO đã hủy / SL đặt = 0 (đã ẩn).", poAn) : tr("Không có PO liên quan.")) : null}
+          emptyText={poHien.length === 0 ? (poAn > 0 ? tr("Chỉ có {0} PO đã hủy / SL đặt = 0 (đã ẩn).", poAn) : tr("Không có PO liên quan.")) : null}
           right={
             <span className="flex items-center gap-2 text-[var(--ink-500)]">
               <span><span className="inline-block w-2.5 h-2.5 rounded-sm align-middle mr-1" style={{ background: "var(--amber-500)" }} />{tr("{0} chờ hàng", poCho.length)}</span>
               <span><span className="inline-block w-2.5 h-2.5 rounded-sm align-middle mr-1" style={{ background: "var(--teal-500)" }} />{tr("{0} đã xong", po.length - poCho.length)}</span>
-              {poAn > 0 && <span className="text-[var(--ink-400)]">· {tr("ẩn {0} PO hủy / SL 0", poAn)}</span>}
+              {poAn > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setXemHuy((v) => !v)}
+                  className="rounded-full px-2.5 py-0.5 font-semibold border"
+                  style={xemHuy ? { borderColor: "var(--coral-500)", color: "var(--coral-600)" } : { borderColor: "var(--line)", color: "var(--ink-500)" }}
+                  title={xemHuy ? tr("Ẩn lại các PO đã hủy / SL đặt = 0") : tr("Hiện các PO đã hủy / SL đặt = 0 ở cuối bảng")}
+                >
+                  {xemHuy ? tr("▴ Ẩn {0} PO hủy / SL 0", poAn) : tr("▾ Xem {0} PO hủy / SL 0", poAn)}
+                </button>
+              )}
             </span>
           }
         >
-          <PoTable rows={po} khoMau={khoMau} openCase={openCase} />
+          <PoTable rows={poHien} khoMau={khoMau} openCase={openCase} />
         </Section>
       </Zone>
 

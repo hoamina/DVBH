@@ -8330,3 +8330,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   `buocQuyTrinh` nhận thêm `soPoMo` / `poDuLuc` — không còn yêu cầu thiếu LK và mọi PO đã đóng thì bước 4 xong (PO đủ hàng) hoặc bỏ qua "PO đã hủy / SL 0". 2 câu dịch mới.
 - Kiểm thử: typecheck frontend, `npm run build`, i18n-kiem-tra (không câu chưa dịch mới); xem lại ca SC2611010520 trên bản thật sau deploy.
 - Còn dở: không có migration, không đổi backend.
+- **Đã lên bản thật** 16/12/2026 · v1.798 · commit `40f0e3a`; không có migration; `npm run deploy:smarttrade` (Version ID f508c8f8). Kiểm trên bản thật ca
+  SC2611010520: bước 4 "Bỏ qua · PO đã hủy / SL 0", thẻ PO nhãn đỏ "Đơn trên EO bị hủy", luồng ngang dừng ở mốc đỏ.
+
+## 2026-12-16 — v1.799: Hồ sơ linh kiện bấm xem PO đã hủy
+
+- Yêu cầu (nguyên văn chủ hệ thống): "Hồ sơ linh kiện cũng cho xem PO đã hủy khi bấm".
+- Đã làm: mục "PO đặt hàng liên quan" của Hồ sơ linh kiện có nút "▾ Xem N PO hủy / SL 0" / "▴ Ẩn …" (chỉ hiện khi có PO hủy); bấm thì nối PO hủy
+  xuống cuối bảng, dòng nền đỏ nhạt, viền trái đỏ, cột Trạng thái là nhãn đỏ (trạng thái đầy đủ app EO, vd "Đơn trên EO bị hủy", không có thì
+  "Đã hủy / SL 0"). Mặc định vẫn ẩn; số đếm của mục + "chờ hàng / đã xong" không tính PO hủy. 4 câu dịch mới.
+- Kiểm thử: typecheck frontend, `npm run build`, i18n-kiem-tra; xem mã 3004091887 trên bản thật sau deploy.
+- Còn dở: không có migration, không đổi backend.
