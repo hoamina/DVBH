@@ -13894,6 +13894,34 @@
   "Show cancelled / zero-qty POs at the bottom of the table",
   "Tampilkan PO batal / jumlah 0 di bawah tabel"
  ],
+ "Đang tính cả PO đã hủy / SL đặt = 0 vào cột PO và tình trạng — bấm để bỏ ra": [
+  "Cancelled / zero-qty POs are counted in the PO and status columns — click to exclude",
+  "PO batal / jumlah 0 ikut dihitung di kolom PO dan status — klik untuk mengecualikan"
+ ],
+ "{0} mã có PO đã hủy / SL đặt = 0 (đang bỏ ra) — bấm để tính vào": [
+  "{0} parts have cancelled / zero-qty POs (excluded) — click to include",
+  "{0} kode punya PO batal / jumlah 0 (dikecualikan) — klik untuk menyertakan"
+ ],
+ "▴ Ẩn PO hủy / SL 0": [
+  "▴ Hide cancelled / qty-0 POs",
+  "▴ Sembunyikan PO batal / jumlah 0"
+ ],
+ "▾ Xem PO hủy / SL 0 ({0} mã)": [
+  "▾ Show cancelled / qty-0 POs ({0} parts)",
+  "▾ Lihat PO batal / jumlah 0 ({0} kode)"
+ ],
+ "PO đã hủy / SL đặt = 0": [
+  "Cancelled / zero-qty PO",
+  "PO batal / jumlah 0"
+ ],
+ "(gồm {0} hủy)": [
+  "(incl. {0} cancelled)",
+  "(termasuk {0} batal)"
+ ],
+ "· {0} hủy": [
+  "· {0} cancelled",
+  "· {0} batal"
+ ],
  "Chỉ có {0} PO đã hủy / SL đặt = 0 (đã ẩn).": [
   "Only {0} cancelled / zero-qty POs (hidden).",
   "Hanya {0} PO batal / jumlah 0 (disembunyikan)."

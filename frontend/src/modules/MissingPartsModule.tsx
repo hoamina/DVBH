@@ -22,6 +22,7 @@ import { PaginatedTable, type Column } from "../components/ui/PaginatedTable";
 import { useMissingPartsDaDongChunked, type MissingPartClosedCase } from "../hooks/useMissingPartsDaDongChunked";
 import { usePurchaseWarrantyData } from "../hooks/usePurchaseWarrantyData";
 import { matchPoDatHangByLinhKien } from "../lib/purchaseWarrantyMatch";
+import { poBiHuy } from "../lib/ngayHangVeTheoKv";
 import { poSortKey } from "../lib/poDatHangEo";
 import type { SheetRow } from "../lib/purchaseWarrantySync";
 import { api, buildQuery } from "../api/client";
@@ -268,10 +269,15 @@ function LinhKienThieuTab({ rows, isLoading }: { rows: LinhKienThieuRow[]; isLoa
   // Ton kho MB/MN theo ma hang (keo tu linh-kien-app, 2026-10-08) - ma_lk o day = ma hang MISA (cung bo ma).
   const { map: tonKho } = useTonKhoTongHop();
 
+  // 2026-12-16 (chu he thong): "Linh kiện thiếu cũng cho xem PO đã hủy khi bấm" - mac dinh BO PO huy / SL dat = 0 (poBiHuy, giong
+  // Ho so linh kien) khoi cot PO / PO moi nhat / tinh trang; bam nut tren thanh loc thi tinh ca PO huy nhu truoc.
+  const [xemPoHuy, setXemPoHuy] = useState(false);
   const enriched = useMemo(
     () =>
       rows.map((r) => {
-        const po = matchPoDatHangByLinhKien(r.ma_lk, poDatHang);
+        const poTatCa = matchPoDatHangByLinhKien(r.ma_lk, poDatHang);
+        const soPoHuy = poTatCa.filter(poBiHuy).length;
+        const po = xemPoHuy || soPoHuy === 0 ? poTatCa : poTatCa.filter((x) => !poBiHuy(x));
         // Uu tien PO cap nhat/tao gan nhat de hien tom tat 1 dong o bang danh sach - xem het trong modal chi tiet.
         // So theo khoa yyyy-mm-dd (fix 2026-10-20: truoc so chuoi "dd/mm/yyyy" -> 05/10 bi coi cu hon 28/09).
         const latestPo = [...po].sort((a, b) => poSortKey(b.ngayCapNhat || b.ngayTao).localeCompare(poSortKey(a.ngayCapNhat || a.ngayTao)))[0] as SheetRow | undefined;
@@ -294,10 +300,11 @@ function LinhKienThieuTab({ rows, isLoading }: { rows: LinhKienThieuRow[]; isLoa
                   : "het-cho-po";
         // Ca thieu o mien nay nhung kho mien nay het, kho mien kia con -> dieu chuyen lien mien.
         const lechMien = !!tonKho && (((r.so_ca_mb ?? 0) > 0 && tonMb <= 0 && tonMn > 0) || ((r.so_ca_mn ?? 0) > 0 && tonMn <= 0 && tonMb > 0));
-        return { ...r, po, latestPo, tonMb, tonMn, tonKtv, tinhTrang, lechMien };
+        return { ...r, po, soPoHuy, latestPo, tonMb, tonMn, tonKtv, tinhTrang, lechMien };
       }),
-    [rows, poDatHang, tonKho],
+    [rows, poDatHang, tonKho, xemPoHuy],
   );
+  const soMaCoPoHuy = useMemo(() => enriched.filter((r) => r.soPoHuy > 0).length, [enriched]);
 
   // The bao cao hanh dong (GD3): bam 1 the = loc bang theo dung nhom do, bam lai = bo loc.
   const [locTinhTrang, setLocTinhTrang] = useState<TinhTrangLk | "lech-mien" | null>(null);
@@ -404,6 +411,17 @@ function LinhKienThieuTab({ rows, isLoading }: { rows: LinhKienThieuRow[]; isLoa
             />
           )}
           <IdSerialSearchInput value={search} onChange={setSearch} placeholder={tr("Tìm theo mã/tên linh kiện…")} />
+          {soMaCoPoHuy > 0 && (
+            <button
+              type="button"
+              onClick={() => setXemPoHuy((v) => !v)}
+              className="rounded-full px-3 py-1 text-xs font-semibold border whitespace-nowrap"
+              style={xemPoHuy ? { borderColor: "var(--coral-500)", color: "var(--coral-600)", background: "var(--coral-100)" } : { borderColor: "var(--line)", color: "var(--ink-500)" }}
+              title={xemPoHuy ? tr("Đang tính cả PO đã hủy / SL đặt = 0 vào cột PO và tình trạng — bấm để bỏ ra") : tr("{0} mã có PO đã hủy / SL đặt = 0 (đang bỏ ra) — bấm để tính vào", soMaCoPoHuy)}
+            >
+              {xemPoHuy ? tr("▴ Ẩn PO hủy / SL 0") : tr("▾ Xem PO hủy / SL 0 ({0} mã)", soMaCoPoHuy)}
+            </button>
+          )}
           <Select
             value={sapXep}
             onChange={setSapXep}
@@ -510,6 +528,11 @@ function LinhKienThieuTab({ rows, isLoading }: { rows: LinhKienThieuRow[]; isLoa
                   <span className="text-[var(--ink-400)] italic font-normal">{tr("Chưa có PO")}</span>
                 ) : (
                   <span className="text-[var(--ocean-500)]">{r.po.length > 1 ? `+${r.po.length} PO →` : "Xem →"}</span>
+                )}
+                {r.soPoHuy > 0 && (
+                  <span className="ml-1 font-normal" style={{ color: xemPoHuy ? "var(--coral-600)" : "var(--ink-400)" }} title={tr("PO đã hủy / SL đặt = 0")}>
+                    {xemPoHuy ? tr("(gồm {0} hủy)", r.soPoHuy) : tr("· {0} hủy", r.soPoHuy)}
+                  </span>
                 )}
               </span>
             ),

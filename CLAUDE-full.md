@@ -1347,3 +1347,9 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - `components/HoSoLinhKien.tsx` `HoSoChinh`: state `xemHuy` (mặc định false); `poHien = xemHuy ? [...po, ...poHuy] : po` (`poHuy = poTatCa.filter(poBiHuy)`).
   Nút ở phần `right` của Section (hiện cả khi mục đang rỗng). `PoTable` nhận `huy = poBiHuy(r)` → nền / viền đỏ, badge = `tatCa` nếu có hủy|từ chối, không thì "Đã hủy / SL 0".
   `count` của Section + "N chờ hàng / N đã xong" vẫn chỉ tính PO không hủy.
+
+## Linh kiện thiếu: bỏ PO hủy mặc định + nút xem (v1.800, 2026-12-16)
+
+- `modules/MissingPartsModule.tsx` (bảng "Linh kiện đang thiếu"): state `xemPoHuy` (mặc định false). `enriched`: `poTatCa = matchPoDatHangByLinhKien(...)`,
+  `soPoHuy = poTatCa.filter(poBiHuy).length`, `po` = bỏ PO hủy trừ khi `xemPoHuy`. `latestPo` / `tinhTrang` / cột PO / Excel / thẻ đếm đều đi theo `po`.
+  Nút ở `LocTren` cạnh ô tìm, chỉ hiện khi `soMaCoPoHuy > 0`.

@@ -8341,3 +8341,15 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   "Đã hủy / SL 0"). Mặc định vẫn ẩn; số đếm của mục + "chờ hàng / đã xong" không tính PO hủy. 4 câu dịch mới.
 - Kiểm thử: typecheck frontend, `npm run build`, i18n-kiem-tra; xem mã 3004091887 trên bản thật sau deploy.
 - Còn dở: không có migration, không đổi backend.
+- **Đã lên bản thật** 16/12/2026 · v1.799 · commit `cca670f`; `npm run deploy:smarttrade` (Version ID e9c22b92). Kiểm bản thật mã 3004091887: nút "▾ Xem 1 PO hủy / SL 0"
+  → hiện EOI-9666 "Đơn trên EO bị hủy", Kho 6803 - Q2 HCM, cho ca THB-000210, 0 / 0 / 0.
+
+## 2026-12-16 — v1.800: Linh kiện thiếu bỏ PO hủy mặc định, bấm để xem
+
+- Yêu cầu (nguyên văn chủ hệ thống): "Linh kiện thiếu cũng cho xem PO đã hủy khi bấm".
+- Phát hiện: bảng Linh kiện thiếu trước đây KHÔNG ẩn PO hủy — cột PO đếm cả PO hủy, "PO mới nhất" (kho cần đặt, ngày dự kiến, SL) có thể là PO hủy,
+  mã chỉ có PO hủy bị xếp "Hết hàng, chờ PO" thay vì "chưa có PO" (khác Hồ sơ linh kiện).
+- Đã làm (`MissingPartsModule.tsx`): mặc định bỏ PO hủy / SL 0 (`poBiHuy`) khỏi cột PO, PO mới nhất, Tình trạng, thẻ đếm, Excel; cột PO ghi thêm "· N hủy" xám.
+  Nút "▾ Xem PO hủy / SL 0 (N mã)" trên thanh lọc (chỉ hiện khi có mã có PO hủy) → tính lại cả PO hủy như cũ, cột PO ghi "(gồm N hủy)" đỏ; "▴ Ẩn…" để bỏ ra. 7 câu dịch mới.
+- Kiểm thử: typecheck frontend, `npm run build`, i18n-kiem-tra; xem bảng trên bản thật sau deploy.
+- Còn dở: không có migration, không đổi backend.
