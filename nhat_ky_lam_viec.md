@@ -8375,3 +8375,6 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   "Số PO (còn hiệu lực)", "Số PO hủy / SL 0". Cột chỉ hiển thị, không lọc / sắp (bảng phân trang server). 6 câu dịch mới.
 - Kiểm thử: typecheck frontend, `npm run build`, i18n-kiem-tra; xem bảng trên bản thật sau deploy.
 - Còn dở: không có migration, không đổi backend. Tab "Đã đóng" chưa thêm cột PO (chưa yêu cầu).
+- **Đã lên bản thật** 16/12/2026 · v1.802 · commit `7cb9e2f`; không có migration; `npm run deploy:smarttrade` (Version ID 35794b40). Kiểm bản thật: cột PO
+  sau "Tên linh kiện" (vd 3003030299 "48 PO · 9 chờ hàng · 6 hủy", khớp bảng Linh kiện thiếu; 3003030253 "1 PO · 1 hủy"); bật nút → "54 PO … (gồm 6 hủy)";
+  bấm ô PO mở Hồ sơ linh kiện 3003030223, không mở ca.
