@@ -1332,3 +1332,12 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   bên đó = cùng giá trị khoá).
 - Bổ sung cùng ngày (chưa deploy, vẫn v1.794): thêm `NULLIF(TRIM(c.mo_ta_loi|nhom_yeu_cau|loai_yeu_cau), '')` vào SELECT — app mua LK đọc 3 khoá này.
 - v1.795: thêm `AND c.quoc_gia = 'VN'` vào điều kiện (đếm + danh sách). Kỳ 12/2026 trước đó có 459 ca PH (DT linh kiện tính bằng peso) lọt vào số cần mua VND của app mua LK; D1 thật kỳ đó chỉ có PH + VN, không có quoc_gia NULL.
+
+## Chi tiết ca: PO hủy / SL 0 + bước 4 khi mọi PO đã đóng (v1.798, 2026-12-16)
+
+- App EO gửi `trang_thai_gon = "Kết thúc"` cho cả dòng `trang_thai = "Đơn trên EO bị hủy"` (SL 0) → KHÔNG được nhận hủy chỉ bằng `trangThai` (gọn).
+  Mọi chỗ nhận PO hủy dùng `poBiHuy()` (`lib/ngayHangVeTheoKv.ts`): trạng thái EO / gọn / đầy đủ (`tatCa`) có hủy|từ chối, hoặc SL đặt = 0.
+- `components/PoDatHangPanel.tsx`: `tinhTrangPo` (giờ export) dùng `poBiHuy`; `nhanHuy(r)` = nhãn đỏ (ưu tiên trạng thái đầy đủ) cho badge + mốc dừng của luồng ngang.
+- `lib/buocQuyTrinh.ts`: `DauVaoBuocQuyTrinh.soPoMo` (PO không hủy, chưa đủ) + `poDuLuc` (ngày về muộn nhất của PO đủ; "" = đủ mà không rõ ngày; null = không PO nào đủ).
+  Không có ticket / sự kiện thiếu LK và `soPo > 0`, `soPoMo = 0` → bước 4 xong (có PO đủ) hoặc bỏ qua "PO đã hủy / SL 0". Không truyền `soPoMo` → giữ hành vi cũ.
+  `CaseDetail.tsx` tính `poTomTat` từ `poTabPo`.

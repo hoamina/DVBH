@@ -72,6 +72,11 @@ export interface DauVaoBuocQuyTrinh {
   lichHen: LichHenItem[];
   lkOrders: LinhKienOrder[];
   soPo: number; // so dong PO dat hang khop ca (tab PO dat hang)
+  // 2026-12-16: so PO CON MO (khong huy / SL 0, chua du hang) + ngay ve muon nhat cua PO da du hang ('YYYY-MM-DD[ HH:MM:SS]',
+  // "" = co PO du ma khong ro ngay, null = khong PO nao du).
+  // Khong truyen (undefined) -> coi moi PO la con mo nhu cu.
+  soPoMo?: number;
+  poDuLuc?: string | null;
   scDon: SuaChuaDon[]; // don gui xac / gui BH tu App Bao hanh doi tra
   // false = API app Dat mua LK / App Bao hanh doi tra dang tai hoac loi -> KHONG ket luan "bo qua" (thieu du lieu != khong co).
   daTaiLk?: boolean;
@@ -260,7 +265,15 @@ export function tinhBuocQuyTrinh(dv: DauVaoBuocQuyTrinh): KetQuaBuocQuyTrinh {
   // 4. Mua hang - chi co khi co yeu cau thieu LK / PO. Co don LK ma khong thieu -> kho co san -> bo qua.
   const thieu = orders.flatMap((o) => o.thieu_lk ?? []);
   const coThieuEvent = orders.some((o) => o.timeline.some((e) => e.source === "thieu_lk"));
-  if (thieu.length || coThieuEvent || dv.soPo > 0) {
+  // PO da dong het (huy / SL 0 / du hang) ma khong co yeu cau thieu LK -> khong de buoc 4 "Chờ Mua hàng" mai (2026-12-16).
+  const soPoMo = dv.soPoMo ?? dv.soPo;
+  if (!thieu.length && !coThieuEvent && dv.soPo > 0 && soPoMo === 0) {
+    // poDuLuc: null/undefined = khong PO nao du hang (toan huy / SL 0); "" = co PO du hang nhung khong ro ngay ve.
+    if (dv.poDuLuc == null) Object.assign(b(4), { trangThai: "bo_qua" as TrangThaiBuoc, ghiChu: tr("PO đã hủy / SL 0") });
+    else if (!dat(4, { luc: dv.poDuLuc || null, ms: lucToMs(dv.poDuLuc) }, tr("Mua hàng")))
+      Object.assign(b(4), { trangThai: "xong" as TrangThaiBuoc, nguoi: tr("Mua hàng") });
+    b(4).chiSo.push(tr("{0} dòng PO", dv.soPo));
+  } else if (thieu.length || coThieuEvent || soPoMo > 0) {
     // Ticket "Ket thuc" (thieu_lk_ket_thuc) ma khong ghi ngay hang ve = da xu ly xong, moc lay luc ket thuc (2026-11-30).
     const lucXong = orders.flatMap((o) => (o.thieu_lk ?? []).map((t) => t.ngay_hang_ve_thuc_te || ticketKetThuc(o, t)?.at || null));
     const chuaVe = thieu.filter((_, i) => !lucXong[i]);

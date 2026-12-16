@@ -13,6 +13,7 @@ import { LuongNgang, Luong } from "./SuaChuaPanel";
 import { tr } from "../i18n/tr";
 import { parseRawRow, type SheetRow } from "../lib/purchaseWarrantySync";
 import type { SuaChuaMoc } from "../lib/suaChuaTimeline";
+import { poBiHuy } from "../lib/ngayHangVeTheoKv";
 
 /** "dd/mm/yyyy[ hh:mm[:ss]]" -> "yyyy-mm-dd[ hh:mm:ss]" (gio VN local, khong doi mui gio). Khong khop -> null. */
 export function sheetNgayVeDb(s: string | undefined | null): string | null {
@@ -39,12 +40,18 @@ export function poTone(text: string): BadgeTone {
 
 const homNay = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
 
+/** Nhan PO huy: trang thai day du ("Đơn trên EO bị hủy") > trang thai gon > "Đã hủy / SL 0". */
+const nhanHuy = (r: SheetRow): string =>
+  (r.tatCa && poTone(r.tatCa) === "coral" ? r.tatCa : poTone(r.trangThai ?? "") === "coral" ? r.trangThai : "") || tr("Đã hủy / SL 0");
+
 /** Tinh trang 1 PO tu cac cot san co. */
-function tinhTrangPo(r: SheetRow) {
+export function tinhTrangPo(r: SheetRow) {
   const dat = so(r.soLuongDat);
   const nhap = so(r.slNhapTheoAmis);
   const conThieu = so(r.soLuongConThieu);
-  const huy = poTone(r.trangThai ?? "") === "coral";
+  // 2026-12-16: dong app EO co trang thai GON "Kết thúc" cho ca don bi huy (chi tiet o cot "Tất cả" = "Đơn trên EO bị hủy", SL 0)
+  // -> nhan huy bang poBiHuy() (cung ham Ho so linh kien dung: trang thai EO / gon / day du co hủy|từ chối, hoac SL dat = 0).
+  const huy = poTone(r.trangThai ?? "") === "coral" || poBiHuy(r);
   const coHang = !!r.ngayVeThucTe || nhap > 0;
   const du = !huy && ((conThieu === 0 && coHang) || (dat > 0 && nhap >= dat) || poTone(r.trangThai ?? "") === "teal");
   const duKien = sheetNgayVeDb(r.ngayDuKienGanNhat);
@@ -87,7 +94,7 @@ function mocCuaPo(r: SheetRow): SuaChuaMoc[] {
   const iDang = ds.findIndex((x) => x.trang_thai === "chua");
   if (iDang >= 0) {
     if (t.huy) {
-      ds[iDang] = { ...ds[iDang], trang_thai: "loi", label: r.trangThai || "Đã hủy" };
+      ds[iDang] = { ...ds[iDang], trang_thai: "loi", label: nhanHuy(r) };
       ds = ds.slice(0, iDang + 1);
     } else {
       const ghi = t.quaHen ? tr("Quá ngày dự kiến {0}", r.ngayDuKienGanNhat) : t.duKien ? tr("Dự kiến {0}", r.ngayDuKienGanNhat) : null;
@@ -138,7 +145,9 @@ function PoCard({ r, onXemDayDu, lienQuan }: { r: SheetRow; onXemDayDu: (title: 
           {r.capCeo && <Badge tone="coral">{tr("Cấp CEO")}</Badge>}
           {t.quaHen && <Badge tone="coral">{tr("Quá ngày dự kiến")}</Badge>}
           {r._nguon === "app" ? <Badge tone="ocean">App EO</Badge> : r._nguon === "sheet" ? <Badge tone="gray">Google Sheet</Badge> : null}
-          {r.trangThai && <Badge tone={poTone(r.trangThai)}>{r.trangThai}</Badge>}
+          {t.huy ? (
+            <Badge tone="coral">{nhanHuy(r)}</Badge>
+          ) : r.trangThai ? <Badge tone={poTone(r.trangThai)}>{r.trangThai}</Badge> : null}
         </div>
       </div>
 

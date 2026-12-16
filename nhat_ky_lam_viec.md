@@ -8317,3 +8317,16 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn dở: không có migration, không đổi backend.
 
 - **Đã lên bản thật** 14/12/2026 · v1.797 · commit `8bc00d1`; không có migration; `npm run deploy:smarttrade` (Version ID 240cd4ed).
+
+## 2026-12-16 — v1.798: Chi tiết ca nhận đúng PO đã hủy / SL 0
+
+- Yêu cầu (nguyên văn chủ hệ thống): "3004091887 linh kiện này có PO đặt sao bên dvbh lại không có thông tin" (màn Chi tiết ca).
+- Tra: DVBH có nhận dòng EOI-9666 (3TDO-000861, Kho 6803 - Q2 HCM), nhưng đơn đã "Kết thúc sớm" 04/12 (SL 1 → 0, model bỏ mã) → trạng thái
+  đầy đủ "Đơn trên EO bị hủy", trạng thái gọn "Kết thúc". Hồ sơ linh kiện ẩn đúng ("Chỉ có 1 PO đã hủy / SL đặt = 0"). Ca khớp: SC2611010520
+  (giải trình 06/11 ghi LK thiếu 3004091887).
+- Lỗi: thẻ PO ở Chi tiết ca chỉ đọc trạng thái gọn → đơn hủy hiện như đang chờ "NM cam kết", badge "Kết thúc" xám; bước 4 Mua hàng coi mọi dòng PO là
+  đang chờ → ca đã hoàn thành vẫn báo "Chờ Mua hàng · đã chờ 43 ngày". Bản thật có 2.095 dòng "Đơn trên EO bị hủy" bị ảnh hưởng.
+- Đã sửa: `PoDatHangPanel.tinhTrangPo` nhận hủy bằng `poBiHuy` (cùng hàm Hồ sơ linh kiện), badge + mốc đỏ hiện trạng thái đầy đủ;
+  `buocQuyTrinh` nhận thêm `soPoMo` / `poDuLuc` — không còn yêu cầu thiếu LK và mọi PO đã đóng thì bước 4 xong (PO đủ hàng) hoặc bỏ qua "PO đã hủy / SL 0". 2 câu dịch mới.
+- Kiểm thử: typecheck frontend, `npm run build`, i18n-kiem-tra (không câu chưa dịch mới); xem lại ca SC2611010520 trên bản thật sau deploy.
+- Còn dở: không có migration, không đổi backend.

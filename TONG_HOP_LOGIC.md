@@ -173,7 +173,9 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   (kho có hàng → KTV giữ → hết hàng chưa / trễ / chờ PO), hồ sơ linh kiện. Menu Linh kiện (v1.797) tách thành mục riêng: **Ca thiếu linh kiện** (tab Báo cáo + Danh sách chi tiết),
   **Linh kiện thiếu**, **Tồn trên tay KTV**, **Cấu hình kho**, Danh mục linh kiện — 3 mục giữa đi theo quyền "Ca thiếu linh kiện". Tồn trên tay KTV (v1.796): mỗi dòng = 1 KTV × 1 mã đang giữ
   (tồn cuối kỳ > 0, cùng bảng `ton_kho_lk`), cột "Ca đang thiếu mã" = số ca thiếu LK đang mở cần đúng mã đó theo bộ lọc khu vực / Model / Đối tác.
-- **PO đặt hàng**: nhận từ app EO mua hàng (mỗi dòng EO = 1 PO).
+- **PO đặt hàng**: nhận từ app EO mua hàng (mỗi dòng EO = 1 PO). PO **hủy** = trạng thái EO / trạng thái gọn / trạng thái đầy đủ có "hủy" / "từ chối"
+  HOẶC SL đặt = 0 (một hàm `poBiHuy` dùng chung: Hồ sơ linh kiện ẩn PO hủy; thẻ PO ở Chi tiết ca hiện đỏ kèm trạng thái đầy đủ, vd "Đơn trên EO bị hủy",
+  luồng ngang dừng ở mốc đỏ — v1.798). Lưu ý app EO gửi trạng thái gọn "Kết thúc" cho cả đơn bị hủy nên không được chỉ đọc trạng thái gọn.
 - **QL NSKX**: báo cáo ca đối tác NSKX theo tháng tiếp nhận, đánh giá lõi lọc (Có / Không thay), đặt lõi sang app Đặt linh kiện bằng tài
   khoản người bấm (đơn "HỖ TRỢ NGOÀI BẢO HÀNH TG12-NSKX"), đồng bộ trạng thái đơn lõi.
   Báo cáo (v1.723) thêm phân bổ giờ xử lý như sheet Excel "10.Tỷ lệ SVIP": Dưới 4h · 4–6h · 6–8h · 8–12h · 12–24h · Trên 24h, Trong 6h (= dưới 6h) và
@@ -236,7 +238,7 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   (localStorage `case-detail-ui`). Luồng 8 bước hiện 1 lần: v2 ở dải 8 ô đầu popup (tab Tiến trình chung của v2 không lặp lại), v1 ở đầu tab Tiến trình
   chung. Điện thoại / popup hẹp ≤ 700px: dải 8 ô cuộn ngang tự tới bước đang xử lý, nút thao tác ghim đáy, popup mở dạng bottom-sheet (v1.678). Tab Tiến trình chung có nút Rút gọn | Đầy đủ (v2 mặc định Rút gọn: mỗi mốc 1 dòng ngày giờ + tiêu đề; v1.679). 8 bước: 1 Khởi tạo (giờ CSKH tiếp nhận) · 2 Xác nhận lịch hẹn (lần hẹn Odoo đầu tiên; không có thì "thời gian hẹn
   xử lý") · 3 Đặt linh kiện (đơn đầu tiên app Đặt mua LK) · 4 Mua hàng (yêu cầu thiếu LK / PO; xong khi mọi yêu cầu có ngày hàng về; có đơn LK mà
-  không thiếu = bỏ qua "Kho có sẵn") · 5 Giao LK cho KTV (phiếu xuất kho) · 6 Đóng ca (thời gian hoàn thành) · 7–8 lấy từ App Bảo hành đổi trả (chốt 2026-11-28, v1.676):
+  không thiếu = bỏ qua "Kho có sẵn"; chỉ có PO mà mọi PO đã đóng (v1.798): có PO đủ hàng = xong lúc hàng về muộn nhất, toàn PO hủy / SL 0 = bỏ qua "PO đã hủy / SL 0") · 5 Giao LK cho KTV (phiếu xuất kho) · 6 Đóng ca (thời gian hoàn thành) · 7–8 lấy từ App Bảo hành đổi trả (chốt 2026-11-28, v1.676):
   **7 Trả xác = quá trình gửi sửa / đổi mới bảo hành** (chốt lại 2026-12-02, v1.686): bám luồng bảo hành từng đơn vị do App Bảo hành tính (KTV tạo đơn → gửi xe →
   Kho nhận → Admin BH nhận → phân loại → NV sửa chữa / đổi mới → phiếu trả → Kế toán duyệt → Kho gửi trả → KTV nhận; hoặc kết thúc huỷ / chuyển kho / không
   gửi); đang = "Đang chờ: <mốc đang chờ>", xong khi MỌI đơn vị hết luồng (còn đơn chưa tách đơn vị — trừ thùng huỷ — thì chưa xong, v1.687). **8 XN xác = trả xác cho ĐỐI TÁC** (không phải trả KTV — trả KTV thuộc bước 7; hoặc tiêu huỷ / không trả…): "Chờ xử lý xác (n/m)" →

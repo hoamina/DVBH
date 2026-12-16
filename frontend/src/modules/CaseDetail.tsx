@@ -49,7 +49,7 @@ import { MoAppLink, LINHKIEN_URL } from "../components/MoAppLink";
 import { LadaIds, type CaseLadaRow } from "../components/LadaPanel";
 import { CaLapEvalModal } from "../components/CaLapEvalModal";
 import { MaLinhKienLink } from "../components/HoSoLinhKienProvider";
-import { PoDatHangList, lyDoPoLienQuan } from "../components/PoDatHangPanel";
+import { PoDatHangList, lyDoPoLienQuan, tinhTrangPo, sheetNgayVeDb } from "../components/PoDatHangPanel";
 import { GiaiTrinhLichSu } from "../components/GiaiTrinhLichSu";
 import { KtvNameWithPhone, KTV_PHONE_EDIT_ROLES } from "../components/KtvNameWithPhone";
 import { LoadingInline } from "../components/ui/LoadingInline";
@@ -1536,6 +1536,19 @@ export function CaseDetail({
     }
     return set;
   }, [ngayLoaiTruData, c]);
+  // Buoc 4 (2026-12-16): PO huy / SL 0 / du hang khong tinh la "Chờ Mua hàng" - dem PO con mo + ngay ve muon nhat cua PO du.
+  const poTomTat = useMemo(() => {
+    let soPoMo = 0;
+    let poDuLuc: string | null = null;
+    for (const r of poTabPo) {
+      const t = tinhTrangPo(r);
+      if (t.huy) continue;
+      if (!t.du) { soPoMo++; continue; }
+      const ve = sheetNgayVeDb(r.ngayVeThucTe) ?? "";
+      if (poDuLuc === null || ve > poDuLuc) poDuLuc = ve;
+    }
+    return { soPoMo, poDuLuc };
+  }, [poTabPo]);
   const ketQuaBuoc = useMemo(
     () =>
       tinhBuocQuyTrinh({
@@ -1543,12 +1556,14 @@ export function CaseDetail({
         lichHen: lichHenList,
         lkOrders,
         soPo: poTabPo.length,
+        soPoMo: poTomTat.soPoMo,
+        poDuLuc: poTomTat.poDuLuc,
         scDon: scDonList,
         daTaiLk: !!lkTimeline?.ok,
         daTaiSc: !!scTimeline?.ok,
         ngayNghi: ngayNghiCa,
       }),
-    [c, lichHenList, lkOrders, poTabPo, scDonList, lkTimeline, scTimeline, ngayNghiCa],
+    [c, lichHenList, lkOrders, poTabPo, poTomTat, scDonList, lkTimeline, scTimeline, ngayNghiCa],
   );
 
   const viPhamList = data?.viPham ?? [];

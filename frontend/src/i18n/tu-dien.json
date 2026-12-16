@@ -13870,6 +13870,14 @@
   "done",
   "selesai"
  ],
+ "Đã hủy / SL 0": [
+  "Cancelled / qty 0",
+  "Dibatalkan / jumlah 0"
+ ],
+ "PO đã hủy / SL 0": [
+  "PO cancelled / qty 0",
+  "PO dibatalkan / jumlah 0"
+ ],
  "Chỉ có {0} PO đã hủy / SL đặt = 0 (đã ẩn).": [
   "Only {0} cancelled / zero-qty POs (hidden).",
   "Hanya {0} PO batal / jumlah 0 (disembunyikan)."
