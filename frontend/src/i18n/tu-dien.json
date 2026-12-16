@@ -13922,6 +13922,30 @@
   "· {0} cancelled",
   "· {0} batal"
  ],
+ "Mở Hồ sơ linh kiện để xem từng PO": [
+  "Open the part profile to see each PO",
+  "Buka profil suku cadang untuk melihat tiap PO"
+ ],
+ "{0} PO": [
+  "{0} PO",
+  "{0} PO"
+ ],
+ "· {0} chờ hàng": [
+  "· {0} awaiting goods",
+  "· {0} menunggu barang"
+ ],
+ "Đang tính cả PO đã hủy / SL đặt = 0 vào cột PO — bấm để bỏ ra": [
+  "Cancelled / zero-qty POs are counted in the PO column — click to exclude",
+  "PO batal / jumlah 0 ikut dihitung di kolom PO — klik untuk mengecualikan"
+ ],
+ "{0} ca trên trang có PO đã hủy / SL đặt = 0 (đang bỏ ra) — bấm để tính vào": [
+  "{0} cases on this page have cancelled / zero-qty POs (excluded) — click to include",
+  "{0} kasus di halaman ini punya PO batal / jumlah 0 (dikecualikan) — klik untuk menyertakan"
+ ],
+ "▾ Xem PO hủy / SL 0": [
+  "▾ Show cancelled / qty-0 POs",
+  "▾ Lihat PO batal / jumlah 0"
+ ],
  "Chỉ có {0} PO đã hủy / SL đặt = 0 (đã ẩn).": [
   "Only {0} cancelled / zero-qty POs (hidden).",
   "Hanya {0} PO batal / jumlah 0 (disembunyikan)."

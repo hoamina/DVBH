@@ -8364,3 +8364,14 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   `exportRowsToExcel` (mọi danh sách ca có cột này, kể cả phần cột nối thêm của Form tồn) và file "Chất lượng TG" (cột "Người triển khai"). Mẫu tính lương vốn đã
   lấy trạm khi trống. Không đổi dữ liệu DB / màn hình.
 - Kiểm thử: typecheck frontend + build. Chưa tải file thật trên production.
+
+## 2026-12-16 — v1.802: Ca thiếu linh kiện thêm cột PO + nút xem PO hủy
+
+- Yêu cầu (nguyên văn chủ hệ thống): "Ca thiếu linh kiện cũng cho xem PO đã hủy khi bấm" → kiểm bản thật thấy mục này không có cột PO nào
+  (Báo cáo chỉ tổng theo khu vực; Danh sách chi tiết 10 cột) → hỏi lại, chủ hệ thống chốt: "Thêm cột PO".
+- Đã làm (`MissingPartsModule.tsx`, tab Danh sách chi tiết › Đang tồn): cột "PO" sau "Tên linh kiện" — số PO còn hiệu lực của mã LK thiếu
+  (khớp mã đề xuất / mã gốc, cache PO trên trình duyệt, không thêm truy vấn D1) + "· k chờ hàng" + "· N hủy" xám; bấm ô mở Hồ sơ linh kiện.
+  Nút "▾ Xem PO hủy / SL 0" trên thanh trên (chỉ hiện khi trang có ca có PO hủy) → đếm cả PO hủy, ghi "(gồm N hủy)" đỏ. Excel thêm 2 cột
+  "Số PO (còn hiệu lực)", "Số PO hủy / SL 0". Cột chỉ hiển thị, không lọc / sắp (bảng phân trang server). 6 câu dịch mới.
+- Kiểm thử: typecheck frontend, `npm run build`, i18n-kiem-tra; xem bảng trên bản thật sau deploy.
+- Còn dở: không có migration, không đổi backend. Tab "Đã đóng" chưa thêm cột PO (chưa yêu cầu).

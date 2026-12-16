@@ -1356,3 +1356,10 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 
 - **Xuất file: KTV triển khai trống → tài khoản trạm (v1.801, 2026-12-16)**: `ktvTrienKhaiXuat` ở `lib/ktvHienThi.ts`, gọi trong `exportRowsToExcel` (dòng có khoá
   `ktv_trien_khai`) và `taiFileChatLuongTg`. File mới tự dựng cột KTV triển khai phải gọi hàm này.
+
+## Ca thiếu linh kiện: cột PO (v1.802, 2026-12-16)
+
+- `MissingPartsModule.tsx` (component chính, tab Danh sách chi tiết › Đang tồn, `PaginatedTable` server): `poTheoMa` = Map mã → { hieuLuc, cho, huy } chỉ cho
+  các mã trên trang hiện tại (`data.rows`), từ `usePurchaseWarrantyData().poDatHang` (khớp `maLinhKienDeXuat` hoặc `maLinhKienGoc`, 1 PO đếm 1 lần).
+  State `xemPoHuyCa`; nút ở `congCuTren` (thanh trên). Ô PO `stopPropagation` + mở Hồ sơ linh kiện. Không có `sortKey` / `filter` vì dữ liệu PO chỉ có ở trình duyệt.
+  `handleExport` thêm `so_po` / `so_po_huy`.

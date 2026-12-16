@@ -22,7 +22,7 @@ import { PaginatedTable, type Column } from "../components/ui/PaginatedTable";
 import { useMissingPartsDaDongChunked, type MissingPartClosedCase } from "../hooks/useMissingPartsDaDongChunked";
 import { usePurchaseWarrantyData } from "../hooks/usePurchaseWarrantyData";
 import { matchPoDatHangByLinhKien } from "../lib/purchaseWarrantyMatch";
-import { poBiHuy } from "../lib/ngayHangVeTheoKv";
+import { poBiHuy, poDangCho } from "../lib/ngayHangVeTheoKv";
 import { poSortKey } from "../lib/poDatHangEo";
 import type { SheetRow } from "../lib/purchaseWarrantySync";
 import { api, buildQuery } from "../api/client";
@@ -751,6 +751,8 @@ export function MissingPartsModule({
     ten_linh_kien_thieu: "Tên linh kiện thiếu",
     ton_kho_mb: "Tồn kho MB",
     ton_kho_mn: "Tồn kho MN",
+    so_po: "Số PO (còn hiệu lực)",
+    so_po_huy: "Số PO hủy / SL 0",
     last_ngay_yeu_cau_co_hang: "Ngày yêu cầu có hàng",
     last_ngay_du_kien_hoan_thanh: "Ngày dự kiến HT",
     last_ly_do_cham: "Lý do tồn gần nhất",
@@ -800,6 +802,9 @@ export function MissingPartsModule({
             out.ten_linh_kien_thieu = (ma && tenLk.get(ma)) || "";
             out.ton_kho_mb = t ? t.ton_mb : "";
             out.ton_kho_mn = t ? t.ton_mn : "";
+            const poMa = ma ? poCaThieu.filter((x) => x.maLinhKienDeXuat === ma || (!!x.maLinhKienGoc && x.maLinhKienGoc === ma)) : [];
+            out.so_po = ma ? poMa.filter((x) => !poBiHuy(x)).length : "";
+            out.so_po_huy = ma ? poMa.filter(poBiHuy).length : "";
           }
         }
         return out;
@@ -813,6 +818,34 @@ export function MissingPartsModule({
   // Cot "Tên linh kiện" (2026-10-31): ten theo ma lay tu danh sach tab "Linh kiện thiếu" (cung bo loc, query da bat san o
   // view danh-sach) - khong them truy van D1 theo tung ca, giong cot ten LK trong file Excel.
   const tenLkTheoMa = new Map((linhKienThieuQuery.data?.rows ?? []).map((r) => [r.ma_lk, r.ten_lk ?? ""]));
+
+  // Cot "PO" (2026-12-16, chu he thong: "Thêm cột PO" + "cho xem PO đã hủy khi bấm"): PO cua ma LK thieu lay tu cache PO tren trinh duyet
+  // (usePurchaseWarrantyData, cung nguon Linh kien thieu / Ho so linh kien) - khong them truy van D1. Mac dinh bo PO huy / SL 0 (poBiHuy),
+  // nut "Xem PO hủy / SL 0" tren thanh tren tinh ca PO huy. Chi la cot hien thi (bang phan trang server, khong loc / sap theo cot nay).
+  const { poDatHang: poCaThieu } = usePurchaseWarrantyData();
+  const moHoSoCa = useMoHoSoLinhKien();
+  const [xemPoHuyCa, setXemPoHuyCa] = useState(false);
+  const poTheoMa = useMemo(() => {
+    const ma = new Set<string>();
+    for (const r of data?.rows ?? []) if (r.last_linh_kien_thieu) ma.add(r.last_linh_kien_thieu);
+    const m = new Map<string, { hieuLuc: number; cho: number; huy: number }>();
+    if (!ma.size) return m;
+    for (const r of poCaThieu) {
+      for (const k of [r.maLinhKienDeXuat, r.maLinhKienGoc]) {
+        if (!k || !ma.has(k)) continue;
+        const x = m.get(k) ?? { hieuLuc: 0, cho: 0, huy: 0 };
+        if (poBiHuy(r)) x.huy += 1;
+        else {
+          x.hieuLuc += 1;
+          if (poDangCho(r)) x.cho += 1;
+        }
+        m.set(k, x);
+        break; // 1 PO chi dem 1 lan (ma goc = ma de xuat)
+      }
+    }
+    return m;
+  }, [data, poCaThieu]);
+  const soCaCoPoHuy = (data?.rows ?? []).filter((r) => (poTheoMa.get(r.last_linh_kien_thieu ?? "")?.huy ?? 0) > 0).length;
 
   const columns: Column<MissingPartCase>[] = [
     { key: "id", header: "ID", render: (c) => <span className="font-mono text-[var(--ocean-600)] font-semibold">{c.id}</span> },
@@ -836,6 +869,40 @@ export function MissingPartsModule({
       key: "ten_linh_kien",
       header: tr("Tên linh kiện"),
       render: (c) => <span className="text-xs">{(c.last_linh_kien_thieu && tenLkTheoMa.get(c.last_linh_kien_thieu)) || "—"}</span>,
+    },
+    {
+      key: "po",
+      header: "PO",
+      render: (c) => {
+        if (!c.last_linh_kien_thieu) return <span className="text-[var(--ink-400)] text-xs">—</span>;
+        const p = poTheoMa.get(c.last_linh_kien_thieu) ?? { hieuLuc: 0, cho: 0, huy: 0 };
+        const tong = xemPoHuyCa ? p.hieuLuc + p.huy : p.hieuLuc;
+        return (
+          <button
+            type="button"
+            className="text-xs text-left whitespace-nowrap hover:underline"
+            title={tr("Mở Hồ sơ linh kiện để xem từng PO")}
+            onClick={(e) => {
+              e.stopPropagation();
+              moHoSoCa?.(c.last_linh_kien_thieu!, tenLkTheoMa.get(c.last_linh_kien_thieu!) || null);
+            }}
+          >
+            {tong === 0 ? (
+              <span className="text-[var(--ink-400)] italic">{tr("Chưa có PO")}</span>
+            ) : (
+              <span className="font-semibold text-[var(--ocean-600)]">
+                {tr("{0} PO", tong)}
+                {p.cho > 0 && <span className="ml-1 font-normal text-[var(--amber-700)]">{tr("· {0} chờ hàng", p.cho)}</span>}
+              </span>
+            )}
+            {p.huy > 0 && (
+              <span className="ml-1" style={{ color: xemPoHuyCa ? "var(--coral-600)" : "var(--ink-400)" }}>
+                {xemPoHuyCa ? tr("(gồm {0} hủy)", p.huy) : tr("· {0} hủy", p.huy)}
+              </span>
+            )}
+          </button>
+        );
+      },
     },
     { key: "ngay_yeu_cau", header: tr("Ngày yêu cầu có hàng"), render: (c) => <span className="text-xs">{fmtDate(c.last_ngay_yeu_cau_co_hang)}</span> },
     { key: "ngay_du_kien", header: tr("Ngày dự kiến HT"), render: (c) => <span className="text-xs">{fmtDate(c.last_ngay_du_kien_hoan_thanh)}</span> },
@@ -1108,10 +1175,25 @@ export function MissingPartsModule({
               emptyText={tr("Không có ca thiếu linh kiện.")}
               storageKey="missing-parts-list"
               tieuDe={tr("Ca thiếu linh kiện")}
-              congCuTren={KHUNG_MOI ? (
-                <Btn variant="ghost" size="sm" onClick={handleExport}>
-                  {tr("⬇ Xuất Excel")}</Btn>
-              ) : undefined}
+              congCuTren={
+                <>
+                  {soCaCoPoHuy > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setXemPoHuyCa((v) => !v)}
+                      className="rounded-full px-3 py-1 text-xs font-semibold border whitespace-nowrap"
+                      style={xemPoHuyCa ? { borderColor: "var(--coral-500)", color: "var(--coral-600)", background: "var(--coral-100)" } : { borderColor: "var(--line)", color: "var(--ink-500)" }}
+                      title={xemPoHuyCa ? tr("Đang tính cả PO đã hủy / SL đặt = 0 vào cột PO — bấm để bỏ ra") : tr("{0} ca trên trang có PO đã hủy / SL đặt = 0 (đang bỏ ra) — bấm để tính vào", soCaCoPoHuy)}
+                    >
+                      {xemPoHuyCa ? tr("▴ Ẩn PO hủy / SL 0") : tr("▾ Xem PO hủy / SL 0")}
+                    </button>
+                  )}
+                  {KHUNG_MOI && (
+                    <Btn variant="ghost" size="sm" onClick={handleExport}>
+                      {tr("⬇ Xuất Excel")}</Btn>
+                  )}
+                </>
+              }
             />
           )}
         </div>
