@@ -9,6 +9,7 @@ import { taoSheetMauTinhBaoCao } from "./exportMauTinhBaoCao";
 import { COT_DG_1, COT_DG_2, cotFormTon } from "./exportMauFormTon";
 import { ghiFileExcel, napXlsxGhi, taoSheetTuDong } from "./excelChung";
 import { tr } from "../i18n/tr";
+import { ktvTrienKhaiXuat } from "./ktvHienThi";
 import { DiaGioiIndex, NHAN_CAP_1, NHAN_CAP_2, coTienTo, diaGioiModeHienTai, khoaTen, type QuyDoiRow } from "./diaGioi";
 
 /**
@@ -40,6 +41,8 @@ export async function exportRowsToExcel<T extends object>(
   // "Mẫu tính lương" (2026-10-28) doc tu dong THO (truoc khi loai cot/doi nhan) - chi danh sach CA moi co.
   const laDanhSachCa = laDongCa(rows[0] as Record<string, unknown> | undefined);
   let cleanedRows = rows.map((row) => omitExcludedFields(row, options?.includeFields ?? []));
+  // 2026-12-16 (chu he thong): "KTV triển khai" trong -> ten tai khoan tram (ky_thuat_vien). Chi ap dong CO cot ktv_trien_khai.
+  cleanedRows = cleanedRows.map((r) => ("ktv_trien_khai" in r ? { ...r, ktv_trien_khai: ktvTrienKhaiXuat(r) } : r));
   let labels = headerLabels;
   // Danh sach CA (dong co id + tinh + quan_huyen): them 2 cot dia gioi theo nut Cũ/Mới (lib/diaGioi.ts), dat ten
   // tieng Viet cho cac cot dia chi tho - 1 diem chung cho moi file xuat danh sach ca.

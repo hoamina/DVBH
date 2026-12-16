@@ -19,3 +19,12 @@ export function ktvHienThi(c: { ky_thuat_vien?: string | null; ktv_trien_khai?: 
   if (tk === kv || (maTk && maKv && maTk === maKv)) return c.ky_thuat_vien ?? null;
   return `${boEmail(tk)} [${maKv ?? kv}]`;
 }
+
+/** File tai ve (chu he thong 2026-12-16): cot "KTV triển khai" trong (null / "" / chi khoang trang) -> lay ten tai khoan tram
+ * (ky_thuat_vien, "Trạm triển khai"). Chi dung khi GHI FILE - khong doi du lieu hien thi / gui server. */
+export function ktvTrienKhaiXuat(r: { ky_thuat_vien?: unknown; ktv_trien_khai?: unknown }): unknown {
+  const tk = r.ktv_trien_khai;
+  if (tk != null && String(tk).trim() !== "") return tk;
+  const tram = r.ky_thuat_vien;
+  return tram != null && String(tram).trim() !== "" ? tram : tk;
+}

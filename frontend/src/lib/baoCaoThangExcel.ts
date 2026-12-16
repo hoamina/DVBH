@@ -2,6 +2,7 @@
 // So lieu server da tinh bang DUNG ham cua man goc (Quan ly khao sat, Bao cao theo nganh, Doanh thu, Ca lap, Ty le giai trinh);
 // o day chi gop theo ma KTV / khu vuc chuan (giong cac man khac: lib/khuVucShortLabel.ts) va tinh ty le tu tong tu / mau.
 // Noi dung file (tieu de, giai thich) giu tieng Viet theo mau KPI cua cong ty.
+import { ktvTrienKhaiXuat } from "./ktvHienThi";
 import type * as XLSXNS from "xlsx-js-style";
 import { ghiFileExcel } from "./excelChung";
 import { khuVucGop, shortKhuVuc, soSanhNhom, gopDongTheoKhuVuc } from "./khuVucShortLabel";
@@ -663,7 +664,7 @@ export async function taiFileChatLuongTg(d: ChatLuongTgPayload) {
     if (c.k === "khu_vuc") return nhanKv(String(v));
     return String(v);
   };
-  const sData: Cell[][] = [COT_TG.map((c) => c.t), ...d.rows.map((r) => COT_TG.map((c) => oCot(c, r[c.k])))];
+  const sData: Cell[][] = [COT_TG.map((c) => c.t), ...d.rows.map((r) => COT_TG.map((c) => oCot(c, c.k === "ktv_trien_khai" ? ktvTrienKhaiXuat(r) : r[c.k])))];
   const viTri = (k: string) => COT_TG.findIndex((c) => c.k === k);
 
   // Tong hop: so ca theo Nguon chiu phi x Nguon (doi tac & thoi gian) - doc nhanh, khong thay pivot cua file mau.

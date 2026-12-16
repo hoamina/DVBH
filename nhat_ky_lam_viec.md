@@ -8356,3 +8356,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - **Đã lên bản thật** 16/12/2026 · v1.800 · commit `d7edb58`; không có migration; `npm run deploy:smarttrade` (Version ID b2717f5d). Kiểm bản thật: nút
   "▾ Xem PO hủy / SL 0 (14 mã)"; mặc định cột PO ghi "· N hủy" (vd 3004030537 "+10 PO → · 13 hủy"); bật xem → "(gồm N hủy)", 1 mã chuyển
   "Hết hàng, chờ PO" → "Hết hàng, PO trễ" (PO mới nhất là PO hủy có ngày dự kiến cũ), tắt lại thì trở về.
+
+## 2026-12-16 — v1.801: File tải về — "KTV triển khai" trống thì lấy tên tài khoản trạm
+
+- Yêu cầu (nguyên văn): "khi tải data về, nếu cột ktv triển khai = "" thì tự bổ sung = tên tài khoản trạm".
+- Đã làm: `ktvTrienKhaiXuat()` (`lib/ktvHienThi.ts`): `ktv_trien_khai` null / rỗng / chỉ khoảng trắng → `ky_thuat_vien` (Trạm triển khai). Áp ở đường xuất chung
+  `exportRowsToExcel` (mọi danh sách ca có cột này, kể cả phần cột nối thêm của Form tồn) và file "Chất lượng TG" (cột "Người triển khai"). Mẫu tính lương vốn đã
+  lấy trạm khi trống. Không đổi dữ liệu DB / màn hình.
+- Kiểm thử: typecheck frontend + build. Chưa tải file thật trên production.

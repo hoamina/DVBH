@@ -1353,3 +1353,6 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - `modules/MissingPartsModule.tsx` (bảng "Linh kiện đang thiếu"): state `xemPoHuy` (mặc định false). `enriched`: `poTatCa = matchPoDatHangByLinhKien(...)`,
   `soPoHuy = poTatCa.filter(poBiHuy).length`, `po` = bỏ PO hủy trừ khi `xemPoHuy`. `latestPo` / `tinhTrang` / cột PO / Excel / thẻ đếm đều đi theo `po`.
   Nút ở `LocTren` cạnh ô tìm, chỉ hiện khi `soMaCoPoHuy > 0`.
+
+- **Xuất file: KTV triển khai trống → tài khoản trạm (v1.801, 2026-12-16)**: `ktvTrienKhaiXuat` ở `lib/ktvHienThi.ts`, gọi trong `exportRowsToExcel` (dòng có khoá
+  `ktv_trien_khai`) và `taiFileChatLuongTg`. File mới tự dựng cột KTV triển khai phải gọi hàm này.
