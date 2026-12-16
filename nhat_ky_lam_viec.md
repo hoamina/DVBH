@@ -8353,3 +8353,6 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   Nút "▾ Xem PO hủy / SL 0 (N mã)" trên thanh lọc (chỉ hiện khi có mã có PO hủy) → tính lại cả PO hủy như cũ, cột PO ghi "(gồm N hủy)" đỏ; "▴ Ẩn…" để bỏ ra. 7 câu dịch mới.
 - Kiểm thử: typecheck frontend, `npm run build`, i18n-kiem-tra; xem bảng trên bản thật sau deploy.
 - Còn dở: không có migration, không đổi backend.
+- **Đã lên bản thật** 16/12/2026 · v1.800 · commit `d7edb58`; không có migration; `npm run deploy:smarttrade` (Version ID b2717f5d). Kiểm bản thật: nút
+  "▾ Xem PO hủy / SL 0 (14 mã)"; mặc định cột PO ghi "· N hủy" (vd 3004030537 "+10 PO → · 13 hủy"); bật xem → "(gồm N hủy)", 1 mã chuyển
+  "Hết hàng, chờ PO" → "Hết hàng, PO trễ" (PO mới nhất là PO hủy có ngày dự kiến cũ), tắt lại thì trở về.
