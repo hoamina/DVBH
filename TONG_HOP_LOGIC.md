@@ -169,7 +169,7 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
 - **Ca NSKX** (menu QL NSKX, đặt lõi, BC chất lượng kênh TG — v1.701, v1.704): đối tác NSKX / [NSKX] HOẶC tên KH HOẶC mô tả có "nskx" (không phân biệt
   hoa thường, vd mô tả "NSKX báo ca: …"), chỉ VN.
   Nút "Phạm vi báo cáo: NSKX" vẫn chỉ theo đối tác.
-  **SVIP (QL NSKX, v1.705)**: ngày mua ≥ cùng ngày 2 tháng LỊCH trước ngày CSKH tiếp nhận, HOẶC nhóm KH CRM/Odoo có "SVIP"; không có ngày mua (và không
+  **SVIP (QL NSKX, v1.705)**: ngày mua ≥ cùng ngày 2 tháng LỊCH trước ngày CSKH tiếp nhận, HOẶC nhóm KH CRM/Odoo có "SVIP" hoặc "S.VIP" (từ v1.803, vd "14. KH S.VIP (NSKX)"); không có ngày mua (và không
   thuộc nhóm SVIP) → không SVIP. Lọc ở tab Danh sách (cột / lọc nhanh) và tab Báo cáo (ô chọn + cột "Ca SVIP").
 - **Thiếu linh kiện**: tồn kho MB / MN / KTV kéo từ app Đặt linh kiện (mỗi giờ 8h–18h T2–T7, 1 phiên bản), tình trạng từng mã
   (kho có hàng → KTV giữ → hết hàng chưa / trễ / chờ PO), hồ sơ linh kiện. Menu Linh kiện (v1.797) tách thành mục riêng: **Ca thiếu linh kiện** (tab Báo cáo + Danh sách chi tiết),
@@ -392,6 +392,12 @@ theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
   `ton_cap_ceo` = ca Cảnh báo tồn Cấp 2 gộp đủ 5 chỉ tiêu (tồn > 20 ngày, VIP/S.VIP ≥ 4, Lọc tổng ≥ 5, tranh chấp ≥ 5, luồng đổi trả ≥ 10), 1 ca đếm 1 lần
   (= thẻ "CEO cần giải trình (cảnh báo cấp 2)") — gồm ca đã đóng còn tranh chấp / đổi trả nên có thể > `dang_mo`.
   Web: Quản lý tồn › Báo cáo › thẻ "Tồn theo nhãn KRF / B2B (chốt 08:00)" (chọn ngày chốt, lọc khu vực, Excel) đọc cùng bảng → số web = số API.
+- Khối `svip_nskx` (v1.803, chỉ số NSKX-MK2027-23 "Tỷ lệ đạt VIP, SVIP ca của NSKX", Giám đốc chốt 16/12/2026): ca NSKX theo định nghĩa QL NSKX
+  (`DK_NSKX`, chỉ VN — KHÔNG bỏ 3 khu vực ẩn), tính KPI, đã hoàn thành, không lưu trữ / huỷ, giờ xử lý 0–8760. Giờ xử lý = giờ lịch liên tục từ "CSKH tiếp nhận"
+  tới "hoàn thành" (cả ngoài giờ, không trừ gì). Loại: `svip` = SVIP của QL NSKX; `vip` = nhóm KH có "VIP" mà không SVIP. Đạt: SVIP < 6 giờ, VIP < 24 giờ.
+  Mỗi dòng = ngày hoàn thành × khu vực (tên ngắn MB1…) × tỉnh (mới, không có thì cũ) × KTV hiển thị × loại × khung tiếp nhận (`truoc_16h` / `tu_16h`):
+  `tong`, `dat`, `g_duoi_4`, `g_4_6`, `g_6_8`, `g_8_12`, `g_12_24`, `g_tren_24`, `tong_gio`. Trả từng dòng theo ngày (không cộng gộp), chốt vào `mt_svip_nskx_ngay`
+  cùng lúc các bảng `mt_*` khác. Tháng đã chốt bằng bản cũ (`mt_chot_thang.ban` < 2) được tính lại 1 lần ở lần gọi cổng đầu tiên.
 - Từ v1.782 khối `plp` dùng đúng phạm vi trang Tổng quát (bỏ ca lưu trữ / huỷ + khu vực ẩn khỏi báo cáo, gồm "Retail" của PH) → 24h điều chỉnh
   khớp web: Tổng quát, phạm vi PH, chế độ SLA "Cũ", cột ≤24h.
 - Nghiệm thu tháng 11 (D1 thật): 6 vùng tiếp nhận 19.380, KTV chủ động 15.405, đã gọi hẹn 16.853, RTAT mới 37,38 giờ (số của trợ lý: 19.378 / 15.403 /

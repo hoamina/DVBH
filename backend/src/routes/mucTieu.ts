@@ -1,5 +1,5 @@
 // Cong tra so cho App Muc tieu (2026-12-06, mau "LUOT 3" cua tro ly Giam doc) - chi doc, khoa rieng "App Muc tieu", chi so dem (lib/mucTieu.ts).
-//   GET  /api/partner/muc-tieu/bao-hanh?tu=YYYY-MM-DD&den=YYYY-MM-DD[&dinh_dang=day_du] - 3 bang kpi / hen_120 / ktv_chu_dong, cong so cac ngay trong [tu, den].
+//   GET  /api/partner/muc-tieu/bao-hanh?tu=YYYY-MM-DD&den=YYYY-MM-DD[&dinh_dang=day_du] - kpi / hen_120 / ktv_chu_dong / hai_long / ton / plp / svip_nskx (v1.803, tung dong theo ngay), cong so cac ngay trong [tu, den].
 //        Mac dinh mau App Muc tieu (v1.733: ma nganh loc_tong..., vung B2B-MB/KHAC, h24_*, chu_dong, tinh_luc ISO).
 //        Bo trong: tu = ngay 1 thang cua hom qua, den = hom qua. Header X-API-Key = secret MUC_TIEU_API_KEY.
 //   POST /api/partner/muc-tieu/chot-lai?thang=YYYY-MM                 - Admin (dang nhap) tinh lai 1 thang (lan dau / sau khi sua du lieu).
@@ -47,8 +47,8 @@ mucTieu.get("/bao-hanh", async (c) => {
   if (dinhDang !== "muc_tieu" && dinhDang !== "day_du") return c.json({ error: "INVALID_DINH_DANG", message: "dinh_dang = muc_tieu (mac dinh) | day_du" }, 400);
   const mauMucTieu = dinhDang === "muc_tieu";
   // Dem 5 phut theo (tu, den) - so chi doi 1 lan / dem; giam doc D1 khi ben ngoai goi lap.
-  // v6 (v1.781): them khoi "ton". v5 (2026-12-11): "plp" tu null -> so thuc (PH) + sua lai cach gom "hai_long" - doi version de khong tra nham cache cu.
-  const cacheKey = new Request(`https://internal-cache.dvbh/muc-tieu-bao-hanh/v8/${dinhDang}/${tu}/${den}`);
+  // v9 (v1.803): them khoi "svip_nskx". v6 (v1.781): them khoi "ton". v5 (2026-12-11): "plp" tu null -> so thuc (PH) + sua lai cach gom "hai_long" - doi version de khong tra nham cache cu.
+  const cacheKey = new Request(`https://internal-cache.dvbh/muc-tieu-bao-hanh/v9/${dinhDang}/${tu}/${den}`);
   const daCo = await caches.default.match(cacheKey);
   if (daCo) return new Response(daCo.body, daCo);
   await chotThangThieu(c.env.DB, tu, den);

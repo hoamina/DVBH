@@ -930,6 +930,10 @@ GET https://tiepnhan.dichvu3t.workers.dev/api/partner/muc-tieu/phan-anh?tu=2026-
   `dinh_dang` khác hoặc ngày không có thật → 400.
 - **Khối `ton[]`** (v1.781, đổi nguồn v1.783) `{ vung, nhan, ton_7_ngay, ton_cap_ceo, dang_mo }` — số chốt 08:00 sáng ngày `den` của Quản lý tồn
   (cùng bảng web hiển thị), `null` nếu ngày đó chưa có chốt (ghi từ 12/12/2026). Định nghĩa ở `dinh_nghia.ton`.
+- **Khối `svip_nskx[]`** (v1.803, chỉ số NSKX-MK2027-23) — mỗi dòng 1 ngày hoàn thành:
+  `{ ngay, khu_vuc, tinh, ktv, loai, khung_tiep_nhan, tong, dat, g_duoi_4, g_4_6, g_6_8, g_8_12, g_12_24, g_tren_24, tong_gio }`.
+  Ca NSKX (định nghĩa QL NSKX, chỉ VN), tính KPI, đã hoàn thành; `loai` = `svip` | `vip`; `khung_tiep_nhan` = `truoc_16h` | `tu_16h`; giờ xử lý = giờ lịch
+  liên tục CSKH tiếp nhận → hoàn thành; `dat` = SVIP < 6 giờ, VIP < 24 giờ; `khu_vuc` tên ngắn (MB1…MN3…). Định nghĩa ở `dinh_nghia.svip_nskx`.
 - **phan-anh (App Khiếu nại v1.101)** trả thêm khoá đúng mẫu: `tinh_luc`, `giao_viec_30p`, `svip_khao_sat` (null) — khoá cũ vẫn giữ.
 
 ## 17. Ca DVBH cho app "Mua doanh thu DVBH" (`GET /api/partner/mua-lk/ca`) — thêm 2026-12-14

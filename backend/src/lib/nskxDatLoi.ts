@@ -32,8 +32,9 @@ export const DK_NSKX =
 // SVIP cua QL NSKX (v1.705, chu he thong 2026-12-03: "bổ sung thêm logic SVIP là khách hàng mua trong 2 tháng tính đến ngày tiếp nhận ca"; chot:
 // 2 thang LICH - ngay mua >= cung ngay 2 thang truoc ngay CSKH tiep nhan; KHONG co ngay mua -> khong phai SVIP; CONG THEM nhom KH CRM/Odoo co "SVIP").
 // 'co' | 'khong'. Chi tinh tren cot cua dong da doc (khong them dong quet D1).
+// v1.803 (Tro ly May theo lenh Giam doc 16/12/2026): nhom KH viet co dau cham "14. KH S.VIP (NSKX)" cung la SVIP (truoc bi bo sot).
 export const SVIP_EXPR = `(CASE WHEN (COALESCE(c.ngay_mua, '') <> '' AND substr(c.ngay_mua, 1, 10) >= date(substr(c.thoi_gian_cskh_tiep_nhan, 1, 10), '-2 months'))
-  OR COALESCE(c.nhom_kh, '') LIKE '%SVIP%' THEN 'co' ELSE 'khong' END)`;
+  OR COALESCE(c.nhom_kh, '') LIKE '%SVIP%' OR COALESCE(c.nhom_kh, '') LIKE '%S.VIP%' THEN 'co' ELSE 'khong' END)`;
 export type DongDat = { case_id: string; ma_lk: string; ten_lk: string; so_luong: number };
 export type PhieuDat = { ma_ktv: string; ten_nguoi_nhan: string; ca: string[]; dong: DongDat[] };
 export type BoQua = { case_id: string; ma_lk?: string; ly_do: string };

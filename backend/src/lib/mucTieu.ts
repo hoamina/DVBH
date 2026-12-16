@@ -19,6 +19,15 @@ import { b2bExpr } from "./phanLoaiCa";
 import { DUNG_HAN_MOI_EXPR, GIO_HOP_LE_MOI, GIO_XU_LY_MOI_EXPR } from "./dashboardCompute";
 import { extractMaKtv } from "./ktvCode";
 import { ktvHienThiSql, tachHauToTram } from "./ktvHienThi";
+import { DK_NSKX, SVIP_EXPR } from "./nskxDatLoi";
+
+/** Phien ban cach chot thang (mt_chot_thang.ban). 2 = co khoi svip_nskx (v1.803) - thang chot ban cu duoc chotThangThieu() tinh lai 1 lan. */
+const BAN_CHOT = 2;
+// Khoi svip_nskx (chi so NSKX-MK2027-23, Giam doc chot 16/12/2026): gio xu ly = gio lich LIEN TUC CSKH tiep nhan -> hoan thanh (ca ngoai gio, khong tru gi).
+const GIO_NSKX = "((julianday(c.thoi_gian_hoan_thanh) - julianday(c.thoi_gian_cskh_tiep_nhan)) * 24)";
+const LOAI_NSKX = `(CASE WHEN ${SVIP_EXPR} = 'co' THEN 'svip' WHEN COALESCE(c.nhom_kh, '') LIKE '%VIP%' THEN 'vip' END)`;
+const MOC_NSKX: [string, number, number][] = [["g_duoi_4", 0, 4], ["g_4_6", 4, 6], ["g_6_8", 6, 8], ["g_8_12", 8, 12], ["g_12_24", 12, 24], ["g_tren_24", 24, 8760]];
+const COT_SVIP_NSKX = ["ngay", "khu_vuc", "tinh", "ktv", "loai", "khung_tiep_nhan", "tong", "dat", ...MOC_NSKX.map(([k]) => k), "tong_gio"];
 
 const nhanExpr = (p = "") => `(CASE WHEN ${b2bExpr(p)} THEN 'B2B' ELSE 'KRF' END)`;
 const nganhExpr = (p = "") => `(CASE
@@ -54,7 +63,7 @@ async function ghiThayThang(db: D1Database, bang: string, cot: string[], dau: st
 const MUC_HAI_LONG = ["hai_long", "rat_hai_long"];
 const MUC_DA_KHAO_SAT = ["rat_khong_hai_long", "khong_hai_long", "binh_thuong", "hai_long", "rat_hai_long"];
 
-export async function chotMucTieuThang(db: D1Database, thang: string): Promise<{ kpi: number; hen120: number; ktv: number }> {
+export async function chotMucTieuThang(db: D1Database, thang: string): Promise<{ kpi: number; hen120: number; ktv: number; svip_nskx: number }> {
   const { dau, sau } = bienThang(thang);
   const homNay = nowVN().slice(0, 10);
   const den = sau < homNay ? sau : homNay; // chi toi het hom qua
@@ -131,14 +140,37 @@ export async function chotMucTieuThang(db: D1Database, thang: string): Promise<{
   await ghiThayThang(db, "mt_hen120_ngay", ["ngay", "khu_vuc", "nhan", "tiep_nhan", "ktv_chu_dong", "da_goi_hen"], dau, sau, [...vung.values()]);
   await ghiThayThang(db, "mt_ktv_ngay", ["ngay", "ky_thuat_vien", "khu_vuc", "nhan", "tiep_nhan", "ktv_chu_dong"], dau, sau, ktv);
 
+  // svip_nskx (v1.803): ca NSKX (DK_NSKX cua QL NSKX, chi VN) tinh KPI, da hoan thanh, khong luu tru / huy, gio 0..8760 - theo NGAY HOAN THANH.
+  // KHONG bo 3 khu vuc an khoi bao cao (giu dung pham vi QL NSKX - so mau cua Tro ly May tinh tren pham vi nay).
+  // SVIP dat < 6h, VIP dat < 24h. Khung tiep nhan theo gio CSKH tiep nhan (truoc 16h / tu 16h).
+  const { results: svip } = await db
+    .prepare(
+      `SELECT ngay, khu_vuc, tinh, ktv, loai, khung_tiep_nhan, COUNT(*) AS tong,
+         SUM(CASE WHEN g < (CASE loai WHEN 'svip' THEN 6 ELSE 24 END) THEN 1 ELSE 0 END) AS dat,
+         ${MOC_NSKX.map(([k, tu, toi]) => `SUM(CASE WHEN g >= ${tu} AND g < ${toi} THEN 1 ELSE 0 END) AS ${k}`).join(", ")},
+         ROUND(SUM(g), 4) AS tong_gio
+       FROM (SELECT substr(c.thoi_gian_hoan_thanh, 1, 10) AS ngay, COALESCE(c.khu_vuc, '') AS khu_vuc,
+               COALESCE(NULLIF(TRIM(c.tinh_moi), ''), NULLIF(TRIM(c.tinh), ''), '') AS tinh, COALESCE(${ktvHienThiSql("c.")}, '') AS ktv,
+               ${LOAI_NSKX} AS loai, CASE WHEN substr(c.thoi_gian_cskh_tiep_nhan, 12, 2) < '16' THEN 'truoc_16h' ELSE 'tu_16h' END AS khung_tiep_nhan,
+               ${GIO_NSKX} AS g
+             FROM case_hieu_luc c
+             WHERE ${DK_NSKX} AND c.archived_at IS NULL AND c.huy_bo_at IS NULL AND c.tinh_vao_kpi = 1
+               AND c.thoi_gian_hoan_thanh >= ? AND c.thoi_gian_hoan_thanh < ? AND c.thoi_gian_cskh_tiep_nhan IS NOT NULL)
+       WHERE loai IS NOT NULL AND g >= 0 AND g < 8760
+       GROUP BY 1, 2, 3, 4, 5, 6`,
+    )
+    .bind(dau, den)
+    .all<Record<string, unknown>>();
+  await ghiThayThang(db, "mt_svip_nskx_ngay", COT_SVIP_NSKX, dau, sau, svip);
+
   await db
     .prepare(
-      `INSERT INTO mt_chot_thang (thang, chot_luc, den_ngay) VALUES (?, ?, ?)
-       ON CONFLICT(thang) DO UPDATE SET chot_luc = excluded.chot_luc, den_ngay = excluded.den_ngay`,
+      `INSERT INTO mt_chot_thang (thang, chot_luc, den_ngay, ban) VALUES (?, ?, ?, ?)
+       ON CONFLICT(thang) DO UPDATE SET chot_luc = excluded.chot_luc, den_ngay = excluded.den_ngay, ban = excluded.ban`,
     )
-    .bind(thang, nowVN(), den)
+    .bind(thang, nowVN(), den, BAN_CHOT)
     .run();
-  return { kpi: kpi.length, hen120: vung.size, ktv: ktv.length };
+  return { kpi: kpi.length, hen120: vung.size, ktv: ktv.length, svip_nskx: svip.length };
 }
 
 /** Cron 0h VN: thang cua hom qua TRUOC (quan trong nhat), roi thang truoc neu 3 ngay dau thang / chua tung chot. Moi thang try/catch rieng. */
@@ -153,7 +185,7 @@ export async function chotMucTieuDem(db: D1Database): Promise<void> {
   for (const thang of ds) {
     try {
       const kq = await chotMucTieuThang(db, thang);
-      console.log(`[muc-tieu-0h] chot ${thang}: kpi ${kq.kpi}, hen120 ${kq.hen120}, ktv ${kq.ktv}`);
+      console.log(`[muc-tieu-0h] chot ${thang}: kpi ${kq.kpi}, hen120 ${kq.hen120}, ktv ${kq.ktv}, svip_nskx ${kq.svip_nskx}`);
     } catch (err) {
       console.error(`[muc-tieu-0h] chot ${thang} loi:`, err instanceof Error ? err.message : String(err));
     }
@@ -172,7 +204,11 @@ export async function chotThangThieu(db: D1Database, tu: string, den: string): P
     t = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
   }
   if (!ds.length) return;
-  const { results } = await db.prepare("SELECT thang FROM mt_chot_thang WHERE thang IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ds)).all<{ thang: string }>();
+  // v1.803: thang chot ban cu (chua co khoi svip_nskx) coi nhu chua chot -> tinh lai 1 lan.
+  const { results } = await db
+    .prepare("SELECT thang FROM mt_chot_thang WHERE thang IN (SELECT value FROM json_each(?)) AND ban >= ?")
+    .bind(JSON.stringify(ds), BAN_CHOT)
+    .all<{ thang: string }>();
   const da = new Set(results.map((r) => r.thang));
   for (const thang of ds) if (!da.has(thang)) await chotMucTieuThang(db, thang);
 }
@@ -215,6 +251,12 @@ export const DINH_NGHIA_MUC_TIEU: Record<string, string> = {
     "cach tinh CU tu CRM (cot xu_ly_24h_bucket), co loai tru ca cham do KH hen lai - KHAC '24h moi' (khong loai tru gi) dung cho VN. " +
     "'hai_long'/'da_khao_sat' lay tu JSON khao_sat_odoo ghi luc import case thuong (cung bo ma danh gia, dinh nghia tu so/mau so nhu " +
     "khoi hai_long tren). Cung pham vi trang Tong quat: bo ca luu tru / huy + khu vuc an khoi bao cao (Retail). Gom theo ngay dong ca (thoi_gian_hoan_thanh) trong [tu, den], 1 so chung toan PH (khong chia theo vung).",
+  svip_nskx: "Chi so NSKX-MK2027-23 'Tỷ lệ đạt VIP, SVIP ca của NSKX' (Giam doc chot 16/12/2026). Ca NSKX theo dinh nghia QL NSKX (doi tac NSKX / [NSKX], " +
+    "hoac ten KH / mo ta co 'nskx'), chi VN, tinh KPI, da hoan thanh, khong luu tru / huy, gio xu ly hop le 0-8760. MOI DONG = 1 ngay hoan thanh (gio VN) x khu_vuc x tinh x ktv x loai x khung_tiep_nhan. " +
+    "loai: svip = ngay mua trong 2 thang lich toi ngay CSKH tiep nhan, hoac nhom KH co 'SVIP' / 'S.VIP'; vip = nhom KH co 'VIP' ma khong phai svip. " +
+    "Gio xu ly = gio lich lien tuc tu 'Thoi gian CSKH tiep nhan' den 'Thoi gian hoan thanh' (ca ngoai gio, khong tru gi). dat: svip < 6 gio, vip < 24 gio. " +
+    "khung_tiep_nhan: truoc_16h | tu_16h theo gio CSKH tiep nhan. g_*: so ca theo moc gio [duoi 4, 4-6, 6-8, 8-12, 12-24, tren 24). tong_gio = tong gio xu ly. " +
+    "tinh = tinh moi, khong co thi tinh cu. ktv = ten KTV hien thi nhu QL NSKX.",
 };
 
 const THANG_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -230,7 +272,7 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
   // PLP (v1.782): cung pham vi trang Tong quat (buildDashboardFilterClause) - bo luu tru + 4 khu vuc an khoi bao cao (ke ca "Retail" cua PH,
   // chu he thong chot 08/12) -> so 24h dieu chinh khop web (Tong quat, phạm vi PH, che do SLA "Cũ").
   const loaiPh = khuVucReportExclusionClause("khu_vuc");
-  const [kpiQ, henQ, ktvQ, chotQ, danhBa, haiLongQ, plpQ, tonQ] = await db.batch([
+  const [kpiQ, henQ, ktvQ, chotQ, danhBa, haiLongQ, plpQ, tonQ, svipQ] = await db.batch([
     db.prepare(
       `SELECT khu_vuc, nganh, nhan, SUM(ca_dong) ca_dong, SUM(sla_dat) sla_dat, SUM(sla_tinh) sla_tinh, SUM(d24_dat) d24_dat, SUM(d24_tinh) d24_tinh,
          SUM(rtat_tong_gio) rtat_tong_gio, SUM(rtat_so_ca) rtat_so_ca
@@ -270,6 +312,8 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
     ).bind(...MUC_HAI_LONG, ...MUC_DA_KHAO_SAT, tu, denSau, ...loaiPh.binds),
     // Ton (v1.783): doc so chot 08:00 ngay den (mt_ton_ngay, ghi o lib/chotTon.ts ghiTonTheoNhan) - CUNG nguon voi web Quan ly ton.
     db.prepare("SELECT khu_vuc, nhan, dang_mo, ton_7_ngay, ton_cap_ceo FROM mt_ton_ngay WHERE ngay = ? AND quoc_gia = 'VN'").bind(den),
+    // svip_nskx (v1.803): tra tung dong theo ngay (khong cong gop ngay) - App Muc tieu tu gom.
+    db.prepare(`SELECT ${COT_SVIP_NSKX.join(", ")} FROM mt_svip_nskx_ngay WHERE ngay >= ? AND ngay < ? ORDER BY ngay, khu_vuc, tinh, ktv, loai, khung_tiep_nhan`).bind(tu, denSau),
   ]);
   type R = Record<string, number | string | null>;
   const congTheo = <T extends R>(rows: T[], khoa: (r: T) => string, so: string[], dau: (r: T) => R) => {
@@ -329,6 +373,8 @@ export async function docMucTieuBaoHanh(db: D1Database, tu: string, den: string,
     plp: (plpQ.results[0] ?? { h24_dc_dat: 0, h24_dc_tinh: 0, hai_long: 0, da_khao_sat: 0 }) as {
       h24_dc_dat: number; h24_dc_tinh: number; hai_long: number; da_khao_sat: number;
     },
+    // Khu vuc tra ten ngan (MB1..MN3, KDDV, B2B MB...) o ca 2 dinh dang; khu vuc la giu nguyen chuoi. tong_gio lam tron 2 so.
+    svip_nskx: (svipQ.results as R[]).map((r) => ({ ...r, khu_vuc: vungCua(String(r.khu_vuc)), tong_gio: Math.round(Number(r.tong_gio) * 100) / 100 })),
   };
 }
 
@@ -366,6 +412,7 @@ export function dinhDangMucTieuBaoHanh(so: Awaited<ReturnType<typeof docMucTieuB
     hai_long: so.hai_long,
     ton: so.ton,
     plp: so.plp,
+    svip_nskx: so.svip_nskx,
     dinh_nghia: {
       ...so.dinh_nghia,
       nganh: "loc_tong (nhom san pham 'Lọc tổng', tach khoi loc_nuoc) | loc_nuoc | dien_lanh | gia_dung_lon | gia_dung_nho | nang_luong | khac.",

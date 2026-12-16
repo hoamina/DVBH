@@ -8378,3 +8378,13 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - **Đã lên bản thật** 16/12/2026 · v1.802 · commit `7cb9e2f`; không có migration; `npm run deploy:smarttrade` (Version ID 35794b40). Kiểm bản thật: cột PO
   sau "Tên linh kiện" (vd 3003030299 "48 PO · 9 chờ hàng · 6 hủy", khớp bảng Linh kiện thiếu; 3003030253 "1 PO · 1 hủy"); bật nút → "54 PO … (gồm 6 hủy)";
   bấm ô PO mở Hồ sơ linh kiện 3003030223, không mở ca.
+
+## 2026-12-16 — v1.803: Cổng App Mục tiêu thêm khối "svip_nskx" (NSKX-MK2027-23) + SVIP nhận cả "S.VIP"
+
+- Yêu cầu (Trợ lý Mây theo lệnh Giám đốc 16/12/2026, tóm ý): thêm khối số "svip_nskx" vào `GET /api/partner/muc-tieu/bao-hanh` cho chỉ số "Tỷ lệ đạt VIP, SVIP
+  ca của NSKX" (chỉ tiêu 80%); ca NSKX theo QL NSKX, chỉ VN, tính KPI, đã hoàn thành, gom theo ngày hoàn thành; SVIP đạt < 6 giờ, VIP < 24 giờ, giờ đồng hồ
+  liên tục CSKH tiếp nhận → hoàn thành; mỗi dòng ngày / khu vực / tỉnh / KTV / loại / khung 16h / tổng / đạt / 6 mốc giờ / tổng giờ; sửa SVIP nhận nhóm "14. KH S.VIP (NSKX)".
+- Đã làm: migration 0201 (`mt_svip_nskx_ngay`, `mt_chot_thang.ban`); `lib/mucTieu.ts` chốt + đọc + định nghĩa khối; `SVIP_EXPR` thêm "S.VIP"; cache cổng `v9`.
+- Kiểm thử: typecheck backend; chạy đúng câu SQL code sinh ra trên D1 thật (chỉ đọc) — T11 khớp từng số mẫu của Mây (134/31, theo khu vực, khung 16h, mốc giờ, VIP 0);
+  T10 94/29 + VIP 2/2 khớp; T12 65/18 (Mây 64/18 — có thêm ca hoàn thành sau lúc Mây tính), VIP 6/4 khớp.
+- Còn dở: Mây gọi cổng kiểm lại rồi nối vào App Mục tiêu.

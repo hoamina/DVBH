@@ -391,7 +391,7 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
   người đặt = người bấm, người nhận = KTV triển khai (không có thì Trạm), chỉ lõi đã xác nhận (dây / cút đặt ngoài), lõi đã có đơn không đặt lại.
 - v1.572: đặt hàng loạt theo bộ lọc danh sách đang xem; GS có ca ngoài khu vực phụ trách được hỏi có đặt cả khu vực khác không (Không =
   chỉ khu vực mình); bảng lõi dự kiến đặt nhóm theo KTV (mã, số ca, tổng SL, dự kiến tự duyệt / thiếu hàng / bị chặn).
-- **SVIP** (v1.705, chủ hệ thống 03/12/2026): KH mua trong 2 tháng (tháng lịch) tính đến ngày tiếp nhận ca, cộng thêm nhóm KH có "SVIP" từ CRM/Odoo; không
+- **SVIP** (v1.705, chủ hệ thống 03/12/2026): KH mua trong 2 tháng (tháng lịch) tính đến ngày tiếp nhận ca, cộng thêm nhóm KH có "SVIP" (hoặc "S.VIP", v1.803) từ CRM/Odoo; không
   có ngày mua → không SVIP. Tab Danh sách: cột SVIP + Ngày mua, lọc kiểu Excel + nút lọc nhanh. Tab Báo cáo: ô chọn Tất cả KH / SVIP / Không SVIP, cột "Ca SVIP".
 - (v1.723, 2026-12-05) Tab Báo cáo thêm cột: 1. Dưới 4h · 2. Từ 4–6h · 3. Từ 6–8h · 4. Từ 8–12h · 5. Từ 12–24h · 6. Trên 24h · Trong 6h · Tỷ lệ trong 6h
   (mẫu sheet Excel "10.Tỷ lệ SVIP"); theo công tắc SLA cũ / mới; có trong file Xuất Excel.
@@ -718,6 +718,9 @@ tính theo đúng phần được xem; thêm nước mới không cần sửa co
 - Chốt phạm vi "1. b / 2. b": áp cho MỌI ca có KTV triển khai khác trạm / tài khoản nhận ca (không chỉ trạm); áp cả chỗ hiển thị tên KTV của ca lẫn
   các báo cáo đang gom theo trạm (1 dòng trạm tách thành nhiều dòng KTV, tổng không đổi). Chỉ đổi lúc hiển thị / gom số, không sửa dữ liệu import CRM.
 - Quy tắc tên: xem TONG_HOP_LOGIC mục 3 "Tên KTV hiển thị của ca".
+- Khối `svip_nskx` (Trợ lý Mây theo lệnh Giám đốc 16/12/2026, chỉ số NSKX-MK2027-23, chỉ tiêu 80%): ca NSKX (định nghĩa QL NSKX, chỉ VN), tính KPI, đã hoàn
+  thành, gom theo ngày hoàn thành. SVIP đạt khi giờ xử lý < 6 giờ, VIP < 24 giờ; giờ xử lý = giờ đồng hồ liên tục CSKH tiếp nhận → hoàn thành (tính cả ngoài giờ).
+  Mỗi dòng: ngày, khu vực, tỉnh, KTV, loại, khung tiếp nhận trước / từ 16h, số ca, số đạt, 6 mốc giờ, tổng giờ.
 
 ## Popup chúc mừng Giám sát giải trình xong (chốt 2026-12-07, v1.743)
 

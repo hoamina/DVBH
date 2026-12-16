@@ -1015,6 +1015,14 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `tinh_luc` = MAX(chot_luc) chỉ của các tháng trong [tu, den]. App Khiếu nại v1.101 thêm khoá đúng mẫu `tinh_luc`, `giao_viec_30p`, `svip_khao_sat`
   (giữ khoá v1.100). Kiểm local (khoá thử): 401 / 400 ngày sai / 400 dinh_dang sai; T07 2 mẫu tổng khớp (933 ca đóng, 1.617 chủ động = tổng KTV).
 
+- v1.803 (2026-12-16, Trợ lý Mây theo lệnh Giám đốc — chỉ số NSKX-MK2027-23): khối `svip_nskx`. Migration `0201_mt_svip_nskx_ngay.sql` (bảng
+  `mt_svip_nskx_ngay` + `mt_chot_thang.ban` INTEGER DEFAULT 1). `chotMucTieuThang` thêm 1 câu: subquery theo ca (`DK_NSKX`, `tinh_vao_kpi = 1`, giờ =
+  `(julianday(hoan_thanh) − julianday(cskh_tiep_nhan)) × 24`, loại `SVIP_EXPR`/VIP), ngoài lọc 0 ≤ g < 8760 rồi GROUP BY 6 chiều; ghi `ban = 2`.
+  `chotThangThieu` coi tháng `ban < 2` là chưa chốt (tính lại 1 lần). `docMucTieuBaoHanh` trả từng dòng theo ngày, `khu_vuc` qua `vungCua` (cả 2 dạng),
+  `tong_gio` làm tròn 2 số; cache key `v9`. `SVIP_EXPR` (lib/nskxDatLoi.ts) thêm `nhom_kh LIKE '%S.VIP%'` → đổi theo cả QL NSKX + thẻ "NSKX tồn ≥1 ngày".
+  Câu DK_NSKX dạng OR quét ~22 nghìn dòng / tháng (1–2 lần / đêm, chấp nhận). Đối chiếu số mẫu của Mây trên D1 thật (SELECT chỉ đọc, đúng câu SQL code sinh ra):
+  T11 SVIP 134 / 31 đạt, khu vực MB2 5/3 · MB3 51/8 · MN1 1/0 · MN2 50/8 · MN3 27/12, trước 16h 93/29 · từ 16h 41/2, mốc 20/11/8/5/39/51, VIP 0; T10 SVIP 94/29,
+  VIP 2/2; T12 tới 16/12 SVIP 65/18 (Mây 64 — thêm ca hoàn thành trong ngày), VIP 6/4.
 - v1.783 (2026-12-11, đồng nhất tồn web ↔ API, chủ hệ thống chọn: chốt 08:00 · CEO gộp 5 chỉ tiêu · web tách KRF/B2B): migration `0197_mt_ton_ngay.sql`;
   `chotTon.ts ghiTonTheoNhan()` gọi trong `chotNhom` (phạm vi VN `tat_ca`, sau khi ghi snapshot) từ CÙNG `d.ton` (tuổi ≥ 7) + `cap2` (`layCap2` nay trả thêm
   `doi_tac` để gán nhãn ca đã đóng); `giu` (chốt bù) không ghi đè. `mucTieu.ts` khối `ton` bỏ câu tính sống v1.781, đọc `mt_ton_ngay WHERE ngay = den`
