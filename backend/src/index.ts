@@ -70,7 +70,7 @@ import qlNskxRoutes from "./routes/qlNskx";
 import suaDoanhThuRoutes from "./routes/suaDoanhThu";
 import doiTacRoutes from "./routes/doiTac";
 import { layCuaSoThongTin } from "./lib/cuaSoThongTin";
-import { chayBoSungVip1330, guiKetQuaVip24hTelegram } from "./lib/vipTon24h";
+import { guiKetQuaVip24hTelegram } from "./lib/vipTon24h";
 
 const app = new Hono<{ Bindings: Env }>();
 // "Phạm vi báo cáo" Tất cả / NSKX / Không NSKX (lib/phamVi.ts) - GET co ?pv= doc/ghi bo du lieu rieng cua pham vi.
@@ -464,26 +464,17 @@ export default {
         await chotNskx12h(env);
         await viecNangBuoiTrua(env);
       }
-      // 14:00-17:00 VN: luoi an toan neu bo sung VIP 13:30 chua chay duoc (co dau thi bo qua ngay, 1 dong doc / pham vi). Khong chay
-      // tu 18:00 - sau chot 17:30, bo sung luc do se lam lech so Quan ly ton voi log 17:30 da chot.
-      if (gio >= 7 && gio <= 10) {
-        try {
-          await chayBoSungVip1330(env);
-        } catch (err) {
-          console.error("[vip-1330] luoi an toan loi:", err instanceof Error ? err.message : String(err));
-        }
-      }
+      // (v1.805: bo luoi an toan 14:00-17:00 cua bo sung VIP 13:30 - moi ca VIP/S.VIP ton da nam trong so chot sang.)
       return;
     }
 
     if (event.cron === CHOT_0730_1730_CRON) {
       const t = new Date(event.scheduledTime);
       const phut = t.getUTCMinutes();
-      // 13:30 VN (gio UTC 6): bo sung ca VIP/S.VIP mo hom qua truoc 12h van ton -> danh sach can giai trinh >=24h.
-      if (t.getUTCHours() === 6) {
-        if (phut < 40) await chayBoSungVip1330(env);
-        return;
-      }
+      // 13:30 VN (gio UTC 6): TUNG bo sung ca VIP/S.VIP mo hom qua truoc 12h (chayBoSungVip1330). Tu v1.805 moi ca VIP/S.VIP ton da
+      // nam trong so chot sang (NEED_VIP_GT_HANG_NGAY) nen bo sung khong con ca nao -> bo goi. Giu gio UTC 6 trong bieu thuc cron
+      // (doi bieu thuc = doi trigger, de Cloudflare bo trigger) - lan chay nay khong lam gi.
+      if (t.getUTCHours() === 6) return;
       // 07:30 / 07:40 VN (gio UTC 0): CHOT SO "Bao cao ngay 08:00" theo nhom nuoc - xem chotBuoiSang.
       if (t.getUTCHours() === 0) {
         await chotBuoiSang(env, phut);

@@ -33,7 +33,7 @@ import {
   NEED_LO_KE_HOACH_14_NGAY,
   NEED_TAI_GIAI_TRINH_DMX_5_NGAY,
   NEED_TAI_GIAI_TRINH_14_NGAY,
-  NEED_VIP_CHUA_GT_24H,
+  NEED_VIP_GT_HANG_NGAY,
 } from "./needGiaiTrinh";
 import { ageExpr } from "./ageCalc";
 import { kpiEligibleClause } from "./kpiEligible";
@@ -118,7 +118,7 @@ export async function docDuLieuChot(db: D1Database): Promise<DuLieuChot> {
          ${co("f_lkh_dmx5", NEED_LO_KE_HOACH_DMX_5_NGAY)}, ${co("f_lkh14", NEED_LO_KE_HOACH_14_NGAY)},
          ${co("f_tgt_dmx5", NEED_TAI_GIAI_TRINH_DMX_5_NGAY)}, ${co("f_tgt14", NEED_TAI_GIAI_TRINH_14_NGAY)},
          ${co("f_b2b", NEED_B2B_1_NGAY)}, ${co("f_nskx", NEED_NSKX_2_NGAY)}, ${co("f_loc", NEED_LOC_TONG_BCN_1_NGAY)},
-         ${co("f_vip", NEED_VIP_CHUA_GT_24H)},
+         ${co("f_vip", NEED_VIP_GT_HANG_NGAY)},
          (lg.case_id IS NOT NULL) AS da_gt,
          EXISTS (SELECT 1 FROM settings_ly_do sld WHERE sld.ten_ly_do = lg.ly_do_cham AND sld.thuoc_thieu_linh_kien = 1) AS thieu_lk
        FROM case_hieu_luc c

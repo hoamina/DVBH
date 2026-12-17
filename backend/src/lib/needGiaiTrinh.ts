@@ -177,7 +177,8 @@ export const NEED_GIAI_TRINH_CATEGORIES: Record<string, string> = {
   b2b: NEED_B2B_1_NGAY,
   nskx: NEED_NSKX_2_NGAY,
   loc_tong_bcn: NEED_LOC_TONG_BCN_1_NGAY,
-  vip_24h: NEED_VIP_CHUA_GT_24H,
+  // v1.805: the / loc "VIP/S.VIP can GT hom nay" = moi ca VIP/S.VIP dang ton (khoa vip_24h giu de khong vo snapshot / link cu).
+  vip_24h: NEED_VIP_GT_HANG_NGAY,
   dmx_3_ngay: NEED_DMX_3_NGAY,
   dmx_chua_gt_3_ngay: NEED_DMX_CHUA_GT_3_NGAY,
   dmx_tai_giai_trinh: NEED_DMX_TAI_GIAI_TRINH,

@@ -8401,3 +8401,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn dở: áp từ lần chốt sáng 18/12; số chốt ngày cũ không tính lại.
 - **Đã lên bản thật** 17/12/2026 · v1.804 · commit `80a1832`; không có migration; `npm run deploy:smarttrade` (Version ID 721771c7). Lúc deploy có 3 ca VIP/S.VIP
   đang tồn (sẽ vào danh sách cần GT từ lần chốt sáng 18/12).
+
+## 2026-12-17 — v1.805: Thẻ / tin Telegram VIP đổi thành "VIP/S.VIP cần GT hôm nay"
+
+- Yêu cầu (nguyên văn chủ hệ thống): "Đổi luôn" — trả lời câu hỏi có đổi thẻ + tin Telegram "VIP/S.VIP ≥24h" cho khớp luật giải trình hằng ngày v1.804.
+- Đã làm: thẻ, bộ lọc, cột Excel, số chốt `backlogVip24h` đếm mọi ca VIP/S.VIP còn tồn; nhãn "VIP/S.VIP cần GT hôm nay"; tin Telegram 12:00 / 17:30 tiêu đề
+  "GIẢI TRÌNH CA VIP/S.VIP HÔM NAY"; bỏ gọi bổ sung 13:30 + lưới an toàn 14–17h (không còn ca để bổ sung). Không đổi trigger cron, không migration.
+- Kiểm thử: typecheck backend + frontend, i18n-kiem-tra (câu mới đã dịch), `npm run build`.
+- Còn dở: số chốt hôm nay (17/12) giữ tập ≥24h cũ; tập mới từ chốt sáng 18/12.
+

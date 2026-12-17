@@ -1381,3 +1381,12 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   (số chốt sáng, thẻ, danh sách cần GT, tỷ lệ GT theo ngày, gt_can_ngay, badge, báo cáo ngày) tự theo. "Đã giải trình trong ngày" = có dòng giai_trinh sau
   mốc chốt như cũ. Danh sách "đang mở" (không theo mốc chốt) sẽ luôn liệt ca VIP còn tồn (như PH).
 - `NEED_VIP_CHUA_GT_24H` + thẻ / tin Telegram 12:00 / bổ sung 13:30 giữ nguyên (chỉ tiêu con). Số chốt các ngày trước không tính lại; áp từ lần chốt sáng kế tiếp.
+
+## Thẻ / tin "VIP/S.VIP cần GT hôm nay" (v1.805, 2026-12-17)
+
+- Yêu cầu: chủ hệ thống "Đổi luôn" (đổi thẻ + tin Telegram VIP ≥24h cho khớp luật v1.804).
+- `NEED_GIAI_TRINH_CATEGORIES.vip_24h` và `chotTon` `f_vip` (bucket `backlogVip24h`) → `NEED_VIP_GT_HANG_NGAY`. Giữ nguyên khoá `vip_24h` / `need_vip_24h` /
+  `backlogVip24h` (snapshot, link lọc cũ không vỡ). `NEED_VIP_CHUA_GT_24H` vẫn export, không còn dùng cho thẻ.
+- Nhãn UI (BacklogModule thẻ số chốt + thẻ đang mở, bộ lọc "— VIP/S.VIP cần GT hôm nay", cột Excel "VIP/SVIP cần GT hôm nay"), QuocGiaSettings, i18n.
+- `vipTon24h.ts` tin 12:00 / 17:30 tiêu đề "GIẢI TRÌNH CA VIP/S.VIP HÔM NAY". `index.ts`: bỏ gọi `chayBoSungVip1330` (13:30 + lưới an toàn 14–17h) — giờ UTC 6
+  vẫn trong biểu thức cron (không đổi trigger) nhưng không làm gì. Hàm `boSungVip1330` còn trong file, không gọi.

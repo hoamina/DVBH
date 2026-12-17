@@ -1,5 +1,7 @@
 /**
- * Ca VIP/S.VIP ton >=24h (bucket backlogVip24h, NEED_VIP_CHUA_GT_24H) - 2 viec dinh ky (chu he thong yeu cau 2026-11-27):
+ * v1.805 (chu he thong 17/12/2026): bucket backlogVip24h = MOI ca VIP/S.VIP con ton luc chot sang (NEED_VIP_GT_HANG_NGAY - giai trinh
+ * hang ngay tu khi mo ca); tin 12:00 / 17:30 doi tieu de "GIAI TRINH CA VIP/S.VIP HOM NAY"; viec 2) bo sung 13:30 KHONG con goi (index.ts).
+ * Ghi chu goc: Ca VIP/S.VIP ton >=24h (bucket backlogVip24h, NEED_VIP_CHUA_GT_24H) - 2 viec dinh ky (chu he thong yeu cau 2026-11-27):
  *
  * 1) 12:00 VN - guiKetQuaVip24hTelegram(): gui 1 TIN NHAN (text) "ket qua giai trinh" rieng nhom VIP/S.VIP >=24h vao nhom
  *    Telegram cua nuoc: so chot sang (baseline) / da giai trinh (co dong giai_trinh sau moc chot, cung tieu chi moi so khac) /
@@ -142,7 +144,7 @@ export async function soanTinVip24h(db: D1Database, gio = "12:00"): Promise<stri
   const p = JSON.parse(row.payload) as PayloadVip;
   const ids = [...new Set((p.backlogVip24h?.ids ?? []).map(String))];
   const [d, m, y] = [ngay.slice(8, 10), ngay.slice(5, 7), ngay.slice(0, 4)];
-  const tieuDe = `⭐ <b>GIẢI TRÌNH CA VIP/S.VIP TỒN ≥24H</b> — ${gio} ${d}/${m}/${y}`;
+  const tieuDe = `⭐ <b>GIẢI TRÌNH CA VIP/S.VIP HÔM NAY</b> — ${gio} ${d}/${m}/${y}`;
   if (ids.length === 0) return `${tieuDe}\nSố chốt sáng (${row.generated_at.slice(11, 16)}): không có ca nào cần giải trình.`;
 
   const daGt = await layCaDaGiaiTrinhSau(db, row.generated_at);

@@ -295,6 +295,7 @@ kho" cho kéo thủ công (ép kéo lại cùng phiên bản: Admin/TBP DVBH).
 
 > **Bổ sung 2026-12-11 (v1.785)**: (1) Data PH: 100% ca còn tồn lúc chốt sáng đều cần giải trình (VD chốt 30 ca tồn → cần giải trình cả 30).
 > **Bổ sung 2026-12-17 (v1.804)**: Ca VIP/S.VIP (nhóm KH chứa "VIP") phải giải trình HẰNG NGÀY từ khi mở ca: mỗi ngày chốt sáng, ca VIP/S.VIP còn tồn đều thuộc "Tổng cần giải trình" (thay luật cũ: chỉ bắt khi chưa GT ≥24h, rồi chu kỳ tái GT 3 ngày tới khi đủ cấp 2 ≥4 ngày).
+> **Bổ sung 2026-12-17 (v1.805)**: Thẻ / bộ lọc "VIP/S.VIP chưa GT ≥24h" đổi thành "VIP/S.VIP cần GT hôm nay" (mọi ca VIP/S.VIP còn tồn lúc chốt sáng); tin Telegram 12:00 / 17:30 đổi theo; bỏ lượt bổ sung 13:30.
 > (2) Thanh trên luôn hiện chip **cờ + tên nước đang xem** (màu riêng mỗi nước; điện thoại: cờ + mã), bấm mở Bộ lọc chung để đổi nước; nút chọn quốc gia có cờ,
 > nút đang chọn tô màu nước + tên đầy đủ; người chỉ được 1 nước vẫn thấy chip.
 

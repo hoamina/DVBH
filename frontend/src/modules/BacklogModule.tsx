@@ -606,7 +606,7 @@ const NHOM_TON_BADGES: { key: keyof CaseRow; label: string }[] = [
   { key: "need_b2b", label: "B2B" },
   { key: "need_nskx", label: "NSKX" },
   { key: "need_loc_tong_bcn", label: tr("Lọc tổng") },
-  { key: "need_vip_24h", label: "VIP/SVIP >=24h" },
+  { key: "need_vip_24h", label: "VIP/SVIP cần GT hôm nay" },
 ];
 
 const REPORT_DIM_OPTIONS = [
@@ -647,7 +647,7 @@ const NHOM_OPTIONS = [
   { value: "can-giai-trinh:b2b", label: tr("— B2B >1 ngày") },
   { value: "can-giai-trinh:nskx", label: tr("— NSKX >=2 ngày") },
   { value: "can-giai-trinh:loc_tong_bcn", label: tr("— Lọc tổng >1 ngày") },
-  { value: "can-giai-trinh:vip_24h", label: tr("— VIP/S.VIP chưa GT >=24h") },
+  { value: "can-giai-trinh:vip_24h", label: tr("— VIP/S.VIP cần GT hôm nay") },
   { value: "can-giai-trinh:lo_ke_hoach_dmx_5", label: tr("—— Lỡ kế hoạch, ĐMX >5 ngày") },
   { value: "can-giai-trinh:lo_ke_hoach_14", label: tr("—— Lỡ kế hoạch >14 ngày") },
   { value: "can-giai-trinh:tai_giai_trinh_dmx_5", label: tr("—— Tái giải trình, ĐMX >5 ngày") },
@@ -1907,7 +1907,7 @@ export function BacklogModule({
     need_b2b: "B2B",
     need_nskx: "NSKX",
     need_loc_tong_bcn: "Lọc tổng",
-    need_vip_24h: "VIP/SVIP >=24h",
+    need_vip_24h: "VIP/SVIP cần GT hôm nay",
     tuoi_ton: "Tuổi tồn",
     // CHOT 2026-08-06: cac cot tinh rieng o frontend (khong co san tren CaseRow tu API) - xem enrichForExport().
     last_ten_linh_kien_thieu: "Tên linh kiện thiếu gần nhất",
@@ -2579,7 +2579,7 @@ export function BacklogModule({
               <StatCard
                 size="sm"
                 spotlight
-                label={tr("VIP/S.VIP chưa GT >=24h")}
+                label={tr("VIP/S.VIP cần GT hôm nay")}
                 value={backlogDaily.canGiaiTrinh.vip24h.remaining}
                 sub={deltaSub(backlogDaily.canGiaiTrinh.vip24h)}
                 tone="coral"
@@ -2679,7 +2679,7 @@ export function BacklogModule({
               <StatCard
                 size="sm"
                 spotlight
-                label={tr("VIP/S.VIP chưa GT >=24h")}
+                label={tr("VIP/S.VIP cần GT hôm nay")}
                 value={counts?.vip_24h ?? 0}
                 tone="coral"
                 muted={!counts?.vip_24h}

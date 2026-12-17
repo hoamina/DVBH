@@ -67,7 +67,7 @@ export function QuocGiaSettings() {
         <div className="text-xs text-[var(--ink-400)] mb-3">
           {tr("Mã 2-5 chữ in hoa. Không xóa được quốc gia (ca và người dùng đã gắn mã) — chỉ tắt.")}{" "}
           {tr("Ảnh báo cáo Telegram 08:00 / 17:30 gửi riêng từng nước vào nhóm của nước đó.")}{" "}
-          {tr("Tin NSKX tồn và VIP/S.VIP tồn ≥24h gửi vào nhóm NSKX (trống = nhóm chung).")}
+          {tr("Tin NSKX tồn và VIP/S.VIP cần giải trình gửi vào nhóm NSKX (trống = nhóm chung).")}
         </div>
         <table className="w-full text-sm">
           <thead>
@@ -77,7 +77,7 @@ export function QuocGiaSettings() {
               <th>{tr("Thứ tự")}</th>
               <th>{tr("Bật")}</th>
               <th>{tr("Nhóm Telegram (mã chat)")}</th>
-              <th title={tr("Tin NSKX tồn và VIP/S.VIP tồn ≥24h lúc 12:00 / 17:30. Trống = gửi vào nhóm chung.")}>{tr("Nhóm Telegram NSKX")}</th>
+              <th title={tr("Tin NSKX tồn và VIP/S.VIP cần giải trình lúc 12:00 / 17:30. Trống = gửi vào nhóm chung.")}>{tr("Nhóm Telegram NSKX")}</th>
               <th title={tr("Ca chưa giải trình tồn từ số ngày này trở lên được tính vào \"Tổng cần giải trình\" (VN 5, PH 1)")}>
                 {tr("Mốc tồn cần GT (ngày)")}
               </th>

@@ -103,13 +103,14 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
   **Riêng Philippines (PH, v1.785)**: MỌI ca còn tồn lúc chốt sáng đều thuộc Tổng cần giải trình (không xét tuổi / nhánh) — nhánh thứ 8
   `NEED_MOI_CA_TON_THEO_NUOC` (`QUOC_GIA_GT_MOI_CA_TON = ["PH"]`); áp chung cho số chốt, thẻ, danh sách "cần giải trình", tỷ lệ theo ngày, badge. VN giữ 7 nhánh.
   **VIP/S.VIP giải trình hằng ngày (v1.804, 17/12/2026)**: ca có nhóm KH chứa "VIP" (gồm SVIP, S.VIP, GT Vip 1/2) còn tồn lúc chốt sáng thuộc
-  Tổng cần giải trình MỌI ngày, từ ngày đầu mở ca (không cần đủ 24h, không xét đã GT hôm trước) — nhánh `NEED_VIP_GT_HANG_NGAY`. Thẻ / tin Telegram
-  "VIP/S.VIP chưa GT ≥24h" giữ nguyên là chỉ tiêu con.
+  Tổng cần giải trình MỌI ngày, từ ngày đầu mở ca (không cần đủ 24h, không xét đã GT hôm trước) — nhánh `NEED_VIP_GT_HANG_NGAY`. Thẻ / bộ lọc / cột Excel
+  "VIP/S.VIP cần GT hôm nay" (v1.805, khoá cũ `vip_24h`) và tin Telegram 12:00 / 17:30 "GIẢI TRÌNH CA VIP/S.VIP HÔM NAY" đếm cùng tập ca này.
 - **Ngày cần giải trình của từng ca (v1.785, bảng `gt_can_ngay`, migration 0198)**: mỗi lần chốt sáng (từng nước, phạm vi "tất cả") ghi 1 dòng / ca thuộc
   "Tổng cần giải trình" của số chốt (đọc lại từ dòng `khac|all` vừa ghi; chốt bù giữ dòng cũ; Admin "Làm mới báo cáo" ghi lại, giữ dòng đã có lý do).
   Chi tiết ca › GT tồn › luồng ngày: ngày nằm trong danh sách mà không có giải trình = **vòng trắng X đỏ**; hôm nay còn cần GT = viền cam nét đứt;
   từ ngày có dữ liệu, ngày không trong danh sách = viền xám (không bắt buộc); trước ngày có dữ liệu = "bỏ sót" như cũ; Chủ nhật / sau ngày đóng ca không tính.
   Giám sát / TBP DVBH / Admin ghi được **lý do không giải trình** cho ngày X (`PUT /api/cases/:id/gt-can-ngay/:ngay`, đúng khu vực) — chỉ là log, không tính đã giải trình.
+- **(v1.805: lượt bổ sung 13:30 + lưới an toàn 14:00–17:00 thôi chạy — mọi ca VIP/S.VIP tồn đã vào số chốt sáng; tin 12:00 đổi tiêu đề "GIẢI TRÌNH CA VIP/S.VIP HÔM NAY".)**
 - **VIP/S.VIP ≥24h — 2 việc định kỳ (v1.669, `lib/vipTon24h.ts`)**:
   - **13:30 bổ sung**: ca VIP/S.VIP (`nhom_kh LIKE '%VIP%'`) CSKH tiếp nhận HÔM QUA từ 00:00 đến trước 12:00, lúc chốt sáng chưa đủ 24h thực nên
     chưa vào danh sách, đến 13:30 hôm nay VẪN TỒN (chưa hoàn thành / huỷ / lưu trữ) và không có giải trình trước mốc chốt → thêm vào nhóm
