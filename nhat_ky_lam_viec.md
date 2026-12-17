@@ -8409,4 +8409,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   "GIẢI TRÌNH CA VIP/S.VIP HÔM NAY"; bỏ gọi bổ sung 13:30 + lưới an toàn 14–17h (không còn ca để bổ sung). Không đổi trigger cron, không migration.
 - Kiểm thử: typecheck backend + frontend, i18n-kiem-tra (câu mới đã dịch), `npm run build`.
 - Còn dở: số chốt hôm nay (17/12) giữ tập ≥24h cũ; tập mới từ chốt sáng 18/12.
-
+- **Đã lên bản thật** 17/12/2026 · v1.805 · commit `4ddac97`; không có migration; `npm run deploy:smarttrade` (Version ID 4382ff36). Kiểm bản thật: bundle
+  phục vụ "1.805" và nhãn "VIP/S.VIP cần GT hôm nay" (3 chỗ), không còn nhãn "chưa GT >=24h".
