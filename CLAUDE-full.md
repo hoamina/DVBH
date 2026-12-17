@@ -1371,3 +1371,13 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   các mã trên trang hiện tại (`data.rows`), từ `usePurchaseWarrantyData().poDatHang` (khớp `maLinhKienDeXuat` hoặc `maLinhKienGoc`, 1 PO đếm 1 lần).
   State `xemPoHuyCa`; nút ở `congCuTren` (thanh trên). Ô PO `stopPropagation` + mở Hồ sơ linh kiện. Không có `sortKey` / `filter` vì dữ liệu PO chỉ có ở trình duyệt.
   `handleExport` thêm `so_po` / `so_po_huy`.
+
+## VIP/S.VIP giải trình hằng ngày từ khi mở ca (v1.804, 2026-12-17)
+
+- Yêu cầu (nguyên văn chủ hệ thống): "fix lại luật cho VP/SVIP là phải giải trình hàng ngày từ khi mở ca." Phát hiện qua ca SC2612060489 ("GT VIP2", mở 06/12
+  16:52): luật cũ không bắt ngày 07/12 (lúc chốt mới ~15h, lượt bổ sung 13:30 chỉ nhặt ca mở trước 12:00 hôm trước), 09–10/12 (đã GT 08/12 → chu kỳ tái GT
+  3 ngày; VIP ≥3 ngày chỉ cảnh báo cấp 1), chỉ từ 11/12 mới bắt hằng ngày qua cấp 2 (VIP ≥4 ngày).
+- `lib/needGiaiTrinh.ts`: `NEED_VIP_GT_HANG_NGAY = (c.nhom_kh LIKE '%VIP%')` nối HOẶC vào `NEED_TONG` (cùng kiểu nhánh PH v1.785). Mọi nơi dùng NEED_TONG
+  (số chốt sáng, thẻ, danh sách cần GT, tỷ lệ GT theo ngày, gt_can_ngay, badge, báo cáo ngày) tự theo. "Đã giải trình trong ngày" = có dòng giai_trinh sau
+  mốc chốt như cũ. Danh sách "đang mở" (không theo mốc chốt) sẽ luôn liệt ca VIP còn tồn (như PH).
+- `NEED_VIP_CHUA_GT_24H` + thẻ / tin Telegram 12:00 / bổ sung 13:30 giữ nguyên (chỉ tiêu con). Số chốt các ngày trước không tính lại; áp từ lần chốt sáng kế tiếp.

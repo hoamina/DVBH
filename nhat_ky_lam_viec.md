@@ -8390,3 +8390,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn dở: Mây gọi cổng kiểm lại rồi nối vào App Mục tiêu.
 - **Đã lên bản thật** 16/12/2026 · v1.803 · commit `c4efa3e`; migration `0201` đã áp remote; `npm run deploy:smarttrade` (Version ID 08ffff0a). Bảng
   `mt_svip_nskx_ngay` được điền ở lần gọi cổng đầu tiên (tháng `ban` < 2 tính lại) hoặc lần chốt 0h tới — chưa gọi cổng bằng khoá thật trong phiên.
+
+## 2026-12-17 — v1.804: VIP/S.VIP phải giải trình hằng ngày từ khi mở ca
+
+- Yêu cầu (nguyên văn chủ hệ thống): "check \"SC2612060489\" này sao ca SVIP >=24 không bắt buộc phải giải trình?" → tra D1: ca "GT VIP2" vào danh sách cần GT
+  08/12 và 11–15/12, không vào 07/12, 09/12, 10/12 (đúng luật cũ). Tiếp: "fix lại luật cho VP/SVIP là phải giải trình hàng ngày từ khi mở ca."
+- Đã làm: `needGiaiTrinh.ts` thêm nhánh `NEED_VIP_GT_HANG_NGAY` (nhóm KH chứa "VIP", mọi ca còn tồn) vào `NEED_TONG`. Thẻ "VIP/S.VIP chưa GT ≥24h",
+  tin Telegram 12:00 / 17:30, bổ sung 13:30 giữ nguyên.
+- Kiểm thử: typecheck backend, `npm run build`.
+- Còn dở: áp từ lần chốt sáng 18/12; số chốt ngày cũ không tính lại.

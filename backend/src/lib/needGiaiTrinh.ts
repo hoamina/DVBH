@@ -136,7 +136,13 @@ export const NEED_TAI_GIAI_TRINH_14_NGAY = `(${NEED_TAI_GIAI_TRINH} AND ${AGE_C}
 // NEED_* nhu VN. So sanh cot truc tiep (khong subquery bang quoc_gia - khong ton them dong doc D1). VN giu nguyen 7 nhanh.
 export const QUOC_GIA_GT_MOI_CA_TON = ["PH"];
 export const NEED_MOI_CA_TON_THEO_NUOC = `(c.quoc_gia IN (${QUOC_GIA_GT_MOI_CA_TON.map((q) => `'${q}'`).join(", ")}))`;
-export const NEED_TONG = `(${NEED_MOI_CA_TON_THEO_NUOC} OR ${NEED_LO_KE_HOACH} OR ${NEED_TAI_GIAI_TRINH} OR ${NEED_DMX_CHUA_GT_3_NGAY} OR ${NEED_CHUA_GT_5_NGAY} OR ${NEED_DIEU_HOA_1_NGAY} OR ${NEED_VIP_CHUA_GT_24H} OR ${NEED_LOC_TONG_BCN_1_NGAY})`;
+// CHOT 2026-12-17 (chu he thong, v1.804): "fix lai luat cho VIP/SVIP la phai giai trinh hang ngay tu khi mo ca". Ca VIP/S.VIP
+// (cung quy uoc c.nhom_kh LIKE '%VIP%') dang ton -> vao TONG MOI ngay chot, khong xet tuoi / da giai trinh truoc do (cung kieu nhanh PH
+// o tren): ca mo luc nao truoc moc chot sang cung phai giai trinh trong ngay do. Truoc day chi bat 1 lan khi chua GT >=24h roi chuyen sang
+// chu ky tai giai trinh 3 ngay toi khi du cap 2 (>=4 ngay) - vd SC2612060489 khong bi bat 07/12, 09/12, 10/12.
+// NEED_VIP_CHUA_GT_24H van giu cho the / tin Telegram "VIP/S.VIP chua GT >=24h" (tap con cua nhanh nay).
+export const NEED_VIP_GT_HANG_NGAY = `(c.nhom_kh LIKE '%VIP%')`;
+export const NEED_TONG = `(${NEED_MOI_CA_TON_THEO_NUOC} OR ${NEED_VIP_GT_HANG_NGAY} OR ${NEED_LO_KE_HOACH} OR ${NEED_TAI_GIAI_TRINH} OR ${NEED_DMX_CHUA_GT_3_NGAY} OR ${NEED_CHUA_GT_5_NGAY} OR ${NEED_DIEU_HOA_1_NGAY} OR ${NEED_VIP_CHUA_GT_24H} OR ${NEED_LOC_TONG_BCN_1_NGAY})`;
 
 // Moc 08:00 sang VN cua NGAY HOM NAY (dung ky thuat +7h giong AGE_ANCHOR, nhung KHONG lam tron ve 0h
 // - day la moc "chot bao cao", khac moc "0h tinh tuoi ton" cua AGE_ANCHOR).
