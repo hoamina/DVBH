@@ -8399,3 +8399,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   tin Telegram 12:00 / 17:30, bổ sung 13:30 giữ nguyên.
 - Kiểm thử: typecheck backend, `npm run build`.
 - Còn dở: áp từ lần chốt sáng 18/12; số chốt ngày cũ không tính lại.
+- **Đã lên bản thật** 17/12/2026 · v1.804 · commit `80a1832`; không có migration; `npm run deploy:smarttrade` (Version ID 721771c7). Lúc deploy có 3 ca VIP/S.VIP
+  đang tồn (sẽ vào danh sách cần GT từ lần chốt sáng 18/12).
