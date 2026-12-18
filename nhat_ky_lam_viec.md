@@ -8474,4 +8474,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Yêu cầu (nguyên văn chủ hệ thống): "file impor tự động chuyển mã sc thành SC cho chuẩn".
 - Đã làm: server + trình duyệt chuẩn hoá mã ca khi import (bỏ khoảng trắng, viết hoa). Kiểm D1: không mã ca nào có chữ thường → an toàn.
 - Kiểm thử: typecheck backend + frontend, `npm run build`; xem trước trên bản thật với mã viết thường.
-
+- **Đã lên bản thật** 18/12/2026 · v1.813 · commit `7c2b8d4`; không có migration; `npm run deploy:smarttrade` (Version ID 44b07b2e). Kiểm xem trước (không ghi):
+  "sc2612120462" → nhận đúng ca SC2612120462; " sc 2612120462x" → báo "không tìm thấy ca SC2612120462X" (đã chuẩn hoá).
