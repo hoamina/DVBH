@@ -8445,3 +8445,6 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm (`GiaiTrinhLichSu.tsx`, `CaseDetail.tsx`): chip mặc định = đơn LK của ca, phiếu TLK, mã xuất hàng trong giải trình, PO liên quan trực tiếp (dùng lại `lyDoPoLienQuan` của tab PO, viền xanh, rê chuột xem lý do); PO chỉ cùng mã LK → nút "▾ +N ID khác cùng mã LK" (xổ tối đa 12, còn lại mở tab PO đặt hàng).
 - Kiểm thử: typecheck frontend, i18n-kiem-tra (7 câu mới đã dịch), `npm run build`.
 - Còn dở: không.
+- **Đã lên bản thật** 18/12/2026 · v1.809 · commit `ae26e39`; không có migration; `npm run deploy:smarttrade` (Version ID 3f134a07). Kiểm bản thật SC261020330:
+  chip mặc định DDH-007123 · TLK-001134 · EOI-9141 (PO ghi ID đặt hàng DDH-007123 — trước đây bị khuất sau 3 PO cùng mã); nút "▾ +54 ID khác cùng mã LK" xổ 12 PO + "+42 PO".
+- v1.810 (cùng đợt): bỏ chip "mã xuất hàng" không giống mã (vd giải trình ghi "1") — chỉ giữ giá trị ≥ 4 ký tự có chữ số.

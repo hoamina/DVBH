@@ -200,7 +200,10 @@ function LinhKienTomTat({
     );
   };
   // Ma xuat hang neu trong giai trinh nhung khong thay don tuong ung tren app -> van liet ke (co the la don sheet cu).
-  const maXuatKhongThay = [...maXuat].filter((m) => !don.some((o) => o.order_id === m || m.toUpperCase().includes(o.order_id.toUpperCase())));
+  // Bo gia tri khong giong ma (vd go "1") - cung luat maDatHangCuaCa: >= 4 ky tu va co chu so (v1.810).
+  const maXuatKhongThay = [...maXuat].filter(
+    (m) => m.length >= 4 && /\d/.test(m) && !don.some((o) => o.order_id === m || m.toUpperCase().includes(o.order_id.toUpperCase())),
+  );
 
   return (
     <div className="rounded-lg border border-[var(--amber-500)]/40 bg-[var(--amber-100)]/40 px-3 py-2">
