@@ -1398,3 +1398,15 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   giải trình trong ngày (danh sách theo số chốt thì đã trừ theo mốc chốt, danh sách đang mở thì không).
 - Sửa: `NEED_VIP_GT_HANG_NGAY` thêm `(lg.case_id IS NULL OR lg.ngay_giai_trinh < 0h hôm nay)` (AGE_ANCHOR). Chạy trên D1 thật 18/12 11:00: 9 ca VIP tồn → 7 cần GT
   (SC2612130172, SC2612020573 đã GT sáng nay bị loại). Hệ quả: ca GT từ 0h tới lúc chốt sáng không vào số chốt ngày đó. Nhánh PH (`NEED_MOI_CA_TON_THEO_NUOC`) chưa đổi.
+
+## Danh sách "cần giải trình" luôn khớp thẻ tab Báo cáo (v1.807, 2026-12-18)
+
+- Yêu cầu (nguyên văn chủ hệ thống): "đảm bảo đúng logic, số ca cần giải trình đang đếm ở tab báo cáo. hiện còn 1 ca thì khi filter phải hiện đúng 1 ca đó."
+- Nguyên nhân lệch: `BacklogModule.tsx` chỉ bật `snapshot_0800` cho danh sách khi BẤM THẺ (goToDanhSach). Chọn nhóm ở ô "Nhóm" → `setListFromSnapshot0800(false)`
+  (trừ CEO / Cảnh báo tồn); tải lại trang khi đang ở Danh sách → state mặc định false → danh sách đọc điều kiện ĐANG MỞ (NEED_* sống), thẻ đọc số chốt − đã GT
+  sau mốc chốt → khác số (vd SC2612130172 GT 10:07 vẫn nằm trong danh sách VIP).
+- Sửa: state mặc định true, mọi lối vào (thẻ, ô Nhóm) đặt true; `snapshot_0800` của tab `can-giai-trinh` = `listFromSnapshot0800 && isFrozenEligible && !dailyQ.isError`
+  (đúng điều kiện thẻ dùng số chốt). Drill-down pivot theo dim khác khu vực vẫn tắt (bảng đó là số sống). Tab "Đã giải trình trong ngày" không đổi (thẻ đếm theo
+  bucket tongTon, danh sách snapshot lại theo "tong" — chưa đồng bộ, để nguyên).
+- Đối chiếu D1 thật 18/12 (chốt 07:41): tổng 357 / đã GT 110; VIP 7 / đã GT 2; không ca nào còn lại mà bị danh sách loại (huỷ / lưu trữ). Ca chốt rồi bị huỷ /
+  lưu trữ trong ngày vẫn được thẻ đếm "còn lại" nhưng danh sách bỏ — chưa xử lý (hôm nay 0 ca).

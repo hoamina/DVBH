@@ -8420,3 +8420,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: chạy điều kiện trên D1 thật (chỉ đọc) — 9 ca VIP tồn → 7 cần GT, 2 ca đã GT sáng nay bị loại; typecheck backend, `npm run build`.
 - Còn dở: không.
 - **Đã lên bản thật** 18/12/2026 · v1.806 · commit `94cbdb8`; không có migration; `npm run deploy:smarttrade` (Version ID b9efa2ff); bản thật phục vụ 1.806.
+
+## 2026-12-18 — v1.807: Danh sách "cần giải trình" luôn khớp số trên thẻ tab Báo cáo
+
+- Yêu cầu (nguyên văn chủ hệ thống): "đảm bảo đúng logic, số ca cần giải trình đang đếm ở tab báo cáo. hiện còn 1 ca thì khi filter phải hiện đúng 1 ca đó."
+- Nguyên nhân: danh sách chỉ đọc số chốt sáng khi bấm thẻ; chọn ô "Nhóm" hoặc tải lại trang thì đọc số đang mở → lệch thẻ.
+- Đã làm (`BacklogModule.tsx`): danh sách nhóm "cần giải trình" luôn đọc số chốt sáng − ca đã giải trình sau mốc chốt khi thẻ đang dùng số chốt.
+- Kiểm thử: đối chiếu D1 thật (tổng 357/110 đã GT, VIP 7/2, không ca bị loại lệch); typecheck frontend, `npm run build`.
+- Còn dở: ca chốt rồi bị huỷ / lưu trữ trong ngày (thẻ còn đếm, danh sách bỏ) — hôm nay 0 ca, chưa sửa.
+

@@ -1316,7 +1316,10 @@ export function BacklogModule({
   const [view, setView] = useLocalStorageState("filters:backlog-view", "bao-cao");
   const [page, setPage] = useState(1);
   // Drill-down tu bao cao 08:00 phai giu ca da dong trong ngay trong danh sach can giai trinh.
-  const [listFromSnapshot0800, setListFromSnapshot0800] = useState(false);
+  // v1.807 (chu he thong 2026-12-18: "so ca can giai trinh dang dem o tab bao cao ... con 1 ca thi khi filter phai hien dung 1 ca do"):
+  // danh sach "can giai trinh" (moi nhom con) TU doc so chot 08:00 moi khi the tab Bao cao dang dung so chot (isFrozenEligible) -
+  // ke ca chon tu o "Nhom" hoac tai lai trang (truoc chi khi bam the). Co nay chi con de TAT (drill-down bang pivot theo dim khac khu vuc).
+  const [listFromSnapshot0800, setListFromSnapshot0800] = useState(true);
   const [reportDim, setReportDim] = useLocalStorageState("filters:backlog-report-dim", "khu_vuc");
   // Nhom theo "Tinh" (2026-10-10): server tra cap tho (tinh, tinh_moi), gom theo che do "Dia gioi cu / moi" (lib/diaGioi.ts).
   const { mode: dgMode, idx: dgIdx } = useDiaGioiIndex();
@@ -1835,7 +1838,11 @@ export function BacklogModule({
     // lai trang, luc listFromSnapshot0800 con mac dinh false) - truoc 2026-11-20 nhom Canh bao ton sau khi tai lai trang
     // hien TOAN BO ca dang ton.
     snapshot_0800:
-      dsTab === "canh-bao-ton" || (dsTab === "can-giai-trinh" && (listFromSnapshot0800 || nhomKey === "can-giai-trinh:ceo")) ? true : undefined,
+      dsTab === "canh-bao-ton" ||
+      (dsTab === "can-giai-trinh" && nhomKey === "can-giai-trinh:ceo") ||
+      (dsTab === "can-giai-trinh" && listFromSnapshot0800 && isFrozenEligible && !dailyQ.isError)
+        ? true
+        : undefined,
     ...sharedFilterParams,
     loc_cot: locCotGui === undefined ? undefined : locCotGui ?? undefined,
   };
@@ -1865,9 +1872,7 @@ export function BacklogModule({
     // voi so 08:00. Bo loc khu vuc rieng tam thoi dung nhanh bao gom ca dong sau 08:00 o backend.
     // "canh-bao-ton:" luon dong bang toan he thong (khong phu thuoc backlogDaily/isFrozenEligible -
     // khai niem do chi ap dung cho snapshot giai_trinh, khac bucket rieng cua Canh bao ton).
-    setListFromSnapshot0800(
-      nhom.startsWith("canh-bao-ton:") || (!!backlogDaily && isFrozenEligible && (nhom.startsWith("can-giai-trinh:") || nhom === "da-giai-trinh-trong-ngay")),
-    );
+    setListFromSnapshot0800(true);
     setDsTuoiTu(tuoiTu ?? "");
     setIdSearch("");
     setLocCotState({});
@@ -3200,7 +3205,7 @@ export function BacklogModule({
                 // snapshot_0800 du chon thu cong tu dropdown hay bam StatCard (xem goToDanhSach).
                 // "can-giai-trinh:ceo" (2026-10-22) cung vay - bucket canhBaoCap2 chi co trong snapshot 08:00, chon tu
                 // dropdown ma khong bat snapshot thi backend tra INVALID_TAB ("Khong tai duoc du lieu").
-                setListFromSnapshot0800(v.startsWith("canh-bao-ton:") || v === "can-giai-trinh:ceo");
+                setListFromSnapshot0800(true);
                 setDsTuoiTu("");
                 setPage(1);
               }}
