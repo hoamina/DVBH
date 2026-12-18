@@ -8436,4 +8436,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Yêu cầu (nguyên văn chủ hệ thống): "Sửa luôn 2 chỗ".
 - Đã làm: danh sách "Đã giải trình hôm nay" đọc đúng tập Tổng tồn chốt sáng; danh sách cần GT / đã GT dạng chốt giữ ca huỷ / lưu trữ sau chốt (nhãn).
 - Kiểm thử: typecheck backend + frontend, i18n (2 câu mới), `npm run build`; đối chiếu bản thật sau deploy.
-
+- **Đã lên bản thật** 18/12/2026 · v1.808 · commit `7352999` (lần deploy đầu lỡ chưa tăng số bản → commit tăng 1.808 rồi deploy lại); không có migration.
