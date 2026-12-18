@@ -141,7 +141,10 @@ export const NEED_MOI_CA_TON_THEO_NUOC = `(c.quoc_gia IN (${QUOC_GIA_GT_MOI_CA_T
 // o tren): ca mo luc nao truoc moc chot sang cung phai giai trinh trong ngay do. Truoc day chi bat 1 lan khi chua GT >=24h roi chuyen sang
 // chu ky tai giai trinh 3 ngay toi khi du cap 2 (>=4 ngay) - vd SC2612060489 khong bi bat 07/12, 09/12, 10/12.
 // NEED_VIP_CHUA_GT_24H van giu cho the / tin Telegram "VIP/S.VIP chua GT >=24h" (tap con cua nhanh nay).
-export const NEED_VIP_GT_HANG_NGAY = `(c.nhom_kh LIKE '%VIP%')`;
+// SUA 2026-12-18 (v1.806, chu he thong: "sao ca nay giai trinh roi lai khong bien mat khoi ds can giai trinh trong ngay" - SC2612130172 GT
+// 10:07 + 10:58 van nam trong danh sach dang mo): them dieu kien CHUA giai trinh tu 0h hom nay (AGE_ANCHOR). Danh sach / the "dang mo" bo ca
+// ngay khi giai trinh; so chot sang van tru theo moc chot (since) nhu cu; ca GT tu 0h toi luc chot sang thi khong vao so chot ngay do.
+export const NEED_VIP_GT_HANG_NGAY = `(c.nhom_kh LIKE '%VIP%' AND (lg.case_id IS NULL OR lg.ngay_giai_trinh < ${AGE_ANCHOR}))`;
 export const NEED_TONG = `(${NEED_MOI_CA_TON_THEO_NUOC} OR ${NEED_VIP_GT_HANG_NGAY} OR ${NEED_LO_KE_HOACH} OR ${NEED_TAI_GIAI_TRINH} OR ${NEED_DMX_CHUA_GT_3_NGAY} OR ${NEED_CHUA_GT_5_NGAY} OR ${NEED_DIEU_HOA_1_NGAY} OR ${NEED_VIP_CHUA_GT_24H} OR ${NEED_LOC_TONG_BCN_1_NGAY})`;
 
 // Moc 08:00 sang VN cua NGAY HOM NAY (dung ky thuat +7h giong AGE_ANCHOR, nhung KHONG lam tron ve 0h

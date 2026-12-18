@@ -1390,3 +1390,11 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - Nhãn UI (BacklogModule thẻ số chốt + thẻ đang mở, bộ lọc "— VIP/S.VIP cần GT hôm nay", cột Excel "VIP/SVIP cần GT hôm nay"), QuocGiaSettings, i18n.
 - `vipTon24h.ts` tin 12:00 / 17:30 tiêu đề "GIẢI TRÌNH CA VIP/S.VIP HÔM NAY". `index.ts`: bỏ gọi `chayBoSungVip1330` (13:30 + lưới an toàn 14–17h) — giờ UTC 6
   vẫn trong biểu thức cron (không đổi trigger) nhưng không làm gì. Hàm `boSungVip1330` còn trong file, không gọi.
+
+## Sửa: ca VIP đã giải trình trong ngày không rời danh sách "đang mở" (v1.806, 2026-12-18)
+
+- Báo lỗi (nguyên văn chủ hệ thống): "sao ca này giải trình rồi lại không biến mất khỏi ds cần giải trình trong ngày" — SC2612130172 GT 10:07 + 10:58 ngày
+  18/12 vẫn nằm ở lọc "— VIP/S.VIP cần GT hôm nay" (danh sách đang mở). Nguyên nhân: v1.804/805 đặt `NEED_VIP_GT_HANG_NGAY = nhom_kh LIKE '%VIP%'`, không xét
+  giải trình trong ngày (danh sách theo số chốt thì đã trừ theo mốc chốt, danh sách đang mở thì không).
+- Sửa: `NEED_VIP_GT_HANG_NGAY` thêm `(lg.case_id IS NULL OR lg.ngay_giai_trinh < 0h hôm nay)` (AGE_ANCHOR). Chạy trên D1 thật 18/12 11:00: 9 ca VIP tồn → 7 cần GT
+  (SC2612130172, SC2612020573 đã GT sáng nay bị loại). Hệ quả: ca GT từ 0h tới lúc chốt sáng không vào số chốt ngày đó. Nhánh PH (`NEED_MOI_CA_TON_THEO_NUOC`) chưa đổi.

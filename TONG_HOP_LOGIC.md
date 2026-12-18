@@ -103,7 +103,8 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
   **Riêng Philippines (PH, v1.785)**: MỌI ca còn tồn lúc chốt sáng đều thuộc Tổng cần giải trình (không xét tuổi / nhánh) — nhánh thứ 8
   `NEED_MOI_CA_TON_THEO_NUOC` (`QUOC_GIA_GT_MOI_CA_TON = ["PH"]`); áp chung cho số chốt, thẻ, danh sách "cần giải trình", tỷ lệ theo ngày, badge. VN giữ 7 nhánh.
   **VIP/S.VIP giải trình hằng ngày (v1.804, 17/12/2026)**: ca có nhóm KH chứa "VIP" (gồm SVIP, S.VIP, GT Vip 1/2) còn tồn lúc chốt sáng thuộc
-  Tổng cần giải trình MỌI ngày, từ ngày đầu mở ca (không cần đủ 24h, không xét đã GT hôm trước) — nhánh `NEED_VIP_GT_HANG_NGAY`. Thẻ / bộ lọc / cột Excel
+  Tổng cần giải trình MỌI ngày, từ ngày đầu mở ca (không cần đủ 24h, không xét đã GT hôm trước) — nhánh `NEED_VIP_GT_HANG_NGAY`;
+  ca đã giải trình từ 0h hôm nay thì rời danh sách / thẻ "đang mở" ngay (v1.806). Thẻ / bộ lọc / cột Excel
   "VIP/S.VIP cần GT hôm nay" (v1.805, khoá cũ `vip_24h`) và tin Telegram 12:00 / 17:30 "GIẢI TRÌNH CA VIP/S.VIP HÔM NAY" đếm cùng tập ca này.
 - **Ngày cần giải trình của từng ca (v1.785, bảng `gt_can_ngay`, migration 0198)**: mỗi lần chốt sáng (từng nước, phạm vi "tất cả") ghi 1 dòng / ca thuộc
   "Tổng cần giải trình" của số chốt (đọc lại từ dòng `khac|all` vừa ghi; chốt bù giữ dòng cũ; Admin "Làm mới báo cáo" ghi lại, giữ dòng đã có lý do).

@@ -8411,3 +8411,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn dở: số chốt hôm nay (17/12) giữ tập ≥24h cũ; tập mới từ chốt sáng 18/12.
 - **Đã lên bản thật** 17/12/2026 · v1.805 · commit `4ddac97`; không có migration; `npm run deploy:smarttrade` (Version ID 4382ff36). Kiểm bản thật: bundle
   phục vụ "1.805" và nhãn "VIP/S.VIP cần GT hôm nay" (3 chỗ), không còn nhãn "chưa GT >=24h".
+
+## 2026-12-18 — v1.806: Ca VIP/S.VIP đã giải trình trong ngày rời danh sách "cần GT hôm nay"
+
+- Báo lỗi (nguyên văn chủ hệ thống): "sao ca này giải trình rồi lại không biến mất khỏi ds cần giải trình trong ngày" (SC2612130172, GT 10:07 + 10:58 ngày 18/12).
+- Nguyên nhân: điều kiện VIP hằng ngày (v1.804) chỉ xét "VIP còn tồn", không xét đã giải trình hôm nay → danh sách / thẻ đang mở luôn còn ca VIP.
+- Đã sửa: `NEED_VIP_GT_HANG_NGAY` = VIP còn tồn VÀ chưa giải trình từ 0h hôm nay.
+- Kiểm thử: chạy điều kiện trên D1 thật (chỉ đọc) — 9 ca VIP tồn → 7 cần GT, 2 ca đã GT sáng nay bị loại; typecheck backend, `npm run build`.
+- Còn dở: không.
+
