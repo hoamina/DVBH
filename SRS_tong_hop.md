@@ -271,7 +271,7 @@ kho" cho kéo thủ công (ép kéo lại cùng phiên bản: Admin/TBP DVBH).
   Ngày linh kiện PO về so với ngày dự kiến: PO của ca (bỏ PO huỷ) = PO ghi đúng mã ca (ID CRM) hoặc "ID đặt hàng" trùng ID đơn LK gần nhất của ca, cộng PO cùng mã LK
   thiếu gần nhất (kể cả mã gốc trước khi thay mã) TẠO từ ngày tiếp nhận ca trở đi. Mỗi PO: đã về (có "Ngày về") sau ngày dự kiến gần nhất = Quá hạn, còn lại Đúng hạn;
   chưa về mà đã qua ngày dự kiến = Quá hạn; chưa về, chưa tới / chưa có dự kiến = Chưa về. Nhiều PO: có PO Quá hạn → Quá hạn; còn PO Chưa về → Chưa về; còn lại
-  Đúng hạn; ca không có PO để trống. Tốc độ đặt hàng (ngày, 1 số lẻ) = ngày đặt hàng gần nhất (muộn nhất giữa đơn LK gần nhất "Ngày đặt hàng" và "Ngày tạo" các PO
+  Đúng hạn; ca không có PO để trống. (v1.811 tách thành 2 cột, thay cột "Tốc độ đặt hàng") Tốc độ đặt đơn LK (ngày) = ngày đặt đơn LK gần nhất của ca − Thời gian tiếp nhận; Tốc độ ra PO (ngày) = "Ngày tạo" PO SỚM NHẤT ghi đúng mã ca / ID đơn − ngày đặt đơn LK (không có đơn → tiếp nhận), PO có sẵn trước đó = 0; số ngày 1 số lẻ, trống = chưa có. Cũ: Tốc độ đặt hàng (ngày, 1 số lẻ) = ngày đặt hàng gần nhất (muộn nhất giữa đơn LK gần nhất "Ngày đặt hàng" và "Ngày tạo" các PO
   ghi đúng mã ca / ID đơn) − Thời gian tiếp nhận; chưa đặt để trống. Lấy theo lô: PO từ cache trình duyệt (cùng nguồn tab PO), đơn LK từ cột server đã trả kèm
   (bảng don_lk_gan_nhat — chỉ Quản lý tồn có; danh sách khác chỉ tính theo PO) — không thêm truy vấn D1.
 - (v1.773, 2026-12-11) Chi tiết ca: tên Trạm triển khai và tên KTV triển khai có nút "⧉" copy nhanh tên (cạnh nút copy SĐT), toast "Đã copy: <tên>";

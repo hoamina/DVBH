@@ -1,6 +1,10 @@
 // 2 cot PO cho MOI file Excel danh sach ca (v1.773, chu he thong 2026-12-11):
 //  - "Ngày linh kiện PO về so với ngày dự kiến" = Quá hạn / Chưa về / Đúng hạn (trong = ca khong co PO).
-//  - "Tốc độ đặt hàng (ngày)" = ngay dat hang GAN NHAT cua ca - thoi_gian_cskh_tiep_nhan (so ngay, 1 so le; trong = chua dat hang).
+//  - v1.811 (chu he thong 2026-12-18 "Tach thanh 2 cot" - thay cot cu "Tốc độ đặt hàng (ngày)" = ngay dat MUON NHAT giua don LK va PO
+//    - tiep nhan, lan 2 khau: vd SC2611040252 dat don sau 19 phut nhung PO tao sau 38 ngay -> file ghi 38,4):
+//    "Tốc độ đặt đơn LK (ngày)" = ngay dat don LK gan nhat cua ca (don_lk_ngay_dat) - thoi_gian_cskh_tiep_nhan (khau tram / giam sat);
+//    "Tốc độ ra PO (ngày)" = "Ngày tạo" PO SOM NHAT gan truc tiep voi ca (nhom (a)) - moc goc (ngay dat don LK; khong co don -> tiep nhan)
+//    (khau Mua hang); PO da co san truoc moc goc -> 0. So ngay 1 so le; trong = chua co don / chua co PO.
 // Lay THEO LO, KHONG them truy van D1: PO = tap "po-dat-hang" dang cache tren trinh duyet (getDataset, cung nguon tab PO chi tiet ca);
 // don LK = cot don_lk_ngay_dat / don_lk_id server da tra kem (bang don_lk_gan_nhat, chi Quan ly ton co).
 //
@@ -15,11 +19,13 @@ import { getDataset, type SheetRow } from "./purchaseWarrantySync";
 import { sheetNgayVeDb, poTone } from "../components/PoDatHangPanel";
 
 export const COT_PO_VE_SO_DU_KIEN = "po_ve_so_du_kien";
-export const COT_TOC_DO_DAT_HANG = "toc_do_dat_hang_ngay";
+export const COT_TOC_DO_DAT_DON_LK = "toc_do_dat_don_lk_ngay";
+export const COT_TOC_DO_RA_PO = "toc_do_ra_po_ngay";
 
 const NHAN: Record<string, string> = {
   [COT_PO_VE_SO_DU_KIEN]: "Ngày linh kiện PO về so với ngày dự kiến",
-  [COT_TOC_DO_DAT_HANG]: "Tốc độ đặt hàng (ngày)",
+  [COT_TOC_DO_DAT_DON_LK]: "Tốc độ đặt đơn LK (ngày)",
+  [COT_TOC_DO_RA_PO]: "Tốc độ ra PO (ngày)",
 };
 
 /** "yyyy-mm-dd[ T]hh:mm[:ss]" | "dd/mm/yyyy[ hh:mm[:ss]]" -> "yyyy-mm-dd hh:mm:ss" (gio VN luu nguyen). */
@@ -54,7 +60,7 @@ function themVao(m: Map<string, SheetRow[]>, k: string | undefined, r: SheetRow)
 }
 
 /** Them 2 cot PO vao cac dong ca (khoa tho: id, thoi_gian_cskh_tiep_nhan, last_ma_linh_kien_thieu?, don_lk_id?, don_lk_ngay_dat?).
- * Loi tai PO -> cot PO de trong, Tốc độ đặt hàng van tinh theo don LK (khong chan viec tai file). */
+ * Loi tai PO -> 2 cot PO de trong, Tốc độ đặt đơn LK van tinh theo don LK (khong chan viec tai file). */
 export async function themCotPoCa(rows: Record<string, unknown>[]): Promise<{ rows: Record<string, unknown>[]; labels: Record<string, string> }> {
   let po: SheetRow[] = [];
   try {
@@ -92,12 +98,13 @@ export async function themCotPoCa(rows: Record<string, unknown>[]): Promise<{ ro
       const tt = [...tatCa].map((r) => trangThaiPo(r, hn));
       ve = tt.includes("Quá hạn") ? "Quá hạn" : tt.includes("Chưa về") ? "Chưa về" : "Đúng hạn";
     }
-    const ngayDat = [chuanNgay(row.don_lk_ngay_dat), ...[...truc].map((r) => chuanNgay(r.ngayTao))]
-      .filter((v): v is string => !!v)
-      .sort()
-      .pop();
-    const tocDo = ngayDat && tiepNhan ? Math.round(((msCua(ngayDat) - msCua(tiepNhan)) / 86_400_000) * 10) / 10 : null;
-    return { ...row, [COT_PO_VE_SO_DU_KIEN]: ve, [COT_TOC_DO_DAT_HANG]: tocDo };
+    const soNgay = (tu: string, den: string) => Math.max(0, Math.round(((msCua(den) - msCua(tu)) / 86_400_000) * 10) / 10);
+    const ngayDon = chuanNgay(row.don_lk_ngay_dat);
+    const tocDoDon = ngayDon && tiepNhan ? soNgay(tiepNhan, ngayDon) : null;
+    const ngayPo = [...truc].map((r) => chuanNgay(r.ngayTao)).filter((v): v is string => !!v).sort()[0];
+    const mocGoc = ngayDon ?? tiepNhan;
+    const tocDoPo = ngayPo && mocGoc ? soNgay(mocGoc, ngayPo) : null;
+    return { ...row, [COT_PO_VE_SO_DU_KIEN]: ve, [COT_TOC_DO_DAT_DON_LK]: tocDoDon, [COT_TOC_DO_RA_PO]: tocDoPo };
   });
   return { rows: out, labels: NHAN };
 }

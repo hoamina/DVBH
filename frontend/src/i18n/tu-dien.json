@@ -1,4 +1,6 @@
 {
+ "Tốc độ đặt đơn LK (ngày)": ["Parts order speed (days)", "Kecepatan pesan suku cadang (hari)"],
+ "Tốc độ ra PO (ngày)": ["PO creation speed (days)", "Kecepatan pembuatan PO (hari)"],
  "🗄 Đã lưu trữ": ["🗄 Archived", "🗄 Diarsipkan"],
  "Ca đã lưu trữ sau giờ chốt 08:00": ["Case archived after the 08:00 cut-off", "Kasus diarsipkan setelah batas pukul 08:00"],
  "Tồn trên tay KTV": ["Stock held by technicians", "Stok di tangan teknisi"],

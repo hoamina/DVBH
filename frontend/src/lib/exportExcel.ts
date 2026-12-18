@@ -50,7 +50,7 @@ export async function exportRowsToExcel<T extends object>(
     const dg = await themCotDiaGioi(cleanedRows);
     cleanedRows = dg.rows;
     labels = { ...(headerLabels ?? {}), ...dg.labels };
-    // v1.773: 2 cot PO (PO ve so du kien + Toc do dat hang) - lay theo lo tu cache PO tren trinh duyet, khong goi D1 (lib/exportCotPoCa.ts).
+    // v1.773: 3 cot PO (PO ve so du kien + Toc do dat don LK + Toc do ra PO, v1.811) - lay theo lo tu cache PO tren trinh duyet, khong goi D1 (lib/exportCotPoCa.ts).
     const { themCotPoCa } = await import("./exportCotPoCa");
     const po = await themCotPoCa(cleanedRows);
     cleanedRows = po.rows;

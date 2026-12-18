@@ -8448,3 +8448,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - **Đã lên bản thật** 18/12/2026 · v1.809 · commit `ae26e39`; không có migration; `npm run deploy:smarttrade` (Version ID 3f134a07). Kiểm bản thật SC261020330:
   chip mặc định DDH-007123 · TLK-001134 · EOI-9141 (PO ghi ID đặt hàng DDH-007123 — trước đây bị khuất sau 3 PO cùng mã); nút "▾ +54 ID khác cùng mã LK" xổ 12 PO + "+42 PO".
 - v1.810 (cùng đợt): bỏ chip "mã xuất hàng" không giống mã (vd giải trình ghi "1") — chỉ giữ giá trị ≥ 4 ký tự có chữ số.
+
+## 2026-12-18 — v1.811: Excel danh sách ca tách "Tốc độ đặt hàng" thành "Tốc độ đặt đơn LK" + "Tốc độ ra PO"
+
+- Yêu cầu (nguyên văn chủ hệ thống): "SC2611040252, SC2611290068 sao 2 ca này thời gian đặt hàng lại xa vậy" → giải thích (cột cũ lấy mốc muộn nhất = ngày PO
+  MH-000119 tạo 12/12) → "Tách thành 2 cột".
+- Đã làm: `exportCotPoCa.ts` thay cột cũ bằng 2 cột: đặt đơn LK (tiếp nhận → đơn DDH) và ra PO (đơn DDH → PO sớm nhất gắn với ca). 2 câu dịch mới.
+- Kiểm thử: typecheck frontend, i18n-kiem-tra, `npm run build`; tính tay 2 ca theo dữ liệu thật: SC2611040252 = 0,0 / 38,4; SC2611290068 = 2,9 / 10,6.
+- Còn dở: mẫu tải file cá nhân đã lưu có cột cũ "Tốc độ đặt hàng (ngày)" → người dùng bật 2 cột mới trong bảng chọn cột nếu mẫu không tự hiện.
+

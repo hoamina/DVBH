@@ -1423,3 +1423,11 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   dạng chốt dùng `tong_ton` (trước `tong` = tonCanGiaiTrinh); `BacklogModule` gửi `snapshot_0800` cho tab này như tab can-giai-trinh.
 - Ca huỷ / lưu trữ sau mốc chốt: `isGiaiTrinhFrozen` (can-giai-trinh / da-giai-trinh-trong-ngay + có tập ID chốt) → đọc `case_dvbh` (không qua view case_hieu_luc),
   bỏ điều kiện `archived_at/huy_bo_at IS NULL` — cùng cách Cảnh báo tồn (2026-10-12). Cột ID hiện nhãn "🚫 Đã hủy" (đã có) + "🗄 Đã lưu trữ" (mới).
+
+## Excel danh sách ca: tách "Tốc độ đặt hàng" thành 2 cột (v1.811, 2026-12-18)
+
+- Hỏi (nguyên văn): "SC2611040252, SC2611290068 sao 2 ca này thời gian đặt hàng lại xa vậy" → tra: đơn LK đặt sau 19 phút / 2,9 ngày, nhưng cả 2 đơn vào chung PO
+  MH-000119 (3TDO-000896) tạo 12/12 21:33 → cột cũ (mốc MUỘN NHẤT giữa đơn LK và PO) ra 38,4 / 13,5 ngày, lẫn khâu trạm với khâu Mua hàng. Chủ hệ thống: "Tách thành 2 cột".
+- `lib/exportCotPoCa.ts`: bỏ `toc_do_dat_hang_ngay`; thêm `toc_do_dat_don_lk_ngay` "Tốc độ đặt đơn LK (ngày)" = `don_lk_ngay_dat` − tiếp nhận; `toc_do_ra_po_ngay`
+  "Tốc độ ra PO (ngày)" = Ngày tạo PO sớm nhất nhóm (a) (ID CRM = mã ca hoặc ID đặt hàng = ID đơn LK gần nhất, bỏ PO huỷ) − ngày đặt đơn (không có đơn → tiếp nhận); âm → 0.
+  2 ca trên: 0,0 + 38,4 và 2,9 + 10,6. Đơn LK chỉ có ở Quản lý tồn (bảng `don_lk_gan_nhat`) → danh sách khác cột đơn LK trống, ra PO tính từ tiếp nhận.
