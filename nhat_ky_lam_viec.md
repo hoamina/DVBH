@@ -8468,3 +8468,10 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Kiểm thử: typecheck backend + frontend, `npm run build`; kiểm DB thật sau migrate.
 - **Đã lên bản thật** 18/12/2026 · v1.812 · commit `de76b3a`; migration `0202` đã áp remote (43 dòng cũ sua_mask = 7); `npm run deploy:smarttrade` (Version ID 328429ef).
   Kiểm bản thật bằng xem trước (commit=0, không ghi): dòng toàn ô trống → "Không đổi"; chỉ ghi DT LK → chỉ đổi DT LK, DT SP / DV giữ nguyên.
+
+## 2026-12-18 — v1.813: Import Excel sửa DT / HĐ / BH tự viết hoa mã ca
+
+- Yêu cầu (nguyên văn chủ hệ thống): "file impor tự động chuyển mã sc thành SC cho chuẩn".
+- Đã làm: server + trình duyệt chuẩn hoá mã ca khi import (bỏ khoảng trắng, viết hoa). Kiểm D1: không mã ca nào có chữ thường → an toàn.
+- Kiểm thử: typecheck backend + frontend, `npm run build`; xem trước trên bản thật với mã viết thường.
+

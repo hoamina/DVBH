@@ -810,6 +810,8 @@ function ImportModal({ open, onClose }: { open: boolean; onClose: () => void }) 
         for (const [h, v] of Object.entries(r)) {
           const k = TIEU_DE[khongDau(h)];
           if (k) o[k] = typeof v === "string" ? v.trim() : v;
+          // v1.813: ma ca "sc..." -> "SC..." (bo khoang trang) cho chuan - server cung chuan hoa lai.
+          if (k === "id") o[k] = String(v ?? "").replace(/\s+/g, "").toUpperCase();
         }
         return o;
       })

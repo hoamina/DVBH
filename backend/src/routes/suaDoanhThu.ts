@@ -391,7 +391,9 @@ r.post("/import", async (c) => {
   const loi: string[] = [];
   const theoId = new Map<string, { dong: number; raw: Record<string, unknown> }>();
   body.rows.forEach((raw, i) => {
-    const id = String(raw?.id ?? "").trim();
+    // v1.813 (chu he thong 2026-12-18 "file import tu dong chuyen ma sc thanh SC cho chuan"): bo khoang trang + viet hoa - moi ma ca tren
+    // D1 deu viet hoa (kiem 18/12: 0 / 183.976 ma co chu thuong) nen khong ghep nham ca.
+    const id = String(raw?.id ?? "").replace(/\s+/g, "").toUpperCase();
     if (!id) loi.push(`Dòng ${i + 2}: thiếu ID ca`);
     else theoId.set(id, { dong: i + 2, raw });
   });

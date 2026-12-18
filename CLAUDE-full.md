@@ -1441,3 +1441,8 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - Sửa: migration 0202 `case_dt_sua.sua_mask INTEGER NOT NULL DEFAULT 7` (dòng cũ = 7, giữ hành vi). `suaDoanhThu.ts` `stmtSuaDt(..., mask)`: sửa tay = 7; import Excel
   = mask cũ OR ô có số; ghi lại khi mask đổi dù số không đổi. `importProcessor.buildFullOverwrite`: `CASE WHEN EXISTS(... AND (s.sua_mask & bit) <> 0)`.
   Hướng dẫn trong popup Import ghi rõ "Ô để trống = không sửa".
+
+## Import Excel sửa DT: mã ca tự viết hoa (v1.813, 2026-12-18)
+
+- Yêu cầu (nguyên văn): "file impor tự động chuyển mã sc thành SC cho chuẩn". `suaDoanhThu.ts` POST /import + `SuaDoanhThuModule.tsx` docFile: id = bỏ mọi khoảng
+  trắng + `toUpperCase()`. Kiểm D1 18/12: 0 / 183.976 mã ca có chữ thường, 0 mã trùng khi viết hoa → không ghép nhầm.
