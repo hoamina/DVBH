@@ -282,7 +282,9 @@ function buildFullOverwrite(
     if (field === "dt_san_pham" || field === "dt_linh_kien" || field === "dt_dich_vu") {
       // Doanh thu chuan da sua tay / Excel (bang case_dt_sua, migration 0172) -> GIU so da sua; ban CRM moi nhat ghi vao
       // case_dt_sua bang lenh rieng (stmtCapNhatDtCrm) - chi cho ca co dong o do.
-      setClauses.push(`${field} = CASE WHEN EXISTS (SELECT 1 FROM case_dt_sua s WHERE s.case_id = case_dvbh.id) THEN ${field} ELSE ? END`);
+      // v1.812 (migration 0202): khoa THEO TUNG COT (sua_mask) - cot de trong khi import Excel sua DT van cap nhat theo CRM.
+      const bit = field === "dt_san_pham" ? 1 : field === "dt_linh_kien" ? 2 : 4;
+      setClauses.push(`${field} = CASE WHEN EXISTS (SELECT 1 FROM case_dt_sua s WHERE s.case_id = case_dvbh.id AND (s.sua_mask & ${bit}) <> 0) THEN ${field} ELSE ? END`);
       values.push(businessFieldValue(field, incoming));
       continue;
     }

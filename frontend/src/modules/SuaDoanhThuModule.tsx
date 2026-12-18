@@ -842,7 +842,7 @@ function ImportModal({ open, onClose }: { open: boolean; onClose: () => void }) 
     <Modal open={open} onClose={dong} title={tr("Import Excel sửa doanh thu / xuất HĐ / bảo hành")} width="max-w-2xl">
       <div className="space-y-3 text-sm">
         <p className="text-[var(--ink-500)]">
-          {tr("Cột bắt buộc: ID ca. Cột tuỳ chọn: DT sản phẩm, DT linh kiện, DT dịch vụ (ô trống = giữ số hiện tại), Lý do, Xuất hóa đơn (Có / Không / Tự động), Bảo hành (Còn / Hết / Tự động). GS chỉ sửa được ca thuộc khu vực mình phụ trách.")}
+          {tr("Cột bắt buộc: ID ca. Cột tuỳ chọn: DT sản phẩm, DT linh kiện, DT dịch vụ, Lý do, Xuất hóa đơn (Có / Không / Tự động), Bảo hành (Còn / Hết / Tự động). Ô để trống = không sửa: giữ dữ liệu mặc định của ca (doanh thu vẫn cập nhật theo CRM, HĐ / bảo hành giữ như cũ). GS chỉ sửa được ca thuộc khu vực mình phụ trách.")}
         </p>
         <div className="flex gap-2">
           <Btn size="sm" variant="ghost" onClick={taiMau}>{tr("⬇ Tải file mẫu")}</Btn>

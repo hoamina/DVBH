@@ -64,11 +64,12 @@ interface CaGoc {
   dt_linh_kien: number | null;
   dt_dich_vu: number | null;
   dt_sua_at: string | null;
+  sua_mask: number | null; // v1.812 (migration 0202): bit 1 = DT SP, 2 = DT LK, 4 = DT DV dang khoa truoc import CRM; null = chua sua
 }
 
 // 2026-11-17 (migration 0172/0173): ban CRM goc + nguoi/luc/ly do sua DT nam o bang 1-1 case_dt_sua (KHONG con trong case_dvbh -
 // danh cho du lieu import, tran D1 100 cot). Co dong = ca dang co DT sua tay; "Khoi phuc theo CRM" = xoa dong.
-const SELECT_CA_GOC = `SELECT c.id, c.khu_vuc, c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu, s.sua_at AS dt_sua_at
+const SELECT_CA_GOC = `SELECT c.id, c.khu_vuc, c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu, s.sua_at AS dt_sua_at, s.sua_mask
   FROM case_dvbh c LEFT JOIN case_dt_sua s ON s.case_id = c.id`;
 
 async function docCa(db: D1Database, id: string): Promise<CaGoc | null> {
@@ -85,15 +86,17 @@ function soTien(v: unknown): number | null | "loi" {
 
 /** 2 lenh, THU TU quan trong: (1) lan sua DAU chep DT CRM hien tai cua case_dvbh vao case_dt_sua (lan sau giu ban CRM cu, chi doi
  * nguoi/luc/ly do); (2) ghi DT moi vao case_dvbh. Tra mang de spread vao db.batch. */
-function stmtSuaDt(db: D1Database, id: string, dt: [number | null, number | null, number | null], lyDo: string | null, nguoi: string, luc: string): D1PreparedStatement[] {
+// mask (v1.812, migration 0202): cot DT nao bi khoa truoc import CRM - sua tay tren chi tiet ca = 7 (ca 3 o); import Excel = o CO ghi so
+// (hop voi mask cu). O de trong khi import van chay theo CRM.
+function stmtSuaDt(db: D1Database, id: string, dt: [number | null, number | null, number | null], lyDo: string | null, nguoi: string, luc: string, mask = 7): D1PreparedStatement[] {
   return [
     db
       .prepare(
-        `INSERT INTO case_dt_sua (case_id, dt_san_pham_crm, dt_linh_kien_crm, dt_dich_vu_crm, sua_at, sua_by, ly_do)
-         SELECT id, dt_san_pham, dt_linh_kien, dt_dich_vu, ?, ?, ? FROM case_dvbh WHERE id = ?
-         ON CONFLICT(case_id) DO UPDATE SET sua_at = excluded.sua_at, sua_by = excluded.sua_by, ly_do = excluded.ly_do`,
+        `INSERT INTO case_dt_sua (case_id, dt_san_pham_crm, dt_linh_kien_crm, dt_dich_vu_crm, sua_at, sua_by, ly_do, sua_mask)
+         SELECT id, dt_san_pham, dt_linh_kien, dt_dich_vu, ?, ?, ?, ? FROM case_dvbh WHERE id = ?
+         ON CONFLICT(case_id) DO UPDATE SET sua_at = excluded.sua_at, sua_by = excluded.sua_by, ly_do = excluded.ly_do, sua_mask = excluded.sua_mask`,
       )
-      .bind(luc, nguoi, lyDo, id),
+      .bind(luc, nguoi, lyDo, mask, id),
     db.prepare("UPDATE case_dvbh SET dt_san_pham = ?, dt_linh_kien = ?, dt_dich_vu = ? WHERE id = ?").bind(dt[0], dt[1], dt[2], id),
   ];
 }
@@ -437,11 +440,13 @@ r.post("/import", async (c) => {
     if (coDt) {
       const cu: [number | null, number | null, number | null] = [ca.dt_san_pham, ca.dt_linh_kien, ca.dt_dich_vu];
       const moi = dtVao.map((v, k) => (v === undefined ? cu[k] : (v as number | null))) as [number | null, number | null, number | null];
-      if (moi.some((v, k) => (v ?? 0) !== (cu[k] ?? 0)) || !ca.dt_sua_at) {
+      // v1.812: chi khoa o CO ghi so (o trong = giu so hien tai VA van cap nhat theo CRM o lan import CRM sau).
+      const maskMoi = dtVao.reduce<number>((m, v, k) => (v === undefined ? m : m | (1 << k)), ca.sua_mask ?? 0);
+      if (moi.some((v, k) => (v ?? 0) !== (cu[k] ?? 0)) || !ca.dt_sua_at || maskMoi !== (ca.sua_mask ?? 0)) {
         dem.doanh_thu++;
         doi = true;
         if (mau.length < 50) mau.push({ id, loai: "dt", cu, moi });
-        stmts.push(...stmtSuaDt(db, id, moi, lyDo, user.email, luc), stmtLog(db, id, "dt", cu, moi, lyDo, "excel", user.email, luc));
+        stmts.push(...stmtSuaDt(db, id, moi, lyDo, user.email, luc, maskMoi), stmtLog(db, id, "dt", cu, moi, lyDo, "excel", user.email, luc));
       }
     }
     const hb = hdBhMap.get(id);

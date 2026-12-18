@@ -211,6 +211,9 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   + lý do (bảng `case_dt_sua`), Hạn bảo hành (Còn / Hết / Không tính). Tiêu đề file theo ngôn ngữ người dùng.
   Đơn LK gần nhất: ID, trạng thái, ngày đặt / duyệt / xuất / KTV nhận, mã LK của đơn, đơn đúng mã LK thiếu, cách khớp đơn, số đơn của ca.
   File chỉ giữ trường có nhãn (không bao giờ ra tên trường thô).
+- **Import Excel sửa DT / HĐ / BH — ô trống (v1.812)**: ô để trống = không sửa, ca giữ dữ liệu mặc định. Doanh thu khoá THEO TỪNG Ô (`case_dt_sua.sua_mask`
+  bit 1 DT SP · 2 DT LK · 4 DT DV, migration 0202): chỉ ô có ghi số mới giữ số sửa trước import CRM; ô trống vẫn cập nhật theo CRM. Sửa tay trên chi tiết ca
+  khoá cả 3 ô (như cũ); dòng sửa trước v1.812 = khoá cả 3. Xuất hóa đơn / Bảo hành trống = không đổi (giữ tự động hoặc giá trị đã chọn).
 - Chi tiết giải trình theo ngày (v1.721): bấm 1 ô ngày (khu vực hoặc Tổng cộng, mọi vai trò xem được báo cáo) → popup liệt kê TỪNG ca trong danh sách
   "cần giải trình" chốt 08:00 của ngày đó. Danh sách ID lưu vĩnh viễn lúc chốt 17:30 (`giai_trinh_ds_id_ngay`, theo phạm vi quốc gia / NSKX); ngày cũ chưa có
   thì lấy từ báo cáo 08:00 còn giữ (7 ngày) và lưu bù. Đánh giá mỗi ca theo log giải trình đầu tiên SAU mốc 08:00: ≤ lúc chốt 17:30 = **Đã giải trình**,

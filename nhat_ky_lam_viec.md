@@ -8458,3 +8458,12 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Còn dở: mẫu tải file cá nhân đã lưu có cột cũ "Tốc độ đặt hàng (ngày)" → người dùng bật 2 cột mới trong bảng chọn cột nếu mẫu không tự hiện.
 - **Đã lên bản thật** 18/12/2026 · v1.811 · commit `34e8c18`; không có migration; `npm run deploy:smarttrade` (Version ID af6dc49c). Kiểm bản thật: chạy đúng
   mã tính cột với dữ liệu thật → SC2611040252 = 0 / 38,4; SC2611290068 = 2,9 / 10,6.
+
+## 2026-12-18 — v1.812: Import Excel sửa DT / HĐ / BH — ô trống giữ dữ liệu mặc định của ca
+
+- Yêu cầu (nguyên văn chủ hệ thống): "khi import ca sửa doanh thu. nếu người dùng để trống => thì ko sửa để dữ liệu theo mặc định của ca đó. Ví dụ dt sp ="" thì giữ
+  nguyên. Hạn bảo hành = "" thì không để nguyên".
+- Đã làm: migration 0202 thêm `case_dt_sua.sua_mask` (khoá doanh thu theo từng ô); import Excel chỉ khoá ô có số, ô trống vẫn theo CRM; import CRM tôn trọng
+  từng ô; sửa câu hướng dẫn popup Import (+ dịch EN / ID).
+- Kiểm thử: typecheck backend + frontend, `npm run build`; kiểm DB thật sau migrate.
+

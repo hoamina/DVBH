@@ -1431,3 +1431,13 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - `lib/exportCotPoCa.ts`: bỏ `toc_do_dat_hang_ngay`; thêm `toc_do_dat_don_lk_ngay` "Tốc độ đặt đơn LK (ngày)" = `don_lk_ngay_dat` − tiếp nhận; `toc_do_ra_po_ngay`
   "Tốc độ ra PO (ngày)" = Ngày tạo PO sớm nhất nhóm (a) (ID CRM = mã ca hoặc ID đặt hàng = ID đơn LK gần nhất, bỏ PO huỷ) − ngày đặt đơn (không có đơn → tiếp nhận); âm → 0.
   2 ca trên: 0,0 + 38,4 và 2,9 + 10,6. Đơn LK chỉ có ở Quản lý tồn (bảng `don_lk_gan_nhat`) → danh sách khác cột đơn LK trống, ra PO tính từ tiếp nhận.
+
+## Import Excel sửa DT: ô trống không khoá doanh thu theo CRM (v1.812, 2026-12-18, migration 0202)
+
+- Yêu cầu (nguyên văn): "khi import ca sửa doanh thu. nếu người dùng để trống => thì ko sửa để dữ liệu theo mặc định của ca đó. Ví dụ dt sp ="" thì giữ nguyên. Hạn bảo
+  hành = "" thì không để nguyên" (hiểu: bảo hành trống cũng giữ nguyên).
+- Hiện trạng đã đúng 1 nửa: ô trống không ghi đè số hiện tại; Xuất HĐ / Bảo hành trống = không đổi. Lỗ hổng: có dòng `case_dt_sua` là `importProcessor`
+  khoá CẢ 3 cột dt_* trước import CRM → ô người dùng để trống bị "đóng băng" ở số lúc import, không theo CRM nữa.
+- Sửa: migration 0202 `case_dt_sua.sua_mask INTEGER NOT NULL DEFAULT 7` (dòng cũ = 7, giữ hành vi). `suaDoanhThu.ts` `stmtSuaDt(..., mask)`: sửa tay = 7; import Excel
+  = mask cũ OR ô có số; ghi lại khi mask đổi dù số không đổi. `importProcessor.buildFullOverwrite`: `CASE WHEN EXISTS(... AND (s.sua_mask & bit) <> 0)`.
+  Hướng dẫn trong popup Import ghi rõ "Ô để trống = không sửa".
