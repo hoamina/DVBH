@@ -2322,7 +2322,8 @@ export function CaseDetail({
         list={giaiTrinhList}
         tenNguoi={(e) => formatPersonDisplay(e, personDir)}
         lkOrders={lkOrders}
-        poRows={poDatHangMatched}
+        poRows={poTabPo}
+        lienQuanPo={(r) => lyDoPoLienQuan(r, c.id, maDatHangCuaCa)}
         onMoTab={onTabChange}
         daXong={!!c.thoi_gian_hoan_thanh}
         ngayHoanThanh={c.thoi_gian_hoan_thanh}

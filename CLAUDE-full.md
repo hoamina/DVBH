@@ -1278,6 +1278,11 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   `daily_snapshot` (bọc phạm vi → bảng của nước); không giữ thì xoá dòng chưa có lý do trước. ~1 dòng ghi / ca cần GT / ngày.
 - API `GET /api/cases/:id/gt-can-ngay` → { ngay[], tuNgay (MIN ngay toàn bảng), canGhi }; `PUT /api/cases/:id/gt-can-ngay/:ngay` { ly_do } (rỗng = xoá), quyền
   Giam sat / TBP DVBH / Admin + `scopeByKhuVuc`; ngày không có dòng → 400 `KHONG_PHAI_NGAY_CAN_GT`. Không bump domain cache (không báo cáo nào đọc).
+- `GiaiTrinhLichSu.tsx` `LinhKienTomTat` (v1.809, 2026-12-18 — chủ hệ thống: "các thông tin hiện nhanh như này, cần ưu tiên hiện theo các ID liên kết liên quan
+  trực tiếp đến ca đó (gián tiếp hoặc trực tiếp), các ID link khác chỉ là mở rộng tra cứu nếu cần"): CaseDetail truyền `poRows={poTabPo}` +
+  `lienQuanPo = lyDoPoLienQuan(r, c.id, maDatHangCuaCa)`. Chip PO của ca = `lienQuanPo` khác rỗng VÀ (cùng mã LK thẻ hoặc `idDatHang` chứa mã đơn của thẻ);
+  PO chỉ cùng mã → `poKhac`, ẩn sau nút "▾ +N ID khác cùng mã LK" (state `moRongKhac`, xổ tối đa 12). Đơn DDH / TLK / mã xuất hàng vốn đã là của ca
+  (`/linh-kien-timeline` lọc theo mã ca + DDH trong giải trình) nên luôn hiện.
 - `GiaiTrinhLichSu.tsx` (`caseId` từ CaseDetail): luồng bắt đầu từ min(GT đầu, ngày cần GT đầu) — ca chưa GT lần nào vẫn có luồng; `VongBoGt` vòng trắng X đỏ
   (+ chấm cam khi đã ghi lý do); chi tiết xổ xuống + ô nhập lý do. Ngày có giải trình theo NGÀY LỊCH (không so `chot_luc`).
 - Chip quốc gia: `components/CoQuocGia.tsx` (`CoQuocGia` cờ SVG tự vẽ VN / PH / ID — Windows không có emoji cờ; `mauQuocGia`; `ChipQuocGiaDangXem`).

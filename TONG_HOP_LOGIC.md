@@ -199,6 +199,10 @@ Tỷ lệ vi phạm = cấp 2 nếu có, không thì cấp 1 (khác "Không lỗ
   từ bảng `gui_bh_ca` app Gửi bảo hành đẩy 15 phút/lần); "Số LK thực tế đã gửi BH" = mọi trạng thái trừ đơn huỷ / từ chối.
 - Chi tiết ca, tab PO: PO theo ID CRM / mã LK thiếu + PO có "ID đặt hàng" trùng mã đặt hàng của ca (đơn LK, mã xuất hàng trong giải trình,
   ID Lada). PO liên quan trực tiếp (ID CRM = ID ca hoặc trùng ID đặt hàng) xếp trên cùng kèm lý do; còn lại là PO cùng mã LK thiếu.
+- Chi tiết ca › GT tồn › khối "Linh kiện liên quan" (v1.809): hàng chip nhanh dưới mỗi mã LK chỉ hiện ID gắn với CHÍNH ca — đơn LK của ca (DDH-), phiếu
+  Thiếu hàng (TLK-) của đơn đó, mã xuất hàng ghi trong giải trình, PO liên quan trực tiếp (cùng luật tab PO: ID CRM = ca hoặc ID đặt hàng = mã đặt
+  hàng của ca, và PO cùng mã LK đó hoặc ghi mã đơn của thẻ). PO chỉ cùng mã LK (đơn ca khác) gom sau nút "▾ +N ID khác cùng mã LK" (bấm mới xổ, tối đa
+  12 chip, còn lại mở tab PO đặt hàng).
 - Hồ sơ linh kiện, cột "PO cho ca này" / ô "Ca thiếu đã có PO riêng" (v1.648): tách mọi mã trong "ID CRM" + "ID đặt hàng" của PO (ô có thể ghi
   nhiều mã), ghép về ca khi là mã ca; mã đơn `DDH-…` của ca (đơn ghi mã ca bên app linh kiện, hoặc đơn của ca trong `don_lk_gan_nhat` — khớp
   ID Lada / ghi trong giải trình); mã ticket `TLK-…` → đơn của ticket → ca. Ghi rõ đường ghép cạnh PO. Dữ liệu đơn/ticket = 200 đơn gần nhất

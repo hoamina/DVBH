@@ -15894,5 +15894,12 @@
  "Lý do không giải trình:": ["Reason for no explanation:", "Alasan tidak dijelaskan:"],
  "Hôm nay — cần giải trình, chưa giải trình": ["Today — explanation required, not yet given", "Hari ini — wajib dijelaskan, belum dijelaskan"],
  "Không nằm trong danh sách cần giải trình": ["Not on the explanation-required list", "Tidak termasuk daftar wajib dijelaskan"],
- "bấm để ghi": ["click to record", "klik untuk mencatat"]
+ "bấm để ghi": ["click to record", "klik untuk mencatat"],
+ "Liên quan trực tiếp ca:": ["Directly linked to case:", "Terkait langsung dengan kasus:"],
+ "Chỉ cùng mã linh kiện (đơn của ca khác) · Mở tab PO đặt hàng": ["Same part code only (other cases' orders) · Open Purchase PO tab", "Hanya kode suku cadang sama (pesanan kasus lain) · Buka tab PO pemesanan"],
+ "PO cùng mã linh kiện nhưng không ghi ID sự cố / ID đặt hàng của ca này - chỉ để tra cứu": ["POs with the same part code but not tagged with this case's incident / order ID - lookup only", "PO dengan kode suku cadang sama tetapi tidak mencantumkan ID insiden / ID pesanan kasus ini - hanya untuk referensi"],
+ "▴ Thu gọn ID khác": ["▴ Hide other IDs", "▴ Sembunyikan ID lain"],
+ "▾ +{0} ID khác cùng mã LK": ["▾ +{0} other IDs, same part code", "▾ +{0} ID lain, kode suku cadang sama"],
+ "Chỉ cùng mã linh kiện (đơn của ca khác) - tra cứu khi cần:": ["Same part code only (other cases' orders) - for lookup:", "Hanya kode suku cadang sama (pesanan kasus lain) - untuk referensi:"],
+ "+{0} PO · mở tab PO đặt hàng": ["+{0} PO · open Purchase PO tab", "+{0} PO · buka tab PO pemesanan"]
 }

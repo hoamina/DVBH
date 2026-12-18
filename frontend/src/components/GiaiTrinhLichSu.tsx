@@ -143,6 +143,7 @@ function LinhKienTomTat({
   ds,
   lkOrders,
   poRows,
+  lienQuanPo,
   onMoTab,
   daXong,
 }: {
@@ -150,9 +151,12 @@ function LinhKienTomTat({
   ds: GiaiTrinhRow[]; // moi -> cu
   lkOrders: LinhKienOrder[];
   poRows: SheetRow[];
+  /** Ly do PO lien quan truc tiep ca (ID su co / ID dat hang cua ca) - rong = chi cung ma linh kien. */
+  lienQuanPo?: (r: SheetRow) => string[];
   onMoTab?: (tab: string) => void;
   daXong: boolean;
 }) {
+  const [moRongKhac, setMoRongKhac] = useState(false);
   const moiNhat = ds[0];
   const cuNhat = ds[ds.length - 1];
   const ten = ds.find((g) => g.ten_linh_kien_thieu)?.ten_linh_kien_thieu ?? null;
@@ -168,7 +172,33 @@ function LinhKienTomTat({
   const maDdh = new Set([...maXuat].flatMap((m) => (m.toUpperCase().match(/DDH-\d{3,}/g) ?? [])));
   const don = lkOrders.filter((o) => o.ma_lk === ma || maXuat.has(o.order_id) || maDdh.has(o.order_id.toUpperCase()));
   const ticket = don.flatMap((o) => (o.ma_lk === ma ? (o.thieu_lk ?? []).map((t) => ({ ...t, ketThuc: !t.ngay_hang_ve_thuc_te && !!ticketKetThuc(o, t) })) : []));
-  const po = poRows.filter((r) => r.maLinhKienDeXuat === ma || r.maLinhKienGoc === ma);
+  // 2026-12-18 (chu he thong): chip hien nhanh UU TIEN ID gan voi CHINH ca (don LK cua ca, ticket TLK cua don do, ma xuat hang trong
+  // giai trinh, PO co ID su co = ca / ID dat hang = ma don cua ca); PO chi CUNG MA linh kien (don ca khac) gom sau nut "▾ +N ID khác".
+  const trungMa = (r: SheetRow) => r.maLinhKienDeXuat === ma || r.maLinhKienGoc === ma;
+  const maDonThe = new Set([...don.map((o) => o.order_id.toUpperCase()), ...maDdh, ...[...maXuat].map((m) => m.toUpperCase())]);
+  const ganDonThe = (r: SheetRow) => (r.idDatHang ?? "").split(/[^A-Za-z0-9-]+/).some((t) => !!t && maDonThe.has(t.trim().toUpperCase()));
+  const poCuaCa = poRows
+    .map((r) => ({ r, ly: lienQuanPo?.(r) ?? [] }))
+    .filter((x) => x.ly.length > 0 && (trungMa(x.r) || ganDonThe(x.r)));
+  const poKhac = poRows.filter((r) => trungMa(r) && !poCuaCa.some((x) => x.r === r));
+  const SO_KHAC_TOI_DA = 12;
+  const chipPo = (r: SheetRow, key: string, ly: string[]) => {
+    const dk = sheetNgayVeDb(r.ngayDuKienGanNhat);
+    return (
+      <button
+        key={key}
+        type="button"
+        onClick={() => onMoTab?.("po-dat-hang")}
+        className={`${CHIP} ${ly.length ? "border-[var(--ocean-500)]/50 text-[var(--ink-800)]" : "border-[var(--line)] text-[var(--ink-600)]"}`}
+        title={ly.length ? `${tr("Liên quan trực tiếp ca:")} ${ly.join(" · ")}` : tr("Chỉ cùng mã linh kiện (đơn của ca khác) · Mở tab PO đặt hàng")}
+      >
+        📦 <span className="font-mono">{r.id}</span>
+        {r.trangThai && <span className={poTone(r.trangThai) === "teal" ? "text-[var(--teal-600)]" : "text-[var(--ink-500)]"}>· {r.trangThai}</span>}
+        {dk && !r.ngayVeThucTe && <span className="text-[var(--ink-500)]">· {tr("DK {0}", ddmm(dk))}</span>}
+        {r.ngayVeThucTe && <span className="text-[var(--teal-600)]">· {tr("về {0}", r.ngayVeThucTe)}</span>}
+      </button>
+    );
+  };
   // Ma xuat hang neu trong giai trinh nhung khong thay don tuong ung tren app -> van liet ke (co the la don sheet cu).
   const maXuatKhongThay = [...maXuat].filter((m) => !don.some((o) => o.order_id === m || m.toUpperCase().includes(o.order_id.toUpperCase())));
 
@@ -206,7 +236,7 @@ function LinhKienTomTat({
           <span className="text-[var(--ink-500)]">{tr("Gần nhất:")}</span> {moiNhat.noi_dung}
         </div>
       )}
-      {(don.length > 0 || ticket.length > 0 || po.length > 0 || maXuatKhongThay.length > 0) && (
+      {(don.length > 0 || ticket.length > 0 || poRows.some(trungMa) || poCuaCa.length > 0 || maXuatKhongThay.length > 0) && (
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           {don.map((o) => {
             const huy = donBiHuy(o);
@@ -247,33 +277,37 @@ function LinhKienTomTat({
               </button>
             );
           })}
-          {po.slice(0, 3).map((r, i) => {
-            const dk = sheetNgayVeDb(r.ngayDuKienGanNhat);
-            return (
-              <button
-                key={`${r.id}-${i}`}
-                type="button"
-                onClick={() => onMoTab?.("po-dat-hang")}
-                className={`${CHIP} border-[var(--line)] text-[var(--ink-700)]`}
-                title={tr("Mở tab PO đặt hàng")}
-              >
-                📦 <span className="font-mono">{r.id}</span>
-                {r.trangThai && <span className={poTone(r.trangThai) === "teal" ? "text-[var(--teal-600)]" : "text-[var(--ink-500)]"}>· {r.trangThai}</span>}
-                {dk && !r.ngayVeThucTe && <span className="text-[var(--ink-500)]">· {tr("DK {0}", ddmm(dk))}</span>}
-                {r.ngayVeThucTe && <span className="text-[var(--teal-600)]">· {tr("về {0}", r.ngayVeThucTe)}</span>}
-              </button>
-            );
-          })}
-          {po.length > 3 && (
-            <button type="button" onClick={() => onMoTab?.("po-dat-hang")} className="text-[11px] text-[var(--ocean-600)] hover:underline">
-              +{po.length - 3} PO
-            </button>
-          )}
+          {poCuaCa.map(({ r, ly }, i) => chipPo(r, `ca-${r.id}-${i}`, ly))}
           {maXuatKhongThay.map((m) => (
             <span key={m} className={`${CHIP} border-dashed border-[var(--line)] text-[var(--ink-500)]`} title={tr("Mã xuất hàng nêu trong giải trình, chưa thấy đơn trên app")}>
               <span className="font-mono">{m}</span>
             </span>
           ))}
+          {poKhac.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setMoRongKhac((v) => !v)}
+              className="text-[11px] text-[var(--ocean-600)] hover:underline"
+              title={tr("PO cùng mã linh kiện nhưng không ghi ID sự cố / ID đặt hàng của ca này - chỉ để tra cứu")}
+            >
+              {moRongKhac ? tr("▴ Thu gọn ID khác") : tr("▾ +{0} ID khác cùng mã LK", poKhac.length)}
+            </button>
+          )}
+        </div>
+      )}
+      {moRongKhac && poKhac.length > 0 && (
+        <div className="mt-1.5 rounded-md bg-white/70 px-2 py-1.5">
+          <div className="text-[11px] text-[var(--ink-500)] mb-1">
+            {tr("Chỉ cùng mã linh kiện (đơn của ca khác) - tra cứu khi cần:")}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {poKhac.slice(0, SO_KHAC_TOI_DA).map((r, i) => chipPo(r, `khac-${r.id}-${i}`, []))}
+            {poKhac.length > SO_KHAC_TOI_DA && (
+              <button type="button" onClick={() => onMoTab?.("po-dat-hang")} className="text-[11px] text-[var(--ocean-600)] hover:underline">
+                {tr("+{0} PO · mở tab PO đặt hàng", poKhac.length - SO_KHAC_TOI_DA)}
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -646,6 +680,7 @@ export function GiaiTrinhLichSu({
   tenNguoi,
   lkOrders,
   poRows,
+  lienQuanPo,
   onMoTab,
   daXong,
   ngayHoanThanh = null,
@@ -660,6 +695,8 @@ export function GiaiTrinhLichSu({
   tenNguoi: (email: string) => string;
   lkOrders: LinhKienOrder[];
   poRows: SheetRow[];
+  /** Ly do PO lien quan truc tiep ca (rong = chi cung ma linh kien) - xem lyDoPoLienQuan. */
+  lienQuanPo?: (r: SheetRow) => string[];
   onMoTab?: (tab: string) => void;
   /** Ca da hoan thanh -> khong canh bao qua hen / so ngay bao thieu. */
   daXong: boolean;
@@ -730,7 +767,7 @@ export function GiaiTrinhLichSu({
           <div className="font-display font-bold text-sm mb-2">{tr("Linh kiện liên quan ({0})", theoLk.length)}</div>
           <div className="space-y-2">
             {theoLk.map(([ma, g]) => (
-              <LinhKienTomTat key={ma} ma={ma} ds={g} lkOrders={lkOrders} poRows={poRows} onMoTab={onMoTab} daXong={daXong} />
+              <LinhKienTomTat key={ma} ma={ma} ds={g} lkOrders={lkOrders} poRows={poRows} lienQuanPo={lienQuanPo} onMoTab={onMoTab} daXong={daXong} />
             ))}
           </div>
         </div>

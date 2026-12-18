@@ -8437,3 +8437,11 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: danh sách "Đã giải trình hôm nay" đọc đúng tập Tổng tồn chốt sáng; danh sách cần GT / đã GT dạng chốt giữ ca huỷ / lưu trữ sau chốt (nhãn).
 - Kiểm thử: typecheck backend + frontend, i18n (2 câu mới), `npm run build`; đối chiếu bản thật sau deploy.
 - **Đã lên bản thật** 18/12/2026 · v1.808 · commit `7352999` (lần deploy đầu lỡ chưa tăng số bản → commit tăng 1.808 rồi deploy lại); không có migration.
+
+## 2026-12-18 — v1.809: Chip "Linh kiện liên quan" chỉ hiện ID gắn với chính ca, ID cùng mã LK gom vào nút mở rộng
+
+- Yêu cầu (nguyên văn chủ hệ thống, ảnh chi tiết ca SC261020330 › GT tồn): "các thông tin hiện nhanh như này, cần ưu tiên hiện theo các ID liên kết liên quan trực tiếp đến ca đó (gián tiếp hoặc trực tiếp), các ID link khác chỉ là mở rộng tra cứu nếu cần."
+- Hiện trạng: dưới mã LK hiện 3 PO đầu cùng mã linh kiện (EOI-… của mọi ca) + "+52 PO", lẫn với đơn DDH / phiếu TLK của ca.
+- Đã làm (`GiaiTrinhLichSu.tsx`, `CaseDetail.tsx`): chip mặc định = đơn LK của ca, phiếu TLK, mã xuất hàng trong giải trình, PO liên quan trực tiếp (dùng lại `lyDoPoLienQuan` của tab PO, viền xanh, rê chuột xem lý do); PO chỉ cùng mã LK → nút "▾ +N ID khác cùng mã LK" (xổ tối đa 12, còn lại mở tab PO đặt hàng).
+- Kiểm thử: typecheck frontend, i18n-kiem-tra (7 câu mới đã dịch), `npm run build`.
+- Còn dở: không.
