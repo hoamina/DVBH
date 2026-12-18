@@ -8466,4 +8466,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: migration 0202 thêm `case_dt_sua.sua_mask` (khoá doanh thu theo từng ô); import Excel chỉ khoá ô có số, ô trống vẫn theo CRM; import CRM tôn trọng
   từng ô; sửa câu hướng dẫn popup Import (+ dịch EN / ID).
 - Kiểm thử: typecheck backend + frontend, `npm run build`; kiểm DB thật sau migrate.
-
+- **Đã lên bản thật** 18/12/2026 · v1.812 · commit `de76b3a`; migration `0202` đã áp remote (43 dòng cũ sua_mask = 7); `npm run deploy:smarttrade` (Version ID 328429ef).
+  Kiểm bản thật bằng xem trước (commit=0, không ghi): dòng toàn ô trống → "Không đổi"; chỉ ghi DT LK → chỉ đổi DT LK, DT SP / DV giữ nguyên.
