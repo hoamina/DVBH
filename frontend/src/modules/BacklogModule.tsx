@@ -1840,7 +1840,7 @@ export function BacklogModule({
     snapshot_0800:
       dsTab === "canh-bao-ton" ||
       (dsTab === "can-giai-trinh" && nhomKey === "can-giai-trinh:ceo") ||
-      (dsTab === "can-giai-trinh" && listFromSnapshot0800 && isFrozenEligible && !dailyQ.isError)
+      ((dsTab === "can-giai-trinh" || dsTab === "da-giai-trinh-trong-ngay") && listFromSnapshot0800 && isFrozenEligible && !dailyQ.isError)
         ? true
         : undefined,
     ...sharedFilterParams,
@@ -2080,6 +2080,11 @@ export function BacklogModule({
           {c.huy_bo_at && (
             <span title={c.huy_bo_ly_do ? tr("Đã hủy: {0}", c.huy_bo_ly_do) : tr("Ca đã hủy bỏ sau giờ chốt 08:00")}>
               <Badge tone="gray">{tr("🚫 Đã hủy")}</Badge>
+            </span>
+          )}
+          {c.archived_at && (
+            <span title={tr("Ca đã lưu trữ sau giờ chốt 08:00")}>
+              <Badge tone="gray">{tr("🗄 Đã lưu trữ")}</Badge>
             </span>
           )}
         </span>

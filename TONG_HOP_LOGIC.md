@@ -107,7 +107,9 @@ KTV không có tài khoản, chỉ là dữ liệu trên ca. Phạm vi xem theo 
   ca đã giải trình từ 0h hôm nay thì rời danh sách / thẻ "đang mở" ngay (v1.806).
 - **Danh sách "cần giải trình" khớp thẻ tab Báo cáo (v1.807)**: khi thẻ đang dùng số chốt sáng (bộ lọc mặc định / 1 khu vực / Tất cả DVBH / nhiều khu vực),
   danh sách mọi nhóm "cần giải trình" luôn đọc tập ca chốt sáng trừ ca đã giải trình sau mốc chốt — dù vào bằng bấm thẻ, chọn ô "Nhóm" hay tải lại trang.
-  Chỉ drill-down bảng tổng hợp theo chiều khác khu vực (tỉnh, đối tác…) mới đọc số đang mở. Thẻ / bộ lọc / cột Excel
+  Chỉ drill-down bảng tổng hợp theo chiều khác khu vực (tỉnh, đối tác…) mới đọc số đang mở.
+  v1.808: danh sách "Đã giải trình hôm nay" lấy đúng tập "Tổng tồn hiện tại" chốt sáng (cùng tập thẻ đếm); ca đã vào số chốt rồi bị huỷ / lưu trữ trong ngày
+  vẫn hiện trong danh sách cần GT / đã GT (nhãn "Đã hủy" / "Đã lưu trữ") để khớp thẻ. Thẻ / bộ lọc / cột Excel
   "VIP/S.VIP cần GT hôm nay" (v1.805, khoá cũ `vip_24h`) và tin Telegram 12:00 / 17:30 "GIẢI TRÌNH CA VIP/S.VIP HÔM NAY" đếm cùng tập ca này.
 - **Ngày cần giải trình của từng ca (v1.785, bảng `gt_can_ngay`, migration 0198)**: mỗi lần chốt sáng (từng nước, phạm vi "tất cả") ghi 1 dòng / ca thuộc
   "Tổng cần giải trình" của số chốt (đọc lại từ dòng `khac|all` vừa ghi; chốt bù giữ dòng cũ; Admin "Làm mới báo cáo" ghi lại, giữ dòng đã có lý do).

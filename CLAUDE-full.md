@@ -1410,3 +1410,11 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
   bucket tongTon, danh sách snapshot lại theo "tong" — chưa đồng bộ, để nguyên).
 - Đối chiếu D1 thật 18/12 (chốt 07:41): tổng 357 / đã GT 110; VIP 7 / đã GT 2; không ca nào còn lại mà bị danh sách loại (huỷ / lưu trữ). Ca chốt rồi bị huỷ /
   lưu trữ trong ngày vẫn được thẻ đếm "còn lại" nhưng danh sách bỏ — chưa xử lý (hôm nay 0 ca).
+
+## Khớp tuyệt đối thẻ ↔ danh sách: "Đã GT hôm nay" + ca huỷ / lưu trữ sau chốt (v1.808, 2026-12-18)
+
+- Yêu cầu: chủ hệ thống "Sửa luôn 2 chỗ" (2 chỗ còn lệch nêu ở v1.807).
+- "Đã giải trình hôm nay" (thẻ Tổng tồn hiện tại, bucket `backlogTongTon`): `getBacklogSnapshotIds` thêm khoá `tong_ton`; `cases.ts` tab `da-giai-trinh-trong-ngay`
+  dạng chốt dùng `tong_ton` (trước `tong` = tonCanGiaiTrinh); `BacklogModule` gửi `snapshot_0800` cho tab này như tab can-giai-trinh.
+- Ca huỷ / lưu trữ sau mốc chốt: `isGiaiTrinhFrozen` (can-giai-trinh / da-giai-trinh-trong-ngay + có tập ID chốt) → đọc `case_dvbh` (không qua view case_hieu_luc),
+  bỏ điều kiện `archived_at/huy_bo_at IS NULL` — cùng cách Cảnh báo tồn (2026-10-12). Cột ID hiện nhãn "🚫 Đã hủy" (đã có) + "🗄 Đã lưu trữ" (mới).

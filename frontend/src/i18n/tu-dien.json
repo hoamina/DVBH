@@ -1,4 +1,6 @@
 {
+ "🗄 Đã lưu trữ": ["🗄 Archived", "🗄 Diarsipkan"],
+ "Ca đã lưu trữ sau giờ chốt 08:00": ["Case archived after the 08:00 cut-off", "Kasus diarsipkan setelah batas pukul 08:00"],
  "Tồn trên tay KTV": ["Stock held by technicians", "Stok di tangan teknisi"],
  "Tìm KTV đang giữ linh kiện mà ca khác đang thiếu để điều chuyển": ["Find technicians holding parts other cases are missing, to transfer them", "Cari teknisi yang memegang suku cadang yang kurang di kasus lain untuk dipindahkan"],
  "Mỗi dòng = 1 KTV đang giữ 1 mã linh kiện (tồn cuối kỳ > 0, file tồn kho Kế toán). \"Ca đang thiếu mã\" đếm theo bộ lọc khu vực / Model / Đối tác ở thanh trên. Bấm 1 dòng để mở Hồ sơ linh kiện.": ["Each row = 1 technician holding 1 part code (closing stock > 0, Accounting stock file). \"Cases missing this part\" follows the region / Model / Partner filters on the top bar. Click a row to open the part profile.", "Setiap baris = 1 teknisi memegang 1 kode suku cadang (stok akhir > 0, file stok Akuntansi). \"Kasus kekurangan kode\" mengikuti filter wilayah / Model / Mitra di bilah atas. Klik baris untuk membuka profil suku cadang."],

@@ -700,6 +700,8 @@ export async function getBacklogSnapshotIds(
   for (const b of bucketsList) {
     const buckets: Record<string, SnapshotBucket> = {
       tong: b.tonCanGiaiTrinh,
+      // v1.808: the "Đã giải trình hôm nay" (o Tong ton hien tai) dem tren backlogTongTon - danh sach phai lay dung tap nay.
+      tong_ton: b.backlogTongTon,
       lo_ke_hoach: b.backlogLoKeHoach,
       tai_giai_trinh: b.backlogTaiGiaiTrinh,
       dmx_chua_gt_3_ngay: b.backlogChuaGt3NgayDmx,

@@ -492,7 +492,7 @@ cases.get("/", async (c) => {
           return { ids: bucket.ids, since: null as unknown as string, sinceByKhuVuc: {} as Record<string, string> };
         })()
       : snapshot0800
-        ? await getBacklogSnapshotIds(c.env.DB, c.get("user"), khuVucFilter || undefined, tab === "da-giai-trinh-trong-ngay" ? "tong" : (c.req.query("category") ?? "tong"), scope)
+        ? await getBacklogSnapshotIds(c.env.DB, c.get("user"), khuVucFilter || undefined, tab === "da-giai-trinh-trong-ngay" ? "tong_ton" : (c.req.query("category") ?? "tong"), scope)
         : null;
   if (snapshot0800 && snapshotResult === null) return c.json({ error: "SNAPSHOT_NOT_FOUND" }, 409);
   // Bug 2026-10-07 (MB2 "Tong can giai trinh" = 1 nhung danh sach trong): ca SC26100356 thuoc MB2 luc
@@ -539,10 +539,14 @@ cases.get("/", async (c) => {
   // KHONG dung scopeClause/ageClause/dim/shared/exclusion (van bo, giu dung y nghia "escalation toan
   // he thong" cho phan KHONG duoc nguoi dung chu dong loc).
   const isCanhBaoTonFrozen = tab === "canh-bao-ton" && !!snapshotIdClause;
+  // v1.808 (chu he thong 2026-12-18 "sua luon 2 cho" - danh sach phai khop TUYET DOI the tab Bao cao): danh sach dong bang 08:00 cua
+  // "can giai trinh" / "da GT hom nay" cung doc bang goc + KHONG bo ca huy / luu tru sau moc chot - the (count - da GT sau moc) van dem
+  // cac ca nay, bo khoi danh sach thi so lech. Ca huy hien nhan "Da huy", luu tru hien nhan "Da luu tru" (cot ID).
+  const isGiaiTrinhFrozen = (tab === "can-giai-trinh" || tab === "da-giai-trinh-trong-ngay") && !!snapshotIdClause;
   // CHOT 2026-10-12: danh sach dong bang 08:00 cua Canh bao ton doc BANG GOC (khong qua view case_hieu_luc)
   // - ca bi huy bo SAU 08:00 van phai hien (kem nhan "Da huy") cho khop so da chot, tranh nguoi giai
   // trinh thay so con ma khong thay ca.
-  const listFrom = isCanhBaoTonFrozen ? "case_dvbh" : "case_hieu_luc";
+  const listFrom = isCanhBaoTonFrozen || isGiaiTrinhFrozen ? "case_dvbh" : "case_hieu_luc";
 
   // Loc kieu Excel tren tieu de cot (lib/locCot.ts, 2026-11-10). "gia_tri_cot" = lay danh sach gia tri + so ca cua 1 cot cho popup
   // loc (ap moi bo loc KHAC cot do, giong Excel).
@@ -565,7 +569,7 @@ cases.get("/", async (c) => {
     whereSql = `WHERE ${snapshotIdClause}${idClause.sql}${ktvClause.sql}${khuVucClause.sql}${locX.sql}`;
     binds = [JSON.stringify(snapshotIds), ...idClause.binds, ...ktvClause.binds, ...khuVucClause.binds, ...locX.binds];
   } else {
-    whereSql = `WHERE ${caseStateFilter} AND c.archived_at IS NULL AND c.huy_bo_at IS NULL${snapshotIdClause ? "" : ` AND ${tabFilter}`}${listScopeClause.sql}${extraFilter}${locX.sql}`;
+    whereSql = `WHERE ${caseStateFilter}${isGiaiTrinhFrozen ? "" : " AND c.archived_at IS NULL AND c.huy_bo_at IS NULL"}${snapshotIdClause ? "" : ` AND ${tabFilter}`}${listScopeClause.sql}${extraFilter}${locX.sql}`;
     binds = [
       ...(snapshotIds ? [JSON.stringify(snapshotIds)] : []),
       ...listScopeClause.binds,
