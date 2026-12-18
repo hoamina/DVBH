@@ -8456,4 +8456,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm: `exportCotPoCa.ts` thay cột cũ bằng 2 cột: đặt đơn LK (tiếp nhận → đơn DDH) và ra PO (đơn DDH → PO sớm nhất gắn với ca). 2 câu dịch mới.
 - Kiểm thử: typecheck frontend, i18n-kiem-tra, `npm run build`; tính tay 2 ca theo dữ liệu thật: SC2611040252 = 0,0 / 38,4; SC2611290068 = 2,9 / 10,6.
 - Còn dở: mẫu tải file cá nhân đã lưu có cột cũ "Tốc độ đặt hàng (ngày)" → người dùng bật 2 cột mới trong bảng chọn cột nếu mẫu không tự hiện.
-
+- **Đã lên bản thật** 18/12/2026 · v1.811 · commit `34e8c18`; không có migration; `npm run deploy:smarttrade` (Version ID af6dc49c). Kiểm bản thật: chạy đúng
+  mã tính cột với dữ liệu thật → SC2611040252 = 0 / 38,4; SC2611290068 = 2,9 / 10,6.
