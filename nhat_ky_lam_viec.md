@@ -8419,4 +8419,4 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã sửa: `NEED_VIP_GT_HANG_NGAY` = VIP còn tồn VÀ chưa giải trình từ 0h hôm nay.
 - Kiểm thử: chạy điều kiện trên D1 thật (chỉ đọc) — 9 ca VIP tồn → 7 cần GT, 2 ca đã GT sáng nay bị loại; typecheck backend, `npm run build`.
 - Còn dở: không.
-
+- **Đã lên bản thật** 18/12/2026 · v1.806 · commit `94cbdb8`; không có migration; `npm run deploy:smarttrade` (Version ID b9efa2ff); bản thật phục vụ 1.806.
