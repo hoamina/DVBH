@@ -8428,4 +8428,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - Đã làm (`BacklogModule.tsx`): danh sách nhóm "cần giải trình" luôn đọc số chốt sáng − ca đã giải trình sau mốc chốt khi thẻ đang dùng số chốt.
 - Kiểm thử: đối chiếu D1 thật (tổng 357/110 đã GT, VIP 7/2, không ca bị loại lệch); typecheck frontend, `npm run build`.
 - Còn dở: ca chốt rồi bị huỷ / lưu trữ trong ngày (thẻ còn đếm, danh sách bỏ) — hôm nay 0 ca, chưa sửa.
-
+- **Đã lên bản thật** 18/12/2026 · v1.807 · commit `131dec4`; không có migration; `npm run deploy:smarttrade` (Version ID 5d4963b6). Tài nguyên mới phục vụ đúng (JS 200);
+  chưa xem màn hình bằng tài khoản thật (trình duyệt trong phiên chưa đăng nhập).
