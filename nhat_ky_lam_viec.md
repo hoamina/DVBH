@@ -8484,4 +8484,5 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
   "App Mua LK"), chặn ghi đè khi số gốc lệch (`lech_goc`). Export 4 hàm dùng chung từ `suaDoanhThu.ts`; nhãn nguồn "App Mua LK" + dịch. Không có migration.
 - Kiểm thử: typecheck backend, i18n-kiem-tra, `npm run build`; local (khoá thử): khoá sai 401, ghi / không đổi / lệch gốc / không tìm thấy / số âm đúng; gọi từ
   app Mua LK local qua service binding ghi được. Đã trả dữ liệu local về như cũ.
-- Còn dở: chưa deploy (`deploy:smarttrade`, tăng APP_VERSION) — cần chủ hệ thống duyệt; deploy DVBH TRƯỚC app Mua LK.
+- **Đã lên bản thật** 19/12/2026 (chủ hệ thống duyệt "Deploy cả hai") · v1.814 · commit `c1afe0a`; không có migration; `npm run deploy:smarttrade` (Version ID 70798a42).
+  Kiểm bản thật: POST không khoá → 401 MISSING_API_KEY. Sau đó app Mua LK lên v0.009 (Worker 5af968d8) có nút "Gửi DVBH".
