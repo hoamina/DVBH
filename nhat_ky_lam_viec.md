@@ -8477,7 +8477,7 @@ khi trình duyệt đang đăng nhập OCRM (như ảnh báo cáo); app không p
 - **Đã lên bản thật** 18/12/2026 · v1.813 · commit `7c2b8d4`; không có migration; `npm run deploy:smarttrade` (Version ID 44b07b2e). Kiểm xem trước (không ghi):
   "sc2612120462" → nhận đúng ca SC2612120462; " sc 2612120462x" → báo "không tìm thấy ca SC2612120462X" (đã chuẩn hoá).
 
-## 2026-12-19 — (chưa deploy, vẫn v1.813): API nhận DS sửa doanh thu từ app Mua doanh thu DVBH
+## 2026-12-19 — v1.814: API nhận DS sửa doanh thu từ app Mua doanh thu DVBH
 
 - Yêu cầu (nguyên văn chủ hệ thống, phiên app Mua LK): "làm API đẩy DS sửa doanh thu sang DVBH"; hỏi cách nhận → chọn **"Ghi thẳng doanh thu"** (không qua DS chờ duyệt).
 - Đã làm: `POST /api/partner/mua-lk/sua-dt` (routes/muaLk.ts) ghi thẳng `dt_*` như import Excel module Sửa DT (CRM gốc ở `case_dt_sua`, khoá 3 ô, nhật ký nguồn
