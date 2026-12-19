@@ -429,6 +429,11 @@ theo tên KH, nhóm "KH ĐMX" ở cảnh báo / tổng cần giải trình.
 - `dt_*` = `case_dvbh.dt_*` (đã gồm số sửa), `nhom_ca` = `nhomCaExpr` (lib/phanLoaiCa.ts), `xuat_hoa_don` = COALESCE(`case_hd_bh.xuat_hoa_don`,
   1 nếu có `don_hoa_don_lk` chưa huỷ, 0), `ktv` = `ky_thuat_vien` gốc "(mã) Tên" (KTV hiển thị trả riêng ở `ktv_hien_thi`).
 - Kèm `mo_ta_loi`, `nhom_yeu_cau`, `loai_yeu_cau` (cột gốc của ca, chuỗi rỗng → null) — chủ hệ thống bổ sung 14/12/2026.
+- **Nhận DS sửa doanh thu** (19/12/2026, chủ hệ thống chọn *ghi thẳng*): `POST /api/partner/mua-lk/sua-dt` (cùng khoá). App Mua LK soát "Ca DT có vấn đề", sửa DT
+  rồi gửi `{id, dt_san_pham, dt_linh_kien, dt_dich_vu, goc_*, ly_do, nguoi}` (tối đa 2.000 ca / lần). DVBH ghi thẳng `dt_*` y như import Excel của
+  "Sửa DT · HĐ · BH": bản CRM gốc giữ ở `case_dt_sua` (lần sửa đầu), khoá cả 3 ô trước import CRM (`sua_mask` 7), nhật ký `case_sua_log` nguồn
+  "App Mua LK" (`mua-lk`), người = `mua-lk:<email người sửa bên Mua LK>`; "Khôi phục theo CRM" như thường; bump `doanh_thu`. Không xét khu vực.
+  **Chặn ghi đè**: `goc_*` (số DVBH app Mua LK thấy lúc sửa) khác DT hiện tại → không ghi, trả `lech_goc`. Số đã trùng → `khong_doi`.
 
 ## 8. Lịch chạy tự động (UTC, `wrangler.smarttrade.jsonc`)
 

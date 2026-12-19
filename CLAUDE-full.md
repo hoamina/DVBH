@@ -1344,6 +1344,11 @@ image loaded => con_han) so videos (never preloaded) link to `share_url` only wh
 - Không cache (số phải mới sau khi GS sửa DT / HĐ); không ghi partner_api_log. Client phía app kia: `backend/src/lib/dvbh.ts` repo `muadoanhthudvbh` (secret `DVBH_MUA_LK_API_KEY`
   bên đó = cùng giá trị khoá).
 - Bổ sung cùng ngày (chưa deploy, vẫn v1.794): thêm `NULLIF(TRIM(c.mo_ta_loi|nhom_yeu_cau|loai_yeu_cau), '')` vào SELECT — app mua LK đọc 3 khoá này.
+- 2026-12-19 (chưa deploy): `POST /sua-dt` nhận DS sửa DT từ app Mua LK, ghi thẳng `dt_*`. Dùng lại `SELECT_CA_GOC`, `soTien`, `stmtSuaDt`, `stmtLog`
+  (export từ `routes/suaDoanhThu.ts`); kiểm khoá tách thành `kiemKhoa()` dùng chung cho GET + POST. Mỗi ca 3 lệnh (case_dt_sua, case_dvbh, case_sua_log),
+  batch 99; bump `doanh_thu` 1 lần. Trả `{da_ghi, khong_doi, khong_tim_thay, lech_goc:[{id, hien_tai}], loi:[{id, loi}]}`. Nhãn nguồn `mua-lk` →
+  "App Mua LK" ở `DtHdBhPanel.tsx` NGUON (+ dịch). Thử local: khoá sai 401; ghi 1 ca đúng (CRM gốc 1.390.000 giữ ở case_dt_sua, mask 7, log nguồn mua-lk);
+  ca số đã trùng → khong_doi; goc sai → lech_goc không ghi; gửi lại → khong_doi; số âm → loi; nối từ app Mua LK qua service binding chạy được.
 - v1.795: thêm `AND c.quoc_gia = 'VN'` vào điều kiện (đếm + danh sách). Kỳ 12/2026 trước đó có 459 ca PH (DT linh kiện tính bằng peso) lọt vào số cần mua VND của app mua LK; D1 thật kỳ đó chỉ có PH + VN, không có quoc_gia NULL.
 
 ## Chi tiết ca: PO hủy / SL 0 + bước 4 khi mọi PO đã đóng (v1.798, 2026-12-16)

@@ -22,6 +22,9 @@ import { Hono } from "hono";
 import type { Env } from "../types";
 import { nhomCaExpr } from "../lib/phanLoaiCa";
 import { ktvHienThiSql } from "../lib/ktvHienThi";
+import { nowVN } from "../lib/vnTime";
+import { bumpVersions } from "../lib/dataVersions";
+import { SELECT_CA_GOC, soTien, stmtSuaDt, stmtLog, type CaGoc } from "./suaDoanhThu";
 
 const muaLk = new Hono<{ Bindings: Env }>();
 const TOI_DA_NGAY = 31;
@@ -35,12 +38,18 @@ async function khoaDung(guiLen: string, dung: string): Promise<boolean> {
   return crypto.subtle.timingSafeEqual(a, b);
 }
 
-muaLk.get("/ca", async (c) => {
+// Kiem khoa X-API-Key (trim 2 dau - secret dat tu Windows hay dinh CR cuoi, xem mucTieu.ts). Tra Response khi sai, null khi dung.
+async function kiemKhoa(c: { env: Env; req: { header: (k: string) => string | undefined }; json: (b: unknown, s: 401 | 503) => Response }) {
   if (!c.env.MUA_LK_API_KEY) return c.json({ error: "CHUA_CAU_HINH" }, 503);
-  // trim 2 dau (secret dat tu Windows hay dinh CR cuoi - xem mucTieu.ts).
   const khoa = (c.req.header("X-API-Key") ?? "").trim();
   if (!khoa) return c.json({ error: "MISSING_API_KEY" }, 401);
   if (!(await khoaDung(khoa, c.env.MUA_LK_API_KEY.trim()))) return c.json({ error: "INVALID_API_KEY" }, 401);
+  return null;
+}
+
+muaLk.get("/ca", async (c) => {
+  const sai = await kiemKhoa(c);
+  if (sai) return sai;
 
   const tu = c.req.query("tu") ?? "";
   const den = c.req.query("den") ?? "";
@@ -73,6 +82,63 @@ muaLk.get("/ca", async (c) => {
   ]);
   const total = Number((dem.results[0] as { n: number } | undefined)?.n ?? 0);
   return c.json({ total, page, pageSize, tu, den, rows: ds.results });
+});
+
+// ---------- Nhan DS sua doanh thu tu app Mua LK (2026-12-19, chu he thong: "lam API day DS sua doanh thu sang DVBH", chon GHI THANG) ----------
+//   POST /api/partner/mua-lk/sua-dt   header X-API-Key (cung khoa MUA_LK_API_KEY)
+//   body { rows: [{ id, dt_san_pham, dt_linh_kien, dt_dich_vu, goc_san_pham?, goc_linh_kien?, goc_dich_vu?, ly_do?, nguoi? }] }  (toi da 2000)
+//   -> { da_ghi: [id], khong_doi: [id], khong_tim_thay: [id], lech_goc: [{id, hien_tai}], loi: [{id, loi}] }
+// - Ghi THANG vao case_dvbh.dt_* giong import Excel cua module "Sua DT · HĐ · BH": ban CRM goc giu o case_dt_sua (lan sua dau), khoa ca 3 cot
+//   truoc import CRM (mask 7), nhat ky case_sua_log nguon "mua-lk", nguoi = "mua-lk:<email nguoi sua ben app Mua LK>". Khoi phuc theo CRM nhu thuong.
+// - goc_* = so DVBH app Mua LK thay luc sua. Co goc_* ma DT hien tai tren DVBH khac (co nguoi vua sua ben DVBH) -> KHONG ghi de, tra lech_goc.
+// - Khong kiem khu vuc (doi tac duoc tin bang khoa). Bump "doanh_thu" de Bao cao doanh thu tinh lai.
+const SUA_TOI_DA = 2000;
+muaLk.post("/sua-dt", async (c) => {
+  const sai = await kiemKhoa(c);
+  if (sai) return sai;
+  const body = await c.req.json<{ rows?: Record<string, unknown>[] }>().catch(() => null);
+  if (!body || !Array.isArray(body.rows) || !body.rows.length) return c.json({ error: "INVALID_BODY" }, 400);
+  if (body.rows.length > SUA_TOI_DA) return c.json({ error: "TOO_MANY_ROWS", max: SUA_TOI_DA }, 400);
+
+  const kq = { da_ghi: [] as string[], khong_doi: [] as string[], khong_tim_thay: [] as string[],
+    lech_goc: [] as { id: string; hien_tai: (number | null)[] }[], loi: [] as { id: string; loi: string }[] };
+  const theoId = new Map<string, Record<string, unknown>>();
+  for (const raw of body.rows) {
+    const id = String(raw?.id ?? "").replace(/\s+/g, "").toUpperCase();
+    if (id) theoId.set(id, raw);
+  }
+  const ids = [...theoId.keys()];
+  const db = c.env.DB;
+  const caMap = new Map<string, CaGoc>();
+  for (let i = 0; i < ids.length; i += 500) {
+    const rs = await db.prepare(`${SELECT_CA_GOC} WHERE c.id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids.slice(i, i + 500))).all<CaGoc>();
+    for (const x of rs.results) caMap.set(x.id, x);
+  }
+  const luc = nowVN();
+  const stmts: D1PreparedStatement[] = [];
+  const COT = ["dt_san_pham", "dt_linh_kien", "dt_dich_vu"] as const;
+  const GOC = ["goc_san_pham", "goc_linh_kien", "goc_dich_vu"] as const;
+  for (const [id, raw] of theoId) {
+    const ca = caMap.get(id);
+    if (!ca) { kq.khong_tim_thay.push(id); continue; }
+    const moi = COT.map((k) => soTien(raw[k] ?? 0));
+    const goc = GOC.map((k) => (raw[k] === undefined || raw[k] === null ? undefined : soTien(raw[k])));
+    if (moi.includes("loi") || moi.includes(null) || goc.includes("loi")) { kq.loi.push({ id, loi: "DT phai la so >= 0" }); continue; }
+    const cu: [number | null, number | null, number | null] = [ca.dt_san_pham, ca.dt_linh_kien, ca.dt_dich_vu];
+    const dtMoi = moi as [number, number, number];
+    if (dtMoi.every((v, k) => v === (cu[k] ?? 0))) { kq.khong_doi.push(id); continue; }
+    if (goc.some((v, k) => v !== undefined && v !== (cu[k] ?? 0))) { kq.lech_goc.push({ id, hien_tai: cu }); continue; }
+    const nguoiSua = String(raw.nguoi ?? "").trim().slice(0, 120);
+    const nguoi = nguoiSua ? `mua-lk:${nguoiSua}` : "mua-lk";
+    const lyDo = typeof raw.ly_do === "string" && raw.ly_do.trim() ? raw.ly_do.trim().slice(0, 500) : "App Mua LK sửa doanh thu";
+    stmts.push(...stmtSuaDt(db, id, dtMoi, lyDo, nguoi, luc, 7), stmtLog(db, id, "dt", cu, dtMoi, lyDo, "mua-lk", nguoi, luc));
+    kq.da_ghi.push(id);
+  }
+  if (stmts.length) {
+    for (let i = 0; i < stmts.length; i += 99) await db.batch(stmts.slice(i, i + 99));
+    await bumpVersions(db, ["doanh_thu"]);
+  }
+  return c.json(kq);
 });
 
 export default muaLk;

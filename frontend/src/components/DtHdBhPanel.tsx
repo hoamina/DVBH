@@ -51,7 +51,7 @@ interface CaPayload {
 }
 
 const muted = "text-[11px] text-[var(--ink-400)]";
-const NGUON: Record<string, string> = { tay: "Sửa tay", excel: "Import Excel", khoi_phuc: "Khôi phục CRM" };
+const NGUON: Record<string, string> = { tay: "Sửa tay", excel: "Import Excel", khoi_phuc: "Khôi phục CRM", "mua-lk": "App Mua LK" };
 
 function moTaGiaTri(loai: SuaLog["loai"], raw: string | null): string {
   if (raw === null) return "—";

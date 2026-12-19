@@ -967,3 +967,18 @@ GET https://dvbh.dichvu3t.workers.dev/api/partner/mua-lk/ca?tu=2026-11-26&den=20
 | `loai_yeu_cau` | Loại yêu cầu, chuỗi; `null` khi trống |
 | `nhom_ca` | `B2B` / `ĐMX` / `KRF` / `Nước khác` (luật nhóm ca chung) |
 | `xuat_hoa_don` | 1/0: GS đánh dấu tay nếu có; không thì 1 khi ca có đơn hoá đơn từ app linh kiện chưa huỷ (không tính HĐ xuất cho Trạm) |
+
+### 17.1 Nhận DS sửa doanh thu từ app "Mua doanh thu DVBH" (`POST /api/partner/mua-lk/sua-dt`) — thêm 2026-12-19
+
+Cùng khoá `X-API-Key` với mục 17. App Mua LK gửi các ca đã sửa doanh thu ở màn "Ca DT có vấn đề"; DVBH **ghi thẳng** vào doanh thu ca
+(giống import Excel ở "Sửa DT · HĐ · BH", nguồn "App Mua LK", khôi phục theo CRM được).
+
+```
+POST https://dvbh.dichvu3t.workers.dev/api/partner/mua-lk/sua-dt
+{ "rows": [ { "id": "SC2612...", "dt_san_pham": 0, "dt_linh_kien": 800000, "dt_dich_vu": 0,
+              "goc_san_pham": 0, "goc_linh_kien": 922000, "goc_dich_vu": 0, "ly_do": "Mua LK: ...", "nguoi": "email người sửa" } ] }
+```
+
+- Tối đa 2.000 dòng / lần (quá → 400 `TOO_MANY_ROWS`); `rows` rỗng → 400 `INVALID_BODY`. Mã ca bỏ khoảng trắng + viết hoa.
+- `dt_*` bắt buộc là số ≥ 0 (thiếu = 0). `goc_*` tuỳ chọn: có mà DT hiện tại trên DVBH khác → **không ghi** (có người vừa sửa bên DVBH).
+- Trả `{ da_ghi: [id], khong_doi: [id], khong_tim_thay: [id], lech_goc: [{ id, hien_tai: [sp, lk, dv] }], loi: [{ id, loi }] }`. Gửi lại cùng số → `khong_doi`.

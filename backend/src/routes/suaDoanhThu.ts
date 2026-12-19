@@ -57,7 +57,7 @@ function canModule(c: C) {
   return hasModule(c.get("user") as AppUser, MODULE);
 }
 
-interface CaGoc {
+export interface CaGoc {
   id: string;
   khu_vuc: string | null;
   dt_san_pham: number | null;
@@ -69,14 +69,14 @@ interface CaGoc {
 
 // 2026-11-17 (migration 0172/0173): ban CRM goc + nguoi/luc/ly do sua DT nam o bang 1-1 case_dt_sua (KHONG con trong case_dvbh -
 // danh cho du lieu import, tran D1 100 cot). Co dong = ca dang co DT sua tay; "Khoi phuc theo CRM" = xoa dong.
-const SELECT_CA_GOC = `SELECT c.id, c.khu_vuc, c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu, s.sua_at AS dt_sua_at, s.sua_mask
+export const SELECT_CA_GOC = `SELECT c.id, c.khu_vuc, c.dt_san_pham, c.dt_linh_kien, c.dt_dich_vu, s.sua_at AS dt_sua_at, s.sua_mask
   FROM case_dvbh c LEFT JOIN case_dt_sua s ON s.case_id = c.id`;
 
 async function docCa(db: D1Database, id: string): Promise<CaGoc | null> {
   return db.prepare(`${SELECT_CA_GOC} WHERE c.id = ?`).bind(id).first<CaGoc>();
 }
 
-function soTien(v: unknown): number | null | "loi" {
+export function soTien(v: unknown): number | null | "loi" {
   if (v === null || v === undefined || (typeof v === "string" && v.trim() === "")) return null;
   // Excel thường trả số; chuỗi kiểu "1.500.000" / "1,500,000 đ" -> bỏ mọi ký tự không phải số (doanh thu VNĐ là số nguyên).
   const n = typeof v === "number" ? v : /\d/.test(String(v)) && !String(v).trim().startsWith("-") ? Number(String(v).replace(/\D/g, "")) : NaN;
@@ -88,7 +88,7 @@ function soTien(v: unknown): number | null | "loi" {
  * nguoi/luc/ly do); (2) ghi DT moi vao case_dvbh. Tra mang de spread vao db.batch. */
 // mask (v1.812, migration 0202): cot DT nao bi khoa truoc import CRM - sua tay tren chi tiet ca = 7 (ca 3 o); import Excel = o CO ghi so
 // (hop voi mask cu). O de trong khi import van chay theo CRM.
-function stmtSuaDt(db: D1Database, id: string, dt: [number | null, number | null, number | null], lyDo: string | null, nguoi: string, luc: string, mask = 7): D1PreparedStatement[] {
+export function stmtSuaDt(db: D1Database, id: string, dt: [number | null, number | null, number | null], lyDo: string | null, nguoi: string, luc: string, mask = 7): D1PreparedStatement[] {
   return [
     db
       .prepare(
@@ -101,7 +101,7 @@ function stmtSuaDt(db: D1Database, id: string, dt: [number | null, number | null
   ];
 }
 
-function stmtLog(db: D1Database, caseId: string, loai: "dt" | "hd" | "bh", cu: unknown, moi: unknown, lyDo: string | null, nguon: string, nguoi: string, luc: string) {
+export function stmtLog(db: D1Database, caseId: string, loai: "dt" | "hd" | "bh", cu: unknown, moi: unknown, lyDo: string | null, nguon: string, nguoi: string, luc: string) {
   return db
     .prepare("INSERT INTO case_sua_log (case_id, loai, gia_tri_cu, gia_tri_moi, ly_do, nguon, nguoi, luc) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
     .bind(caseId, loai, cu === undefined ? null : JSON.stringify(cu), moi === undefined ? null : JSON.stringify(moi), lyDo, nguon, nguoi, luc);
